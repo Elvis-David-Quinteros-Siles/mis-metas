@@ -21,7 +21,9 @@ class _Tolerant extends LocalFileComparator {
   _Tolerant(super.testFile);
 
   static const _strong = 48;
-  static const _allowed = 0.002;
+
+  /// Entre Windows y Linux se midió hasta 0,37 %, solo en bordes de letras.
+  static const _allowed = 0.005;
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
