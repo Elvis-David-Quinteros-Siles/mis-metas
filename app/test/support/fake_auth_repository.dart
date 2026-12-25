@@ -1,0 +1,44 @@
+import 'dart:async';
+
+import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/auth/domain/auth_failure.dart';
+import 'package:mismetas/features/auth/domain/auth_repository.dart';
+
+class FakeAuthRepository implements AuthRepository {
+  bool session = false;
+  AuthFailure? nextFailure;
+  int signOuts = 0;
+  final rejected = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get sessionRejected => rejected.stream;
+
+  @override
+  Future<bool> hasSession() async => session;
+
+  Future<Result<void, AuthFailure>> _answer({
+    required bool sessionAfter,
+  }) async {
+    if (nextFailure case final failure?) return Err(failure);
+    session = sessionAfter;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AuthFailure>> signIn(String email, String password) =>
+      _answer(sessionAfter: true);
+
+  @override
+  Future<Result<void, AuthFailure>> signUp(String email, String password) =>
+      _answer(sessionAfter: true);
+
+  @override
+  Future<Result<void, AuthFailure>> deleteAccount(String password) =>
+      _answer(sessionAfter: false);
+
+  @override
+  Future<void> signOut() async {
+    signOuts++;
+    session = false;
+  }
+}
