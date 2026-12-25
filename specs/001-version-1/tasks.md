@@ -61,7 +61,7 @@
   - 🧪 El cambio y su operación se guardan juntos o no se guardan
 - [x] **T031** Crear la pantalla Hoy con amanecer, 7 días y grupos · P-09
   - 🧪 Marcar y desmarcar, 6 días anteriores, días futuros y paso de medianoche
-- [ ] **T032** Crear formulario, detalle, borrar, deshacer y recuperar · P-08
+- [x] **T032** Crear formulario, detalle, borrar, deshacer y recuperar · P-08
   - 🧪 Validaciones, sugerencia desde 6 metas y «Deshacer» de 8 segundos
   - Foto y «Mejorar con IA» no aparecen hasta las fases 6 y 7
 - [ ] **T033** Agregar versión mínima, rescate y mensaje de regreso · P-10

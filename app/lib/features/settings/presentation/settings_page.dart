@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/router.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/auth_texts.dart';
 
@@ -33,6 +35,11 @@ class SettingsPage extends StatelessWidget {
           appBar: AppBar(title: Text(texts.settingsTitle)),
           body: ListView(
             children: [
+              ListTile(
+                leading: const Icon(Icons.restore),
+                title: Text(texts.trash),
+                onTap: () => context.push(Routes.trash),
+              ),
               ListTile(
                 leading: const Icon(Icons.logout),
                 title: Text(texts.signOut),

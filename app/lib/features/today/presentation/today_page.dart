@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
-import 'package:mismetas/features/goals/domain/goal.dart';
+import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
 import 'package:mismetas/features/today/presentation/sunrise.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
@@ -37,6 +37,11 @@ class _TodayPageState extends State<TodayPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    floatingActionButton: FloatingActionButton(
+      tooltip: AppLocalizations.of(context).newGoal,
+      onPressed: () => context.push(Routes.newGoal),
+      child: const Icon(Icons.add),
+    ),
     body: MultiBlocListener(
       listeners: [
         BlocListener<TodayBloc, TodayState>(
@@ -59,7 +64,7 @@ class _TodayPageState extends State<TodayPage> {
             SliverToBoxAdapter(child: _Header(state: state)),
             switch (state) {
               TodayLoading() => const SliverToBoxAdapter(),
-              TodayEmpty() => _Message(AppLocalizations.of(context).noGoals),
+              TodayEmpty() => const _NoGoals(),
               TodayError() => _Message(AppLocalizations.of(context).loadFailed),
               TodayReady() => _Day(state: state),
             },
@@ -157,10 +162,55 @@ class _Message extends StatelessWidget {
   );
 }
 
+class _NoGoals extends StatelessWidget {
+  const _NoGoals();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return SliverMainAxisGroup(
+      slivers: [
+        _Message(texts.noGoals),
+        SliverToBoxAdapter(
+          child: Center(
+            child: FilledButton(
+              onPressed: () => context.push(Routes.newGoal),
+              child: Text(texts.writeFirstGoal),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _Day extends StatelessWidget {
   const _Day({required this.state});
 
   final TodayReady state;
+
+  /// Abre el detalle. Si se pidió borrar, ofrece «Deshacer» (RF-08.1).
+  static Future<void> _open(BuildContext context, String id) async {
+    final texts = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final bloc = context.read<TodayBloc>();
+    if (await context.push<bool>(Routes.goal(id)) != true) return;
+    bloc.add(GoalDeleted(id));
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(texts.goalDeleted),
+          duration: const Duration(seconds: 8),
+          // Con un botón, por defecto no se cerraría solo.
+          persist: false,
+          action: SnackBarAction(
+            label: texts.undo,
+            onPressed: () => bloc.add(GoalRestored(id)),
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -219,6 +269,7 @@ class _Day extends StatelessWidget {
                     date: plan.date,
                     today: state.today,
                     onToggle: () => bloc.add(GoalToggled(goal.goal.id)),
+                    onOpen: () => _open(context, goal.goal.id),
                   );
                 },
               ),
@@ -228,13 +279,4 @@ class _Day extends StatelessWidget {
       ],
     );
   }
-}
-
-extension DayPartTexts on AppLocalizations {
-  String dayPart(DayPart part) => switch (part) {
-    DayPart.morning => morning,
-    DayPart.afternoon => afternoon,
-    DayPart.night => night,
-    DayPart.anytime => anytime,
-  };
 }
