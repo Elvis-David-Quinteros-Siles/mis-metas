@@ -2,7 +2,6 @@ package com.mismetas.auth.application.service;
 
 import com.mismetas.auth.application.port.in.AuthTokens;
 import com.mismetas.auth.application.port.in.EmailTakenException;
-import com.mismetas.auth.application.port.in.InvalidTimeZoneException;
 import com.mismetas.auth.application.port.in.LoginUseCase;
 import com.mismetas.auth.application.port.in.LogoutUseCase;
 import com.mismetas.auth.application.port.in.RefreshUseCase;
@@ -21,7 +20,6 @@ import com.mismetas.auth.domain.User;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.IdGeneratorPort;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,7 +58,7 @@ public class AuthService implements RegisterUseCase, LoginUseCase, RefreshUseCas
   public AuthTokens register(String email, String password, String timeZone) {
     var validEmail = new Email(email);
     var validPassword = new RawPassword(password);
-    var zone = parseZone(timeZone);
+    var zone = TimeZones.parse(timeZone);
     var user = new User(ids.newId(), validEmail, hasher.hash(validPassword.value()), zone);
     if (!users.insertIfEmailFree(user)) {
       throw new EmailTakenException();
@@ -143,12 +141,5 @@ public class AuthService implements RegisterUseCase, LoginUseCase, RefreshUseCas
   private AuthTokens tokens(UUID userId, String refreshToken, Instant now) {
     var access = accessTokens.issue(userId, now);
     return new AuthTokens(access.value(), access.expiresAt(), refreshToken);
-  }
-
-  private static ZoneId parseZone(String timeZone) {
-    if (timeZone == null || !ZoneId.getAvailableZoneIds().contains(timeZone)) {
-      throw new InvalidTimeZoneException();
-    }
-    return ZoneId.of(timeZone);
   }
 }

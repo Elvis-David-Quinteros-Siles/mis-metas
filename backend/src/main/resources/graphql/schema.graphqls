@@ -1,0 +1,14 @@
+# Parte ya construida de specs/001-version-1/contracts/schema.graphqls.
+# T022 agrega metas, registros, avisos, IA y sincronización.
+
+type Query {
+  me: User!
+}
+
+type Mutation {
+  updateTimeZone(timeZone: String!): User!
+  "Devuelve false si la contraseña no es correcta."
+  deleteAccount(password: String!): Boolean!
+}
+
+type User { id: ID! email: String! timeZone: String! }
