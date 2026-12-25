@@ -12,7 +12,9 @@ import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
 import com.mismetas.shared.application.port.out.ClockPort;
-import com.mismetas.shared.application.port.out.RevisionPort;
+import com.mismetas.shared.application.port.out.SyncLogPort;
+import com.mismetas.shared.application.port.out.SyncLogPort.AppliedOperation;
+import com.mismetas.shared.application.port.out.SyncLogPort.EntityType;
 import com.mismetas.shared.application.port.out.UserTimeZonePort;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -27,27 +29,31 @@ public class GoalService implements GoalUseCase {
 
   private final GoalRepositoryPort goals;
   private final CheckInRepositoryPort checkIns;
-  private final RevisionPort revisions;
+  private final SyncLogPort log;
   private final UserTimeZonePort timeZones;
   private final ClockPort clock;
 
   public GoalService(
       GoalRepositoryPort goals,
       CheckInRepositoryPort checkIns,
-      RevisionPort revisions,
+      SyncLogPort log,
       UserTimeZonePort timeZones,
       ClockPort clock) {
     this.goals = goals;
     this.checkIns = checkIns;
-    this.revisions = revisions;
+    this.log = log;
     this.timeZones = timeZones;
     this.clock = clock;
   }
 
   @Override
   @Transactional
-  public GoalResult create(UUID userId, CreateGoalCommand command) {
-    revisions.lock(userId);
+  public GoalResult create(UUID userId, UUID operationId, CreateGoalCommand command) {
+    log.lock(userId);
+    var repeated = repeatedGoal(userId, operationId, command.id());
+    if (repeated.isPresent()) {
+      return repeated.get();
+    }
     var existing = goals.find(userId, command.id());
     if (existing.isPresent()) {
       return new GoalResult.Conflict(existing.get());
@@ -57,6 +63,7 @@ public class GoalService implements GoalUseCase {
     }
     requireExistingPhoto(null, command.details().photoId());
     return save(
+        operationId,
         Goal.create(
             command.id(),
             userId,
@@ -68,8 +75,12 @@ public class GoalService implements GoalUseCase {
 
   @Override
   @Transactional
-  public GoalResult update(UUID userId, UpdateGoalCommand command) {
-    revisions.lock(userId);
+  public GoalResult update(UUID userId, UUID operationId, UpdateGoalCommand command) {
+    log.lock(userId);
+    var repeated = repeatedGoal(userId, operationId, command.id());
+    if (repeated.isPresent()) {
+      return repeated.get();
+    }
     var found = findAvailable(userId, command.id());
     if (found.isEmpty()) {
       return new GoalResult.NotFound();
@@ -92,31 +103,41 @@ public class GoalService implements GoalUseCase {
     if (command.days().present()) {
       updated = updated.reschedule(command.days().value(), command.effectiveFrom(), latestDate());
     }
-    return save(updated);
+    return save(operationId, updated);
   }
 
   @Override
   @Transactional
-  public GoalResult delete(UUID userId, UUID goalId) {
-    return change(userId, goalId, goal -> goal.deleted(clock.now()));
+  public GoalResult delete(UUID userId, UUID operationId, UUID goalId) {
+    return change(userId, operationId, goalId, goal -> goal.deleted(clock.now()));
   }
 
   @Override
   @Transactional
-  public GoalResult restore(UUID userId, UUID goalId) {
-    return change(userId, goalId, this::restored);
+  public GoalResult restore(UUID userId, UUID operationId, UUID goalId) {
+    return change(userId, operationId, goalId, this::restored);
   }
 
   @Override
   @Transactional
-  public Optional<CheckIn> recordCheckIn(UUID userId, RecordCheckInCommand command) {
-    revisions.lock(userId);
-    return findAvailable(userId, command.goalId())
-        .map(goal -> {
-          var checkIn = checkInFor(goal, command).withRevision(revisions.next(userId));
-          checkIns.save(checkIn);
-          return checkIn;
-        });
+  public Optional<CheckIn> recordCheckIn(
+      UUID userId, UUID operationId, RecordCheckInCommand command) {
+    log.lock(userId);
+    var goal = findAvailable(userId, command.goalId());
+    if (goal.isEmpty()) {
+      return Optional.empty();
+    }
+    var applied = log.findApplied(userId, operationId);
+    if (applied.isPresent()) {
+      var current = checkIns.find(userId, command.goalId(), command.localDate());
+      requireSame(applied.get(), EntityType.CHECK_IN, current.map(CheckIn::id).orElse(null));
+      return current;
+    }
+    var checkIn = checkInFor(goal.get(), command);
+    var operation = new AppliedOperation(EntityType.CHECK_IN, checkIn.id());
+    var saved = checkIn.withRevision(log.apply(userId, operationId, operation, clock.now()));
+    checkIns.save(saved);
+    return Optional.of(saved);
   }
 
   private CheckIn checkInFor(Goal goal, RecordCheckInCommand command) {
@@ -132,10 +153,11 @@ public class GoalService implements GoalUseCase {
     return checkIn;
   }
 
-  private GoalResult change(UUID userId, UUID goalId, UnaryOperator<Goal> action) {
-    revisions.lock(userId);
-    return findAvailable(userId, goalId)
-        .map(goal -> save(action.apply(goal)))
+  private GoalResult change(
+      UUID userId, UUID operationId, UUID goalId, UnaryOperator<Goal> action) {
+    log.lock(userId);
+    return repeatedGoal(userId, operationId, goalId)
+        .or(() -> findAvailable(userId, goalId).map(goal -> save(operationId, action.apply(goal))))
         .orElseGet(GoalResult.NotFound::new);
   }
 
@@ -153,8 +175,27 @@ public class GoalService implements GoalUseCase {
     return goal.restored(deletedOn, fulfilled, clock.now().atZone(zone).toLocalDate());
   }
 
-  private GoalResult save(Goal goal) {
-    var saved = goal.withRevision(revisions.next(goal.userId()));
+  /** Si la operación ya se aplicó, el estado actual de la meta (P-07). */
+  private Optional<GoalResult> repeatedGoal(UUID userId, UUID operationId, UUID goalId) {
+    return log.findApplied(userId, operationId)
+        .map(applied -> {
+          requireSame(applied, EntityType.GOAL, goalId);
+          return findAvailable(userId, goalId)
+              .<GoalResult>map(GoalResult.Saved::new)
+              .orElseGet(GoalResult.NotFound::new);
+        });
+  }
+
+  /** Un {@code operationId} no puede servir para dos cambios distintos. */
+  private static void requireSame(AppliedOperation applied, EntityType type, UUID entityId) {
+    if (applied.type() != type || !applied.entityId().equals(entityId)) {
+      throw new InvalidGoalException("operationId");
+    }
+  }
+
+  private GoalResult save(UUID operationId, Goal goal) {
+    var operation = new AppliedOperation(EntityType.GOAL, goal.id());
+    var saved = goal.withRevision(log.apply(goal.userId(), operationId, operation, clock.now()));
     goals.save(saved);
     return new GoalResult.Saved(saved);
   }

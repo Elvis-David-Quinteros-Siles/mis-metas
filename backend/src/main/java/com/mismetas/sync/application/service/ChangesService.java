@@ -1,0 +1,52 @@
+package com.mismetas.sync.application.service;
+
+import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
+import com.mismetas.goal.application.port.out.GoalRepositoryPort;
+import com.mismetas.goal.domain.CheckIn;
+import com.mismetas.goal.domain.Goal;
+import com.mismetas.sync.application.port.in.ChangeSet;
+import com.mismetas.sync.application.port.in.ChangesUseCase;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+public class ChangesService implements ChangesUseCase {
+
+  private static final int MAX_PAGE = 500;
+
+  private final GoalRepositoryPort goals;
+  private final CheckInRepositoryPort checkIns;
+
+  public ChangesService(GoalRepositoryPort goals, CheckInRepositoryPort checkIns) {
+    this.goals = goals;
+    this.checkIns = checkIns;
+  }
+
+  /**
+   * Todas las lecturas ven el mismo instante de la base. Si no, una escritura entre dos de ellas
+   * podría quedar detrás de {@code nextRevision} y el teléfono no la recibiría nunca.
+   */
+  @Override
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public ChangeSet changes(UUID userId, int sinceRevision, int first) {
+    int size = Math.clamp(first, 1, MAX_PAGE);
+    var changedGoals = goals.changedSince(userId, sinceRevision, size + 1);
+    var changedCheckIns = checkIns.changedSince(userId, sinceRevision, size + 1);
+    // Cada escritura tiene su propia revisión: la última de la página separa lo que falta.
+    var revisions =
+        IntStream.concat(
+                changedGoals.stream().mapToInt(Goal::revision),
+                changedCheckIns.stream().mapToInt(CheckIn::revision))
+            .sorted()
+            .toArray();
+    boolean hasMore = revisions.length > size;
+    int last =
+        revisions.length == 0 ? sinceRevision : revisions[Math.min(size, revisions.length) - 1];
+    return new ChangeSet(
+        changedGoals.stream().filter(g -> g.revision() <= last).toList(),
+        changedCheckIns.stream().filter(c -> c.revision() <= last).toList(),
+        last,
+        hasMore);
+  }
+}

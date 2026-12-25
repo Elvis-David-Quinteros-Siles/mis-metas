@@ -3,6 +3,7 @@ package com.mismetas.goal.adapter.out.persistence;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.domain.Goal;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
@@ -37,6 +38,21 @@ class JpaGoalRepository implements GoalRepositoryPort {
             .setParameter("id", id)
             .getSingleResult()
         > 0;
+  }
+
+  @Override
+  public List<Goal> changedSince(UUID userId, int revision, int limit) {
+    return entities
+        .createQuery(
+            "from GoalEntity where userId = :user and revision > :revision order by revision",
+            GoalEntity.class)
+        .setParameter("user", userId)
+        .setParameter("revision", revision)
+        .setMaxResults(limit)
+        .getResultList()
+        .stream()
+        .map(GoalEntity::toDomain)
+        .toList();
   }
 
   @Override
