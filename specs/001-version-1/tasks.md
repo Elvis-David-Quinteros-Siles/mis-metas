@@ -1,6 +1,6 @@
 # Tareas: versión 1
 
-**Estado:** Fases 0 y 1 terminadas el 2026-12-25. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
+**Estado:** Fases 0 y 1 terminadas el 2026-12-25; Fase 2 en curso. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
 
 **Reglas:** una fase a la vez · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la fase: todas las pruebas, tareas marcadas, resumen y espera de aprobación.
 
@@ -41,7 +41,7 @@
 
 ## Fase 2: metas en el servidor (RF-03, RF-05, RF-08)
 
-- [ ] **T020** Probar y crear `Goal`, `Schedule` y `CheckIn`. `StreakCalculator` pasa a T030 · P-06, P-08
+- [x] **T020** Probar y crear `Goal`, `Schedule` y `CheckIn`. `StreakCalculator` pasa a T030 · P-06, P-08
   - 🧪 Límites de texto, al menos un día, horarios por fecha, fechas futuras y pausa al recuperar (RF-05.6, S-26)
 - [ ] **T021** Crear casos de uso, puertos y persistencia
   - 🧪 Integración con PostgreSQL real; todo filtra por `userId`
