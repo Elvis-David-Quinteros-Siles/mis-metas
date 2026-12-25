@@ -7,6 +7,7 @@ import com.mismetas.auth.application.port.out.RefreshTokenPort;
 import com.mismetas.auth.application.port.out.UserRepositoryPort;
 import com.mismetas.auth.application.service.AccountService;
 import com.mismetas.auth.application.service.AuthService;
+import com.mismetas.auth.application.service.SessionCleanupService;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.IdGeneratorPort;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +19,12 @@ class AuthConfiguration {
   @Bean
   AccountService accountService(UserRepositoryPort users, PasswordHasherPort hasher) {
     return new AccountService(users, hasher);
+  }
+
+  @Bean
+  SessionCleanupService sessionCleanupService(
+      RefreshSessionRepositoryPort sessions, ClockPort clock) {
+    return new SessionCleanupService(sessions, clock);
   }
 
   @Bean

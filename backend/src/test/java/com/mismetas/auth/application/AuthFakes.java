@@ -84,6 +84,11 @@ class AuthFakes {
           }
 
           @Override
+          public void deleteExpiredBefore(Instant limit) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
           public void revokeFamily(UUID familyId, Instant at) {
             sessions.replaceAll((id, s) -> s.familyId().equals(familyId) ? s.revoked(at) : s);
           }

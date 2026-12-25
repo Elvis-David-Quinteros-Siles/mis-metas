@@ -24,6 +24,8 @@ spring:
       ddl-auto: validate
 
 mismetas:
+  # Cada día a las 3:30, hora del servidor.
+  cleanup-cron: "0 30 3 * * *"
   jwt:
     # Clave privada P-256 en PKCS#8 y base64. Ver .env.example.
     private-key: ${MISMETAS_JWT_PRIVATE_KEY}

@@ -45,7 +45,16 @@ class JpaSyncLog implements SyncLogPort {
     return revision;
   }
 
-  private int nextRevision(UUID userId) {
+  @Override
+  public void deleteAppliedBefore(Instant limit) {
+    entities
+        .createQuery("delete from AppliedOperationEntity where appliedAt < :limit")
+        .setParameter("limit", limit)
+        .executeUpdate();
+  }
+
+  @Override
+  public int nextRevision(UUID userId) {
     var revision =
         entities
             .createNativeQuery(
