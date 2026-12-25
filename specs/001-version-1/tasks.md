@@ -8,7 +8,7 @@
 
 ## Fase 0: base del proyecto
 
-- [ ] **T001** Confirmar y fijar versiones compatibles de Flutter, Spring Boot, Java y paquetes · P-01
+- [x] **T001** Confirmar y fijar versiones compatibles de Flutter, Spring Boot, Java y paquetes · P-01
   - Resolver los puntos «por comprobar» de `plan.md` y anotar allí las versiones exactas
   - Si algo no es compatible: proponer alternativa y esperar respuesta
 - [x] **T002** Crear repositorio, `docker-compose.yml`, `.gitignore` y `.env.example`; completar `CLAUDE.md` · P-02
