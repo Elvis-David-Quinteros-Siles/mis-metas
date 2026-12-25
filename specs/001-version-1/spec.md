@@ -211,6 +211,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-05** El límite de 6 días es de la interfaz. El servidor acepta fechas más antiguas, porque pueden llegar tarde por falta de internet, y rechaza fechas futuras según la zona horaria más adelantada (UTC+14).
 - **S-06** En el regreso se sugiere la primera meta en rescate programada para hoy o, si no hay, la primera de hoy. «Ver todas» muestra el resto.
 - **S-07** Un día sin marcar se muestra neutro en los 7 y los 30 días, sin rojo ni cruces.
+- **S-30** Una «apertura» es cada vez que la app pasa a primer plano. El mensaje de regreso oculta los 7 días y el progreso hasta tocar «Ver todas» o marcar la meta.
 - **S-08** Límites de texto: rutina y versión mínima 120, porqué y deseo 300 caracteres.
 
 **Cuenta**
