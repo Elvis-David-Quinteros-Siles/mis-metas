@@ -1,0 +1,150 @@
+import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
+import 'package:mismetas/features/goals/domain/goal_failure.dart';
+import 'package:mismetas/features/goals/domain/goals_repository.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+
+/// Lo que hay en el formulario, todavía sin revisar.
+final class GoalDraft {
+  const GoalDraft({
+    required this.text,
+    this.days = everyDay,
+    this.dayPart = DayPart.anytime,
+    this.cue = '',
+    this.why = '',
+    this.minimalVersion = '',
+  });
+
+  final String text;
+  final Set<int> days;
+  final DayPart dayPart;
+  final String cue;
+  final String why;
+  final String minimalVersion;
+
+  GoalFailure? get failure {
+    if (text.trim().isEmpty) return GoalFailure.textRequired;
+    if (_length(text) > shortText) return GoalFailure.textTooLong;
+    if (days.isEmpty) return GoalFailure.noDays;
+    if (_length(cue) > shortText) return GoalFailure.cueTooLong;
+    if (_length(why) > longText) return GoalFailure.whyTooLong;
+    if (_length(minimalVersion) > shortText) {
+      return GoalFailure.minimalVersionTooLong;
+    }
+    return null;
+  }
+
+  GoalDetails get details => GoalDetails(
+    text: text.trim(),
+    dayPart: dayPart,
+    cue: _optional(cue),
+    why: _optional(why),
+    minimalVersion: _optional(minimalVersion),
+  );
+
+  static const shortText = 120;
+  static const longText = 300;
+
+  // El servidor cuenta igual: un emoji simple es un carácter.
+  static int _length(String value) => value.trim().runes.length;
+
+  static String? _optional(String value) =>
+      value.trim().isEmpty ? null : value.trim();
+}
+
+class GoalUseCases {
+  const GoalUseCases(this._repository, this._newId, this._now);
+
+  /// Días anteriores a hoy que se pueden corregir (RF-04.5).
+  static const correctableDays = 6;
+
+  final GoalsRepository _repository;
+  final String Function() _newId;
+  final DateTime Function() _now;
+
+  LocalDate get today => LocalDate.of(_now());
+
+  Stream<List<TrackedGoal>> watchGoals() => _repository.watchGoals();
+
+  /// Metas que todavía se pueden recuperar (RF-08.2).
+  Stream<List<Goal>> watchDeleted() => _repository.watchDeleted().map(
+    (goals) => goals.where((g) => !g.isExpired(_now())).toList(),
+  );
+
+  Future<Result<Goal, GoalFailure>> create(GoalDraft draft) async {
+    if (draft.failure case final failure?) return Err(failure);
+    final goal = Goal(
+      id: _newId(),
+      details: draft.details,
+      schedules: [Schedule(today, draft.days)],
+      createdOn: today,
+    );
+    return switch (await _repository.create(goal)) {
+      Ok() => Ok(goal),
+      Err(:final failure) => Err(failure),
+    };
+  }
+
+  Future<Result<void, GoalFailure>> edit(String id, GoalDraft draft) async {
+    if (draft.failure case final failure?) return Err(failure);
+    return _repository.update(id, GoalOperation.update, (current) {
+      final goal = current.goal.withDetails(draft.details);
+      final days = goal.daysOn(today);
+      final sameDays =
+          days.length == draft.days.length && days.containsAll(draft.days);
+      return sameDays ? goal : goal.reschedule(draft.days, today);
+    });
+  }
+
+  Future<Result<void, GoalFailure>> delete(String id) => _repository.update(
+    id,
+    GoalOperation.delete,
+    (current) => current.goal.deleted(_now()),
+  );
+
+  /// Sirve para «Deshacer» y para «Borradas».
+  Future<Result<void, GoalFailure>> restore(String id) =>
+      _repository.update(id, GoalOperation.restore, (current) {
+        final deletedAt = current.goal.deletedAt;
+        if (deletedAt == null) return current.goal;
+        final deletedOn = LocalDate.of(deletedAt);
+        return current.goal.restored(
+          deletedOn: deletedOn,
+          fulfilledThatDay: current.isFulfilledOn(deletedOn),
+          today: today,
+        );
+      });
+
+  /// Un toque marca o desmarca (RF-04.2).
+  Future<Result<void, GoalFailure>> toggle(String id, LocalDate date) =>
+      _record(
+        id,
+        date,
+        (current) => current.isFulfilledOn(date)
+            ? CheckInStatus.none
+            : CheckInStatus.done,
+      );
+
+  /// No hace nada si la meta no tiene una versión mínima escrita (S-02).
+  Future<Result<void, GoalFailure>> recordMinimal(String id, LocalDate date) =>
+      _record(
+        id,
+        date,
+        (current) => current.goal.details.minimalVersion == null
+            ? null
+            : CheckInStatus.minimal,
+      );
+
+  Future<Result<void, GoalFailure>> _record(
+    String id,
+    LocalDate date,
+    CheckInStatus? Function(TrackedGoal current) change,
+  ) async {
+    if (date > today || date < today.addDays(-correctableDays)) {
+      return const Err(GoalFailure.dateNotAllowed);
+    }
+    return _repository.record(id, date, change);
+  }
+}

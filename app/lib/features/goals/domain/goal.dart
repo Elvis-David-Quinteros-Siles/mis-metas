@@ -1,0 +1,153 @@
+import 'package:equatable/equatable.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
+
+enum DayPart { morning, afternoon, night, anytime }
+
+const everyDay = {1, 2, 3, 4, 5, 6, 7};
+
+/// Días programados desde una fecha, de 1 (lunes) a 7 (domingo). Sin días, la
+/// meta estaba en «Borradas» (RF-05.6).
+final class Schedule extends Equatable {
+  const Schedule(this.effectiveFrom, this.days);
+
+  /// Bit 0 = lunes … bit 6 = domingo, igual que en el servidor.
+  factory Schedule.ofMask(LocalDate effectiveFrom, int mask) =>
+      Schedule(effectiveFrom, {
+        for (final day in everyDay)
+          if (mask & (1 << (day - 1)) != 0) day,
+      });
+
+  final LocalDate effectiveFrom;
+  final Set<int> days;
+
+  int get daysMask => days.fold(0, (mask, day) => mask | (1 << (day - 1)));
+
+  @override
+  List<Object?> get props => [effectiveFrom, days];
+}
+
+/// Lo que la persona escribe de una meta.
+final class GoalDetails extends Equatable {
+  const GoalDetails({
+    required this.text,
+    this.dayPart = DayPart.anytime,
+    this.cue,
+    this.why,
+    this.minimalVersion,
+  });
+
+  final String text;
+  final DayPart dayPart;
+  final String? cue;
+  final String? why;
+  final String? minimalVersion;
+
+  @override
+  List<Object?> get props => [text, dayPart, cue, why, minimalVersion];
+
+  @override
+  bool get stringify => false;
+}
+
+final class Goal extends Equatable {
+  const Goal({
+    required this.id,
+    required this.details,
+    required this.schedules,
+    required this.createdOn,
+    this.deletedAt,
+    this.revision = 0,
+  });
+
+  static const trashTime = Duration(days: 30);
+
+  final String id;
+  final GoalDetails details;
+
+  /// En orden de fecha. El primero empieza el día de la creación.
+  final List<Schedule> schedules;
+  final LocalDate createdOn;
+  final DateTime? deletedAt;
+
+  /// Última revisión conocida del servidor; 0 si todavía no se envió.
+  final int revision;
+
+  Set<int> daysOn(LocalDate date) =>
+      schedules.lastWhereOrNull((s) => s.effectiveFrom <= date)?.days ??
+      const {};
+
+  bool isScheduledOn(LocalDate date) => daysOn(date).contains(date.weekday);
+
+  bool isExpired(DateTime now) =>
+      deletedAt != null && !now.isBefore(deletedAt!.add(trashTime));
+
+  Goal withDetails(GoalDetails details) => _copy(details: details);
+
+  Goal reschedule(Set<int> days, LocalDate from) => _copy(
+    schedules: [
+      ...schedules.where((s) => s.effectiveFrom < from),
+      Schedule(from, days),
+      ...schedules.where((s) => s.effectiveFrom > from),
+    ],
+  );
+
+  Goal deleted(DateTime at) =>
+      deletedAt == null ? _copy(deletedAt: () => at) : this;
+
+  /// Los días en «Borradas» quedan sin programar (RF-05.6, S-26). El servidor
+  /// aplica la misma regla.
+  Goal restored({
+    required LocalDate deletedOn,
+    required bool fulfilledThatDay,
+    required LocalDate today,
+  }) {
+    if (deletedAt == null) return this;
+    var pause = fulfilledThatDay ? deletedOn.addDays(1) : deletedOn;
+    if (pause < createdOn) pause = createdOn;
+    if (pause >= today) return _copy(deletedAt: () => null);
+    return _copy(
+      deletedAt: () => null,
+      schedules: [
+        ...schedules.where((s) => s.effectiveFrom < pause),
+        Schedule(pause, const {}),
+        Schedule(today, daysOn(today)),
+        ...schedules.where((s) => s.effectiveFrom > today),
+      ],
+    );
+  }
+
+  Goal _copy({
+    GoalDetails? details,
+    List<Schedule>? schedules,
+    DateTime? Function()? deletedAt,
+  }) => Goal(
+    id: id,
+    details: details ?? this.details,
+    schedules: schedules ?? this.schedules,
+    createdOn: createdOn,
+    deletedAt: deletedAt == null ? this.deletedAt : deletedAt(),
+    revision: revision,
+  );
+
+  @override
+  List<Object?> get props => [
+    id,
+    details,
+    schedules,
+    createdOn,
+    deletedAt,
+    revision,
+  ];
+
+  @override
+  bool get stringify => false;
+}
+
+extension<T> on List<T> {
+  T? lastWhereOrNull(bool Function(T) test) {
+    for (final item in reversed) {
+      if (test(item)) return item;
+    }
+    return null;
+  }
+}

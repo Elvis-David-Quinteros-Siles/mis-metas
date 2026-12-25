@@ -1,6 +1,6 @@
 # Tareas: versión 1
 
-**Estado:** Fases 0, 1 y 2 terminadas el 2026-12-25. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
+**Estado:** Fases 0, 1 y 2 terminadas el 2026-12-25; Fase 3 en curso. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
 
 **Reglas:** una fase a la vez · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la fase: todas las pruebas, tareas marcadas, resumen y espera de aprobación.
 
@@ -56,7 +56,7 @@
 
 ## Fase 3: uso diario en el teléfono (RF-03, RF-04, RF-05, RF-08, RF-11, RF-13)
 
-- [ ] **T030** Crear tablas de Drift, casos de uso y cola de operaciones
+- [x] **T030** Crear tablas de Drift, casos de uso y cola de operaciones
   - 🧪 Racha con el ejemplo de RF-05, cambio de días, versión mínima y pausa en «Borradas»; rescate · P-06
   - 🧪 El cambio y su operación se guardan juntos o no se guardan
 - [ ] **T031** Crear la pantalla Hoy con amanecer, 7 días y grupos · P-09

@@ -13,6 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   dio: 5.11.1
+  drift: 2.36.0
   equatable: 3.0.0
   flutter_bloc: 9.1.4
   flutter_secure_storage: 11.2.0
@@ -22,12 +23,15 @@ dependencies:
   injectable: 3.0.0
   intl: any
   material_ui: 1.14.0
+  path_provider: 2.1.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   bloc_test: 10.0.2
   build_runner: 2.16.2+1
+  drift_dev: 2.36.0
+  fake_async: any
   flutter_lints: ^6.0.0
   injectable_generator: 3.1.4
 
