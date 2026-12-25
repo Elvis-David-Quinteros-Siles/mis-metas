@@ -9,7 +9,8 @@ limpiar() {
 }
 trap limpiar EXIT
 
-clave="$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER | base64 | tr -d '\r\n')"
+clave="$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 |
+  openssl pkcs8 -topk8 -nocrypt -outform DER | base64 | tr -d '\r\n')"
 
 docker network create "$id" >/dev/null
 docker run -d --name "$id-db" --network "$id" --tmpfs //var/lib/postgresql:rw \
