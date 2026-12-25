@@ -24,7 +24,7 @@
 
 ## Fase 1: cuentas y seguridad (RF-01)
 
-- [ ] **T010** Probar y crear el dominio de usuario y sesión · P-03
+- [x] **T010** Probar y crear el dominio de usuario y sesión · P-03
   - 🧪 Correo, contraseña de 10 a 128, rotación, vencimiento, repetición antes y después de 30 s (RF-01.7)
 - [ ] **T011** Crear registro, inicio, renovación y cierre de sesión · P-04, P-05
   - 🧪 Mismo mensaje para correo o contraseña incorrectos (RF-01.2); cierre con token de renovación, también repetido
