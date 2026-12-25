@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/credentials_page.dart';
 import 'package:mismetas/features/auth/presentation/welcome_page.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
+import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/today_page.dart';
 
 abstract final class Routes {
@@ -63,7 +66,13 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       path: Routes.signIn,
       builder: (context, state) => const CredentialsPage(isNewAccount: false),
     ),
-    GoRoute(path: Routes.today, builder: (context, state) => const TodayPage()),
+    GoRoute(
+      path: Routes.today,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<TodayBloc>()..add(const TodayStarted()),
+        child: const TodayPage(),
+      ),
+    ),
     GoRoute(
       path: Routes.settings,
       builder: (context, state) => const SettingsPage(),

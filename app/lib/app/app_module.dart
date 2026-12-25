@@ -1,7 +1,13 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show LazyDatabase;
+import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:injectable/injectable.dart';
+import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/core/ids.dart';
 import 'package:mismetas/core/key_value_store.dart';
 import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_interceptor.dart';
@@ -11,6 +17,11 @@ import 'package:mismetas/features/auth/data/token_store.dart';
 import 'package:mismetas/features/auth/domain/auth_repository.dart';
 import 'package:mismetas/features/auth/domain/auth_use_cases.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
+import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
+import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/goals_repository.dart';
+import 'package:mismetas/features/today/presentation/today_bloc.dart';
+import 'package:path_provider/path_provider.dart';
 
 const _apiUrl = String.fromEnvironment(
   'MISMETAS_API_URL',
@@ -67,6 +78,28 @@ abstract class AppModule {
   @lazySingleton
   AuthUseCases authUseCases(AuthRepository repository) =>
       AuthUseCases(repository);
+
+  /// Se abre en segundo plano, con la primera consulta.
+  @lazySingleton
+  AppDatabase get database => AppDatabase(
+    LazyDatabase(() async {
+      final folder = await getApplicationSupportDirectory();
+      return NativeDatabase.createInBackground(
+        File('${folder.path}/mismetas.sqlite'),
+      );
+    }),
+  );
+
+  @lazySingleton
+  GoalsRepository goalsRepository(AppDatabase database) =>
+      GoalsRepositoryImpl(database, newUuidV7, DateTime.now);
+
+  @lazySingleton
+  GoalUseCases goalUseCases(GoalsRepository repository) =>
+      GoalUseCases(repository, newUuidV7, DateTime.now);
+
+  @injectable
+  TodayBloc todayBloc(GoalUseCases goals) => TodayBloc(goals, DateTime.now);
 
   @injectable
   AuthBloc authBloc(AuthUseCases auth) => AuthBloc(auth);

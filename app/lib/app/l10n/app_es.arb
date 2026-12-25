@@ -25,5 +25,47 @@
   "authInvalidCredentials": "El correo o la contraseña no coinciden.",
   "authEmailTaken": "Ese correo ya tiene una cuenta. Prueba a iniciar sesión.",
   "authRateLimited": "Hubo muchos intentos. Espera unos minutos.",
-  "authUnexpected": "Algo no funcionó. Inténtalo otra vez."
+  "authUnexpected": "Algo no funcionó. Inténtalo otra vez.",
+  "morning": "Mañana",
+  "afternoon": "Tarde",
+  "night": "Noche",
+  "anytime": "Cualquier momento",
+  "noGoals": "Todavía no tienes metas. Escribe la primera.",
+  "noGoalsThatDay": "No hay metas para este día.",
+  "loadFailed": "No pudimos abrir tus metas. Cierra la app y vuelve a entrar.",
+  "notSaved": "No pudimos guardarlo. Inténtalo otra vez.",
+  "allDone": "¡Cumpliste todo!",
+  "progress": "{done} de {total}",
+  "@progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streak": "{days} días seguidos",
+  "@streak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dayProgress": "{date}, {done} de {total}",
+  "@dayProgress": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

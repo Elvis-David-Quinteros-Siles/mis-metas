@@ -1,5 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Colores del amanecer de la pantalla Hoy.
+class SunriseColors extends ThemeExtension<SunriseColors> {
+  const SunriseColors({
+    required this.sky,
+    required this.sun,
+    required this.farMountain,
+    required this.nearMountain,
+  });
+
+  final Color sky;
+  final Color sun;
+  final Color farMountain;
+  final Color nearMountain;
+
+  @override
+  SunriseColors copyWith() => this;
+
+  @override
+  SunriseColors lerp(SunriseColors? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
 abstract final class AppTheme {
   static final light = _build(
     const ColorScheme.light(
@@ -9,6 +31,12 @@ abstract final class AppTheme {
       outline: Color(0xFF75557A),
       primary: Color(0xFFB8234A),
       onPrimary: Color(0xFFFFFFFF),
+    ),
+    const SunriseColors(
+      sky: Color(0xFFFFC83D),
+      sun: Color(0xFFFFFFFF),
+      farMountain: Color(0xFFF58A4B),
+      nearMountain: Color(0xFFD93A5E),
     ),
   );
 
@@ -22,15 +50,22 @@ abstract final class AppTheme {
       primary: Color(0xFFFF8FA6),
       onPrimary: Color(0xFF2A1230),
     ),
+    const SunriseColors(
+      sky: Color(0xFF5B2263),
+      sun: Color(0xFFFFC83D),
+      farMountain: Color(0xFF8F2F68),
+      nearMountain: Color(0xFFC4365C),
+    ),
   );
 
-  static ThemeData _build(ColorScheme colors) {
+  static ThemeData _build(ColorScheme colors, SunriseColors sunrise) {
     final title = _style('Baloo 2', 34, 700);
     final goal = _style('Nunito', 19, 600);
     final body = _style('Nunito', 17, 400);
     final small = _style('Nunito', 13, 400);
     return ThemeData(
       colorScheme: colors,
+      extensions: [sunrise],
       scaffoldBackgroundColor: colors.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       textTheme: TextTheme(

@@ -3,18 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/app.dart';
 import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/domain/auth_failure.dart';
-import 'package:mismetas/features/auth/domain/auth_repository.dart';
 
 import '../support/fake_auth_repository.dart';
+import '../support/fake_goals_repository.dart';
+import '../support/pump_app.dart';
 
 void main() {
   late FakeAuthRepository repository;
 
   setUp(() {
-    configureDependencies();
-    getIt.unregister<AuthRepository>();
     repository = FakeAuthRepository();
-    getIt.registerSingleton<AuthRepository>(repository);
+    useFakes(goals: FakeGoalsRepository(), auth: repository);
   });
   tearDown(getIt.reset);
 
