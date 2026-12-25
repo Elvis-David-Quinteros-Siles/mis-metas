@@ -20,25 +20,40 @@ Drift es la fuente de verdad de la interfaz. PostgreSQL es la copia compartida e
 
 ## Tecnologías
 
-Las versiones vienen del documento de origen y **no están verificadas**: T001 confirma que existen y son compatibles, y las fija. Si alguna falla, se propone una alternativa y se espera respuesta.
+Comprobadas y fijadas en T001 el 2026-12-25.
 
-| Parte | Elección | Por comprobar en T001 |
+| Parte | Versión | Nota |
 | --- | --- | --- |
-| App | Flutter 3.50 estable, Dart 3.14 | Android mínimo que admite (RNF-06: Android 8, API 26) |
-| Componentes | `material_ui` | Compatibilidad con los demás paquetes |
-| Servidor | Spring Boot 4.2.x, Java 25 | Compatibilidad con ArchUnit y Testcontainers |
-| Construcción | Gradle con wrapper | El origen no lo define; Android ya usa Gradle |
-| API | Spring for GraphQL | Escalares `Date`, `DateTime` y `LocalTime` |
-| Base de datos | PostgreSQL 18, Flyway | Soporte de Flyway para la versión 18 |
-| Archivos | Disco en desarrollo, S3 compatible en producción | Imagen de S3 local que siga mantenida; se elige y se agrega a `docker-compose.yml` en T060 |
-| Imágenes | Decodificar JPEG, PNG y WebP | Java no lee WebP sin una librería adicional |
-| IA | API de Claude desde el servidor | Modelo por configuración, SDK y salida con esquema JSON (Fase 7) |
+| App | Flutter 3.50.4, Dart 3.14.4 | En este equipo: `C:\flutter-3.50.4`. Admite API 24; se fija API 26 (RNF-06) |
+| Componentes | `material_ui` 1.14.0 | |
+| Servidor | Spring Boot 4.2.1, Java 25 | En este equipo: `C:\jdk-25`. Spring Boot admite de Java 17 a 27 |
+| Construcción | Gradle 9.9.4 con wrapper | |
+| Formato del servidor | Spotless 8.12.0 con google-java-format 2.0.0 | |
+| API | Spring for GraphQL 2.1.1, `graphql-java-extended-scalars` 24.1 | Se agregan en la Fase 1; compatibilidad de los escalares con graphql-java 26.2 por comprobar entonces |
+| Base de datos | PostgreSQL 18.7, Flyway 12.11.0 | |
+| Pruebas | Testcontainers 2.0.5, ArchUnit 1.5.1, JUnit 6.1.3 | La base de pruebas vive en memoria |
+| Archivos | Disco en desarrollo, S3 compatible en producción | El S3 local se elige y se agrega en T060 |
+| Imágenes | Por elegir en T060 | Java no lee WebP sin una librería adicional |
+| IA | API de Claude desde el servidor | Modelo y SDK se eligen en T070 |
 
 ### Paquetes de la app
 
-`flutter_bloc`, `equatable`, `get_it`, `injectable`, `drift`, `flutter_secure_storage`, `graphql`, `graphql_codegen`, `dio`, `go_router`, `flutter_local_notifications`, `timezone`, `image_picker`, `flutter_image_compress`. Pruebas: `bloc_test`, `mocktail`, `integration_test`.
+Todos se resuelven juntos con Flutter 3.50.4:
 
-Se instala cada uno en la fase que lo necesita, después de comprobar su mantenimiento y compatibilidad. Falta decidir en T001 cómo detectar la conexión y la zona horaria del teléfono; ningún paquete de la lista lo cubre.
+| Uso | Paquetes |
+| --- | --- |
+| Estado e inyección | `flutter_bloc` 9.1.4, `equatable` 3.0.0, `get_it` 9.3.0, `injectable` 3.0.0 |
+| Datos | `drift` 2.36.0, `flutter_secure_storage` 11.2.0, `graphql` 5.2.4, `dio` 5.11.1 |
+| Rutas | `go_router` 18.2.1 |
+| Avisos | `flutter_local_notifications` 23.2.0, `timezone` 0.11.2 |
+| Fotos | `image_picker` 1.2.4, `flutter_image_compress` 2.5.1 |
+| Conexión y zona horaria ➕ | `connectivity_plus` 7.3.2, `flutter_timezone` 5.1.1 |
+| Generadores | `build_runner` 2.16.2+1, `injectable_generator` 3.1.4, `drift_dev` 2.36.0, `graphql_codegen` 3.0.2 |
+| Pruebas | `bloc_test` 10.0.2, `mocktail` 1.0.5, `integration_test` |
+
+- ➕ No estaban en el documento de origen; hacen falta para RF-12 y RF-06.
+- `build_runner` se queda por debajo de 2.17.1, porque `injectable_generator` 3.1.4 todavía no lo admite.
+- Cada paquete se instala en la fase que lo necesita.
 
 ## Servidor
 
