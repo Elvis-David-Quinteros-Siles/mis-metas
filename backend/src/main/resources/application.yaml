@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: mis-metas-backend
+  config:
+    # En desarrollo lee el .env de la raíz. En producción solo hay variables de entorno.
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: ${MISMETAS_DB_URL}
+    username: ${MISMETAS_DB_USER}
+    password: ${MISMETAS_DB_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: false

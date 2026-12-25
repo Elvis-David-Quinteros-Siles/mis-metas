@@ -12,7 +12,7 @@
   - Resolver los puntos «por comprobar» de `plan.md` y anotar allí las versiones exactas
   - Si algo no es compatible: proponer alternativa y esperar respuesta
 - [x] **T002** Crear repositorio, `docker-compose.yml`, `.gitignore` y `.env.example`; completar `CLAUDE.md` · P-02
-- [ ] **T003** Crear el backend con Flyway, estado de salud y pruebas de ArchUnit
+- [x] **T003** Crear el backend con Flyway, estado de salud y pruebas de ArchUnit
   - 🧪 Salud responde sin detalles; ArchUnit falla ante una violación de ejemplo
 - [ ] **T004** Crear la app solo para Android, con tema, rutas, idioma e inyección de dependencias
   - 🧪 La app abre; el dominio no importa Flutter, Drift ni GraphQL
