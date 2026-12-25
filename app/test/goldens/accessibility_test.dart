@@ -25,7 +25,7 @@ class _Tolerant extends LocalFileComparator {
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
-    final expected = await getGoldenBytes(golden);
+    final expected = Uint8List.fromList(await getGoldenBytes(golden));
     final result = await GoldenFileComparator.compareLists(
       imageBytes,
       expected,
