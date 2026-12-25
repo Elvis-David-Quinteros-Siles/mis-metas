@@ -1,5 +1,7 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 
@@ -10,6 +12,7 @@ class GoalTile extends StatelessWidget {
     required this.date,
     required this.today,
     required this.onToggle,
+    required this.onMinimal,
     required this.onOpen,
     super.key,
   });
@@ -18,6 +21,7 @@ class GoalTile extends StatelessWidget {
   final LocalDate date;
   final LocalDate today;
   final VoidCallback onToggle;
+  final VoidCallback onMinimal;
   final VoidCallback onOpen;
 
   @override
@@ -27,15 +31,25 @@ class GoalTile extends StatelessWidget {
     final colors = theme.colorScheme;
     final fulfilled = goal.isFulfilledOn(date);
     final streak = goal.streak(today);
+    final minimal = goal.goal.details.minimalVersion;
+    final rescue = date == today && goal.needsRescue(today);
     final details = [
+      if (rescue) minimal == null ? texts.rescue : texts.rescueWithMinimal,
       ?goal.goal.details.cue,
+      if (goal.statusOn(date) == CheckInStatus.minimal) texts.minimalVersion,
       if (streak > 1) texts.streak(streak),
     ];
     final toggle = MergeSemantics(
       child: Semantics(
         checked: fulfilled,
+        // Alternativa a mantener presionado (S-03).
+        customSemanticsActions: {
+          if (minimal != null)
+            CustomSemanticsAction(label: texts.minimalVersion): onMinimal,
+        },
         child: InkWell(
           onTap: onToggle,
+          onLongPress: minimal == null ? null : onMinimal,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             child: Row(
@@ -76,7 +90,7 @@ class GoalTile extends StatelessWidget {
         ),
       ),
     );
-    return Row(
+    final row = Row(
       children: [
         Expanded(child: toggle),
         IconButton(
@@ -85,6 +99,20 @@ class GoalTile extends StatelessWidget {
           onPressed: onOpen,
         ),
         const SizedBox(width: 4),
+      ],
+    );
+    if (!rescue || minimal == null) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        row,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(58, 0, 18, 8),
+          child: TextButton(
+            onPressed: onMinimal,
+            child: Text(texts.tryMinimal(minimal)),
+          ),
+        ),
       ],
     );
   }

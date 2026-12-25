@@ -8,6 +8,7 @@ import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/today/domain/day_plan.dart';
+import 'package:mismetas/features/today/domain/welcome_back.dart';
 
 sealed class TodayEvent {
   const TodayEvent();
@@ -17,9 +18,14 @@ final class TodayStarted extends TodayEvent {
   const TodayStarted();
 }
 
-/// La app volvió a primer plano: el día pudo cambiar.
+/// La app volvió a primer plano.
 final class TodayResumed extends TodayEvent {
   const TodayResumed();
+}
+
+/// Llegó la medianoche con la app en marcha.
+final class _DayEnded extends TodayEvent {
+  const _DayEnded();
 }
 
 final class DaySelected extends TodayEvent {
@@ -30,6 +36,16 @@ final class DaySelected extends TodayEvent {
 final class GoalToggled extends TodayEvent {
   const GoalToggled(this.goalId);
   final String goalId;
+}
+
+final class MinimalRecorded extends TodayEvent {
+  const MinimalRecorded(this.goalId);
+  final String goalId;
+}
+
+/// «Ver todas», en el mensaje de regreso.
+final class AllGoalsRequested extends TodayEvent {
+  const AllGoalsRequested();
 }
 
 final class GoalDeleted extends TodayEvent {
@@ -77,6 +93,7 @@ final class TodayReady extends TodayState {
     required this.today,
     required this.plan,
     required this.week,
+    this.suggestion,
     this.failure,
   });
 
@@ -86,37 +103,57 @@ final class TodayReady extends TodayState {
   final DayPlan plan;
   final List<DayPlan> week;
 
+  /// La única meta que se muestra al volver después de faltar (RF-11.1).
+  final TrackedGoal? suggestion;
+
   /// Un cambio que no se pudo guardar. Dura un solo estado.
   final GoalFailure? failure;
 
   bool get isToday => plan.date == today;
 
   @override
-  List<Object?> get props => [today, plan, week, failure];
+  List<Object?> get props => [today, plan, week, suggestion, failure];
 }
 
 class TodayBloc extends Bloc<TodayEvent, TodayState> {
-  TodayBloc(this._goals, this._now) : super(const TodayLoading()) {
+  TodayBloc(this._goals, this._welcomeBack, this._now)
+    : super(const TodayLoading()) {
     on<TodayStarted>((event, emit) async {
       _checkDay();
+      await _registerOpening();
       await _changes?.cancel();
       _changes = _goals.watchGoals().listen(
         (goals) => add(_GoalsChanged(goals)),
         onError: (Object _) => add(const _GoalsFailed()),
       );
     });
-    on<TodayResumed>((event, emit) {
+    on<TodayResumed>((event, emit) async {
+      _checkDay();
+      await _registerOpening();
+      _show(emit);
+    });
+    on<_DayEnded>((event, emit) {
       if (_checkDay()) _show(emit);
     });
     on<DaySelected>((event, emit) {
       final oldest = _today.addDays(-GoalUseCases.correctableDays);
       if (event.date > _today || event.date < oldest) return;
       _selected = event.date;
+      _returning = false;
       _show(emit);
     });
-    on<GoalToggled>(
-      (event, emit) => _write(emit, _goals.toggle(event.goalId, _selected)),
-    );
+    on<GoalToggled>((event, emit) {
+      _returning = false;
+      return _write(emit, _goals.toggle(event.goalId, _selected));
+    });
+    on<MinimalRecorded>((event, emit) {
+      _returning = false;
+      return _write(emit, _goals.recordMinimal(event.goalId, _selected));
+    });
+    on<AllGoalsRequested>((event, emit) {
+      _returning = false;
+      _show(emit);
+    });
     on<GoalDeleted>((event, emit) => _write(emit, _goals.delete(event.goalId)));
     on<GoalRestored>(
       (event, emit) => _write(emit, _goals.restore(event.goalId)),
@@ -129,6 +166,7 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
   }
 
   final GoalUseCases _goals;
+  final WelcomeBack _welcomeBack;
   final DateTime Function() _now;
   StreamSubscription<List<TrackedGoal>>? _changes;
   Timer? _midnight;
@@ -136,6 +174,15 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
   late LocalDate _today;
   late LocalDate _selected;
   bool _started = false;
+  bool _returning = false;
+
+  Future<void> _registerOpening() async {
+    try {
+      if (await _welcomeBack.registerOpening(_today)) _returning = true;
+    } on Exception catch (e, trace) {
+      addError(e, trace); // Sin el mensaje de regreso, la pantalla sirve igual.
+    }
+  }
 
   /// Pasa al día nuevo si cambió, y espera a la próxima medianoche (RF-04.6).
   bool _checkDay() {
@@ -150,7 +197,7 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
     _midnight?.cancel();
     _midnight = Timer(
       today.addDays(1).midnight.difference(now),
-      () => add(const TodayResumed()),
+      () => add(const _DayEnded()),
     );
     return changed;
   }
@@ -163,8 +210,11 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
           ? const TodayEmpty()
           : TodayReady(
               today: _today,
-              plan: DayPlan.of(goals, _selected),
+              plan: DayPlan.of(goals, _selected, today: _today),
               week: weekOf(goals, _today),
+              suggestion: _returning
+                  ? WelcomeBack.suggestion(goals, _today)
+                  : null,
               failure: failure,
             ),
     );

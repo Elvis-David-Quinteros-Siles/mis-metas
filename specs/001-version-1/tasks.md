@@ -64,7 +64,7 @@
 - [x] **T032** Crear formulario, detalle, borrar, deshacer y recuperar · P-08
   - 🧪 Validaciones, sugerencia desde 6 metas y «Deshacer» de 8 segundos
   - Foto y «Mejorar con IA» no aparecen hasta las fases 6 y 7
-- [ ] **T033** Agregar versión mínima, rescate y mensaje de regreso · P-10
+- [x] **T033** Agregar versión mínima, rescate y mensaje de regreso · P-10
   - 🧪 2 días frente a 3 días desde la última apertura; nunca hay lista de días fallados
 - [ ] **T034** Comprobar accesibilidad, tema y estados vacíos
   - Selector de tema en Ajustes (RF-13)

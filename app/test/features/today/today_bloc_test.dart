@@ -5,24 +5,32 @@ import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 
 import '../../support/fake_goals_repository.dart';
+import '../../support/fake_preferences.dart';
 import '../../support/goals.dart';
 
 void main() {
   final hoy = d('2026-12-25');
   late FakeGoalsRepository repositorio;
   late DateTime ahora;
+  late FakePreferences preferencias;
 
   setUp(() {
     ahora = DateTime(2026, 12, 25, 10);
+    preferencias = FakePreferences();
     repositorio = FakeGoalsRepository([TrackedGoal(goalOf(), const {})]);
   });
 
   TodayBloc crear([DateTime Function()? reloj]) {
     final now = reloj ?? () => ahora;
-    return TodayBloc(GoalUseCases(repositorio, () => 'nuevo', now), now);
+    return TodayBloc(
+      GoalUseCases(repositorio, () => 'nuevo', now),
+      WelcomeBack(preferencias),
+      now,
+    );
   }
 
   TodayReady listo(TodayState estado) => estado as TodayReady;
@@ -130,5 +138,84 @@ void main() {
       bloc.add(const TodayResumed());
     },
     verify: (bloc) => expect(listo(bloc.state).plan.date, d('2026-12-28')),
+  );
+
+  for (final (dias, vuelve) in [
+    (1, false),
+    (2, false),
+    (3, true),
+    (20, true),
+  ]) {
+    blocTest<TodayBloc, TodayState>(
+      'rf11.1 $dias días después de la última apertura',
+      setUp: () => preferencias.opening = hoy.addDays(-dias),
+      build: crear,
+      act: (bloc) => bloc.add(const TodayStarted()),
+      verify: (bloc) {
+        expect(
+          listo(bloc.state).suggestion?.goal.id,
+          vuelve ? 'meta-1' : isNull,
+        );
+        expect(preferencias.opening, hoy);
+      },
+    );
+  }
+
+  blocTest<TodayBloc, TodayState>(
+    'rf11.1 sugiere primero una meta en rescate',
+    setUp: () {
+      preferencias.opening = d('2026-12-20');
+      repositorio = FakeGoalsRepository([
+        TrackedGoal(goalOf(id: 'nueva', createdOn: '2026-12-25'), const {}),
+        TrackedGoal(goalOf(id: 'rescate'), const {}),
+      ]);
+    },
+    build: crear,
+    act: (bloc) => bloc.add(const TodayStarted()),
+    verify: (bloc) => expect(listo(bloc.state).suggestion?.goal.id, 'rescate'),
+  );
+
+  blocTest<TodayBloc, TodayState>(
+    'rf11.1 al marcar la sugerida se ven todas',
+    setUp: () => preferencias.opening = d('2026-12-20'),
+    build: crear,
+    act: (bloc) async {
+      bloc.add(const TodayStarted());
+      await pumpEventQueue();
+      bloc.add(const GoalToggled('meta-1'));
+    },
+    verify: (bloc) {
+      expect(listo(bloc.state).suggestion, isNull);
+      expect(listo(bloc.state).plan.done, 1);
+    },
+  );
+
+  blocTest<TodayBloc, TodayState>(
+    'rf11.1 también al volver a una app que seguía abierta',
+    build: crear,
+    act: (bloc) async {
+      bloc.add(const TodayStarted());
+      await pumpEventQueue();
+      ahora = DateTime(2026, 12, 28, 8);
+      bloc.add(const TodayResumed());
+    },
+    verify: (bloc) => expect(listo(bloc.state).suggestion, isNotNull),
+  );
+
+  blocTest<TodayBloc, TodayState>(
+    'rf04.3 registra la versión mínima',
+    setUp: () => repositorio = FakeGoalsRepository([
+      TrackedGoal(goalOf(minimalVersion: '1 página'), const {}),
+    ]),
+    build: crear,
+    act: (bloc) async {
+      bloc.add(const TodayStarted());
+      await pumpEventQueue();
+      bloc.add(const MinimalRecorded('meta-1'));
+    },
+    verify: (bloc) {
+      expect(repositorio.goals.single.statuses[hoy], CheckInStatus.minimal);
+      expect(listo(bloc.state).plan.isComplete, isTrue);
+    },
   );
 }
