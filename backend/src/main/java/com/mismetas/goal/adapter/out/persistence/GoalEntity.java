@@ -1,5 +1,6 @@
 package com.mismetas.goal.adapter.out.persistence;
 
+import com.mismetas.goal.application.port.in.PurgeGoalsUseCase.ExpiredGoal;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
@@ -78,6 +79,10 @@ class GoalEntity {
     deletedAt = goal.deletedAt();
     revision = goal.revision();
     schedules = goal.schedules().stream().map(ScheduleRow::of).collect(Collectors.toSet());
+  }
+
+  ExpiredGoal toExpired() {
+    return new ExpiredGoal(userId, id);
   }
 
   Goal toDomain() {

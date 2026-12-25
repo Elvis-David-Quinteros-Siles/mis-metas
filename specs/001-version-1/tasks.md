@@ -1,6 +1,6 @@
 # Tareas: versión 1
 
-**Estado:** Fases 0 y 1 terminadas el 2026-12-25; Fase 2 en curso. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
+**Estado:** Fases 0, 1 y 2 terminadas el 2026-12-25. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
 
 **Reglas:** una fase a la vez · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la fase: todas las pruebas, tareas marcadas, resumen y espera de aprobación.
 
@@ -49,7 +49,7 @@
   - 🧪 Campo ausente frente a `null`; profundidad y complejidad; recurso ajeno igual a inexistente
 - [x] **T023** Crear operaciones idempotentes, revisiones y `changes` · P-07
   - 🧪 Operación repetida, dos escrituras a la vez, páginas de `changes`, conflicto y registro duplicado (S-13)
-- [ ] **T024** Crear la limpieza de metas borradas después de 30 días
+- [x] **T024** Crear la limpieza de metas borradas después de 30 días
   - 🧪 Día 29 frente a día 30; `purgedGoalIds`; no quedan textos
 
 **Revisión:** una persona no puede leer ni cambiar los datos de otra.

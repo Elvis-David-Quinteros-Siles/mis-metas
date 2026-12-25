@@ -3,6 +3,7 @@ package com.mismetas.goal;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.service.GoalService;
+import com.mismetas.goal.application.service.PurgeGoalsService;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.SyncLogPort;
 import com.mismetas.shared.application.port.out.UserTimeZonePort;
@@ -20,5 +21,10 @@ class GoalConfiguration {
       UserTimeZonePort timeZones,
       ClockPort clock) {
     return new GoalService(goals, checkIns, log, timeZones, clock);
+  }
+
+  @Bean
+  PurgeGoalsService purgeGoalsService(GoalRepositoryPort goals, SyncLogPort log, ClockPort clock) {
+    return new PurgeGoalsService(goals, log, clock);
   }
 }

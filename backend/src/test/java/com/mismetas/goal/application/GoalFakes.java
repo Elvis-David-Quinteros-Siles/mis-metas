@@ -1,7 +1,9 @@
 package com.mismetas.goal.application;
 
+import com.mismetas.goal.application.port.in.PurgeGoalsUseCase.ExpiredGoal;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
+import com.mismetas.goal.application.port.out.PurgedGoal;
 import com.mismetas.goal.application.service.GoalService;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
@@ -45,6 +47,21 @@ class GoalFakes {
           public void save(Goal goal) {
             goals.put(goal.id(), goal);
           }
+
+          @Override
+          public List<ExpiredGoal> deletedUntil(Instant limit) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
+          public void purge(Goal goal, int revision) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
+          public List<PurgedGoal> purgedSince(UUID userId, int revision, int limit) {
+            throw new UnsupportedOperationException();
+          }
         };
     var checkInRepository =
         new CheckInRepositoryPort() {
@@ -83,7 +100,17 @@ class GoalFakes {
 
           @Override
           public int apply(UUID userId, UUID operationId, AppliedOperation op, Instant at) {
+            return nextRevision(userId);
+          }
+
+          @Override
+          public int nextRevision(UUID userId) {
             return ++revision;
+          }
+
+          @Override
+          public void deleteAppliedBefore(Instant limit) {
+            throw new UnsupportedOperationException();
           }
         };
     return new GoalService(

@@ -59,4 +59,12 @@ class JpaRefreshSessionRepository implements RefreshSessionRepositoryPort {
         .setParameter("family", familyId)
         .executeUpdate();
   }
+
+  @Override
+  public void deleteExpiredBefore(Instant limit) {
+    entities
+        .createQuery("delete from RefreshSessionEntity where expiresAt < :limit")
+        .setParameter("limit", limit)
+        .executeUpdate();
+  }
 }

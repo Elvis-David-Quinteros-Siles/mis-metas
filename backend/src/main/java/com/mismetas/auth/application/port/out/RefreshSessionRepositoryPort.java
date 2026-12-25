@@ -17,4 +17,6 @@ public interface RefreshSessionRepositoryPort {
   void update(RefreshSession session);
 
   void revokeFamily(UUID familyId, Instant at);
+
+  void deleteExpiredBefore(Instant limit);
 }

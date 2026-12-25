@@ -21,4 +21,9 @@ public interface SyncLogPort {
 
   /** Anota la operación y devuelve la revisión nueva. */
   int apply(UUID userId, UUID operationId, AppliedOperation operation, Instant at);
+
+  /** Para los cambios que hace el servidor por su cuenta. */
+  int nextRevision(UUID userId);
+
+  void deleteAppliedBefore(Instant limit);
 }

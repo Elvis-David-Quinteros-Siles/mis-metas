@@ -58,6 +58,7 @@ type CheckIn {
 type ChangeSet {
   goals: [Goal!]!
   checkIns: [CheckIn!]!
+  purgedGoalIds: [ID!]!
   nextRevision: Int!
   hasMore: Boolean!
 }

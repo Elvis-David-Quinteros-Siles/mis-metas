@@ -2,7 +2,10 @@ package com.mismetas.sync;
 
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
+import com.mismetas.shared.application.port.out.ClockPort;
+import com.mismetas.shared.application.port.out.SyncLogPort;
 import com.mismetas.sync.application.service.ChangesService;
+import com.mismetas.sync.application.service.OperationCleanupService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -12,5 +15,10 @@ class SyncConfiguration {
   @Bean
   ChangesService changesService(GoalRepositoryPort goals, CheckInRepositoryPort checkIns) {
     return new ChangesService(goals, checkIns);
+  }
+
+  @Bean
+  OperationCleanupService operationCleanupService(SyncLogPort log, ClockPort clock) {
+    return new OperationCleanupService(log, clock);
   }
 }
