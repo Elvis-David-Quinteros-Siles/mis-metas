@@ -5,11 +5,12 @@ import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.service.GoalService;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
-import com.mismetas.shared.application.port.out.RevisionPort;
+import com.mismetas.shared.application.port.out.SyncLogPort;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,6 +37,11 @@ class GoalFakes {
           }
 
           @Override
+          public List<Goal> changedSince(UUID userId, int revision, int limit) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
           public void save(Goal goal) {
             goals.put(goal.id(), goal);
           }
@@ -56,25 +62,31 @@ class GoalFakes {
           }
 
           @Override
+          public List<CheckIn> changedSince(UUID userId, int revision, int limit) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
           public void save(CheckIn checkIn) {
             checkIns.put(checkIn.id(), checkIn);
           }
         };
-    var revisions =
-        new RevisionPort() {
+    var log =
+        new SyncLogPort() {
           @Override
           public void lock(UUID userId) {}
 
           @Override
-          public int next(UUID userId) {
+          public Optional<AppliedOperation> findApplied(UUID userId, UUID operationId) {
+            return Optional.empty();
+          }
+
+          @Override
+          public int apply(UUID userId, UUID operationId, AppliedOperation op, Instant at) {
             return ++revision;
           }
         };
     return new GoalService(
-        goalRepository,
-        checkInRepository,
-        revisions,
-        userId -> ZoneId.of("America/La_Paz"),
-        () -> now);
+        goalRepository, checkInRepository, log, userId -> ZoneId.of("America/La_Paz"), () -> now);
   }
 }

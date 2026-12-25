@@ -62,7 +62,9 @@ class GoalServiceTest {
   void rf03_editarCambiaSoloLosCamposEnviados() {
     crear(ANA, META);
     var editada =
-        guardada(metas.update(ANA, cambios(1, Change.keep(), Change.to(null), Change.keep())));
+        guardada(
+            metas.update(
+                ANA, UUID.randomUUID(), cambios(1, Change.keep(), Change.to(null), Change.keep())));
     assertThat(editada.text()).isEqualTo("Leer");
     assertThat(editada.details().cue()).isNull();
     assertThat(editada.details().why()).isEqualTo("Me relaja");
@@ -74,14 +76,17 @@ class GoalServiceTest {
   void rf03_elTextoNoSePuedeBorrar() {
     crear(ANA, META);
     esInvalido(
-        "text", () -> metas.update(ANA, cambios(1, Change.to(null), Change.keep(), Change.keep())));
+        "text",
+        () ->
+            metas.update(
+                ANA, UUID.randomUUID(), cambios(1, Change.to(null), Change.keep(), Change.keep())));
   }
 
   @Test
   void rf03_5_cambiarLosDiasExigeDesdeCuando() {
     crear(ANA, META);
     var sinFecha = cambios(1, Change.keep(), Change.keep(), Change.to(Set.of(MONDAY)));
-    esInvalido("effectiveFrom", () -> metas.update(ANA, sinFecha));
+    esInvalido("effectiveFrom", () -> metas.update(ANA, UUID.randomUUID(), sinFecha));
   }
 
   @Test
@@ -89,8 +94,13 @@ class GoalServiceTest {
     crear(ANA, META);
     var actual =
         guardada(
-            metas.update(ANA, cambios(1, Change.to("Leer más"), Change.keep(), Change.keep())));
-    var tarde = metas.update(ANA, cambios(1, Change.to("Otro"), Change.keep(), Change.keep()));
+            metas.update(
+                ANA,
+                UUID.randomUUID(),
+                cambios(1, Change.to("Leer más"), Change.keep(), Change.keep())));
+    var tarde =
+        metas.update(
+            ANA, UUID.randomUUID(), cambios(1, Change.to("Otro"), Change.keep(), Change.keep()));
     assertThat(tarde).isEqualTo(new GoalResult.Conflict(actual));
     assertThat(fakes.revision).isEqualTo(2);
   }
@@ -99,10 +109,11 @@ class GoalServiceTest {
   void rf01_unaMetaAjenaRespondeIgualQueUnaInexistente() {
     crear(ANA, META);
     var editar = cambios(1, Change.to("x"), Change.keep(), Change.keep());
-    assertThat(metas.update(LUIS, editar)).isEqualTo(new GoalResult.NotFound());
-    assertThat(metas.delete(LUIS, META)).isEqualTo(new GoalResult.NotFound());
-    assertThat(metas.restore(LUIS, META)).isEqualTo(new GoalResult.NotFound());
-    assertThat(metas.recordCheckIn(LUIS, marcar(20, CREADA, CheckInStatus.DONE))).isEmpty();
+    assertThat(metas.update(LUIS, UUID.randomUUID(), editar)).isEqualTo(new GoalResult.NotFound());
+    assertThat(metas.delete(LUIS, UUID.randomUUID(), META)).isEqualTo(new GoalResult.NotFound());
+    assertThat(metas.restore(LUIS, UUID.randomUUID(), META)).isEqualTo(new GoalResult.NotFound());
+    assertThat(metas.recordCheckIn(LUIS, UUID.randomUUID(), marcar(20, CREADA, CheckInStatus.DONE)))
+        .isEmpty();
     assertThat(fakes.revision).isEqualTo(1);
   }
 
@@ -111,10 +122,11 @@ class GoalServiceTest {
     crear(ANA, META);
     // En La Paz todavía es 14 de diciembre.
     fakes.now = Instant.parse("2026-12-15T02:00:00Z");
-    assertThat(guardada(metas.delete(ANA, META)).deletedAt()).isEqualTo(fakes.now);
+    assertThat(guardada(metas.delete(ANA, UUID.randomUUID(), META)).deletedAt())
+        .isEqualTo(fakes.now);
 
     fakes.now = Instant.parse("2026-12-26T02:00:00Z");
-    var recuperada = guardada(metas.restore(ANA, META));
+    var recuperada = guardada(metas.restore(ANA, UUID.randomUUID(), META));
     assertThat(recuperada.deletedAt()).isNull();
     assertThat(recuperada.revision()).isEqualTo(3);
     assertThat(recuperada.schedules())
@@ -128,10 +140,11 @@ class GoalServiceTest {
   void s26_siSeCumplioElDiaDelBorradoEseDiaCuenta() {
     crear(ANA, META);
     fakes.now = Instant.parse("2026-12-14T15:00:00Z");
-    metas.recordCheckIn(ANA, marcar(20, LocalDate.parse("2026-12-14"), CheckInStatus.MINIMAL));
-    metas.delete(ANA, META);
+    metas.recordCheckIn(
+        ANA, UUID.randomUUID(), marcar(20, LocalDate.parse("2026-12-14"), CheckInStatus.MINIMAL));
+    metas.delete(ANA, UUID.randomUUID(), META);
     fakes.now = Instant.parse("2026-12-25T15:00:00Z");
-    var recuperada = guardada(metas.restore(ANA, META));
+    var recuperada = guardada(metas.restore(ANA, UUID.randomUUID(), META));
     assertThat(recuperada.isScheduledOn(LocalDate.parse("2026-12-14"))).isTrue();
     assertThat(recuperada.isScheduledOn(LocalDate.parse("2026-12-18"))).isFalse();
   }
@@ -139,17 +152,21 @@ class GoalServiceTest {
   @Test
   void rf08_3_despuesDe30DiasYaNoExisteAunqueFalteLaLimpieza() {
     crear(ANA, META);
-    metas.delete(ANA, META);
+    metas.delete(ANA, UUID.randomUUID(), META);
     fakes.now = fakes.now.plus(Duration.ofDays(30));
-    assertThat(metas.restore(ANA, META)).isEqualTo(new GoalResult.NotFound());
-    assertThat(metas.recordCheckIn(ANA, marcar(20, CREADA, CheckInStatus.DONE))).isEmpty();
+    assertThat(metas.restore(ANA, UUID.randomUUID(), META)).isEqualTo(new GoalResult.NotFound());
+    assertThat(metas.recordCheckIn(ANA, UUID.randomUUID(), marcar(20, CREADA, CheckInStatus.DONE)))
+        .isEmpty();
   }
 
   @Test
   void rf04_2_desmarcarGuardaNone() {
     crear(ANA, META);
-    metas.recordCheckIn(ANA, marcar(20, CREADA, CheckInStatus.DONE));
-    var desmarcado = metas.recordCheckIn(ANA, marcar(20, CREADA, CheckInStatus.NONE)).orElseThrow();
+    metas.recordCheckIn(ANA, UUID.randomUUID(), marcar(20, CREADA, CheckInStatus.DONE));
+    var desmarcado =
+        metas
+            .recordCheckIn(ANA, UUID.randomUUID(), marcar(20, CREADA, CheckInStatus.NONE))
+            .orElseThrow();
     assertThat(desmarcado.status()).isEqualTo(CheckInStatus.NONE);
     assertThat(desmarcado.revision()).isEqualTo(3);
     assertThat(fakes.checkIns).hasSize(1);
@@ -158,8 +175,11 @@ class GoalServiceTest {
   @Test
   void s13_otroIdParaElMismoDiaActualizaElPrimero() {
     crear(ANA, META);
-    metas.recordCheckIn(ANA, marcar(20, CREADA, CheckInStatus.DONE));
-    var segundo = metas.recordCheckIn(ANA, marcar(21, CREADA, CheckInStatus.MINIMAL)).orElseThrow();
+    metas.recordCheckIn(ANA, UUID.randomUUID(), marcar(20, CREADA, CheckInStatus.DONE));
+    var segundo =
+        metas
+            .recordCheckIn(ANA, UUID.randomUUID(), marcar(21, CREADA, CheckInStatus.MINIMAL))
+            .orElseThrow();
     assertThat(segundo.id()).isEqualTo(new UUID(0, 20));
     assertThat(segundo.status()).isEqualTo(CheckInStatus.MINIMAL);
   }
@@ -167,38 +187,49 @@ class GoalServiceTest {
   @Test
   void s13_unIdYaUsadoEnOtroDiaSeRechaza() {
     crear(ANA, META);
-    metas.recordCheckIn(ANA, marcar(20, CREADA, CheckInStatus.DONE));
+    metas.recordCheckIn(ANA, UUID.randomUUID(), marcar(20, CREADA, CheckInStatus.DONE));
     esInvalido(
-        "id", () -> metas.recordCheckIn(ANA, marcar(20, CREADA.plusDays(1), CheckInStatus.DONE)));
+        "id",
+        () ->
+            metas.recordCheckIn(
+                ANA, UUID.randomUUID(), marcar(20, CREADA.plusDays(1), CheckInStatus.DONE)));
   }
 
   @Test
   void s17_seAceptaUnRegistroDeUnaMetaBorrada() {
     crear(ANA, META);
-    metas.delete(ANA, META);
-    assertThat(metas.recordCheckIn(ANA, marcar(20, CREADA, CheckInStatus.DONE))).isPresent();
+    metas.delete(ANA, UUID.randomUUID(), META);
+    assertThat(metas.recordCheckIn(ANA, UUID.randomUUID(), marcar(20, CREADA, CheckInStatus.DONE)))
+        .isPresent();
   }
 
   @Test
   void s05_elLimiteEsLaFechaMasAdelantadaDelMundo() {
     crear(ANA, META);
     var manana = LocalDate.parse("2026-12-26");
-    assertThat(metas.recordCheckIn(ANA, marcar(20, manana, CheckInStatus.DONE))).isPresent();
+    assertThat(metas.recordCheckIn(ANA, UUID.randomUUID(), marcar(20, manana, CheckInStatus.DONE)))
+        .isPresent();
     esInvalido(
         "localDate",
-        () -> metas.recordCheckIn(ANA, marcar(21, manana.plusDays(1), CheckInStatus.DONE)));
+        () ->
+            metas.recordCheckIn(
+                ANA, UUID.randomUUID(), marcar(21, manana.plusDays(1), CheckInStatus.DONE)));
   }
 
   @Test
   void rf07_5_unaFotoInexistenteSeRechaza() {
     var details = new GoalDetails("Leer", DayPart.NIGHT, null, null, null, new UUID(0, 99));
     esInvalido(
-        "photoId", () -> metas.create(ANA, new CreateGoalCommand(META, details, DIAS, CREADA)));
+        "photoId",
+        () ->
+            metas.create(
+                ANA, UUID.randomUUID(), new CreateGoalCommand(META, details, DIAS, CREADA)));
   }
 
   private GoalResult crear(UUID persona, UUID id) {
     var details = new GoalDetails("Leer", DayPart.NIGHT, "La cena", "Me relaja", null, null);
-    return metas.create(persona, new CreateGoalCommand(id, details, DIAS, CREADA));
+    return metas.create(
+        persona, UUID.randomUUID(), new CreateGoalCommand(id, details, DIAS, CREADA));
   }
 
   private static UpdateGoalCommand cambios(

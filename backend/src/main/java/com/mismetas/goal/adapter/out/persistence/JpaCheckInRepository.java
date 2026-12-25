@@ -4,6 +4,7 @@ import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.domain.CheckIn;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
@@ -39,6 +40,21 @@ class JpaCheckInRepository implements CheckInRepositoryPort {
             .setParameter("id", id)
             .getSingleResult()
         > 0;
+  }
+
+  @Override
+  public List<CheckIn> changedSince(UUID userId, int revision, int limit) {
+    return entities
+        .createQuery(
+            "from CheckInEntity where userId = :user and revision > :revision order by revision",
+            CheckInEntity.class)
+        .setParameter("user", userId)
+        .setParameter("revision", revision)
+        .setMaxResults(limit)
+        .getResultList()
+        .stream()
+        .map(CheckInEntity::toDomain)
+        .toList();
   }
 
   @Override

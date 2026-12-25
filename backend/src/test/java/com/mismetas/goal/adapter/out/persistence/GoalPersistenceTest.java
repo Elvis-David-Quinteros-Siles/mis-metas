@@ -48,6 +48,7 @@ class GoalPersistenceTest {
         guardada(
             metas.update(
                 ana,
+                UUID.randomUUID(),
                 new UpdateGoalCommand(
                     creada.id(),
                     creada.revision(),
@@ -67,9 +68,9 @@ class GoalPersistenceTest {
   void rf08_borrarYRecuperarSeGuardan() {
     var ana = persona();
     var meta = crear(ana);
-    var borrada = guardada(metas.delete(ana, meta.id()));
+    var borrada = guardada(metas.delete(ana, UUID.randomUUID(), meta.id()));
     assertThat(repositorio.find(ana, meta.id())).contains(borrada);
-    var recuperada = guardada(metas.restore(ana, meta.id()));
+    var recuperada = guardada(metas.restore(ana, UUID.randomUUID(), meta.id()));
     assertThat(repositorio.find(ana, meta.id())).contains(recuperada);
     assertThat(recuperada.deletedAt()).isNull();
   }
@@ -94,7 +95,8 @@ class GoalPersistenceTest {
 
     assertThat(repositorio.find(luis, meta.id())).isEmpty();
     assertThat(registros.find(luis, meta.id(), CREADA)).isEmpty();
-    assertThat(metas.delete(luis, meta.id())).isEqualTo(new GoalResult.NotFound());
+    assertThat(metas.delete(luis, UUID.randomUUID(), meta.id()))
+        .isEqualTo(new GoalResult.NotFound());
     assertThat(crear(luis).revision()).isEqualTo(1);
   }
 
@@ -128,12 +130,15 @@ class GoalPersistenceTest {
     var details = new GoalDetails("Leer", DayPart.NIGHT, "La cena", "Me relaja", "1 página", null);
     var dias = Set.of(DayOfWeek.MONDAY, DayOfWeek.FRIDAY);
     return guardada(
-        metas.create(persona, new CreateGoalCommand(UUID.randomUUID(), details, dias, CREADA)));
+        metas.create(
+            persona,
+            UUID.randomUUID(),
+            new CreateGoalCommand(UUID.randomUUID(), details, dias, CREADA)));
   }
 
   private UUID marcar(UUID persona, Goal meta, CheckInStatus estado) {
     var command = new RecordCheckInCommand(UUID.randomUUID(), meta.id(), CREADA, estado);
-    return metas.recordCheckIn(persona, command).orElseThrow().id();
+    return metas.recordCheckIn(persona, UUID.randomUUID(), command).orElseThrow().id();
   }
 
   private static Goal guardada(GoalResult resultado) {

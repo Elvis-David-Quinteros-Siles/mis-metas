@@ -47,7 +47,7 @@
   - 🧪 Integración con PostgreSQL real; todo filtra por `userId`
 - [ ] **T022** Crear el esquema GraphQL y sus controladores
   - 🧪 Campo ausente frente a `null`; profundidad y complejidad; recurso ajeno igual a inexistente
-- [ ] **T023** Crear operaciones idempotentes, revisiones y `changes` · P-07
+- [x] **T023** Crear operaciones idempotentes, revisiones y `changes` · P-07
   - 🧪 Operación repetida, dos escrituras a la vez, páginas de `changes`, conflicto y registro duplicado (S-13)
 - [ ] **T024** Crear la limpieza de metas borradas después de 30 días
   - 🧪 Día 29 frente a día 30; `purgedGoalIds`; no quedan textos

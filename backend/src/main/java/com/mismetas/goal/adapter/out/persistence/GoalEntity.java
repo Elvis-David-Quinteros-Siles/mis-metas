@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -57,6 +58,7 @@ class GoalEntity {
   private int revision;
 
   @ElementCollection
+  @BatchSize(size = 500)
   @CollectionTable(name = "goal_schedules", joinColumns = @JoinColumn(name = "goal_id"))
   private Set<ScheduleRow> schedules = new HashSet<>();
 
