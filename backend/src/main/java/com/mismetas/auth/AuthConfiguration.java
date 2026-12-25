@@ -5,6 +5,7 @@ import com.mismetas.auth.application.port.out.PasswordHasherPort;
 import com.mismetas.auth.application.port.out.RefreshSessionRepositoryPort;
 import com.mismetas.auth.application.port.out.RefreshTokenPort;
 import com.mismetas.auth.application.port.out.UserRepositoryPort;
+import com.mismetas.auth.application.service.AccountService;
 import com.mismetas.auth.application.service.AuthService;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.IdGeneratorPort;
@@ -13,6 +14,11 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
 class AuthConfiguration {
+
+  @Bean
+  AccountService accountService(UserRepositoryPort users, PasswordHasherPort hasher) {
+    return new AccountService(users, hasher);
+  }
 
   @Bean
   AuthService authService(

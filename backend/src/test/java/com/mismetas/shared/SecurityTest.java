@@ -13,8 +13,11 @@ import com.nimbusds.jose.proc.SecurityContext;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -23,7 +26,6 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** {@code /graphql} todavía no existe: un token válido recibe 404 y uno inválido, 401. */
 @IntegrationTest
 class SecurityTest {
 
@@ -31,10 +33,20 @@ class SecurityTest {
 
   @Autowired MockMvc mvc;
   @Autowired JwtEncoder firma;
+  @Autowired JdbcClient jdbc;
+
+  private final UUID cuenta = UUID.randomUUID();
+
+  @BeforeEach
+  void crearCuenta() {
+    jdbc.sql("insert into users (id, email, password_hash, time_zone) values (?, ?, 'x', 'UTC')")
+        .params(cuenta, cuenta + "@ejemplo.com")
+        .update();
+  }
 
   @Test
   void rf01_unTokenValidoPasa() throws Exception {
-    assertThat(graphql(token(firma, "mis-metas", "mis-metas-app", AHORA))).isEqualTo(404);
+    assertThat(graphql(token(firma, "mis-metas", "mis-metas-app", AHORA))).isEqualTo(200);
   }
 
   @Test
@@ -72,17 +84,20 @@ class SecurityTest {
   }
 
   private int graphql(String token) throws Exception {
-    return mvc.perform(post("/graphql").header("Authorization", "Bearer " + token))
+    return mvc.perform(
+            post("/graphql")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"query\":\"{ me { id } }\"}"))
         .andReturn()
         .getResponse()
         .getStatus();
   }
 
-  private static String token(
-      JwtEncoder firma, String emisor, String destinatario, Instant emitido) {
+  private String token(JwtEncoder firma, String emisor, String destinatario, Instant emitido) {
     var datos =
         JwtClaimsSet.builder()
-            .subject(UUID.randomUUID().toString())
+            .subject(cuenta.toString())
             .issuer(emisor)
             .audience(List.of(destinatario))
             .issuedAt(emitido)

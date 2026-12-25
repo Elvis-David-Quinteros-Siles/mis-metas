@@ -11,6 +11,7 @@ import com.mismetas.auth.domain.RefreshSession;
 import com.mismetas.auth.domain.User;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -32,6 +33,21 @@ class AuthFakes {
           @Override
           public Optional<User> findByEmail(Email email) {
             return users.values().stream().filter(u -> u.email().equals(email)).findFirst();
+          }
+
+          @Override
+          public Optional<User> findById(UUID id) {
+            return Optional.ofNullable(users.get(id));
+          }
+
+          @Override
+          public void updateTimeZone(UUID id, ZoneId timeZone) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
+          public void delete(UUID id) {
+            throw new UnsupportedOperationException();
           }
 
           @Override

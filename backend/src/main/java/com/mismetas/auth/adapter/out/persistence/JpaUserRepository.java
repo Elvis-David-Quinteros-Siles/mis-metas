@@ -3,12 +3,15 @@ package com.mismetas.auth.adapter.out.persistence;
 import com.mismetas.auth.application.port.out.UserRepositoryPort;
 import com.mismetas.auth.domain.Email;
 import com.mismetas.auth.domain.User;
+import com.mismetas.shared.application.port.out.AccountExistsPort;
 import jakarta.persistence.EntityManager;
+import java.time.ZoneId;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Repository;
 
 @Repository
-class JpaUserRepository implements UserRepositoryPort {
+class JpaUserRepository implements UserRepositoryPort, AccountExistsPort {
 
   private final EntityManager entities;
 
@@ -24,6 +27,37 @@ class JpaUserRepository implements UserRepositoryPort {
         .getResultStream()
         .findFirst()
         .map(UserEntity::toDomain);
+  }
+
+  @Override
+  public Optional<User> findById(UUID id) {
+    return Optional.ofNullable(entities.find(UserEntity.class, id)).map(UserEntity::toDomain);
+  }
+
+  @Override
+  public boolean accountExists(UUID userId) {
+    return entities
+            .createQuery("select count(*) from UserEntity where id = :id", Long.class)
+            .setParameter("id", userId)
+            .getSingleResult()
+        == 1;
+  }
+
+  @Override
+  public void updateTimeZone(UUID id, ZoneId timeZone) {
+    entities
+        .createQuery("update UserEntity set timeZone = :zone where id = :id")
+        .setParameter("zone", timeZone.getId())
+        .setParameter("id", id)
+        .executeUpdate();
+  }
+
+  @Override
+  public void delete(UUID id) {
+    entities
+        .createQuery("delete from UserEntity where id = :id")
+        .setParameter("id", id)
+        .executeUpdate();
   }
 
   /**

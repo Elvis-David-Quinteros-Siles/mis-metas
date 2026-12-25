@@ -8,6 +8,12 @@ spring:
     url: ${MISMETAS_DB_URL}
     username: ${MISMETAS_DB_USER}
     password: ${MISMETAS_DB_PASSWORD}
+  graphql:
+    schema:
+      introspection:
+        enabled: false
+    graphiql:
+      enabled: false
   jpa:
     open-in-view: false
     hibernate:
