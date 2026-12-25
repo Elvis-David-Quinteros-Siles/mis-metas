@@ -1,0 +1,90 @@
+import 'package:drift/drift.dart';
+
+part 'app_database.g.dart';
+
+@DataClassName('GoalRow')
+class Goals extends Table {
+  TextColumn get id => text()();
+  TextColumn get content => text().named('text')();
+  TextColumn get dayPart => text()();
+  TextColumn get cue => text().nullable()();
+  TextColumn get why => text().nullable()();
+  TextColumn get minimalVersion => text().nullable()();
+  TextColumn get createdOn => text()();
+
+  /// Milisegundos desde 1970.
+  IntColumn get deletedAt => integer().nullable()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('ScheduleRow')
+class GoalSchedules extends Table {
+  TextColumn get goalId =>
+      text().references(Goals, #id, onDelete: KeyAction.cascade)();
+  TextColumn get effectiveFrom => text()();
+  IntColumn get daysMask => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {goalId, effectiveFrom};
+}
+
+@DataClassName('CheckInRow')
+class CheckIns extends Table {
+  TextColumn get id => text()();
+  TextColumn get goalId =>
+      text().references(Goals, #id, onDelete: KeyAction.cascade)();
+  TextColumn get localDate => text()();
+  TextColumn get status => text()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {goalId, localDate},
+  ];
+}
+
+/// Cambios que todavía no recibió el servidor, en orden.
+@DataClassName('PendingOperationRow')
+class PendingOperations extends Table {
+  IntColumn get sequence => integer().autoIncrement()();
+  TextColumn get operationId => text().unique()();
+  TextColumn get type => text()();
+  TextColumn get entityId => text()();
+
+  /// Datos de la operación, con los nombres del esquema GraphQL.
+  TextColumn get payload => text()();
+}
+
+@DataClassName('AppStateRow')
+class AppStates extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  String get tableName => 'app_state';
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+/// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
+@DriftDatabase(
+  tables: [Goals, GoalSchedules, CheckIns, PendingOperations, AppStates],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.executor);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
+  );
+}
