@@ -5,11 +5,16 @@ import 'package:mismetas/features/auth/domain/auth_use_cases.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 
 import '../../support/fake_auth_repository.dart';
+import '../../support/fake_local_data.dart';
 
 void main() {
   late FakeAuthRepository repository;
-  setUp(() => repository = FakeAuthRepository());
-  AuthBloc build() => AuthBloc(AuthUseCases(repository));
+  late FakeLocalData local;
+  setUp(() {
+    repository = FakeAuthRepository();
+    local = FakeLocalData();
+  });
+  AuthBloc build() => AuthBloc(AuthUseCases(repository, local));
 
   blocTest<AuthBloc, AuthState>(
     'rf01 al abrir con sesión entra directo',
@@ -99,4 +104,130 @@ void main() {
     act: (bloc) => bloc.add(const AccountDeletionRequested('una clave larga')),
     expect: () => [const SignedIn(busy: true), const SignedOut()],
   );
+
+  blocTest<AuthBloc, AuthState>(
+    'rf01.5 avisa antes de perder cambios sin enviar',
+    setUp: () {
+      repository.session = true;
+      local.pending = true;
+    },
+    build: build,
+    act: (bloc) => bloc.add(const SignOutRequested()),
+    expect: () => [const SignedIn(confirmSignOut: true), const SignedIn()],
+    verify: (_) {
+      expect(repository.session, isTrue);
+      expect(local.pending, isTrue);
+    },
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'rf01.5 al confirmar, cierra y borra los datos locales',
+    setUp: () {
+      repository.session = true;
+      local
+        ..goals = true
+        ..pending = true;
+    },
+    build: build,
+    act: (bloc) => bloc.add(const SignOutRequested(confirmed: true)),
+    expect: () => [const SignedOut()],
+    verify: (_) {
+      expect(repository.signOuts, 1);
+      expect(local.goals, isFalse);
+    },
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'rf01.6 borrar la cuenta borra los datos locales',
+    setUp: () {
+      repository.session = true;
+      local.goals = true;
+    },
+    build: build,
+    act: (bloc) => bloc.add(const AccountDeletionRequested('una clave larga')),
+    verify: (_) => expect(local.goals, isFalse),
+  );
+
+  group('s11 otra cuenta en el mismo teléfono', () {
+    const entrar = SignInRequested('ana@ejemplo.com', 'una clave larga');
+
+    blocTest<AuthBloc, AuthState>(
+      's11 la misma cuenta conserva sus metas',
+      setUp: () => local
+        ..currentOwner = 'ana'
+        ..goals = true,
+      build: build,
+      act: (bloc) => bloc.add(entrar),
+      expect: () => [const SignedOut(busy: true), const SignedIn()],
+      verify: (_) => expect(local.goals, isTrue),
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      's11 avisa antes de borrar las de otra',
+      setUp: () => local
+        ..currentOwner = 'luis'
+        ..goals = true,
+      build: build,
+      act: (bloc) => bloc.add(entrar),
+      expect: () => [const SignedOut(busy: true), const OtherOwner()],
+      verify: (_) => expect(local.goals, isTrue),
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      's11 vuelve a avisar si la app se cerró sin responder',
+      setUp: () {
+        repository.session = true;
+        local
+          ..currentOwner = 'luis'
+          ..goals = true;
+      },
+      build: build,
+      act: (bloc) => bloc.add(const AuthStarted()),
+      expect: () => [const OtherOwner()],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      's11 al aceptar borra lo anterior y entra',
+      setUp: () {
+        repository.session = true;
+        local
+          ..currentOwner = 'luis'
+          ..goals = true;
+      },
+      build: build,
+      act: (bloc) => bloc.add(const PhoneTakenOver()),
+      expect: () => [const SignedIn()],
+      verify: (_) {
+        expect(local.goals, isFalse);
+        expect(local.currentOwner, 'ana');
+      },
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      's11 al cancelar sale y no borra nada',
+      setUp: () {
+        repository.session = true;
+        local
+          ..currentOwner = 'luis'
+          ..goals = true;
+      },
+      build: build,
+      act: (bloc) => bloc.add(const EntryCancelled()),
+      expect: () => [const SignedOut()],
+      verify: (_) {
+        expect(repository.session, isFalse);
+        expect(local.goals, isTrue);
+        expect(local.currentOwner, 'luis');
+      },
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      's11 sin metas guardadas no hace falta avisar',
+      setUp: () => local.currentOwner = 'luis',
+      build: build,
+      act: (bloc) => bloc.add(entrar),
+      expect: () => [const SignedOut(busy: true), const SignedIn()],
+      verify: (_) => expect(local.currentOwner, 'ana'),
+    );
+  });
 }

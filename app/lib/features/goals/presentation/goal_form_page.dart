@@ -98,20 +98,18 @@ class _FormState extends State<_Form> {
                     spacing: 4,
                     children: [
                       for (final day in everyDay)
-                        Semantics(
-                          label: texts.weekdayName(day),
-                          child: FilterChip(
-                            showCheckmark: false,
-                            label: ExcludeSemantics(
-                              child: Text(texts.weekdayInitial(day)),
-                            ),
-                            selected: draft.days.contains(day),
-                            onSelected: (chosen) => _change(
-                              (d) => d.copyWith(
-                                days: chosen
-                                    ? {...d.days, day}
-                                    : d.days.difference({day}),
-                              ),
+                        FilterChip(
+                          showCheckmark: false,
+                          label: Text(
+                            texts.weekdayInitial(day),
+                            semanticsLabel: texts.weekdayName(day),
+                          ),
+                          selected: draft.days.contains(day),
+                          onSelected: (chosen) => _change(
+                            (d) => d.copyWith(
+                              days: chosen
+                                  ? {...d.days, day}
+                                  : d.days.difference({day}),
                             ),
                           ),
                         ),

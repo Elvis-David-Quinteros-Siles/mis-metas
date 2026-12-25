@@ -27,12 +27,25 @@ final class SignInRequested extends AuthEvent {
 }
 
 final class SignOutRequested extends AuthEvent {
-  const SignOutRequested();
+  const SignOutRequested({this.confirmed = false});
+
+  /// La persona ya sabe que se pierden los cambios sin enviar.
+  final bool confirmed;
 }
 
 final class AccountDeletionRequested extends AuthEvent {
   const AccountDeletionRequested(this.password);
   final String password;
+}
+
+/// Acepta borrar las metas de la otra cuenta (S-11).
+final class PhoneTakenOver extends AuthEvent {
+  const PhoneTakenOver();
+}
+
+/// Prefiere no entrar y conservar las metas de la otra cuenta.
+final class EntryCancelled extends AuthEvent {
+  const EntryCancelled();
 }
 
 final class _SessionExpired extends AuthEvent {
@@ -52,12 +65,24 @@ final class AuthLoading extends AuthState {
 }
 
 final class SignedIn extends AuthState {
-  const SignedIn({this.busy = false, this.failure});
+  const SignedIn({
+    this.busy = false,
+    this.confirmSignOut = false,
+    this.failure,
+  });
   final bool busy;
+
+  /// Pide confirmar: hay cambios sin enviar. Dura un solo estado.
+  final bool confirmSignOut;
   final AuthFailure? failure;
 
   @override
-  List<Object?> get props => [busy, failure];
+  List<Object?> get props => [busy, confirmSignOut, failure];
+}
+
+/// Hay sesión, pero el teléfono guarda metas de otra cuenta.
+final class OtherOwner extends AuthState {
+  const OtherOwner();
 }
 
 final class SignedOut extends AuthState {
@@ -73,7 +98,7 @@ final class SignedOut extends AuthState {
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._auth) : super(const AuthLoading()) {
     on<AuthStarted>((event, emit) async {
-      emit(await _auth.hasSession() ? const SignedIn() : const SignedOut());
+      emit(await _auth.hasSession() ? await _admitted() : const SignedOut());
     });
     on<SignUpRequested>(
       (event, emit) => _enter(emit, _auth.signUp(event.email, event.password)),
@@ -82,7 +107,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (event, emit) => _enter(emit, _auth.signIn(event.email, event.password)),
     );
     on<SignOutRequested>((event, emit) async {
+      if (!event.confirmed && await _auth.hasPendingChanges()) {
+        emit(const SignedIn(confirmSignOut: true));
+        emit(const SignedIn());
+        return;
+      }
       await _auth.signOut();
+      emit(const SignedOut());
+    });
+    on<PhoneTakenOver>((event, emit) async {
+      await _auth.takeOverPhone();
+      emit(const SignedIn());
+    });
+    on<EntryCancelled>((event, emit) async {
+      await _auth.cancelEntry();
       emit(const SignedOut());
     });
     on<AccountDeletionRequested>((event, emit) async {
@@ -104,13 +142,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthUseCases _auth;
   late final StreamSubscription<void> _rejections;
 
+  Future<AuthState> _admitted() async =>
+      await _auth.claimPhone() ? const SignedIn() : const OtherOwner();
+
   Future<void> _enter(
     Emitter<AuthState> emit,
     Future<Result<void, AuthFailure>> request,
   ) async {
     emit(const SignedOut(busy: true));
     emit(switch (await request) {
-      Ok() => const SignedIn(),
+      Ok() => await _admitted(),
       Err(:final failure) => SignedOut(failure: failure),
     });
   }

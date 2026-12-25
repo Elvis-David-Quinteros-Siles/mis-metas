@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/credentials_page.dart';
+import 'package:mismetas/features/auth/presentation/other_owner_page.dart';
 import 'package:mismetas/features/auth/presentation/welcome_page.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_page.dart';
@@ -22,6 +23,7 @@ abstract final class Routes {
   static const welcome = '/bienvenida';
   static const signUp = '/bienvenida/crear-cuenta';
   static const signIn = '/bienvenida/iniciar-sesion';
+  static const otherOwner = '/otra-cuenta';
   static const today = '/';
   static const settings = '/ajustes';
   static const trash = '/ajustes/borradas';
@@ -42,8 +44,11 @@ class AuthRouting extends ChangeNotifier {
   String? redirect(String location) => switch (_bloc.state) {
     AuthLoading() => location == Routes.loading ? null : Routes.loading,
     SignedOut() => location.startsWith(Routes.welcome) ? null : Routes.welcome,
+    OtherOwner() => location == Routes.otherOwner ? null : Routes.otherOwner,
     SignedIn() =>
-      location.startsWith(Routes.welcome) || location == Routes.loading
+      location.startsWith(Routes.welcome) ||
+              location == Routes.loading ||
+              location == Routes.otherOwner
           ? Routes.today
           : null,
   };
@@ -75,6 +80,10 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
     GoRoute(
       path: Routes.signIn,
       builder: (context, state) => const CredentialsPage(isNewAccount: false),
+    ),
+    GoRoute(
+      path: Routes.otherOwner,
+      builder: (context, state) => const OtherOwnerPage(),
     ),
     GoRoute(
       path: Routes.today,

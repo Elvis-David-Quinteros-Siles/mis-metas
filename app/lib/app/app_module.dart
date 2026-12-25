@@ -12,16 +12,20 @@ import 'package:mismetas/core/key_value_store.dart';
 import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_interceptor.dart';
 import 'package:mismetas/features/auth/data/auth_repository_impl.dart';
+import 'package:mismetas/features/auth/data/local_data_impl.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/auth/data/token_store.dart';
 import 'package:mismetas/features/auth/domain/auth_repository.dart';
 import 'package:mismetas/features/auth/domain/auth_use_cases.dart';
+import 'package:mismetas/features/auth/domain/local_data.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
+import 'package:mismetas/features/settings/domain/theme_use_cases.dart';
+import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:path_provider/path_provider.dart';
@@ -79,8 +83,15 @@ abstract class AppModule {
   );
 
   @lazySingleton
-  AuthUseCases authUseCases(AuthRepository repository) =>
-      AuthUseCases(repository);
+  AuthUseCases authUseCases(AuthRepository repository, LocalData local) =>
+      AuthUseCases(repository, local);
+
+  @lazySingleton
+  LocalData localData(AppDatabase database) => LocalDataImpl(database);
+
+  @injectable
+  ThemeCubit themeCubit(PreferencesRepository preferences) =>
+      ThemeCubit(ThemeUseCases(preferences));
 
   /// Se abre en segundo plano, con la primera consulta.
   @lazySingleton

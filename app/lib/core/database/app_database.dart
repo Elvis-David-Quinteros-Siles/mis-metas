@@ -73,6 +73,9 @@ class AppStates extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
+/// Lo que se guarda en `app_state`.
+enum StateKey { owner, theme, lastOpening }
+
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
 @DriftDatabase(
   tables: [Goals, GoalSchedules, CheckIns, PendingOperations, AppStates],
@@ -87,4 +90,14 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
   );
+
+  Future<String?> readState(StateKey key) =>
+      (select(appStates)..where((row) => row.key.equals(key.name)))
+          .map((r) => r.value)
+          .getSingleOrNull();
+
+  Future<void> writeState(StateKey key, String value) => into(appStates)
+      .insertOnConflictUpdate(
+        AppStatesCompanion.insert(key: key.name, value: value),
+      );
 }

@@ -1,31 +1,28 @@
-import 'package:drift/drift.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
+import 'package:mismetas/features/settings/domain/theme_choice.dart';
 
 class PreferencesRepositoryImpl implements PreferencesRepository {
   const PreferencesRepositoryImpl(this._database);
-
-  static const _lastOpening = 'lastOpening';
 
   final AppDatabase _database;
 
   @override
   Future<LocalDate?> lastOpening() async {
-    final value = await _query(_lastOpening).getSingleOrNull();
+    final value = await _database.readState(StateKey.lastOpening);
     return value == null ? null : LocalDate.parse(value);
   }
 
   @override
-  Future<void> saveOpening(LocalDate date) => _save(_lastOpening, '$date');
+  Future<void> saveOpening(LocalDate date) =>
+      _database.writeState(StateKey.lastOpening, '$date');
 
-  Selectable<String> _query(String key) => (_database.select(
-    _database.appStates,
-  )..where((row) => row.key.equals(key))).map((row) => row.value);
+  @override
+  Future<ThemeChoice?> theme() async =>
+      ThemeChoice.values.asNameMap()[await _database.readState(StateKey.theme)];
 
-  Future<void> _save(String key, String value) => _database
-      .into(_database.appStates)
-      .insertOnConflictUpdate(
-        AppStatesCompanion.insert(key: key, value: value),
-      );
+  @override
+  Future<void> saveTheme(ThemeChoice choice) =>
+      _database.writeState(StateKey.theme, choice.name);
 }

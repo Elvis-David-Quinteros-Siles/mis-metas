@@ -51,3 +51,6 @@ app.*.map.json
 *.g.dart
 *.config.dart
 /lib/app/l10n/app_localizations*.dart
+
+# Diferencias de las imágenes de referencia
+test/goldens/failures/
