@@ -1,0 +1,90 @@
+package com.mismetas.goal.adapter.out.persistence;
+
+import com.mismetas.goal.domain.DayPart;
+import com.mismetas.goal.domain.Goal;
+import com.mismetas.goal.domain.GoalDetails;
+import com.mismetas.goal.domain.Schedule;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+@Entity
+@Table(name = "goals")
+class GoalEntity {
+
+  @Id private UUID id;
+
+  @Column(name = "user_id")
+  private UUID userId;
+
+  private String text;
+
+  @Enumerated(EnumType.STRING)
+  @JdbcTypeCode(SqlTypes.VARCHAR)
+  @Column(name = "day_part")
+  private DayPart dayPart;
+
+  private String cue;
+  private String why;
+
+  @Column(name = "minimal_version")
+  private String minimalVersion;
+
+  @Column(name = "photo_id")
+  private UUID photoId;
+
+  @Column(name = "created_on")
+  private LocalDate createdOn;
+
+  @Column(name = "deleted_at")
+  private Instant deletedAt;
+
+  private int revision;
+
+  @ElementCollection
+  @CollectionTable(name = "goal_schedules", joinColumns = @JoinColumn(name = "goal_id"))
+  private Set<ScheduleRow> schedules = new HashSet<>();
+
+  protected GoalEntity() {}
+
+  GoalEntity(Goal goal) {
+    var details = goal.details();
+    id = goal.id();
+    userId = goal.userId();
+    text = details.text();
+    dayPart = details.dayPart();
+    cue = details.cue();
+    why = details.why();
+    minimalVersion = details.minimalVersion();
+    photoId = details.photoId();
+    createdOn = goal.createdOn();
+    deletedAt = goal.deletedAt();
+    revision = goal.revision();
+    schedules = goal.schedules().stream().map(ScheduleRow::of).collect(Collectors.toSet());
+  }
+
+  Goal toDomain() {
+    var details = new GoalDetails(text, dayPart, cue, why, minimalVersion, photoId);
+    var ordered =
+        schedules.stream()
+            .map(ScheduleRow::toDomain)
+            .sorted(Comparator.comparing(Schedule::effectiveFrom))
+            .toList();
+    return new Goal(id, userId, details, ordered, createdOn, deletedAt, revision);
+  }
+}
