@@ -1,0 +1,44 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/theme.dart';
+
+double contraste(Color a, Color b) {
+  final luces = [a.computeLuminance(), b.computeLuminance()];
+  return (luces.reduce(max) + 0.05) / (luces.reduce(min) + 0.05);
+}
+
+void main() {
+  for (final (nombre, tema) in [
+    ('claro', AppTheme.light),
+    ('oscuro', AppTheme.dark),
+  ]) {
+    final c = tema.colorScheme;
+
+    test('rnf03 el tema $nombre cumple el contraste AA', () {
+      expect(contraste(c.onSurface, c.surface), greaterThanOrEqualTo(4.5));
+      expect(
+        contraste(c.onSurfaceVariant, c.surface),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(contraste(c.primary, c.surface), greaterThanOrEqualTo(4.5));
+      expect(contraste(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5));
+      expect(contraste(c.onError, c.error), greaterThanOrEqualTo(4.5));
+      expect(contraste(c.error, c.surface), greaterThanOrEqualTo(4.5));
+    });
+
+    test('rnf03 ningún texto del tema $nombre es menor de 13', () {
+      final t = tema.textTheme;
+      for (final estilo in [
+        t.displayLarge, t.displayMedium, t.displaySmall, //
+        t.headlineLarge, t.headlineMedium, t.headlineSmall,
+        t.titleLarge, t.titleMedium, t.titleSmall,
+        t.bodyLarge, t.bodyMedium, t.bodySmall,
+        t.labelLarge, t.labelMedium, t.labelSmall,
+      ]) {
+        expect(estilo!.fontSize, greaterThanOrEqualTo(13));
+      }
+    });
+  }
+}
