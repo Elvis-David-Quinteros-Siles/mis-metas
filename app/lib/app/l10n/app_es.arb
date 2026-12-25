@@ -80,8 +80,8 @@
   "whichMoment": "¿En qué momento?",
   "goalCue": "¿Después de qué?",
   "goalCueHelp": "Unirla a algo que ya haces ayuda a recordarla, por ejemplo el desayuno.",
-  "goalMinimal": "Versión corta para días difíciles",
-  "goalMinimalHelp": "Por ejemplo, leer 1 página.",
+  "goalMinimal": "Versión mínima",
+  "goalMinimalHelp": "Para los días difíciles. Por ejemplo, leer 1 página.",
   "goalWhy": "¿Por qué es importante para ti?",
   "goalTextRequired": "Escribe tu meta.",
   "goalTooLong": "Usa un texto un poco más corto.",
@@ -117,5 +117,18 @@
         "type": "int"
       }
     }
-  }
+  },
+  "minimalVersion": "Versión mínima",
+  "rescue": "Retomémosla hoy",
+  "rescueWithMinimal": "Retomémosla hoy. ¿Probamos la versión corta?",
+  "tryMinimal": "Hacer «{minimal}»",
+  "@tryMinimal": {
+    "placeholders": {
+      "minimal": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeBack": "Qué bueno verte. Empecemos con una",
+  "seeAll": "Ver todas"
 }

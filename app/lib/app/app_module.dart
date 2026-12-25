@@ -20,6 +20,9 @@ import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
+import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
+import 'package:mismetas/features/settings/domain/preferences_repository.dart';
+import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -99,7 +102,12 @@ abstract class AppModule {
       GoalUseCases(repository, newUuidV7, DateTime.now);
 
   @injectable
-  TodayBloc todayBloc(GoalUseCases goals) => TodayBloc(goals, DateTime.now);
+  TodayBloc todayBloc(GoalUseCases goals, PreferencesRepository preferences) =>
+      TodayBloc(goals, WelcomeBack(preferences), DateTime.now);
+
+  @lazySingleton
+  PreferencesRepository preferences(AppDatabase database) =>
+      PreferencesRepositoryImpl(database);
 
   @injectable
   AuthBloc authBloc(AuthUseCases auth) => AuthBloc(auth);

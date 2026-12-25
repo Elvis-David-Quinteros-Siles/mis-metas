@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
 import 'package:mismetas/features/today/presentation/sunrise.dart';
@@ -66,6 +68,10 @@ class _TodayPageState extends State<TodayPage> {
               TodayLoading() => const SliverToBoxAdapter(),
               TodayEmpty() => const _NoGoals(),
               TodayError() => _Message(AppLocalizations.of(context).loadFailed),
+              TodayReady(:final suggestion?) => _WelcomeBack(
+                state: state,
+                suggestion: suggestion,
+              ),
               TodayReady() => _Day(state: state),
             },
           ],
@@ -93,7 +99,8 @@ class _Header extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final plan = switch (state) {
-      TodayReady(:final plan) => plan,
+      // Al volver no se cuentan las metas: se empieza con una.
+      TodayReady(:final plan, suggestion: null) => plan,
       _ => null,
     };
     return Sunrise(
@@ -189,28 +196,8 @@ class _Day extends StatelessWidget {
 
   final TodayReady state;
 
-  /// Abre el detalle. Si se pidió borrar, ofrece «Deshacer» (RF-08.1).
-  static Future<void> _open(BuildContext context, String id) async {
-    final texts = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final bloc = context.read<TodayBloc>();
-    if (await context.push<bool>(Routes.goal(id)) != true) return;
-    bloc.add(GoalDeleted(id));
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(texts.goalDeleted),
-          duration: const Duration(seconds: 8),
-          // Con un botón, por defecto no se cerraría solo.
-          persist: false,
-          action: SnackBarAction(
-            label: texts.undo,
-            onPressed: () => bloc.add(GoalRestored(id)),
-          ),
-        ),
-      );
-  }
+  Widget _tile(BuildContext context, TrackedGoal goal) =>
+      _GoalRow(goal: goal, date: state.plan.date, today: state.today);
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +228,11 @@ class _Day extends StatelessWidget {
               ),
             ),
           ),
-        if (plan.sections.isEmpty) _Message(texts.noGoalsThatDay),
+        if (plan.total == 0) _Message(texts.noGoalsThatDay),
+        SliverList.builder(
+          itemCount: plan.rescue.length,
+          itemBuilder: (context, index) => _tile(context, plan.rescue[index]),
+        ),
         for (final section in plan.sections)
           SliverMainAxisGroup(
             slivers: [
@@ -261,22 +252,94 @@ class _Day extends StatelessWidget {
               ),
               SliverList.builder(
                 itemCount: section.goals.length,
-                itemBuilder: (context, index) {
-                  final goal = section.goals[index];
-                  return GoalTile(
-                    key: ValueKey(goal.goal.id),
-                    goal: goal,
-                    date: plan.date,
-                    today: state.today,
-                    onToggle: () => bloc.add(GoalToggled(goal.goal.id)),
-                    onOpen: () => _open(context, goal.goal.id),
-                  );
-                },
+                itemBuilder: (context, index) =>
+                    _tile(context, section.goals[index]),
               ),
             ],
           ),
         const SliverToBoxAdapter(child: SizedBox(height: 96)),
       ],
+    );
+  }
+}
+
+class _GoalRow extends StatelessWidget {
+  _GoalRow({required this.goal, required this.date, required this.today})
+    : super(key: ValueKey(goal.goal.id));
+
+  final TrackedGoal goal;
+  final LocalDate date;
+  final LocalDate today;
+
+  /// Abre el detalle. Si se pidió borrar, ofrece «Deshacer» (RF-08.1).
+  static Future<void> _open(BuildContext context, String id) async {
+    final texts = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final bloc = context.read<TodayBloc>();
+    if (await context.push<bool>(Routes.goal(id)) != true) return;
+    bloc.add(GoalDeleted(id));
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(texts.goalDeleted),
+          duration: const Duration(seconds: 8),
+          // Con un botón, por defecto no se cerraría solo.
+          persist: false,
+          action: SnackBarAction(
+            label: texts.undo,
+            onPressed: () => bloc.add(GoalRestored(id)),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<TodayBloc>();
+    final id = goal.goal.id;
+    return GoalTile(
+      goal: goal,
+      date: date,
+      today: today,
+      onToggle: () => bloc.add(GoalToggled(id)),
+      onMinimal: () => bloc.add(MinimalRecorded(id)),
+      onOpen: () => _open(context, id),
+    );
+  }
+}
+
+/// «Qué bueno verte» y una sola meta. Nunca lo que faltó (RF-11).
+class _WelcomeBack extends StatelessWidget {
+  const _WelcomeBack({required this.state, required this.suggestion});
+
+  final TodayReady state;
+  final TrackedGoal suggestion;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return SliverToBoxAdapter(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 32, 18, 16),
+            child: Text(
+              texts.welcomeBack,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          _GoalRow(goal: suggestion, date: state.today, today: state.today),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () =>
+                context.read<TodayBloc>().add(const AllGoalsRequested()),
+            child: Text(texts.seeAll),
+          ),
+          const SizedBox(height: 96),
+        ],
+      ),
     );
   }
 }
