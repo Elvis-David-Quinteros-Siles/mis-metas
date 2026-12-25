@@ -31,9 +31,9 @@
 - [x] **T012** Configurar Spring Security, JWT, rutas y límite de intentos
   - 🧪 Sin token, vencido, firma falsa, reutilizado, ruta desconocida y exceso de intentos
   - 🧪 Los registros del sistema no contienen datos privados (RNF-05)
-- [ ] **T013** Crear pantallas de acceso, `AuthBloc` y guardado seguro de tokens
+- [x] **T013** Crear pantallas de acceso, `AuthBloc` y guardado seguro de tokens
   - 🧪 Varias peticiones con token vencido hacen una sola renovación (RF-01.3); cierre sin internet y revocación al reconectar (RF-01.5)
-- [ ] **T014** Crear borrado de cuenta en el servidor y en Ajustes
+- [x] **T014** Crear borrado de cuenta en el servidor y en Ajustes
   - Incluye la base de `/graphql` con `me`, `updateTimeZone` y `deleteAccount`: el borrado es una mutación y el resto del esquema llega en T022
   - 🧪 Contraseña incorrecta; después de borrar, el token anterior ya no sirve
 

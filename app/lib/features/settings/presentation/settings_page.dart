@@ -1,0 +1,104 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
+import 'package:mismetas/features/auth/presentation/auth_texts.dart';
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  Future<void> _deleteAccount(BuildContext context) async {
+    final bloc = context.read<AuthBloc>();
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => const _DeleteAccountDialog(),
+    );
+    if (password != null) bloc.add(AccountDeletionRequested(password));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return BlocConsumer<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state case SignedIn(:final failure?)) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(texts.authFailure(failure))));
+        }
+      },
+      builder: (context, state) {
+        final busy = state is SignedIn && state.busy;
+        return Scaffold(
+          appBar: AppBar(title: Text(texts.settingsTitle)),
+          body: ListView(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.logout),
+                title: Text(texts.signOut),
+                enabled: !busy,
+                onTap: () =>
+                    context.read<AuthBloc>().add(const SignOutRequested()),
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete_outline),
+                title: Text(texts.deleteAccount),
+                enabled: !busy,
+                onTap: () => _deleteAccount(context),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(texts.deleteAccountQuestion),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(texts.deleteAccountExplanation),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            decoration: InputDecoration(labelText: texts.password),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(texts.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_password.text),
+          child: Text(texts.delete),
+        ),
+      ],
+    );
+  }
+}
