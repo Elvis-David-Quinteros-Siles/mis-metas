@@ -1,6 +1,6 @@
 # Plan técnico: versión 1
 
-**Estado:** Fase 0 en curso · Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
+**Estado:** avance en `tasks.md` · Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
 
 ## Arquitectura
 
@@ -29,7 +29,7 @@ Comprobadas y fijadas en T001 el 2026-12-25.
 | Servidor | Spring Boot 4.2.1, Java 25 | En este equipo: `C:\jdk-25`. Spring Boot admite de Java 17 a 27 |
 | Construcción | Gradle 9.9.4 con wrapper | |
 | Formato del servidor | Spotless 8.12.0 con google-java-format 2.0.0 | |
-| API | Spring for GraphQL 2.1.1, `graphql-java-extended-scalars` 24.1 | Se agregan en la Fase 1; compatibilidad de los escalares con graphql-java 26.2 por comprobar entonces |
+| API | Spring for GraphQL 2.1.1, `graphql-java-extended-scalars` 24.1 | Los escalares funcionan con graphql-java 26.2 (T022). Límites: profundidad 8 y complejidad 200 |
 | Base de datos | PostgreSQL 18.7, Flyway 12.11.0 | |
 | Pruebas | Testcontainers 2.0.5, ArchUnit 1.5.1, JUnit 6.1.3 | La base de pruebas vive en memoria |
 | Archivos | Disco en desarrollo, S3 compatible en producción | El S3 local se elige y se agrega en T060 |

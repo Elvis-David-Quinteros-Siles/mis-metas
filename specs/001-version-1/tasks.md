@@ -45,7 +45,7 @@
   - 🧪 Límites de texto, al menos un día, horarios por fecha, fechas futuras y pausa al recuperar (RF-05.6, S-26)
 - [x] **T021** Crear casos de uso, puertos y persistencia
   - 🧪 Integración con PostgreSQL real; todo filtra por `userId`
-- [ ] **T022** Crear el esquema GraphQL y sus controladores
+- [x] **T022** Crear el esquema GraphQL y sus controladores
   - 🧪 Campo ausente frente a `null`; profundidad y complejidad; recurso ajeno igual a inexistente
 - [x] **T023** Crear operaciones idempotentes, revisiones y `changes` · P-07
   - 🧪 Operación repetida, dos escrituras a la vez, páginas de `changes`, conflicto y registro duplicado (S-13)

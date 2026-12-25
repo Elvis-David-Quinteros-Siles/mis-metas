@@ -23,7 +23,7 @@ enum CheckInStatus { DONE MINIMAL NONE }
 type Query {
   me: User!
   "Cambios con revisión mayor que sinceRevision, en orden. Repetir con nextRevision mientras hasMore sea verdadero."
-  changes(sinceRevision: Int!, first: Int = 200): ChangeSet!
+  changes(sinceRevision: Int!, first: Int! = 200): ChangeSet!
 }
 
 type Mutation {

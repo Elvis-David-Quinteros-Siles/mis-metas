@@ -1,6 +1,6 @@
 # Modelo de datos: versión 1
 
-**Estado:** Fase 0 en curso. Lo marcado con ➕ no está en el documento de origen. Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
+**Estado:** avance en `tasks.md`. Lo marcado con ➕ no está en el documento de origen. Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
 
 ## Reglas generales
 
@@ -45,7 +45,7 @@
 | `cue` | text | Opcional, hasta 120 (S-08) |
 | `why` | text | Opcional, hasta 300 (S-08) |
 | `minimal_version` | text | Opcional, hasta 120 (S-08) |
-| `photo_id` | uuid | Opcional, → `media_files`, del mismo dueño |
+| `photo_id` | uuid | Opcional, → `media_files`, del mismo dueño. Hasta la Fase 6 el servidor rechaza cualquier foto |
 | `created_on` | date | Fecha local de creación. Las listas se ordenan por `created_on` e `id` |
 | `deleted_at` | timestamptz | Nulo si está activa |
 | `revision` | integer | Índice por (`user_id`, `revision`) |

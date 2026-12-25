@@ -1,14 +1,104 @@
 # Parte ya construida de specs/001-version-1/contracts/schema.graphqls.
-# T022 agrega metas, registros, avisos, IA y sincronización.
+# Faltan los avisos (Fase 5) y la IA (Fase 7).
+
+"Fecha local sin hora: 2026-12-25"
+scalar Date
+"Instante con zona horaria: 2026-12-25T14:30:00Z"
+scalar DateTime
+
+enum DayPart { MORNING AFTERNOON NIGHT ANYTIME }
+enum Weekday { MON TUE WED THU FRI SAT SUN }
+"NONE significa desmarcado; el registro no se borra."
+enum CheckInStatus { DONE MINIMAL NONE }
 
 type Query {
   me: User!
+  "Cambios con revisión mayor que sinceRevision, en orden. Repetir con nextRevision mientras hasMore sea verdadero."
+  changes(sinceRevision: Int!, first: Int! = 200): ChangeSet!
 }
 
 type Mutation {
+  createGoal(operationId: ID!, input: CreateGoalInput!): GoalPayload!
+  updateGoal(operationId: ID!, input: UpdateGoalInput!): GoalPayload!
+  deleteGoal(operationId: ID!, id: ID!): GoalPayload!
+  restoreGoal(operationId: ID!, id: ID!): GoalPayload!
+  recordCheckIn(operationId: ID!, input: CheckInInput!): CheckInPayload!
   updateTimeZone(timeZone: String!): User!
   "Devuelve false si la contraseña no es correcta."
   deleteAccount(password: String!): Boolean!
 }
 
 type User { id: ID! email: String! timeZone: String! }
+
+type Goal {
+  id: ID!
+  text: String!
+  dayPart: DayPart!
+  cue: String
+  why: String
+  minimalVersion: String
+  photoId: ID
+  schedules: [Schedule!]!
+  createdOn: Date!
+  deletedAt: DateTime
+  revision: Int!
+}
+
+"Días programados desde effectiveFrom hasta el siguiente Schedule. days vacío: la meta estaba en «Borradas» (RF-05.6)."
+type Schedule { effectiveFrom: Date! days: [Weekday!]! }
+
+type CheckIn {
+  id: ID!
+  goalId: ID!
+  localDate: Date!
+  status: CheckInStatus!
+  revision: Int!
+}
+
+type ChangeSet {
+  goals: [Goal!]!
+  checkIns: [CheckIn!]!
+  nextRevision: Int!
+  hasMore: Boolean!
+}
+
+enum ErrorCode { VALIDATION NOT_FOUND CONFLICT }
+type UserError { code: ErrorCode! message: String! field: String }
+
+"Con CONFLICT, goal contiene la versión actual del servidor."
+type GoalPayload { goal: Goal errors: [UserError!]! }
+"checkIn.id puede ser distinto del enviado si ya había un registro de esa meta y fecha (S-13)."
+type CheckInPayload { checkIn: CheckIn errors: [UserError!]! }
+
+input CreateGoalInput {
+  id: ID!
+  text: String!
+  days: [Weekday!]!
+  "También es la fecha de creación de la meta (S-04)."
+  effectiveFrom: Date!
+  dayPart: DayPart = ANYTIME
+  cue: String
+  why: String
+  minimalVersion: String
+  photoId: ID
+}
+
+"""
+Un campo ausente no cambia; un campo null se borra.
+Solo cue, why, minimalVersion y photoId admiten null; en los demás es VALIDATION.
+Si se envía days, effectiveFrom es obligatorio.
+"""
+input UpdateGoalInput {
+  id: ID!
+  baseRevision: Int!
+  text: String
+  days: [Weekday!]
+  effectiveFrom: Date
+  dayPart: DayPart
+  cue: String
+  why: String
+  minimalVersion: String
+  photoId: ID
+}
+
+input CheckInInput { id: ID! goalId: ID! localDate: Date! status: CheckInStatus! }
