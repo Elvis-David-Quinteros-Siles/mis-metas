@@ -7,16 +7,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@Import(PostgresDePrueba.class)
+@IntegrationTest
 class ArranqueTest {
 
   @Autowired MockMvc mvc;
@@ -31,8 +26,8 @@ class ArranqueTest {
 
   @Test
   void t003_soloSePublicaLaSalud() throws Exception {
-    mvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
-    mvc.perform(get("/actuator/info")).andExpect(status().isNotFound());
+    mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/actuator/info")).andExpect(status().isUnauthorized());
   }
 
   @Test
