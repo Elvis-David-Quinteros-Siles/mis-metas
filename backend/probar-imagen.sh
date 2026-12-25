@@ -9,6 +9,8 @@ limpiar() {
 }
 trap limpiar EXIT
 
+clave="$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER | base64 | tr -d '\r\n')"
+
 docker network create "$id" >/dev/null
 docker run -d --name "$id-db" --network "$id" --tmpfs //var/lib/postgresql:rw \
   -e POSTGRES_DB=prueba -e POSTGRES_USER=prueba -e POSTGRES_PASSWORD=prueba \
@@ -19,7 +21,8 @@ for _ in $(seq 60); do
 done
 docker run -d --name "$id-app" --network "$id" -p 127.0.0.1::8080 \
   -e MISMETAS_DB_URL="jdbc:postgresql://$id-db:5432/prueba" \
-  -e MISMETAS_DB_USER=prueba -e MISMETAS_DB_PASSWORD=prueba "$imagen" >/dev/null
+  -e MISMETAS_DB_USER=prueba -e MISMETAS_DB_PASSWORD=prueba \
+  -e MISMETAS_JWT_PRIVATE_KEY="$clave" "$imagen" >/dev/null
 puerto="$(docker port "$id-app" 8080/tcp | head -1 | sed 's/.*://')"
 for _ in $(seq 60); do
   if [ "$(curl -s "http://127.0.0.1:$puerto/actuator/health" || true)" = '{"status":"UP"}' ]; then

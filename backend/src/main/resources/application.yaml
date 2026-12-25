@@ -8,6 +8,21 @@ spring:
     url: ${MISMETAS_DB_URL}
     username: ${MISMETAS_DB_USER}
     password: ${MISMETAS_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+mismetas:
+  jwt:
+    # Clave privada P-256 en PKCS#8 y base64. Ver .env.example.
+    private-key: ${MISMETAS_JWT_PRIVATE_KEY}
+    issuer: mis-metas
+    audience: mis-metas-app
+  auth-limits:
+    window: 15m
+    per-address: 100
+    per-account: 10
 
 management:
   endpoints:
