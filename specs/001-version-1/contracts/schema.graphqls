@@ -1,0 +1,153 @@
+# Mis metas: contrato GraphQL de la versión 1
+#
+# Cambios aprobados sobre docs/especificacion.md:
+#   P-09: se quita position; las metas se ordenan por createdOn e id.
+#   P-13: se agrega supportMessage.
+# Las decisiones P-xx y los supuestos S-xx están en ../spec.md.
+#
+# Todas las operaciones exigen JWT. El usuario sale siempre del token.
+# operationId: UUIDv7 creado por la app; repetirlo no repite el cambio.
+
+"Fecha local sin hora: 2026-12-25"
+scalar Date
+"Instante con zona horaria: 2026-12-25T14:30:00Z"
+scalar DateTime
+"Hora local sin fecha: 07:40"
+scalar LocalTime
+
+enum DayPart { MORNING AFTERNOON NIGHT ANYTIME }
+enum Weekday { MON TUE WED THU FRI SAT SUN }
+"NONE significa desmarcado; el registro no se borra."
+enum CheckInStatus { DONE MINIMAL NONE }
+
+type Query {
+  me: User!
+  "Cambios con revisión mayor que sinceRevision, en orden. Repetir con nextRevision mientras hasMore sea verdadero."
+  changes(sinceRevision: Int!, first: Int = 200): ChangeSet!
+}
+
+type Mutation {
+  createGoal(operationId: ID!, input: CreateGoalInput!): GoalPayload!
+  updateGoal(operationId: ID!, input: UpdateGoalInput!): GoalPayload!
+  deleteGoal(operationId: ID!, id: ID!): GoalPayload!
+  restoreGoal(operationId: ID!, id: ID!): GoalPayload!
+  recordCheckIn(operationId: ID!, input: CheckInInput!): CheckInPayload!
+  updateReminders(operationId: ID!, input: ReminderInput!): ReminderPayload!
+  suggestGoals(input: SuggestGoalsInput!): SuggestionPayload!
+  improveGoal(input: ImproveGoalInput!): SuggestionPayload!
+  updateTimeZone(timeZone: String!): User!
+  "Devuelve false si la contraseña no es correcta."
+  deleteAccount(password: String!): Boolean!
+}
+
+type User { id: ID! email: String! timeZone: String! }
+
+type Goal {
+  id: ID!
+  text: String!
+  dayPart: DayPart!
+  cue: String
+  why: String
+  minimalVersion: String
+  photoId: ID
+  schedules: [Schedule!]!
+  createdOn: Date!
+  deletedAt: DateTime
+  revision: Int!
+}
+
+"Días programados desde effectiveFrom hasta el siguiente Schedule. days vacío: la meta estaba en «Borradas» (RF-05.6)."
+type Schedule { effectiveFrom: Date! days: [Weekday!]! }
+
+type CheckIn {
+  id: ID!
+  goalId: ID!
+  localDate: Date!
+  status: CheckInStatus!
+  revision: Int!
+}
+
+# P-12: la privacidad del aviso y «Hora exacta» se guardan solo en el teléfono.
+type Reminders {
+  morningTime: LocalTime!
+  morningEnabled: Boolean!
+  eveningTime: LocalTime!
+  eveningEnabled: Boolean!
+  revision: Int!
+}
+
+type ChangeSet {
+  goals: [Goal!]!
+  checkIns: [CheckIn!]!
+  "Nulo si no cambió."
+  reminders: Reminders
+  purgedGoalIds: [ID!]!
+  nextRevision: Int!
+  hasMore: Boolean!
+}
+
+type GoalSuggestion {
+  text: String!
+  days: [Weekday!]!
+  dayPart: DayPart!
+  cue: String
+  minimalVersion: String
+}
+
+enum ErrorCode { VALIDATION NOT_FOUND CONFLICT AI_LIMIT AI_UNAVAILABLE }
+type UserError { code: ErrorCode! message: String! field: String }
+
+"Con CONFLICT, goal contiene la versión actual del servidor."
+type GoalPayload { goal: Goal errors: [UserError!]! }
+"checkIn.id puede ser distinto del enviado si ya había un registro de esa meta y fecha (S-13)."
+type CheckInPayload { checkIn: CheckIn errors: [UserError!]! }
+type ReminderPayload { reminders: Reminders errors: [UserError!]! }
+type SuggestionPayload {
+  "De 1 a 3 en suggestGoals; una en improveGoal. Vacía si hay errores o supportMessage."
+  suggestions: [GoalSuggestion!]!
+  remainingToday: Int!
+  errors: [UserError!]!
+  "Mensaje de apoyo ante un deseo peligroso. Si viene, suggestions está vacía."
+  supportMessage: String
+}
+
+input CreateGoalInput {
+  id: ID!
+  text: String!
+  days: [Weekday!]!
+  "También es la fecha de creación de la meta (S-04)."
+  effectiveFrom: Date!
+  dayPart: DayPart = ANYTIME
+  cue: String
+  why: String
+  minimalVersion: String
+  photoId: ID
+}
+
+"""
+Un campo ausente no cambia; un campo null se borra.
+Solo cue, why, minimalVersion y photoId admiten null; en los demás es VALIDATION.
+Si se envía days, effectiveFrom es obligatorio.
+"""
+input UpdateGoalInput {
+  id: ID!
+  baseRevision: Int!
+  text: String
+  days: [Weekday!]
+  effectiveFrom: Date
+  dayPart: DayPart
+  cue: String
+  why: String
+  minimalVersion: String
+  photoId: ID
+}
+
+input CheckInInput { id: ID! goalId: ID! localDate: Date! status: CheckInStatus! }
+input ReminderInput {
+  morningTime: LocalTime!
+  morningEnabled: Boolean!
+  eveningTime: LocalTime!
+  eveningEnabled: Boolean!
+}
+input SuggestGoalsInput { wish: String! why: String availableAt: DayPart }
+input ImproveGoalInput { text: String! why: String }
