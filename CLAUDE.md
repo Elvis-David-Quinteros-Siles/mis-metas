@@ -51,7 +51,14 @@ mis-metas/
 
 ## Comandos
 
-Previstos: funcionarán al terminar la Fase 0. T003 a T005 los confirman y corrigen aquí. Shell: PowerShell.
+Shell: PowerShell. En este equipo, Flutter 3.50.4 y Java 25 no están en el PATH; antes de empezar:
+
+```powershell
+$env:JAVA_HOME = 'C:\jdk-25'; $env:ANDROID_HOME = 'C:\Android\Sdk'
+$env:Path = "C:\flutter-3.50.4\bin;C:\jdk-25\bin;$env:Path"
+```
+
+No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, copia `.env.example` como `.env` y cambia la clave.
 
 | Para | Desde | Comando |
 | --- | --- | --- |
@@ -61,12 +68,15 @@ Previstos: funcionarán al terminar la Fase 0. T003 a T005 los confirman y corri
 | Una prueba del servidor | `backend/` | `.\gradlew.bat test --tests "*ScheduleTest"` |
 | Dependencias de la app | `app/` | `flutter pub get` |
 | Generar código (Drift, GraphQL, inyección) | `app/` | `dart run build_runner build` |
-| Formato y análisis | `app/` | `dart format .` y `flutter analyze` |
+| Formato del servidor | `backend/` | `.\gradlew.bat spotlessApply` |
+| Formato y análisis | `app/` | `dart format lib test tool` y `flutter analyze` |
 | Pruebas de la app | `app/` | `flutter test --coverage` |
+| Cobertura del dominio de la app | `app/` | `dart run tool/cobertura_dominio.dart` |
 | Una prueba de la app | `app/` | `flutter test test/ruta/archivo_test.dart` |
 | Integración, con teléfono o emulador | `app/` | `flutter test integration_test` |
 | Conectar un teléfono por USB al servidor local | raíz | `adb reverse tcp:8080 tcp:8080` |
 | Compilar para Android | `app/` | `flutter build apk --release` |
+| Probar la imagen del servidor | raíz, con Git Bash | `docker build -t mis-metas-backend:prueba backend` y `backend/probar-imagen.sh mis-metas-backend:prueba` |
 
 ## Reglas que se olvidan fácilmente
 
