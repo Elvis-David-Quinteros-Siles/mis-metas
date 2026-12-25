@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show instantiateImageCodec;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -14,20 +15,47 @@ import '../support/fake_preferences.dart';
 import '../support/goals.dart';
 import '../support/pump_app.dart';
 
-/// Cada sistema suaviza las letras un poco distinto.
+/// Cada sistema suaviza los bordes un poco distinto. Se cuenta un píxel solo si
+/// algún canal cambia mucho, así un cambio de color o de lugar sí se nota.
 class _Tolerant extends LocalFileComparator {
   _Tolerant(super.testFile);
 
-  static const _allowed = 0.01;
+  static const _strong = 48;
+  static const _allowed = 0.002;
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final expected = await getGoldenBytes(golden);
     final result = await GoldenFileComparator.compareLists(
       imageBytes,
-      await getGoldenBytes(golden),
+      expected,
     );
-    if (result.passed || result.diffPercent <= _allowed) return true;
+    if (result.passed) return true;
+    final a = await _pixels(imageBytes);
+    final b = await _pixels(expected);
+    if (a.length == b.length) {
+      var strong = 0;
+      for (var i = 0; i < a.length; i += 4) {
+        if ((a[i] - b[i]).abs() > _strong ||
+            (a[i + 1] - b[i + 1]).abs() > _strong ||
+            (a[i + 2] - b[i + 2]).abs() > _strong) {
+          strong++;
+        }
+      }
+      final share = strong / (a.length / 4);
+      if (share <= _allowed) return true;
+      debugPrint('$golden: ${(share * 100).toStringAsFixed(3)} % muy distinto');
+    }
     throw FlutterError(await generateFailureOutput(result, golden, basedir));
+  }
+
+  static Future<Uint8List> _pixels(Uint8List png) async {
+    final codec = await instantiateImageCodec(png);
+    final image = (await codec.getNextFrame()).image;
+    final data = await image.toByteData();
+    image.dispose();
+    codec.dispose();
+    return data!.buffer.asUint8List();
   }
 }
 
