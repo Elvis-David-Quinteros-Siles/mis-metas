@@ -48,6 +48,14 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test --coverage
+      - name: Guardar las diferencias de las imágenes de referencia
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diferencias-de-imagenes
+          path: app/test/goldens/failures/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Cobertura del dominio (RNF-04)
         run: dart run tool/cobertura_dominio.dart
       - run: flutter build apk --release
