@@ -68,10 +68,10 @@ abstract final class AppTheme {
   );
 
   static ThemeData _build(ColorScheme colors, SunriseColors sunrise) {
-    final title = _style('Baloo 2', 34, 700);
-    final goal = _style('Nunito', 19, 600);
-    final body = _style('Nunito', 17, 400);
-    final small = _style('Nunito', 13, 400);
+    final title = _style('Baloo 2', 34, 700, line: 48);
+    final goal = _style('Nunito', 19, 600, line: 28);
+    final body = _style('Nunito', 17, 400, line: 24);
+    final small = _style('Nunito', 13, 400, line: 18);
     return ThemeData(
       colorScheme: colors,
       extensions: [sunrise],
@@ -97,9 +97,17 @@ abstract final class AppTheme {
     );
   }
 
-  static TextStyle _style(String family, double size, int weight) => TextStyle(
+  /// [line] es el alto de línea. Sin fijarlo, cada sistema lo redondea distinto.
+  static TextStyle _style(
+    String family,
+    double size,
+    int weight, {
+    required double line,
+  }) => TextStyle(
     fontFamily: family,
     fontSize: size,
+    height: line / size,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight(weight),
     fontVariations: [FontVariation.weight(weight.toDouble())],
   );
