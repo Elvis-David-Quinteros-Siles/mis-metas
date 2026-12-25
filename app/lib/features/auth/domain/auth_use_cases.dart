@@ -1,13 +1,15 @@
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/domain/auth_failure.dart';
 import 'package:mismetas/features/auth/domain/auth_repository.dart';
+import 'package:mismetas/features/auth/domain/local_data.dart';
 
 class AuthUseCases {
-  const AuthUseCases(this._repository);
+  const AuthUseCases(this._repository, this._local);
 
   static final _email = RegExp(r'^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$');
 
   final AuthRepository _repository;
+  final LocalData _local;
 
   Stream<void> get sessionRejected => _repository.sessionRejected;
 
@@ -30,8 +32,37 @@ class AuthUseCases {
   Future<Result<void, AuthFailure>> signIn(String email, String password) =>
       _repository.signIn(email.trim(), password);
 
-  Future<void> signOut() => _repository.signOut();
+  /// Falso si el teléfono todavía guarda metas de otra cuenta (S-11).
+  Future<bool> claimPhone() async {
+    final user = await _repository.userId();
+    final owner = await _local.owner();
+    if (user == null || user == owner) return true;
+    if (owner != null && await _local.hasGoals()) return false;
+    await takeOverPhone();
+    return true;
+  }
 
-  Future<Result<void, AuthFailure>> deleteAccount(String password) =>
-      _repository.deleteAccount(password);
+  /// Borra lo de la cuenta anterior y deja el teléfono a la actual.
+  Future<void> takeOverPhone() async {
+    await _local.clear();
+    if (await _repository.userId() case final user?) {
+      await _local.saveOwner(user);
+    }
+  }
+
+  /// Sale sin tocar las metas de la otra cuenta.
+  Future<void> cancelEntry() => _repository.signOut();
+
+  Future<bool> hasPendingChanges() => _local.hasPendingChanges();
+
+  Future<void> signOut() async {
+    await _repository.signOut();
+    await _local.clear();
+  }
+
+  Future<Result<void, AuthFailure>> deleteAccount(String password) async {
+    final result = await _repository.deleteAccount(password);
+    if (result is Ok) await _local.clear();
+    return result;
+  }
 }

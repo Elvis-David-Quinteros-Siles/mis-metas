@@ -1,0 +1,47 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/features/auth/data/local_data_impl.dart';
+import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
+import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
+import 'package:mismetas/features/settings/domain/theme_choice.dart';
+
+import '../../support/goals.dart';
+
+void main() {
+  test('rf01.5 borra todo lo de la cuenta y conserva el tema', () async {
+    final base = AppDatabase(NativeDatabase.memory());
+    addTearDown(base.close);
+    final local = LocalDataImpl(base);
+    final preferencias = PreferencesRepositoryImpl(base);
+    var id = 0;
+    final metas = GoalsRepositoryImpl(
+      base,
+      () => 'op-${++id}',
+      () => DateTime(2026, 12, 25, 10),
+    );
+    expect(await local.hasGoals(), isFalse);
+    expect(await local.hasPendingChanges(), isFalse);
+
+    await local.saveOwner('ana');
+    await preferencias.saveTheme(ThemeChoice.dark);
+    await preferencias.saveOpening(d('2026-12-25'));
+    await metas.create(goalOf());
+    await metas.record('meta-1', d('2026-12-25'), (_) => CheckInStatus.done);
+    expect(await local.owner(), 'ana');
+    expect(await local.hasGoals(), isTrue);
+    expect(await local.hasPendingChanges(), isTrue);
+
+    await local.clear();
+    expect(await local.owner(), isNull);
+    expect(await local.hasGoals(), isFalse);
+    expect(await local.hasPendingChanges(), isFalse);
+    expect(await preferencias.lastOpening(), isNull);
+    expect(await preferencias.theme(), ThemeChoice.dark);
+    for (final tabla in base.allTables) {
+      final filas = await base.select(tabla).get();
+      expect(filas.length, tabla == base.appStates ? 1 : 0);
+    }
+  });
+}

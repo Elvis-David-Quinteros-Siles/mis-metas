@@ -35,6 +35,9 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<String?> userId() async => (await _store.read())?.userId;
+
+  @override
   Future<Result<void, AuthFailure>> signUp(String email, String password) =>
       _start(() async => _api.register(email, password, await _timeZone()));
 

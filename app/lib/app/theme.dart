@@ -31,6 +31,11 @@ abstract final class AppTheme {
       outline: Color(0xFF75557A),
       primary: Color(0xFFB8234A),
       onPrimary: Color(0xFFFFFFFF),
+      secondary: Color(0xFFB8234A),
+      onSecondary: Color(0xFFFFFFFF),
+      // Botones elegidos: días y momento.
+      secondaryContainer: Color(0xFFB8234A),
+      onSecondaryContainer: Color(0xFFFFFFFF),
     ),
     const SunriseColors(
       sky: Color(0xFFFFC83D),
@@ -49,6 +54,10 @@ abstract final class AppTheme {
       outline: Color(0xFFD3B3CF),
       primary: Color(0xFFFF8FA6),
       onPrimary: Color(0xFF2A1230),
+      secondary: Color(0xFFFF8FA6),
+      onSecondary: Color(0xFF2A1230),
+      secondaryContainer: Color(0xFFFF8FA6),
+      onSecondaryContainer: Color(0xFF2A1230),
     ),
     const SunriseColors(
       sky: Color(0xFF5B2263),

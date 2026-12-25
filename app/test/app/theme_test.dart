@@ -25,8 +25,19 @@ void main() {
       expect(contraste(c.outline, c.surface), greaterThanOrEqualTo(3));
       expect(contraste(c.primary, c.surface), greaterThanOrEqualTo(4.5));
       expect(contraste(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5));
+      expect(
+        contraste(c.onSecondaryContainer, c.secondaryContainer),
+        greaterThanOrEqualTo(4.5),
+      );
+      final cielo = tema.extension<SunriseColors>()!.sky;
+      expect(contraste(c.onSurface, cielo), greaterThanOrEqualTo(4.5));
       expect(contraste(c.onError, c.error), greaterThanOrEqualTo(4.5));
       expect(contraste(c.error, c.surface), greaterThanOrEqualTo(4.5));
+    });
+
+    test('rnf03 lo elegido en el tema $nombre usa el color de acción', () {
+      expect(c.secondaryContainer, c.primary);
+      expect(c.secondary, c.primary);
     });
 
     test('rnf03 ningún texto del tema $nombre es menor de 13', () {

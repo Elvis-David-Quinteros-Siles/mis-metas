@@ -130,5 +130,14 @@
     }
   },
   "welcomeBack": "Qué bueno verte. Empecemos con una",
-  "seeAll": "Ver todas"
+  "seeAll": "Ver todas",
+  "theme": "Tema",
+  "themeSystem": "El del teléfono",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "signOutQuestion": "¿Cerrar sesión?",
+  "signOutPending": "Hay cambios que todavía no se enviaron. Si cierras sesión, se borrarán de este teléfono.",
+  "otherOwnerTitle": "Este teléfono tiene metas de otra cuenta",
+  "otherOwnerExplanation": "Para continuar con tu cuenta hay que borrarlas de este teléfono, junto con los cambios que no se enviaron.",
+  "deleteAndContinue": "Borrar y continuar"
 }

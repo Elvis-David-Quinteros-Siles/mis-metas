@@ -66,7 +66,7 @@
   - Foto y «Mejorar con IA» no aparecen hasta las fases 6 y 7
 - [x] **T033** Agregar versión mínima, rescate y mensaje de regreso · P-10
   - 🧪 2 días frente a 3 días desde la última apertura; nunca hay lista de días fallados
-- [ ] **T034** Comprobar accesibilidad, tema y estados vacíos
+- [x] **T034** Comprobar accesibilidad, tema y estados vacíos
   - Selector de tema en Ajustes (RF-13)
   - 🧪 Imágenes de referencia en claro, oscuro y texto al 200 %; contraste (S-25)
   - Completar el aviso de cambios pendientes al cerrar sesión (RF-01.5), que necesita la cola de T030

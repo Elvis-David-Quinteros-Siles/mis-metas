@@ -7,6 +7,9 @@ abstract interface class AuthRepository {
 
   Future<bool> hasSession();
 
+  /// La cuenta de la sesión guardada.
+  Future<String?> userId();
+
   Future<Result<void, AuthFailure>> signUp(String email, String password);
 
   Future<Result<void, AuthFailure>> signIn(String email, String password);

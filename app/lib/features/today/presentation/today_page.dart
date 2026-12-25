@@ -179,10 +179,13 @@ class _NoGoals extends StatelessWidget {
       slivers: [
         _Message(texts.noGoals),
         SliverToBoxAdapter(
-          child: Center(
-            child: FilledButton(
-              onPressed: () => context.push(Routes.newGoal),
-              child: Text(texts.writeFirstGoal),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Center(
+              child: FilledButton(
+                onPressed: () => context.push(Routes.newGoal),
+                child: Text(texts.writeFirstGoal, textAlign: TextAlign.center),
+              ),
             ),
           ),
         ),

@@ -16,6 +16,9 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<bool> hasSession() async => session;
 
+  @override
+  Future<String?> userId() async => session ? 'ana' : null;
+
   Future<Result<void, AuthFailure>> _answer({
     required bool sessionAfter,
   }) async {

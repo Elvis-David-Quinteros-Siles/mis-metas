@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,8 @@ import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/auth_texts.dart';
+import 'package:mismetas/features/settings/domain/theme_choice.dart';
+import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -18,11 +22,38 @@ class SettingsPage extends StatelessWidget {
     if (password != null) bloc.add(AccountDeletionRequested(password));
   }
 
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final bloc = context.read<AuthBloc>();
+    final texts = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(texts.signOutQuestion),
+        content: Text(texts.signOutPending),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(texts.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(texts.signOut),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) bloc.add(const SignOutRequested(confirmed: true));
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
+        if (state case SignedIn(confirmSignOut: true)) {
+          unawaited(_confirmSignOut(context));
+        }
         if (state case SignedIn(:final failure?)) {
           ScaffoldMessenger.of(
             context,
@@ -35,6 +66,7 @@ class SettingsPage extends StatelessWidget {
           appBar: AppBar(title: Text(texts.settingsTitle)),
           body: ListView(
             children: [
+              const _ThemeSelector(),
               ListTile(
                 leading: const Icon(Icons.restore),
                 title: Text(texts.trash),
@@ -57,6 +89,47 @@ class SettingsPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _ThemeSelector extends StatelessWidget {
+  const _ThemeSelector();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return RadioGroup<ThemeChoice>(
+      groupValue: context.watch<ThemeCubit>().state,
+      onChanged: (choice) =>
+          unawaited(context.read<ThemeCubit>().choose(choice!)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
+            child: Semantics(
+              header: true,
+              child: Text(
+                texts.theme,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+          for (final choice in ThemeChoice.values)
+            RadioListTile(
+              value: choice,
+              title: Text(switch (choice) {
+                ThemeChoice.system => texts.themeSystem,
+                ThemeChoice.light => texts.themeLight,
+                ThemeChoice.dark => texts.themeDark,
+              }),
+            ),
+        ],
+      ),
     );
   }
 }
