@@ -22,6 +22,7 @@ void main() {
         contraste(c.onSurfaceVariant, c.surface),
         greaterThanOrEqualTo(4.5),
       );
+      expect(contraste(c.outline, c.surface), greaterThanOrEqualTo(3));
       expect(contraste(c.primary, c.surface), greaterThanOrEqualTo(4.5));
       expect(contraste(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5));
       expect(contraste(c.onError, c.error), greaterThanOrEqualTo(4.5));
