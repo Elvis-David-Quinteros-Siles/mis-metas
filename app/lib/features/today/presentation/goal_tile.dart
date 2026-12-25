@@ -10,6 +10,7 @@ class GoalTile extends StatelessWidget {
     required this.date,
     required this.today,
     required this.onToggle,
+    required this.onOpen,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class GoalTile extends StatelessWidget {
   final LocalDate date;
   final LocalDate today;
   final VoidCallback onToggle;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,7 @@ class GoalTile extends StatelessWidget {
       ?goal.goal.details.cue,
       if (streak > 1) texts.streak(streak),
     ];
-    return MergeSemantics(
+    final toggle = MergeSemantics(
       child: Semantics(
         checked: fulfilled,
         child: InkWell(
@@ -73,6 +75,17 @@ class GoalTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return Row(
+      children: [
+        Expanded(child: toggle),
+        IconButton(
+          tooltip: texts.seeGoal(goal.goal.details.text),
+          icon: const Icon(Icons.chevron_right),
+          onPressed: onOpen,
+        ),
+        const SizedBox(width: 4),
+      ],
     );
   }
 }

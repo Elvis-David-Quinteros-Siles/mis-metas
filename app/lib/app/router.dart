@@ -7,6 +7,12 @@ import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/credentials_page.dart';
 import 'package:mismetas/features/auth/presentation/welcome_page.dart';
+import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
+import 'package:mismetas/features/goals/presentation/goal_detail_page.dart';
+import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
+import 'package:mismetas/features/goals/presentation/goal_form_page.dart';
+import 'package:mismetas/features/goals/presentation/trash_cubit.dart';
+import 'package:mismetas/features/goals/presentation/trash_page.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/today_page.dart';
@@ -18,6 +24,10 @@ abstract final class Routes {
   static const signIn = '/bienvenida/iniciar-sesion';
   static const today = '/';
   static const settings = '/ajustes';
+  static const trash = '/ajustes/borradas';
+  static const newGoal = '/metas/nueva';
+  static String goal(String id) => '/metas/$id';
+  static String editGoal(String id) => '/metas/$id/editar';
 }
 
 /// Decide la pantalla según la sesión y avisa a las rutas cuando cambia.
@@ -73,9 +83,33 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
         child: const TodayPage(),
       ),
     ),
+    GoRoute(path: Routes.newGoal, builder: (context, state) => _goalForm(null)),
+    GoRoute(
+      path: Routes.goal(':id'),
+      builder: (context, state) => BlocProvider(
+        create: (_) => GoalDetailCubit(getIt(), state.pathParameters['id']!),
+        child: const GoalDetailPage(),
+      ),
+    ),
+    GoRoute(
+      path: Routes.editGoal(':id'),
+      builder: (context, state) => _goalForm(state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: Routes.trash,
+      builder: (context, state) => BlocProvider(
+        create: (_) => TrashCubit(getIt()),
+        child: const TrashPage(),
+      ),
+    ),
     GoRoute(
       path: Routes.settings,
       builder: (context, state) => const SettingsPage(),
     ),
   ],
+);
+
+Widget _goalForm(String? id) => BlocProvider(
+  create: (_) => GoalFormBloc(getIt(), id)..add(const GoalFormStarted()),
+  child: GoalFormPage(isNew: id == null),
 );

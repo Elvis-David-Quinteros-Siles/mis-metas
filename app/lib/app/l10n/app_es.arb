@@ -46,7 +46,7 @@
       }
     }
   },
-  "streak": "{days} días seguidos",
+  "streak": "{days, plural, =1{1 día seguido} other{{days} días seguidos}}",
   "@streak": {
     "placeholders": {
       "days": {
@@ -64,6 +64,56 @@
         "type": "int"
       },
       "total": {
+        "type": "int"
+      }
+    }
+  },
+  "writeFirstGoal": "Escribir mi primera meta",
+  "newGoal": "Nueva meta",
+  "editGoal": "Editar meta",
+  "edit": "Editar",
+  "save": "Guardar",
+  "undo": "Deshacer",
+  "goalText": "¿Qué quieres hacer?",
+  "whichDays": "¿Qué días?",
+  "moreDetails": "Más detalles",
+  "whichMoment": "¿En qué momento?",
+  "goalCue": "¿Después de qué?",
+  "goalCueHelp": "Unirla a algo que ya haces ayuda a recordarla, por ejemplo el desayuno.",
+  "goalMinimal": "Versión corta para días difíciles",
+  "goalMinimalHelp": "Por ejemplo, leer 1 página.",
+  "goalWhy": "¿Por qué es importante para ti?",
+  "goalTextRequired": "Escribe tu meta.",
+  "goalTooLong": "Usa un texto un poco más corto.",
+  "goalNoDays": "Elige al menos un día.",
+  "startWithFewer": "Ya tienes varias metas esos días. Empezar con menos ayuda a cumplirlas.",
+  "seeGoal": "Ver «{goal}»",
+  "@seeGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDeleted": "Meta borrada",
+  "goalRestored": "Meta recuperada",
+  "last30Days": "Últimos 30 días",
+  "noHistory": "Aquí aparecerán tus avances.",
+  "fulfilledDays": "{days, plural, =1{Cumplida 1 día} other{Cumplida {days} días}}",
+  "@fulfilledDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trash": "Borradas",
+  "trashEmpty": "No hay metas borradas.",
+  "restore": "Recuperar",
+  "daysLeft": "{days, plural, =1{Queda 1 día para recuperarla} other{Quedan {days} días para recuperarla}}",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
         "type": "int"
       }
     }

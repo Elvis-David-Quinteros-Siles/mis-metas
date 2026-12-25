@@ -32,6 +32,17 @@ final class GoalToggled extends TodayEvent {
   final String goalId;
 }
 
+final class GoalDeleted extends TodayEvent {
+  const GoalDeleted(this.goalId);
+  final String goalId;
+}
+
+/// «Deshacer» después de borrar.
+final class GoalRestored extends TodayEvent {
+  const GoalRestored(this.goalId);
+  final String goalId;
+}
+
 final class _GoalsChanged extends TodayEvent {
   const _GoalsChanged(this.goals);
   final List<TrackedGoal> goals;
@@ -105,6 +116,10 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
     });
     on<GoalToggled>(
       (event, emit) => _write(emit, _goals.toggle(event.goalId, _selected)),
+    );
+    on<GoalDeleted>((event, emit) => _write(emit, _goals.delete(event.goalId)));
+    on<GoalRestored>(
+      (event, emit) => _write(emit, _goals.restore(event.goalId)),
     );
     on<_GoalsChanged>((event, emit) {
       _latest = event.goals;

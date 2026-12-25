@@ -1,0 +1,113 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/goal_failure.dart';
+import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+
+sealed class GoalFormEvent {
+  const GoalFormEvent();
+}
+
+final class GoalFormStarted extends GoalFormEvent {
+  const GoalFormStarted();
+}
+
+final class GoalDraftChanged extends GoalFormEvent {
+  const GoalDraftChanged(this.change);
+  final GoalDraft Function(GoalDraft draft) change;
+}
+
+final class GoalSubmitted extends GoalFormEvent {
+  const GoalSubmitted();
+}
+
+sealed class GoalFormState extends Equatable {
+  const GoalFormState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class GoalFormLoading extends GoalFormState {
+  const GoalFormLoading();
+}
+
+final class GoalFormEditing extends GoalFormState {
+  const GoalFormEditing(
+    this.draft, {
+    this.crowded = false,
+    this.saving = false,
+    this.failure,
+  });
+
+  final GoalDraft draft;
+
+  /// Algún día elegido llega a 6 metas (RF-03.4). Es una sugerencia.
+  final bool crowded;
+  final bool saving;
+  final GoalFailure? failure;
+
+  @override
+  List<Object?> get props => [draft, crowded, saving, failure];
+}
+
+final class GoalFormSaved extends GoalFormState {
+  const GoalFormSaved();
+}
+
+/// La meta que se iba a editar ya no está.
+final class GoalFormGone extends GoalFormState {
+  const GoalFormGone();
+}
+
+class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
+  /// Sin [_goalId], la meta es nueva.
+  GoalFormBloc(this._goals, this._goalId) : super(const GoalFormLoading()) {
+    on<GoalFormStarted>((event, emit) async {
+      final all = await _goals.watchGoals().first;
+      _others = all.where((g) => g.goal.id != _goalId).toList();
+      final current = all.where((g) => g.goal.id == _goalId).firstOrNull;
+      if (_goalId != null && current == null) {
+        emit(const GoalFormGone());
+        return;
+      }
+      emit(
+        _editing(
+          current == null
+              ? const GoalDraft(text: '')
+              : GoalDraft.of(current.goal, _goals.today),
+        ),
+      );
+    });
+    on<GoalDraftChanged>((event, emit) {
+      if (state case GoalFormEditing(:final draft, saving: false)) {
+        emit(_editing(event.change(draft)));
+      }
+    });
+    on<GoalSubmitted>((event, emit) async {
+      final current = state;
+      if (current is! GoalFormEditing || current.saving) return;
+      final draft = current.draft;
+      emit(GoalFormEditing(draft, crowded: current.crowded, saving: true));
+      final result = _goalId == null
+          ? await _goals.create(draft)
+          : await _goals.edit(_goalId, draft);
+      emit(switch (result) {
+        Ok() => const GoalFormSaved(),
+        Err(:final failure) => GoalFormEditing(
+          draft,
+          crowded: current.crowded,
+          failure: failure,
+        ),
+      });
+    });
+  }
+
+  final GoalUseCases _goals;
+  final String? _goalId;
+  List<TrackedGoal> _others = const [];
+
+  GoalFormEditing _editing(GoalDraft draft) =>
+      GoalFormEditing(draft, crowded: _goals.isCrowded(draft.days, _others));
+}

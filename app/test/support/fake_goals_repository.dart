@@ -20,7 +20,8 @@ class FakeGoalsRepository implements GoalsRepository {
   Stream<T> _watch<T>(T Function() read) => Stream.multi((listener) {
     listener.add(read());
     final changes = _changes.stream.listen((_) => listener.add(read()));
-    listener.onCancel = changes.cancel;
+    // Sin devolver el futuro: con el reloj simulado no terminaría.
+    listener.onCancel = () => unawaited(changes.cancel());
   });
 
   @override

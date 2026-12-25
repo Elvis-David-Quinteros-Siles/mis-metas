@@ -1,0 +1,271 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
+import 'package:mismetas/features/goals/domain/goal_failure.dart';
+import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
+import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+
+class GoalFormPage extends StatelessWidget {
+  const GoalFormPage({required this.isNew, super.key});
+
+  final bool isNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return BlocConsumer<GoalFormBloc, GoalFormState>(
+      listener: (context, state) {
+        if (state is GoalFormSaved || state is GoalFormGone) context.pop();
+      },
+      builder: (context, state) => Scaffold(
+        appBar: AppBar(title: Text(isNew ? texts.newGoal : texts.editGoal)),
+        body: switch (state) {
+          GoalFormEditing() => _Form(state: state, isNew: isNew),
+          GoalFormLoading() ||
+          GoalFormSaved() ||
+          GoalFormGone() => const SizedBox.shrink(),
+        },
+      ),
+    );
+  }
+}
+
+class _Form extends StatefulWidget {
+  const _Form({required this.state, required this.isNew});
+
+  final GoalFormEditing state;
+  final bool isNew;
+
+  @override
+  State<_Form> createState() => _FormState();
+}
+
+class _FormState extends State<_Form> {
+  late final GoalDraft _initial = widget.state.draft;
+  late final _text = TextEditingController(text: _initial.text);
+  late final _cue = TextEditingController(text: _initial.cue);
+  late final _why = TextEditingController(text: _initial.why);
+  late final _minimal = TextEditingController(text: _initial.minimalVersion);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _cue.dispose();
+    _why.dispose();
+    _minimal.dispose();
+    super.dispose();
+  }
+
+  void _change(GoalDraft Function(GoalDraft) change) =>
+      context.read<GoalFormBloc>().add(GoalDraftChanged(change));
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final GoalFormEditing(:draft, :failure, :crowded, :saving) = widget.state;
+    final message = failure == null ? null : texts.goalFailure(failure);
+    String? errorFor(Set<GoalFailure> own) =>
+        own.contains(failure) ? message : null;
+
+    return SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Field(
+                    controller: _text,
+                    label: texts.goalText,
+                    maxLength: GoalDraft.shortText,
+                    autofocus: widget.isNew,
+                    error: errorFor({
+                      GoalFailure.textRequired,
+                      GoalFailure.textTooLong,
+                    }),
+                    onChanged: (v) => _change((d) => d.copyWith(text: v)),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(texts.whichDays, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 4,
+                    children: [
+                      for (final day in everyDay)
+                        Semantics(
+                          label: texts.weekdayName(day),
+                          child: FilterChip(
+                            showCheckmark: false,
+                            label: ExcludeSemantics(
+                              child: Text(texts.weekdayInitial(day)),
+                            ),
+                            selected: draft.days.contains(day),
+                            onSelected: (chosen) => _change(
+                              (d) => d.copyWith(
+                                days: chosen
+                                    ? {...d.days, day}
+                                    : d.days.difference({day}),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (errorFor({GoalFailure.noDays}) case final error?)
+                    _Notice(error, isError: true),
+                  if (crowded) _Notice(texts.startWithFewer),
+                  const SizedBox(height: 8),
+                  ExpansionTile(
+                    title: Text(texts.moreDetails),
+                    tilePadding: EdgeInsets.zero,
+                    shape: const Border(),
+                    initiallyExpanded: _initial.hasExtras,
+                    maintainState: true,
+                    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        texts.whichMoment,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final part in DayPart.values)
+                            ChoiceChip(
+                              label: Text(texts.dayPart(part)),
+                              selected: draft.dayPart == part,
+                              onSelected: (_) =>
+                                  _change((d) => d.copyWith(dayPart: part)),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      _Field(
+                        controller: _cue,
+                        label: texts.goalCue,
+                        help: texts.goalCueHelp,
+                        maxLength: GoalDraft.shortText,
+                        error: errorFor({GoalFailure.cueTooLong}),
+                        onChanged: (v) => _change((d) => d.copyWith(cue: v)),
+                      ),
+                      const SizedBox(height: 16),
+                      _Field(
+                        controller: _minimal,
+                        label: texts.goalMinimal,
+                        help: texts.goalMinimalHelp,
+                        maxLength: GoalDraft.shortText,
+                        error: errorFor({GoalFailure.minimalVersionTooLong}),
+                        onChanged: (v) =>
+                            _change((d) => d.copyWith(minimalVersion: v)),
+                      ),
+                      const SizedBox(height: 16),
+                      _Field(
+                        controller: _why,
+                        label: texts.goalWhy,
+                        maxLength: GoalDraft.longText,
+                        error: errorFor({GoalFailure.whyTooLong}),
+                        onChanged: (v) => _change((d) => d.copyWith(why: v)),
+                      ),
+                    ],
+                  ),
+                  if (errorFor({
+                        GoalFailure.storage,
+                        GoalFailure.notFound,
+                        GoalFailure.dateNotAllowed,
+                      })
+                      case final error?)
+                    _Notice(error, isError: true),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: saving
+                    ? null
+                    : () => context.read<GoalFormBloc>().add(
+                        const GoalSubmitted(),
+                      ),
+                child: Text(texts.save),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.controller,
+    required this.label,
+    required this.maxLength,
+    required this.onChanged,
+    this.help,
+    this.error,
+    this.autofocus = false,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final int maxLength;
+  final ValueChanged<String> onChanged;
+  final String? help;
+  final String? error;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    autofocus: autofocus,
+    maxLength: maxLength,
+    maxLines: null,
+    keyboardType: TextInputType.text,
+    textCapitalization: TextCapitalization.sentences,
+    onChanged: onChanged,
+    decoration: InputDecoration(
+      labelText: label,
+      helperText: help,
+      helperMaxLines: 3,
+      errorText: error,
+      errorMaxLines: 3,
+    ),
+  );
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice(this.text, {this.isError = false});
+
+  final String text;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(
+          text,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: isError
+                ? theme.colorScheme.error
+                : theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}

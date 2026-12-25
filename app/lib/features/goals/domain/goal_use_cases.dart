@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
@@ -7,7 +8,7 @@ import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 
 /// Lo que hay en el formulario, todavía sin revisar.
-final class GoalDraft {
+final class GoalDraft extends Equatable {
   const GoalDraft({
     required this.text,
     this.days = everyDay,
@@ -16,6 +17,18 @@ final class GoalDraft {
     this.why = '',
     this.minimalVersion = '',
   });
+
+  factory GoalDraft.of(Goal goal, LocalDate today) {
+    final details = goal.details;
+    return GoalDraft(
+      text: details.text,
+      days: goal.daysOn(today),
+      dayPart: details.dayPart,
+      cue: details.cue ?? '',
+      why: details.why ?? '',
+      minimalVersion: details.minimalVersion ?? '',
+    );
+  }
 
   final String text;
   final Set<int> days;
@@ -44,6 +57,35 @@ final class GoalDraft {
     minimalVersion: _optional(minimalVersion),
   );
 
+  /// Si hay algo escrito en «Más detalles».
+  bool get hasExtras =>
+      dayPart != DayPart.anytime ||
+      cue.isNotEmpty ||
+      why.isNotEmpty ||
+      minimalVersion.isNotEmpty;
+
+  GoalDraft copyWith({
+    String? text,
+    Set<int>? days,
+    DayPart? dayPart,
+    String? cue,
+    String? why,
+    String? minimalVersion,
+  }) => GoalDraft(
+    text: text ?? this.text,
+    days: days ?? this.days,
+    dayPart: dayPart ?? this.dayPart,
+    cue: cue ?? this.cue,
+    why: why ?? this.why,
+    minimalVersion: minimalVersion ?? this.minimalVersion,
+  );
+
+  @override
+  List<Object?> get props => [text, days, dayPart, cue, why, minimalVersion];
+
+  @override
+  bool get stringify => false;
+
   static const shortText = 120;
   static const longText = 300;
 
@@ -60,6 +102,9 @@ class GoalUseCases {
   /// Días anteriores a hoy que se pueden corregir (RF-04.5).
   static const correctableDays = 6;
 
+  /// Desde esta cantidad en un día se sugiere empezar con menos (RF-03.4).
+  static const manyGoals = 6;
+
   final GoalsRepository _repository;
   final String Function() _newId;
   final DateTime Function() _now;
@@ -71,6 +116,18 @@ class GoalUseCases {
   /// Metas que todavía se pueden recuperar (RF-08.2).
   Stream<List<Goal>> watchDeleted() => _repository.watchDeleted().map(
     (goals) => goals.where((g) => !g.isExpired(_now())).toList(),
+  );
+
+  int daysLeft(Goal deleted) {
+    final left = deleted.deletedAt!.add(Goal.trashTime).difference(_now());
+    return (left.inMinutes / Duration.minutesPerDay).ceil();
+  }
+
+  /// Si con una meta más en [days], algún día llega a [manyGoals].
+  bool isCrowded(Set<int> days, List<TrackedGoal> others) => days.any(
+    (day) =>
+        others.where((g) => g.goal.daysOn(today).contains(day)).length + 1 >=
+        manyGoals,
   );
 
   Future<Result<Goal, GoalFailure>> create(GoalDraft draft) async {
