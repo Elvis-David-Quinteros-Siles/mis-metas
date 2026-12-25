@@ -1,6 +1,6 @@
 # Tareas: versión 1
 
-**Estado:** Fase 0 aprobada el 2026-12-25 y en curso. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
+**Estado:** Fase 0 terminada el 2026-12-25; Fase 1 en curso. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
 
 **Reglas:** una fase a la vez · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la fase: todas las pruebas, tareas marcadas, resumen y espera de aprobación.
 
@@ -14,10 +14,10 @@
 - [x] **T002** Crear repositorio, `docker-compose.yml`, `.gitignore` y `.env.example`; completar `CLAUDE.md` · P-02
 - [x] **T003** Crear el backend con Flyway, estado de salud y pruebas de ArchUnit
   - 🧪 Salud responde sin detalles; ArchUnit falla ante una violación de ejemplo
-- [ ] **T004** Crear la app solo para Android, con tema, rutas, idioma e inyección de dependencias
+- [x] **T004** Crear la app solo para Android, con tema, rutas, idioma e inyección de dependencias
   - 🧪 La app abre; el dominio no importa Flutter, Drift ni GraphQL
-- [ ] **T005** Configurar CI: formato, análisis, pruebas, cobertura del dominio (RNF-04) y compilación (RNF-06) · P-02
-- [ ] **T006** ➕ Configurar CD: imagen del servidor en Docker Hub y APK en GitHub (RNF-08) · P-14
+- [x] **T005** Configurar CI: formato, análisis, pruebas, cobertura del dominio (RNF-04) y compilación (RNF-06) · P-02
+- [x] **T006** ➕ Configurar CD: imagen del servidor en Docker Hub y APK en GitHub (RNF-08) · P-14
   - 🧪 La imagen arranca y responde en `/actuator/health`; si la CI falla, no se publica nada
 
 **Revisión:** un solo comando levanta los servicios, y la app abre una pantalla vacía.
