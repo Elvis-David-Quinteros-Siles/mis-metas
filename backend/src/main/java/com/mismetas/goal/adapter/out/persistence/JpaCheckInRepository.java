@@ -1,0 +1,48 @@
+package com.mismetas.goal.adapter.out.persistence;
+
+import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
+import com.mismetas.goal.domain.CheckIn;
+import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Repository;
+
+@Repository
+class JpaCheckInRepository implements CheckInRepositoryPort {
+
+  private final EntityManager entities;
+
+  JpaCheckInRepository(EntityManager entities) {
+    this.entities = entities;
+  }
+
+  @Override
+  public Optional<CheckIn> find(UUID userId, UUID goalId, LocalDate date) {
+    return entities
+        .createQuery(
+            "from CheckInEntity where userId = :user and goalId = :goal and localDate = :date",
+            CheckInEntity.class)
+        .setParameter("user", userId)
+        .setParameter("goal", goalId)
+        .setParameter("date", date)
+        .getResultList()
+        .stream()
+        .findFirst()
+        .map(CheckInEntity::toDomain);
+  }
+
+  @Override
+  public boolean idExists(UUID id) {
+    return entities
+            .createQuery("select count(*) from CheckInEntity where id = :id", Long.class)
+            .setParameter("id", id)
+            .getSingleResult()
+        > 0;
+  }
+
+  @Override
+  public void save(CheckIn checkIn) {
+    entities.merge(new CheckInEntity(checkIn));
+  }
+}

@@ -8,6 +8,10 @@ spring:
     url: ${MISMETAS_DB_URL}
     username: ${MISMETAS_DB_USER}
     password: ${MISMETAS_DB_PASSWORD}
+    hikari:
+      data-source-properties:
+        # RNF-05: el detalle de un error de la base incluye el contenido de la fila.
+        logServerErrorDetail: false
   graphql:
     schema:
       introspection:

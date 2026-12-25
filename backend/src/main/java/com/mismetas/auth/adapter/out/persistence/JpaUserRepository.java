@@ -4,6 +4,7 @@ import com.mismetas.auth.application.port.out.UserRepositoryPort;
 import com.mismetas.auth.domain.Email;
 import com.mismetas.auth.domain.User;
 import com.mismetas.shared.application.port.out.AccountExistsPort;
+import com.mismetas.shared.application.port.out.UserTimeZonePort;
 import jakarta.persistence.EntityManager;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -11,7 +12,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Repository;
 
 @Repository
-class JpaUserRepository implements UserRepositoryPort, AccountExistsPort {
+class JpaUserRepository implements UserRepositoryPort, AccountExistsPort, UserTimeZonePort {
 
   private final EntityManager entities;
 
@@ -41,6 +42,16 @@ class JpaUserRepository implements UserRepositoryPort, AccountExistsPort {
             .setParameter("id", userId)
             .getSingleResult()
         == 1;
+  }
+
+  @Override
+  public ZoneId timeZone(UUID userId) {
+    var zone =
+        entities
+            .createQuery("select timeZone from UserEntity where id = :id", String.class)
+            .setParameter("id", userId)
+            .getSingleResult();
+    return ZoneId.of(zone);
   }
 
   @Override
