@@ -28,7 +28,7 @@
   - 🧪 Correo, contraseña de 10 a 128, rotación, vencimiento, repetición antes y después de 30 s (RF-01.7)
 - [x] **T011** Crear registro, inicio, renovación y cierre de sesión · P-04, P-05
   - 🧪 Mismo mensaje para correo o contraseña incorrectos (RF-01.2); cierre con token de renovación, también repetido
-- [ ] **T012** Configurar Spring Security, JWT, rutas y límite de intentos
+- [x] **T012** Configurar Spring Security, JWT, rutas y límite de intentos
   - 🧪 Sin token, vencido, firma falsa, reutilizado, ruta desconocida y exceso de intentos
   - 🧪 Los registros del sistema no contienen datos privados (RNF-05)
 - [ ] **T013** Crear pantallas de acceso, `AuthBloc` y guardado seguro de tokens
