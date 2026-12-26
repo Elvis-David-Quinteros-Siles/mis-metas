@@ -1,0 +1,56 @@
+import 'package:dio/dio.dart';
+import 'package:mismetas/core/network.dart';
+import 'package:mismetas/features/sync/data/pending_operation.dart';
+
+typedef Json = Map<String, dynamic>;
+
+/// Respuesta a una operación. Con `CONFLICT`, [goal] es la versión del servidor.
+typedef OperationAnswer = ({String? error, Json? goal, Json? checkIn});
+
+class SyncApi {
+  SyncApi(this._dio);
+
+  static const _goal =
+      'id text dayPart cue why minimalVersion '
+      'schedules { effectiveFrom days } createdOn deletedAt revision';
+  static const _checkIn = 'id goalId localDate status revision';
+
+  static const _inputs = {
+    'createGoal': 'CreateGoalInput',
+    'updateGoal': 'UpdateGoalInput',
+    'recordCheckIn': 'CheckInInput',
+  };
+
+  final Dio _dio;
+
+  Future<OperationAnswer> send(PendingOperation operation) async {
+    final type = operation.row.type;
+    final input = _inputs[type];
+    // Borrar y recuperar solo llevan el id.
+    final (name, kind, value) = input == null
+        ? ('id', 'ID', operation.goalId)
+        : ('input', input, operation.payload);
+    final entity = operation.isCheckIn
+        ? 'checkIn { $_checkIn }'
+        : 'goal { $_goal }';
+    final data = await _dio.graphQl(
+      'mutation(\$operationId: ID!, \$$name: $kind!) { '
+      '$type(operationId: \$operationId, $name: \$$name) '
+      '{ $entity errors { code } } }',
+      {'operationId': operation.row.operationId, name: value},
+    );
+    final payload = data[type] as Json;
+    final errors = (payload['errors'] as List).cast<Json>();
+    return (
+      error: errors.firstOrNull?['code'] as String?,
+      goal: payload['goal'] as Json?,
+      checkIn: payload['checkIn'] as Json?,
+    );
+  }
+
+  Future<void> updateTimeZone(String timeZone) => _dio.graphQl(
+    r'mutation($timeZone: String!) { '
+    r'updateTimeZone(timeZone: $timeZone) { timeZone } }',
+    {'timeZone': timeZone},
+  );
+}

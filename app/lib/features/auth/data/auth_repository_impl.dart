@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:mismetas/core/network.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_tokens.dart';
@@ -67,6 +68,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Ok(null);
     } on DioException catch (e) {
       return Err(_failureOf(e));
+    } on GraphQlException {
+      return const Err(AuthFailure.unexpected);
     }
   }
 
@@ -105,13 +108,7 @@ class AuthRepositoryImpl implements AuthRepository {
       'INVALID_PASSWORD' => AuthFailure.invalidPassword,
       'EMAIL_TAKEN' => AuthFailure.emailTaken,
       'RATE_LIMITED' => AuthFailure.rateLimited,
-      _ => switch (e.type) {
-        DioExceptionType.connectionError ||
-        DioExceptionType.connectionTimeout ||
-        DioExceptionType.receiveTimeout ||
-        DioExceptionType.sendTimeout => AuthFailure.offline,
-        _ => AuthFailure.unexpected,
-      },
+      _ => e.isOffline ? AuthFailure.offline : AuthFailure.unexpected,
     };
   }
 }

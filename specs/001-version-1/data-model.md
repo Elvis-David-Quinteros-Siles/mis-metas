@@ -149,9 +149,9 @@ users 1──n goals 1──n goal_schedules
 | Tabla | Contenido |
 | --- | --- |
 | `goals`, `goal_schedules`, `check_ins`, `reminder_settings` | Igual que en el servidor, sin `user_id`: hay una sola cuenta por teléfono |
-| `pending_operations` | `operation_id`, orden, tipo, datos, intentos, próximo intento, estado |
+| `pending_operations` | `operation_id`, orden, tipo, datos y si fue rechazada. Las esperas no se guardan: al abrir la app siempre se intenta |
 | `pending_photos` | Ruta local, meta, `media_id` cuando termina la subida |
-| `app_state` | Última revisión recibida, última apertura, guía terminada, tema, «Hora exacta» y privacidad del aviso |
+| `app_state` | Cuenta dueña, última revisión recibida, última zona horaria enviada, última apertura, guía terminada, tema, «Hora exacta» y privacidad del aviso |
 
 Los tokens van en `flutter_secure_storage`, nunca en Drift. Ahí queda también la revocación pendiente de un cierre de sesión sin internet.
 
@@ -172,7 +172,7 @@ activa --borrar--> borrada --recuperar (antes de 30 días)--> activa
 en cola --enviada--> aplicada (se quita)
    ├── fallo de red ------> en cola, con espera
    ├── CONFLICT ----------> se reaplica una vez con otro operationId
-   └── VALIDATION --------> rechazada; se muestra a la persona
+   └── VALIDATION --------> rechazada; la persona la reintenta o la descarta (S-31)
 ```
 
 ## Valores calculados

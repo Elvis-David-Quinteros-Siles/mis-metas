@@ -34,8 +34,9 @@ class GoalSchedules extends Table {
 @DataClassName('CheckInRow')
 class CheckIns extends Table {
   TextColumn get id => text()();
-  TextColumn get goalId =>
-      text().references(Goals, #id, onDelete: KeyAction.cascade)();
+
+  /// Sin referencia: un registro puede llegar del servidor antes que su meta.
+  TextColumn get goalId => text()();
   TextColumn get localDate => text()();
   TextColumn get status => text()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
@@ -59,6 +60,10 @@ class PendingOperations extends Table {
 
   /// Datos de la operación, con los nombres del esquema GraphQL.
   TextColumn get payload => text()();
+
+  /// El servidor no la aceptó. Ella y las siguientes de su meta esperan a que
+  /// la persona decida.
+  BoolColumn get rejected => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('AppStateRow')
@@ -74,7 +79,14 @@ class AppStates extends Table {
 }
 
 /// Lo que se guarda en `app_state`.
-enum StateKey { owner, theme, lastOpening }
+enum StateKey {
+  owner,
+  theme,
+  lastOpening,
+
+  /// La última zona horaria que recibió el servidor.
+  timeZone,
+}
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
 @DriftDatabase(
@@ -84,10 +96,16 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.addColumn(pendingOperations, pendingOperations.rejected);
+        await migrator.alterTable(TableMigration(checkIns));
+      }
+    },
     beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
   );
 

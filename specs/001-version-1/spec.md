@@ -231,6 +231,8 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-26** Al recuperar una meta, la pausa va desde el día del borrado (o el siguiente, si ese día se cumplió) hasta el día anterior a recuperarla, en la zona horaria de la persona. El servidor usa las fechas en que recibe las operaciones: si el borrado y la recuperación llegan juntos tras varios días sin internet, no habrá pausa.
 - **S-27** Crear una meta con un id propio ya usado responde `CONFLICT` con la meta actual. Si el id es ajeno o de una meta eliminada, responde `VALIDATION` en `id`. Un `operationId` reutilizado para otro cambio responde `VALIDATION`.
 - **S-28** Editar una meta que está en «Borradas» se acepta, por si se recupera. Cumplidos los 30 días responde `NOT_FOUND`, aunque la limpieza diaria todavía no haya pasado.
+- **S-31** Si el servidor rechaza un cambio, por ejemplo por una fecha futura cuando el teléfono tiene mal el día, el cambio no se pierde: ni él ni los siguientes de esa meta se envían hasta que la persona elija «Reintentar» o «Descartar». Descartar muestra lo que hay guardado en la cuenta.
+- **S-32** El indicador aparece si un cambio lleva más de 1 s sin enviarse. Un cambio nuevo se intenta enviar enseguida y reinicia las esperas.
 - **S-29** Un id o una fecha mal formados son un error de la petición (`BAD_REQUEST`), no un `UserError`: la app nunca los envía.
 
 **Avisos, fotos e IA**

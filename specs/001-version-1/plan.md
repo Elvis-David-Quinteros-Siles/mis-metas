@@ -43,16 +43,17 @@ Todos se resuelven juntos con Flutter 3.50.4:
 | Uso | Paquetes |
 | --- | --- |
 | Estado e inyección | `flutter_bloc` 9.1.4, `equatable` 3.0.0, `get_it` 9.3.0, `injectable` 3.0.0 |
-| Datos | `drift` 2.36.0, `flutter_secure_storage` 11.2.0, `graphql` 5.2.4, `dio` 5.11.1 |
+| Datos | `drift` 2.36.0, `flutter_secure_storage` 11.2.0, `dio` 5.11.1 |
 | Rutas | `go_router` 18.2.1 |
 | Avisos | `flutter_local_notifications` 23.2.0, `timezone` 0.11.2 |
 | Fotos | `image_picker` 1.2.4, `flutter_image_compress` 2.5.1 |
 | Conexión y zona horaria ➕ | `connectivity_plus` 7.3.2, `flutter_timezone` 5.1.1 |
-| Generadores | `build_runner` 2.16.2+1, `injectable_generator` 3.1.4, `drift_dev` 2.36.0, `graphql_codegen` 3.0.2 |
+| Generadores | `build_runner` 2.16.2+1, `injectable_generator` 3.1.4, `drift_dev` 2.36.0 |
 | Pruebas | `bloc_test` 10.0.2, `mocktail` 1.0.5, `integration_test` |
 
 - ➕ No estaban en el documento de origen; hacen falta para RF-12 y RF-06.
 - `build_runner` se queda por debajo de 2.17.1, porque `injectable_generator` 3.1.4 todavía no lo admite.
+- Las pocas operaciones GraphQL se envían con `dio`, que ya comparte la sesión. No hay caché que apagar ni código que generar, y la prueba con el servidor real comprueba el contrato (T042).
 - Cada paquete se instala en la fase que lo necesita.
 
 ## Servidor
@@ -136,8 +137,8 @@ Tokens: `accessToken`, `accessExpiresAt`, `refreshToken`. Los errores REST usan 
 | Metas | Se envían los campos cambiados y `baseRevision` |
 | Conflicto en meta | El servidor devuelve `CONFLICT` con la meta actual; la app vuelve a aplicar sus campos y reintenta una vez |
 | Cambios recibidos con ediciones locales pendientes | Se guardan sin perder los campos pendientes |
-| Error de validación | No se reintenta; se muestra a la persona |
-| Fallo de red | Reintento a los 2, 8, 30 y 120 s, y después al abrir la app o recuperar la conexión |
+| Error de validación | No se reintenta solo; la persona decide (S-31) |
+| Fallo de red | Reintento a los 2, 8, 30 y 120 s, y después al abrir la app, recuperar la conexión o guardar otro cambio |
 
 ## App
 

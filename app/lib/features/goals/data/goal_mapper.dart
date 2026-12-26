@@ -4,7 +4,8 @@ import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 
-const _weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+/// De lunes a domingo.
+const weekdayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
 /// Los valores guardados son los del esquema GraphQL.
 extension EnumWireName on Enum {
@@ -60,7 +61,7 @@ extension GoalToData on Goal {
   static Map<String, Object?> _scheduleInput(Schedule schedule) => {
     'days': [
       for (final day in everyDay)
-        if (schedule.days.contains(day)) _weekdays[day - 1],
+        if (schedule.days.contains(day)) weekdayNames[day - 1],
     ],
     'effectiveFrom': '${schedule.effectiveFrom}',
   };
