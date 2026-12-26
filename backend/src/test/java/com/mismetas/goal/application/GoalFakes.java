@@ -114,6 +114,11 @@ class GoalFakes {
           }
         };
     return new GoalService(
-        goalRepository, checkInRepository, log, userId -> ZoneId.of("America/La_Paz"), () -> now);
+        goalRepository,
+        checkInRepository,
+        log,
+        userId -> ZoneId.of("America/La_Paz"),
+        (userId, photoId) -> false,
+        () -> now);
   }
 }

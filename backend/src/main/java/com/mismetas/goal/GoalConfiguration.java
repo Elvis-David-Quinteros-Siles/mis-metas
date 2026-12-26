@@ -5,6 +5,7 @@ import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.service.GoalService;
 import com.mismetas.goal.application.service.PurgeGoalsService;
 import com.mismetas.shared.application.port.out.ClockPort;
+import com.mismetas.shared.application.port.out.PhotoExistsPort;
 import com.mismetas.shared.application.port.out.SyncLogPort;
 import com.mismetas.shared.application.port.out.UserTimeZonePort;
 import org.springframework.context.annotation.Bean;
@@ -19,8 +20,9 @@ class GoalConfiguration {
       CheckInRepositoryPort checkIns,
       SyncLogPort log,
       UserTimeZonePort timeZones,
+      PhotoExistsPort photos,
       ClockPort clock) {
-    return new GoalService(goals, checkIns, log, timeZones, clock);
+    return new GoalService(goals, checkIns, log, timeZones, photos, clock);
   }
 
   @Bean
