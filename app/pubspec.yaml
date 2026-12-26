@@ -12,11 +12,13 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  clock: any
   connectivity_plus: 7.3.2
   dio: 5.11.1
   drift: 2.36.0
   equatable: 3.0.0
   flutter_bloc: 9.1.4
+  flutter_local_notifications: 23.2.0
   flutter_secure_storage: 11.2.0
   flutter_timezone: 5.1.1
   get_it: 9.3.0
@@ -25,6 +27,7 @@ dependencies:
   intl: any
   material_ui: 1.14.0
   path_provider: 2.1.7
+  timezone: 0.11.2
 
 dev_dependencies:
   flutter_test:

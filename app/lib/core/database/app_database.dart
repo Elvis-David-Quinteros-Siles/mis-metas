@@ -66,6 +66,24 @@ class PendingOperations extends Table {
   BoolColumn get rejected => boolean().withDefault(const Constant(false))();
 }
 
+/// Horarios de los avisos: una sola fila, o ninguna si son los de siempre.
+@DataClassName('ReminderRow')
+class ReminderRows extends Table {
+  IntColumn get id => integer().withDefault(const Constant(0))();
+
+  /// Formato `07:40`.
+  TextColumn get morningTime => text()();
+  BoolColumn get morningEnabled => boolean()();
+  TextColumn get eveningTime => text()();
+  BoolColumn get eveningEnabled => boolean()();
+
+  @override
+  String get tableName => 'reminder_settings';
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @DataClassName('AppStateRow')
 class AppStates extends Table {
   TextColumn get key => text()();
@@ -89,17 +107,27 @@ enum StateKey {
 
   /// La última zona horaria que recibió el servidor.
   timeZone,
+  reminderGoals,
+  reminderExact,
+  reminderOffered,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
 @DriftDatabase(
-  tables: [Goals, GoalSchedules, CheckIns, PendingOperations, AppStates],
+  tables: [
+    Goals,
+    GoalSchedules,
+    CheckIns,
+    PendingOperations,
+    ReminderRows,
+    AppStates,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -108,6 +136,7 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(pendingOperations, pendingOperations.rejected);
         await migrator.alterTable(TableMigration(checkIns));
       }
+      if (from < 3) await migrator.createTable(reminderRows);
     },
     beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
   );
