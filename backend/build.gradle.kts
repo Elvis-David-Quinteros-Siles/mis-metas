@@ -30,6 +30,16 @@ dependencies {
     implementation("org.flywaydb:flyway-database-postgresql")
     // Argon2id (Spring Security lo necesita para calcular el hash).
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    // S3 compatible, con el cliente HTTP de Java: sin los otros dos que trae.
+    implementation(platform("software.amazon.awssdk:bom:2.61.7"))
+    implementation("software.amazon.awssdk:s3") {
+        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+        exclude(group = "software.amazon.awssdk", module = "apache-client")
+        exclude(group = "software.amazon.awssdk", module = "apache5-client")
+    }
+    implementation("software.amazon.awssdk:url-connection-client")
+    // Java no lee WebP por sí solo.
+    runtimeOnly("com.twelvemonkeys.imageio:imageio-webp:3.15.3")
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")

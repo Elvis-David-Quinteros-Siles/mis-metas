@@ -17,5 +17,19 @@ services:
       timeout: 3s
       retries: 10
 
+  # S3 local, solo para probar ese almacenamiento: docker compose --profile s3 up -d
+  s3:
+    image: chrislusf/seaweedfs:4.48
+    profiles: [s3]
+    command: mini -dir=/data -bucket=${MISMETAS_S3_BUCKET:-fotos}
+    environment:
+      AWS_ACCESS_KEY_ID: ${MISMETAS_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${MISMETAS_S3_SECRET_KEY:-}
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - s3-datos:/data
+
 volumes:
+  s3-datos:
   postgres-datos:
