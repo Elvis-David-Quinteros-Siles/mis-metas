@@ -36,6 +36,16 @@ class AuthFakes {
           }
 
           @Override
+          public Optional<User> findByGoogleSubject(String subject) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
+          public void linkGoogle(UUID id, String subject) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
           public Optional<User> findById(UUID id) {
             return Optional.ofNullable(users.get(id));
           }

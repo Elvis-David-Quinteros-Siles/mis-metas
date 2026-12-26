@@ -1,6 +1,7 @@
 package com.mismetas.auth.adapter.in.graphql;
 
 import com.mismetas.auth.application.port.in.AccountUseCase;
+import com.mismetas.auth.application.port.in.GoogleUseCase;
 import com.mismetas.auth.application.port.in.InvalidTimeZoneException;
 import com.mismetas.auth.domain.User;
 import graphql.GraphQLError;
@@ -29,9 +30,11 @@ class AccountController {
   }
 
   private final AccountUseCase accounts;
+  private final GoogleUseCase google;
 
-  AccountController(AccountUseCase accounts) {
+  AccountController(AccountUseCase accounts, GoogleUseCase google) {
     this.accounts = accounts;
+    this.google = google;
   }
 
   @QueryMapping
@@ -45,8 +48,11 @@ class AccountController {
   }
 
   @MutationMapping
-  boolean deleteAccount(@AuthenticationPrincipal Jwt token, @Argument String password) {
-    return accounts.deleteAccount(userId(token), password);
+  boolean deleteAccount(
+      @AuthenticationPrincipal Jwt token, @Argument String password, @Argument String googleToken) {
+    return googleToken == null
+        ? accounts.deleteAccount(userId(token), password)
+        : google.deleteAccount(userId(token), googleToken);
   }
 
   @GraphQlExceptionHandler

@@ -13,5 +13,5 @@ import org.springframework.context.annotation.Import;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(properties = "mismetas.photos.folder=build/tmp/fotos-de-prueba")
 @AutoConfigureMockMvc
-@Import({PostgresDePrueba.class, ClaveJwtDePrueba.class})
+@Import({PostgresDePrueba.class, ClaveJwtDePrueba.class, GoogleDePrueba.class})
 public @interface IntegrationTest {}

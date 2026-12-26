@@ -36,8 +36,8 @@ type Mutation {
   suggestGoals(input: SuggestGoalsInput!): SuggestionPayload!
   improveGoal(input: ImproveGoalInput!): SuggestionPayload!
   updateTimeZone(timeZone: String!): User!
-  "Devuelve false si la contraseña no es correcta."
-  deleteAccount(password: String!): Boolean!
+  "Se envía la contraseña o un token de Google. Devuelve false si no corresponde a la cuenta."
+  deleteAccount(password: String, googleToken: String): Boolean!
 }
 
 type User { id: ID! email: String! timeZone: String! }

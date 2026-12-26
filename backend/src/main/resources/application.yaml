@@ -42,6 +42,10 @@ mismetas:
     private-key: ${MISMETAS_JWT_PRIVATE_KEY}
     issuer: mis-metas
     audience: mis-metas-app
+  google:
+    # Identificador de cliente web de Google Cloud. No es secreto. Vacío: no se entra con Google.
+    client-id: ${MISMETAS_GOOGLE_CLIENT_ID:}
+    keys-url: https://www.googleapis.com/oauth2/v3/certs
   photos:
     # disk o s3. Con s3, la carpeta no se usa.
     storage: ${MISMETAS_PHOTOS_STORAGE:disk}

@@ -19,12 +19,15 @@ class UserEntity {
   @Column(name = "password_hash")
   private String passwordHash;
 
+  @Column(name = "google_subject")
+  private String googleSubject;
+
   @Column(name = "time_zone")
   private String timeZone;
 
   protected UserEntity() {}
 
   User toDomain() {
-    return new User(id, new Email(email), passwordHash, ZoneId.of(timeZone));
+    return new User(id, new Email(email), passwordHash, googleSubject, ZoneId.of(timeZone));
   }
 }

@@ -10,13 +10,13 @@
 
 ### Alcance
 
-Cuenta con correo y contraseña · guía de inicio con 3 preguntas · pantalla Hoy · crear, editar, borrar y recuperar metas · rutina, porqué, foto y versión mínima · racha y últimos 7 días · avisos de mañana y noche · IA para crear y mejorar metas · uso sin internet y sincronización.
+Cuenta con correo y contraseña o con Google · guía de inicio con 3 preguntas · pantalla Hoy · crear, editar, borrar y recuperar metas · rutina, porqué, foto y versión mínima · racha y últimos 7 días · avisos de mañana y noche · IA para crear y mejorar metas · uso sin internet y sincronización.
 
 ### Fuera de alcance
 
 - Planta, logros, retos, premios, áreas, metas grandes, notas, chat con IA, voz, widget y metas compartidas
 - iOS, web y escritorio
-- Entrar con Google o Apple
+- Entrar con Apple, GitHub o Facebook
 - Todo lo que aparece en «Versiones siguientes» del documento de origen
 
 ### Vocabulario
@@ -47,6 +47,9 @@ Como persona, quiero una cuenta para no perder mis metas si cambio de teléfono.
 - **RF-01.5** Al cerrar sesión, se revoca la sesión y se borran los datos locales. Si hay cambios pendientes, la app avisa antes. Sin internet, la revocación se envía al reconectar.
 - **RF-01.6** La persona puede borrar su cuenta, sus metas y sus fotos desde Ajustes.
 - **RF-01.7** Repetir el token de renovación inmediatamente anterior dentro de 30 segundos no cierra la sesión. Pasado ese tiempo, reutilizarlo revoca toda su familia.
+- **RF-01.8** La persona puede entrar con su cuenta de Google. Si es la primera vez, el sistema crea la cuenta. Cualquiera puede hacerlo.
+- **RF-01.9** Si el correo de Google ya tiene una cuenta con contraseña, la app la pide una vez antes de unirlas. Después se entra de las dos formas.
+- **RF-01.10** Quien entró con Google confirma con Google para borrar su cuenta.
 
 ### RF-02 Guía de inicio
 
@@ -197,6 +200,7 @@ La persona aprobó las 13 propuestas el 2026-12-25. Donde difieren de `docs/espe
 | P-12 | Preferencias del aviso | Privacidad y hora exacta se guardan solo en el teléfono |
 | P-13 | Deseos peligrosos | `supportMessage` en `SuggestionPayload` |
 | P-14 | Entrega continua | GitHub, Docker Hub, CI y CD, a pedido de la persona (RNF-08). Repositorio e imagen (`elvisdavid10/mis-metas-backend`) públicos por el momento: ningún secreto ni dato personal puede llegar a ellos. El despliegue en un servidor espera a que se elija dónde, antes de la Fase 5 |
+| P-15 | Entrar con Google | Pedido por la persona el 2026-12-26 y abierto a cualquiera (RF-01.8 a RF-01.10). GitHub y Facebook quedan fuera |
 
 ### Supuestos
 
@@ -219,7 +223,10 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-09** Registrarse e iniciar sesión necesitan internet. La guía de inicio aparece después y se omite si la cuenta ya tiene metas.
 - **S-10** El registro envía la zona horaria. La contraseña admite hasta 128 caracteres.
 - **S-11** Si tras una sesión rechazada entra otra cuenta, la app avisa y borra los datos de la anterior antes de seguir.
-- **S-12** Borrar la cuenta necesita internet y contraseña, y es inmediato.
+- **S-12** Borrar la cuenta necesita internet y contraseña, o confirmar con Google, y es inmediato.
+- **S-39** El servidor comprueba el token de Google: firma, emisor, destinatario, vencimiento y correo verificado. La cuenta se reconoce por el identificador de Google, no por el correo, que puede cambiar. De Google solo se guardan ese identificador y el correo.
+- **S-40** Sin identificador de cliente configurado, la app no muestra el botón y el servidor responde que Google no está disponible. Elegir «cancelar» en Google no es un error.
+- **S-41** Para confirmar el borrado cuenta la última forma de entrar en ese teléfono.
 
 **Sincronización**
 
@@ -269,6 +276,6 @@ Se aplicarán si la persona no dice lo contrario.
 | Paquete | `com.mismetas`. En Google Play no se puede cambiar después de publicar | Fase 0 |
 | Teléfonos | Decidido: solo Android | Fase 0 |
 | Recuperar contraseña | Antes de publicar; necesita servicio de correo | Fase 1 |
-| Google o Apple | No en la versión 1 | Fase 1 |
+| Google o Apple | Google sí (P-15). Apple no | Fase 1 |
 | Servidor | Desarrollo local hasta terminar la fase 4 | Fase 5 |
 | Presupuesto de IA | 20 consultas por persona al día y tope mensual en la cuenta de la API | Fase 7 |

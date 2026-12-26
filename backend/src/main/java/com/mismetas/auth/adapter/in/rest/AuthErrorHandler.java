@@ -1,7 +1,10 @@
 package com.mismetas.auth.adapter.in.rest;
 
 import com.mismetas.auth.application.port.in.EmailTakenException;
+import com.mismetas.auth.application.port.in.GoogleRejectedException;
+import com.mismetas.auth.application.port.in.GoogleUnavailableException;
 import com.mismetas.auth.application.port.in.InvalidTimeZoneException;
+import com.mismetas.auth.application.port.in.LinkRequiredException;
 import com.mismetas.auth.domain.InvalidEmailException;
 import com.mismetas.auth.domain.InvalidPasswordException;
 import org.springframework.http.HttpStatus;
@@ -36,6 +39,21 @@ class AuthErrorHandler {
   @ExceptionHandler
   ProblemDetail handle(EmailTakenException e) {
     return problem(HttpStatus.CONFLICT, "EMAIL_TAKEN");
+  }
+
+  @ExceptionHandler
+  ProblemDetail handle(GoogleRejectedException e) {
+    return problem(HttpStatus.UNAUTHORIZED, "GOOGLE_REJECTED");
+  }
+
+  @ExceptionHandler
+  ProblemDetail handle(GoogleUnavailableException e) {
+    return problem(HttpStatus.SERVICE_UNAVAILABLE, "GOOGLE_UNAVAILABLE");
+  }
+
+  @ExceptionHandler
+  ProblemDetail handle(LinkRequiredException e) {
+    return problem(HttpStatus.CONFLICT, "LINK_REQUIRED");
   }
 
   @ExceptionHandler

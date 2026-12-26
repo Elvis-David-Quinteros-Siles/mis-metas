@@ -1,12 +1,14 @@
 package com.mismetas.auth;
 
 import com.mismetas.auth.application.port.out.AccessTokenPort;
+import com.mismetas.auth.application.port.out.GoogleIdentityPort;
 import com.mismetas.auth.application.port.out.PasswordHasherPort;
 import com.mismetas.auth.application.port.out.RefreshSessionRepositoryPort;
 import com.mismetas.auth.application.port.out.RefreshTokenPort;
 import com.mismetas.auth.application.port.out.UserRepositoryPort;
 import com.mismetas.auth.application.service.AccountService;
 import com.mismetas.auth.application.service.AuthService;
+import com.mismetas.auth.application.service.GoogleService;
 import com.mismetas.auth.application.service.SessionCleanupService;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.IdGeneratorPort;
@@ -19,6 +21,12 @@ class AuthConfiguration {
   @Bean
   AccountService accountService(UserRepositoryPort users, PasswordHasherPort hasher) {
     return new AccountService(users, hasher);
+  }
+
+  @Bean
+  GoogleService googleService(
+      GoogleIdentityPort google, AuthService auth, AccountService accounts) {
+    return new GoogleService(google, auth, accounts);
   }
 
   @Bean

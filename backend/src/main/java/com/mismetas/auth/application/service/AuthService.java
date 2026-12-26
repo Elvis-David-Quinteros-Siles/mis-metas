@@ -2,6 +2,7 @@ package com.mismetas.auth.application.service;
 
 import com.mismetas.auth.application.port.in.AuthTokens;
 import com.mismetas.auth.application.port.in.EmailTakenException;
+import com.mismetas.auth.application.port.in.LinkRequiredException;
 import com.mismetas.auth.application.port.in.LoginUseCase;
 import com.mismetas.auth.application.port.in.LogoutUseCase;
 import com.mismetas.auth.application.port.in.RefreshUseCase;
@@ -12,6 +13,7 @@ import com.mismetas.auth.application.port.out.RefreshSessionRepositoryPort;
 import com.mismetas.auth.application.port.out.RefreshTokenPort;
 import com.mismetas.auth.application.port.out.UserRepositoryPort;
 import com.mismetas.auth.domain.Email;
+import com.mismetas.auth.domain.GoogleIdentity;
 import com.mismetas.auth.domain.InvalidEmailException;
 import com.mismetas.auth.domain.InvalidPasswordException;
 import com.mismetas.auth.domain.RawPassword;
@@ -59,7 +61,7 @@ public class AuthService implements RegisterUseCase, LoginUseCase, RefreshUseCas
     var validEmail = new Email(email);
     var validPassword = new RawPassword(password);
     var zone = TimeZones.parse(timeZone);
-    var user = new User(ids.newId(), validEmail, hasher.hash(validPassword.value()), zone);
+    var user = new User(ids.newId(), validEmail, hasher.hash(validPassword.value()), null, zone);
     if (!users.insertIfEmailFree(user)) {
       throw new EmailTakenException();
     }
@@ -78,10 +80,41 @@ public class AuthService implements RegisterUseCase, LoginUseCase, RefreshUseCas
       return Optional.empty();
     }
     var user = users.findByEmail(validEmail);
-    // Sin cuenta también se calcula un hash: el tiempo de respuesta no revela si el correo existe.
+    // Sin cuenta o sin contraseña también se calcula un hash: el tiempo de respuesta no revela si
+    // el correo existe.
     var hash = user.map(User::passwordHash).orElse(unknownUserHash);
     var matches = hasher.matches(validPassword.value(), hash);
     return matches ? user.map(u -> startSession(u.id())) : Optional.empty();
+  }
+
+  /** Vacío si {@code password} no es la de la cuenta que ya tiene ese correo (RF-01.9). */
+  @Transactional
+  public Optional<AuthTokens> enterWithGoogle(
+      GoogleIdentity identity, String timeZone, String password) {
+    var known = users.findByGoogleSubject(identity.subject());
+    if (known.isPresent()) {
+      return known.map(u -> startSession(u.id()));
+    }
+    var zone = TimeZones.parse(timeZone);
+    var user = new User(ids.newId(), identity.email(), null, identity.subject(), zone);
+    if (users.insertIfEmailFree(user)) {
+      return Optional.of(startSession(user.id()));
+    }
+    // Otra entrada simultánea pudo crear la cuenta un instante antes.
+    var created = users.findByGoogleSubject(identity.subject());
+    if (created.isPresent()) {
+      return created.map(u -> startSession(u.id()));
+    }
+    if (password == null) {
+      throw new LinkRequiredException();
+    }
+    var owner =
+        users
+            .findByEmail(identity.email())
+            .filter(u -> u.passwordHash() != null)
+            .filter(u -> hasher.matches(password, u.passwordHash()));
+    owner.ifPresent(u -> users.linkGoogle(u.id(), identity.subject()));
+    return owner.map(u -> startSession(u.id()));
   }
 
   @Override

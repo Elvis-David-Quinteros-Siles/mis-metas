@@ -86,6 +86,7 @@ adapter/out/...             JPA, archivos, IA
 | --- | --- | --- | --- |
 | `POST /auth/register` | Pública, con límite | `email`, `password`, `timeZone` | 201 con tokens |
 | `POST /auth/login` | Pública, con límite | `email`, `password` | 200 con tokens; 401 igual para correo o contraseña |
+| `POST /auth/google` | Pública, con límite | `idToken`, `timeZone`, `password` solo para unir | 200 con tokens; 401; 409 `LINK_REQUIRED`; 503 si Google no está disponible |
 | `POST /auth/refresh` | Pública, exige token de renovación | `refreshToken` | 200 con tokens; 401 |
 | `POST /auth/logout` | Pública, exige token de renovación | `refreshToken` | 204, también si ya estaba revocado |
 | `POST /graphql` | Con JWT | `contracts/schema.graphqls` | — |
