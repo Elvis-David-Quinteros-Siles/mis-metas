@@ -18,6 +18,9 @@ class PendingOperation {
 
   bool get isReminders => row.type == 'updateReminders';
 
+  /// La foto, ya subida, que esta operación pone en la meta.
+  String? get photoId => payload['photoId'] as String?;
+
   /// Nulo en los horarios de los avisos.
   String? get goalId => payload[isCheckIn ? 'goalId' : 'id'] as String?;
 }

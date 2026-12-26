@@ -5,7 +5,9 @@ import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
+import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 
 class GoalFormPage extends StatelessWidget {
@@ -171,6 +173,15 @@ class _FormState extends State<_Form> {
                         error: errorFor({GoalFailure.whyTooLong}),
                         onChanged: (v) => _change((d) => d.copyWith(why: v)),
                       ),
+                      const SizedBox(height: 16),
+                      _PhotoField(
+                        photoId: draft.photoId,
+                        onRemove: () =>
+                            _change((d) => d.copyWith(photoId: () => null)),
+                      ),
+                      if (errorFor({GoalFailure.photoUnusable})
+                          case final error?)
+                        _Notice(error, isError: true),
                     ],
                   ),
                   if (errorFor({
@@ -240,6 +251,49 @@ class _Field extends StatelessWidget {
       errorMaxLines: 3,
     ),
   );
+}
+
+class _PhotoField extends StatelessWidget {
+  const _PhotoField({required this.photoId, required this.onRemove});
+
+  final String? photoId;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    void pick(PhotoSource source) =>
+        context.read<GoalFormBloc>().add(GoalPhotoRequested(source));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(texts.photo, style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 8),
+        if (photoId case final id?) GoalPhoto(id, label: texts.photo),
+        Wrap(
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              icon: const Icon(Icons.photo_library_outlined),
+              label: Text(texts.choosePhoto),
+              onPressed: () => pick(PhotoSource.gallery),
+            ),
+            TextButton.icon(
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: Text(texts.takePhoto),
+              onPressed: () => pick(PhotoSource.camera),
+            ),
+            if (photoId != null)
+              TextButton.icon(
+                icon: const Icon(Icons.close),
+                label: Text(texts.removePhoto),
+                onPressed: onRemove,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class _Notice extends StatelessWidget {

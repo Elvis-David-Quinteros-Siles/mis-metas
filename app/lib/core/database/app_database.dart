@@ -10,6 +10,9 @@ class Goals extends Table {
   TextColumn get cue => text().nullable()();
   TextColumn get why => text().nullable()();
   TextColumn get minimalVersion => text().nullable()();
+
+  /// Id del servidor, o el de este teléfono mientras falta subirla.
+  TextColumn get photoId => text().nullable()();
   TextColumn get createdOn => text()();
 
   /// Milisegundos desde 1970.
@@ -66,6 +69,21 @@ class PendingOperations extends Table {
   BoolColumn get rejected => boolean().withDefault(const Constant(false))();
 }
 
+/// Fotos que faltan subir. Cada meta tiene una como máximo.
+@DataClassName('PendingPhotoRow')
+class PendingPhotos extends Table {
+  TextColumn get goalId => text()();
+
+  /// Nombre del archivo en este teléfono.
+  TextColumn get photoId => text()();
+
+  /// El servidor no la aceptó.
+  BoolColumn get rejected => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {goalId};
+}
+
 /// Horarios de los avisos: una sola fila, o ninguna si son los de siempre.
 @DataClassName('ReminderRow')
 class ReminderRows extends Table {
@@ -119,6 +137,7 @@ enum StateKey {
     GoalSchedules,
     CheckIns,
     PendingOperations,
+    PendingPhotos,
     ReminderRows,
     AppStates,
   ],
@@ -127,7 +146,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -137,6 +156,10 @@ class AppDatabase extends _$AppDatabase {
         await migrator.alterTable(TableMigration(checkIns));
       }
       if (from < 3) await migrator.createTable(reminderRows);
+      if (from < 4) {
+        await migrator.addColumn(goals, goals.photoId);
+        await migrator.createTable(pendingPhotos);
+      }
     },
     beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
   );

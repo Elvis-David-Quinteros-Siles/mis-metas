@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/data/goal_mapper.dart';
@@ -34,6 +35,7 @@ class GoalsRepositoryImpl implements GoalsRepository {
   Future<Result<void, GoalFailure>> create(Goal goal) => _write(() async {
     await _goals.save(goal);
     await _enqueue('createGoal', goal.id, goal.toCreateInput());
+    await _savePhoto(goal);
     return null;
   });
 
@@ -48,10 +50,16 @@ class GoalsRepositoryImpl implements GoalsRepository {
     final goal = change(current);
     if (goal == current.goal) return null;
     await _goals.save(goal);
-    await _enqueue('${operation.name}Goal', id, switch (operation) {
+    final input = switch (operation) {
       GoalOperation.update => goal.toUpdateInput(current.goal),
       GoalOperation.delete || GoalOperation.restore => {'id': id},
-    });
+    };
+    if (goal.details.photoId != current.goal.details.photoId) {
+      await _savePhoto(goal);
+      // Cambió solo la foto: se envía al terminar de subirla.
+      if (input.keys.every({'id', 'baseRevision'}.contains)) return null;
+    }
+    await _enqueue('${operation.name}Goal', id, input);
     return null;
   });
 
@@ -98,6 +106,23 @@ class GoalsRepositoryImpl implements GoalsRepository {
       return const Err(GoalFailure.storage);
     }
   }
+
+  /// Anota la foto nueva para subirla, u olvida la que ya no hace falta.
+  Future<void> _savePhoto(Goal goal) => switch (goal.details.photoId) {
+    null => (_db.delete(
+      _db.pendingPhotos,
+    )..where((p) => p.goalId.equals(goal.id))).go(),
+    final photoId =>
+      _db
+          .into(_db.pendingPhotos)
+          .insertOnConflictUpdate(
+            PendingPhotosCompanion.insert(
+              goalId: goal.id,
+              photoId: photoId,
+              rejected: const Value(false),
+            ),
+          ),
+  };
 
   Future<void> _enqueue(
     String type,

@@ -135,6 +135,20 @@
   "themeSystem": "El del teléfono",
   "themeLight": "Claro",
   "themeDark": "Oscuro",
+  "photo": "Foto",
+  "choosePhoto": "Elegir foto",
+  "takePhoto": "Tomar foto",
+  "removePhoto": "Quitar foto",
+  "photoOf": "Foto de «{goal}»",
+  "@photoOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "photoUnavailable": "La foto se verá cuando vuelva internet.",
+  "photoUnusable": "No pudimos usar esa foto. Prueba con otra.",
   "reminders": "Avisos",
   "remindersExplanation": "Dos avisos al día te ayudan a recordar tus metas. Si por la noche ya cumpliste todo, no te molestamos.",
   "reminderOffer": "¿Te recordamos tus metas? Un aviso por la mañana y otro por la noche. Puedes cambiarlos cuando quieras en Ajustes.",

@@ -17,6 +17,7 @@ extension GoalTexts on AppLocalizations {
     GoalFailure.cueTooLong ||
     GoalFailure.whyTooLong ||
     GoalFailure.minimalVersionTooLong => goalTooLong,
+    GoalFailure.photoUnusable => photoUnusable,
     GoalFailure.noDays => goalNoDays,
     GoalFailure.dateNotAllowed ||
     GoalFailure.notFound ||

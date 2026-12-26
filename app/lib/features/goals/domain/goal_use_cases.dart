@@ -16,6 +16,7 @@ final class GoalDraft extends Equatable {
     this.cue = '',
     this.why = '',
     this.minimalVersion = '',
+    this.photoId,
   });
 
   factory GoalDraft.of(Goal goal, LocalDate today) {
@@ -27,6 +28,7 @@ final class GoalDraft extends Equatable {
       cue: details.cue ?? '',
       why: details.why ?? '',
       minimalVersion: details.minimalVersion ?? '',
+      photoId: details.photoId,
     );
   }
 
@@ -36,6 +38,7 @@ final class GoalDraft extends Equatable {
   final String cue;
   final String why;
   final String minimalVersion;
+  final String? photoId;
 
   GoalFailure? get failure {
     if (text.trim().isEmpty) return GoalFailure.textRequired;
@@ -55,6 +58,7 @@ final class GoalDraft extends Equatable {
     cue: _optional(cue),
     why: _optional(why),
     minimalVersion: _optional(minimalVersion),
+    photoId: photoId,
   );
 
   /// Si hay algo escrito en «Más detalles».
@@ -62,7 +66,8 @@ final class GoalDraft extends Equatable {
       dayPart != DayPart.anytime ||
       cue.isNotEmpty ||
       why.isNotEmpty ||
-      minimalVersion.isNotEmpty;
+      minimalVersion.isNotEmpty ||
+      photoId != null;
 
   GoalDraft copyWith({
     String? text,
@@ -71,6 +76,7 @@ final class GoalDraft extends Equatable {
     String? cue,
     String? why,
     String? minimalVersion,
+    String? Function()? photoId,
   }) => GoalDraft(
     text: text ?? this.text,
     days: days ?? this.days,
@@ -78,10 +84,19 @@ final class GoalDraft extends Equatable {
     cue: cue ?? this.cue,
     why: why ?? this.why,
     minimalVersion: minimalVersion ?? this.minimalVersion,
+    photoId: photoId == null ? this.photoId : photoId(),
   );
 
   @override
-  List<Object?> get props => [text, days, dayPart, cue, why, minimalVersion];
+  List<Object?> get props => [
+    text,
+    days,
+    dayPart,
+    cue,
+    why,
+    minimalVersion,
+    photoId,
+  ];
 
   @override
   bool get stringify => false;

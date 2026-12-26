@@ -23,11 +23,13 @@ extension GoalToData on Goal {
     cue: Value(details.cue),
     why: Value(details.why),
     minimalVersion: Value(details.minimalVersion),
+    photoId: Value(details.photoId),
     createdOn: '$createdOn',
     deletedAt: Value(deletedAt?.millisecondsSinceEpoch),
     revision: Value(revision),
   );
 
+  /// La foto va aparte, cuando termina de subirse (S-20).
   Map<String, Object?> toCreateInput() => {
     'id': id,
     'text': details.text,
@@ -55,6 +57,7 @@ extension GoalToData on Goal {
       if (details.why != before.why) 'why': details.why,
       if (details.minimalVersion != before.minimalVersion)
         'minimalVersion': details.minimalVersion,
+      if (details.photoId == null && before.photoId != null) 'photoId': null,
     };
   }
 
@@ -76,6 +79,7 @@ extension GoalFromData on GoalRow {
       cue: cue,
       why: why,
       minimalVersion: minimalVersion,
+      photoId: photoId,
     ),
     schedules: [
       for (final s in schedules)

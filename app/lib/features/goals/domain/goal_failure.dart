@@ -5,6 +5,7 @@ enum GoalFailure {
   cueTooLong,
   whyTooLong,
   minimalVersionTooLong,
+  photoUnusable,
   dateNotAllowed,
   notFound,
   storage,

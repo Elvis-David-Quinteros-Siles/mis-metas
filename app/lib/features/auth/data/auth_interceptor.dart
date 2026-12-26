@@ -37,6 +37,8 @@ class AuthInterceptor extends Interceptor {
     if (!canRetry) return handler.next(err);
     final header = options.headers['Authorization'] as String?;
     options.extra[_retried] = header?.replaceFirst('Bearer ', '') ?? '';
+    // Un archivo ya enviado no se puede leer otra vez: se copia.
+    if (options.data case final FormData form) options.data = form.clone();
     try {
       handler.resolve(await _dio.fetch<dynamic>(options));
     } on DioException catch (e) {

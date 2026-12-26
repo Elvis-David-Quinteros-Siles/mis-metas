@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -14,6 +15,7 @@ import 'package:mismetas/features/auth/data/token_store.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
@@ -158,6 +160,49 @@ void main() {
       await RemindersRepositoryImpl(dos.db, newUuidV7).watchSettings().first,
       horario,
     );
+    await esperarIguales();
+  });
+
+  test('rf07 una foto se ve en el otro teléfono y se puede quitar', () async {
+    final foto = await File('test/goldens/ajustes_claro.png').readAsBytes();
+    uno.camera = foto;
+    final id = (await uno.photos.pick(
+      PhotoSource.camera,
+    ) as Ok<String?, PhotoFailure>).value;
+    final meta = await uno.create(GoalDraft(text: 'Foto', photoId: id));
+    await sincronizar([uno, dos]);
+    await esperarIguales();
+    final recibida = (await dos.active).firstWhere((g) => g.goal.id == meta.id);
+    final photoId = recibida.goal.details.photoId!;
+    expect(photoId, isNot(id));
+    final descargada =
+        await dos.photos.open(photoId) as Ok<Uint8List, PhotoFailure>;
+    // El servidor la convirtió a JPEG (S-21).
+    expect(descargada.value.take(3), [0xFF, 0xD8, 0xFF]);
+
+    await dos.edit(meta.id, (d) => d.copyWith(photoId: () => null));
+    await sincronizar([dos, uno]);
+    await esperarIguales();
+    expect(
+      (await uno.active)
+          .firstWhere((g) => g.goal.id == meta.id)
+          .goal
+          .details
+          .photoId,
+      isNull,
+    );
+
+    // El servidor rechaza lo que no es una foto.
+    uno.camera = Uint8List.fromList('no soy una foto'.codeUnits);
+    final falsa = (await uno.photos.pick(
+      PhotoSource.gallery,
+    ) as Ok<String?, PhotoFailure>).value;
+    await uno.edit(meta.id, (d) => d.copyWith(photoId: () => falsa));
+    await sincronizar([uno]);
+    expect((await uno.repository.watchPending().first).rejected, 1);
+    await uno.repository.discardRejected();
+    await uno.goals.delete(meta.id);
+    await sincronizar([uno, dos]);
     await esperarIguales();
   });
 

@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 
 import '../../support/fake_goals_repository.dart';
+import '../../support/fake_photos.dart';
 import '../../support/goals.dart';
 import '../../support/pump_app.dart';
 
@@ -50,6 +52,65 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
     expect(find.text('Elige al menos un día.'), findsOneWidget);
+  });
+
+  testWidgets('rf07.1 se elige una foto, se ve en la meta y se quita', (
+    tester,
+  ) async {
+    final accesible = tester.ensureSemantics();
+    final repositorio = FakeGoalsRepository([
+      TrackedGoal(goalOf(why: 'Me relaja'), const {}),
+    ]);
+    await pumpApp(tester, repositorio, photos: FakePhotos());
+
+    Future<void> tocar(Finder boton) async {
+      await tester.ensureVisible(boton);
+      await tester.pumpAndSettle();
+      await tester.tap(boton);
+      await tester.pumpAndSettle();
+    }
+
+    await tocar(find.byTooltip('Ver «Leer»'));
+    expect(find.byType(GoalPhoto), findsNothing);
+    await tocar(find.byTooltip('Editar'));
+    expect(find.text('Quitar foto'), findsNothing);
+    await tocar(find.text('Elegir foto'));
+    expect(find.byType(GoalPhoto), findsOneWidget);
+    // RNF-03: los tres botones se pueden tocar con comodidad.
+    for (final boton in ['Elegir foto', 'Tomar foto', 'Quitar foto']) {
+      final zona = find.ancestor(
+        of: find.text(boton),
+        matching: find.bySubtype<TextButton>(),
+      );
+      expect(tester.getSize(zona).height, greaterThanOrEqualTo(48));
+    }
+    await tocar(find.text('Guardar'));
+    expect(find.bySemanticsLabel('Foto de «Leer»'), findsOneWidget);
+
+    await tocar(find.byTooltip('Editar'));
+    await tocar(find.text('Quitar foto'));
+    await tocar(find.text('Guardar'));
+    expect(find.byType(GoalPhoto), findsNothing);
+    accesible.dispose();
+  });
+
+  testWidgets('rf07.4 explica cuando la foto todavía no se puede ver', (
+    tester,
+  ) async {
+    final meta = goalOf();
+    await pumpApp(
+      tester,
+      FakeGoalsRepository([
+        TrackedGoal(meta.withDetails(meta.details.withPhoto('x')), const {}),
+      ]),
+      photos: FakePhotos()..online = false,
+    );
+    await tester.tap(find.byTooltip('Ver «Leer»'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('La foto se verá cuando vuelva internet.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('rf08 borra, deshace durante 8 segundos y luego ya no', (

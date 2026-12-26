@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/features/auth/domain/local_data.dart';
 
 class LocalDataImpl implements LocalData {
-  const LocalDataImpl(this._database);
+  const LocalDataImpl(this._database, this._photos);
 
   final AppDatabase _database;
+  final PhotoFiles _photos;
 
   @override
   Future<String?> owner() => _database.readState(StateKey.owner);
@@ -18,13 +20,21 @@ class LocalDataImpl implements LocalData {
   Future<bool> hasGoals() => _hasRows(_database.goals);
 
   @override
-  Future<bool> hasPendingChanges() => _hasRows(_database.pendingOperations);
+  Future<bool> hasPendingChanges() async =>
+      await _hasRows(_database.pendingOperations) ||
+      await _hasRows(_database.pendingPhotos);
 
   Future<bool> _hasRows(TableInfo<Table, Object?> table) async =>
       await (_database.select(table)..limit(1)).getSingleOrNull() != null;
 
   @override
-  Future<void> clear() => _database.transaction(() async {
+  Future<void> clear() async {
+    await _photos.clear();
+    await _clearDatabase();
+  }
+
+  Future<void> _clearDatabase() => _database.transaction(() async {
+    await _database.delete(_database.pendingPhotos).go();
     await _database.delete(_database.pendingOperations).go();
     await _database.delete(_database.reminderRows).go();
     await _database.delete(_database.checkIns).go();
