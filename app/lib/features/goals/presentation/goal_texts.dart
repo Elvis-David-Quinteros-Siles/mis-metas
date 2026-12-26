@@ -24,6 +24,16 @@ extension GoalTexts on AppLocalizations {
     GoalFailure.storage => notSaved,
   };
 
+  /// «Todos los días» o «Lun, mié».
+  String daysSummary(Set<int> days) {
+    if (days.length == everyDay.length) return allDays;
+    final names = [
+      for (final day in days.toList()..sort())
+        DateFormat.E(localeName).format(DateTime(2026, 12, 6 + day)),
+    ].join(', ');
+    return toBeginningOfSentenceCase(names, localeName);
+  }
+
   /// De 1 (lunes) a 7 (domingo). El 7 de diciembre de 2026 es lunes.
   String weekdayInitial(int weekday) =>
       DateFormat('EEEEE', localeName).format(DateTime(2026, 12, 6 + weekday));

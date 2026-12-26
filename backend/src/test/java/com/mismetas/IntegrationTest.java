@@ -11,7 +11,8 @@ import org.springframework.context.annotation.Import;
 /** Todas comparten la misma aplicación y la misma base, para arrancarlas una sola vez. */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(properties = "mismetas.photos.folder=build/tmp/fotos-de-prueba")
+@SpringBootTest(
+    properties = {"mismetas.photos.folder=build/tmp/fotos-de-prueba", "mismetas.ai.provider=fake"})
 @AutoConfigureMockMvc
 @Import({PostgresDePrueba.class, ClaveJwtDePrueba.class, GoogleDePrueba.class})
 public @interface IntegrationTest {}

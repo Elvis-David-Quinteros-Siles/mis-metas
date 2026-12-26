@@ -6,11 +6,20 @@ class FakePreferences implements PreferencesRepository {
   LocalDate? opening;
   ThemeChoice? choice;
 
+  /// Las demás pruebas empiezan con la guía ya vista.
+  bool guide = true;
+
   @override
   Future<LocalDate?> lastOpening() async => opening;
 
   @override
   Future<void> saveOpening(LocalDate date) async => opening = date;
+
+  @override
+  Future<bool> guideShown() async => guide;
+
+  @override
+  Future<void> saveGuideShown() async => guide = true;
 
   @override
   Future<ThemeChoice?> theme() async => choice;

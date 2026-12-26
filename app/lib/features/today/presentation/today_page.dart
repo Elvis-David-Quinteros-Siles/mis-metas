@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,7 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
@@ -51,6 +54,14 @@ class _TodayPageState extends State<TodayPage> {
     ),
     body: MultiBlocListener(
       listeners: [
+        // Si la persona ya está en otra pantalla, no se la interrumpe.
+        BlocListener<GuideCubit, bool>(
+          listener: (context, _) {
+            if (ModalRoute.of(context)?.isCurrent ?? false) {
+              unawaited(context.push(Routes.ideas));
+            }
+          },
+        ),
         BlocListener<TodayBloc, TodayState>(
           listenWhen: (_, state) =>
               state is TodayReady && state.failure != null,
@@ -239,11 +250,24 @@ class _NoGoals extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Center(
-              child: FilledButton(
-                onPressed: () => context.push(Routes.newGoal),
-                child: Text(texts.writeFirstGoal, textAlign: TextAlign.center),
-              ),
+            child: Column(
+              children: [
+                FilledButton(
+                  onPressed: () => context.push(Routes.newGoal),
+                  child: Text(
+                    texts.writeFirstGoal,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.auto_awesome),
+                  label: Text(texts.helpMeChoose),
+                  onPressed: () => context.push(Routes.ideas),
+                ),
+                // Para que «+» no tape el botón con letra grande.
+                const SizedBox(height: 96),
+              ],
             ),
           ),
         ),

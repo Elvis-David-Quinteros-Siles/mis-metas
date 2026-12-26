@@ -201,6 +201,7 @@ La persona aprobó las 13 propuestas el 2026-12-25. Donde difieren de `docs/espe
 | P-13 | Deseos peligrosos | `supportMessage` en `SuggestionPayload` |
 | P-14 | Entrega continua | GitHub, Docker Hub, CI y CD, a pedido de la persona (RNF-08). Repositorio e imagen (`elvisdavid10/mis-metas-backend`) públicos por el momento: ningún secreto ni dato personal puede llegar a ellos. El despliegue en un servidor espera a que se elija dónde, antes de la Fase 5 |
 | P-15 | Entrar con Google | Pedido por la persona el 2026-12-26 y abierto a cualquiera (RF-01.8 a RF-01.10). GitHub y Facebook quedan fuera |
+| P-16 | Proveedor de la IA | Groq, elegido por la persona el 2026-12-26, en lugar de la API de Claude. Modelo `openai/gpt-oss-120b`. El nivel gratis de Groq se comparte entre todas las cuentas: al agotarse, la app ofrece las plantillas |
 
 ### Supuestos
 
@@ -256,6 +257,10 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-22** El servidor limita la consulta de IA a 18 s, incluido su reintento, para responder antes de los 20 s.
 - **S-23** «Mejorar con IA» solo propone texto, rutina y versión mínima. No cambia días ni momento.
 - **S-24** El día del límite de IA se cuenta en la zona horaria guardada de la persona.
+- **S-42** Las 3 preguntas de la guía y el pedido de metas a la IA son la misma pantalla. También se abre con «Ayúdame a elegir», en Hoy sin metas y en el formulario de una meta nueva mientras el texto está vacío.
+- **S-43** Al agregar una propuesta de la IA, la meta guarda también el porqué que escribió la persona. Las plantillas no lo llevan.
+- **S-44** «Usar esta» cambia el texto de la meta. La rutina y la versión mínima solo se completan si estaban vacías.
+- **S-45** La guía se abre sola una vez por cuenta y teléfono, cuando termina la primera descarga y no hay metas activas ni en «Borradas». Si la IA falla o no hay internet, la misma pantalla ofrece plantillas, reintentar y escribir a mano.
 
 **Diseño**
 

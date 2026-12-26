@@ -58,6 +58,16 @@ mismetas:
       secret-key: ${MISMETAS_S3_SECRET_KEY:}
     # Después de eliminar las metas vencidas, que dejan sus fotos sin uso.
     cleanup-cron: "0 0 4 * * *"
+  ai:
+    # off, fake (respuestas fijas, sin costo) o groq (necesita la clave).
+    provider: ${MISMETAS_AI_PROVIDER:off}
+    api-key: ${MISMETAS_AI_API_KEY:}
+    model: ${MISMETAS_AI_MODEL:openai/gpt-oss-120b}
+    url: https://api.groq.com
+    # Incluye el reintento: la app espera 20 s (S-22).
+    timeout: 18s
+    # RF-10.3: consultas por persona y día.
+    daily-limit: ${MISMETAS_AI_DAILY_LIMIT:20}
   auth-limits:
     window: 15m
     per-address: 100

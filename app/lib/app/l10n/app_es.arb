@@ -208,5 +208,48 @@
   "signOutPending": "Hay cambios que todavía no se enviaron. Si cierras sesión, se borrarán de este teléfono.",
   "otherOwnerTitle": "Este teléfono tiene metas de otra cuenta",
   "otherOwnerExplanation": "Para continuar con tu cuenta hay que borrarlas de este teléfono, junto con los cambios que no se enviaron.",
-  "deleteAndContinue": "Borrar y continuar"
+  "deleteAndContinue": "Borrar y continuar",
+  "helpMeChoose": "Ayúdame a elegir",
+  "askWish": "¿Qué quieres lograr?",
+  "askWishHelp": "Por ejemplo, aprender inglés o dormir mejor.",
+  "wishRequired": "Escribe lo que quieres lograr.",
+  "canBeEmpty": "Puedes dejarlo en blanco.",
+  "askMoment": "¿En qué momento tienes tiempo?",
+  "next": "Siguiente",
+  "seeIdeas": "Ver ideas",
+  "coachThinking": "Buscando ideas para ti…",
+  "coachUnavailable": "No pude ayudarte ahora. Puedes escribir la meta tú mismo.",
+  "coachLimit": "Ya usaste las ayudas de hoy. Mañana habrá más. Puedes escribir la meta tú mismo.",
+  "chooseIdeas": "Agrega las que te gusten. Puedes cambiarlas antes.",
+  "noMoreIdeas": "No quedan ideas por elegir. También puedes escribir la tuya.",
+  "minimalOf": "Versión mínima: {minimal}",
+  "@minimalOf": {
+    "placeholders": {
+      "minimal": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseTemplates": "Mientras tanto, estas metas sirven a muchas personas. Puedes cambiarlas antes de agregarlas.",
+  "templateWalk": "Caminar 10 minutos",
+  "templateWalkMinimal": "Caminar 2 minutos",
+  "templateRead": "Leer 5 páginas",
+  "templateReadMinimal": "Leer 1 página",
+  "templateWater": "Tomar un vaso de agua",
+  "templateWaterMinimal": "Tomar unos sorbos",
+  "templateCueMorning": "Después de desayunar",
+  "templateCueAfternoon": "Después de almorzar",
+  "templateCueNight": "Después de cenar",
+  "templateCueAnytime": "Después de comer",
+  "skip": "Saltar",
+  "addIdea": "Agregar",
+  "ideaAdded": "Agregada",
+  "writeMyGoal": "Escribir mi meta",
+  "done": "Listo",
+  "allDays": "Todos los días",
+  "improveWithAi": "Mejorar con IA",
+  "yourGoal": "Tu meta",
+  "proposedGoal": "Propuesta",
+  "useThis": "Usar esta",
+  "keepMine": "Conservar la mía"
 }

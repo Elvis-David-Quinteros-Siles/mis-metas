@@ -7,6 +7,11 @@ abstract interface class PreferencesRepository {
 
   Future<void> saveOpening(LocalDate date);
 
+  /// Si ya se ofreció la guía de inicio a la cuenta de este teléfono.
+  Future<bool> guideShown();
+
+  Future<void> saveGuideShown();
+
   Future<ThemeChoice?> theme();
 
   Future<void> saveTheme(ThemeChoice choice);

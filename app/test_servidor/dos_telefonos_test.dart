@@ -12,6 +12,8 @@ import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_interceptor.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/auth/data/token_store.dart';
+import 'package:mismetas/features/coach/data/coach_repository_impl.dart';
+import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
@@ -126,6 +128,49 @@ void main() {
     expect(await dos.active, await uno.active);
     expect(await dos.deleted, await uno.deleted);
   }
+
+  test(
+    'rf09 la IA simulada propone y la meta aceptada se sincroniza',
+    () async {
+      final ia = CoachUseCases(CoachRepositoryImpl(dioUno));
+      final respuesta = await ia.suggest(
+        const Wish(
+          text: ' Aprender inglés ',
+          why: 'Para viajar',
+          availableAt: DayPart.night,
+        ),
+      );
+      final propuestas = switch (respuesta) {
+        Ok(value: CoachProposals(:final drafts)) => drafts,
+        _ => fail('$respuesta'),
+      };
+      expect(propuestas, isNotEmpty);
+      expect(await uno.active, isEmpty);
+      final meta = await uno.create(propuestas.first);
+      await sincronizar([uno, dos]);
+      expect((await dos.only).goal.details, meta.details);
+      await dos.goals.delete(meta.id);
+      await sincronizar([dos, uno]);
+      await esperarIguales();
+
+      expect(
+        await ia.improve('Leer', ''),
+        isA<Ok<CoachAnswer, CoachFailure>>().having(
+          (r) => r.value,
+          'respuesta',
+          isA<CoachProposals>().having((p) => p.drafts, 'metas', hasLength(1)),
+        ),
+      );
+      expect(
+        await ia.suggest(const Wish(text: 'Quiero hacerme daño')),
+        isA<Ok<CoachAnswer, CoachFailure>>().having(
+          (r) => r.value,
+          'respuesta',
+          isA<CoachSupport>(),
+        ),
+      );
+    },
+  );
 
   test('rf12.2 una meta con todos sus datos llega al otro teléfono', () async {
     final meta = await uno.create(

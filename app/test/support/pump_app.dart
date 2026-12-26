@@ -3,6 +3,7 @@ import 'package:mismetas/app/app.dart';
 import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/domain/auth_repository.dart';
 import 'package:mismetas/features/auth/domain/local_data.dart';
+import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
@@ -13,6 +14,7 @@ import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_coach.dart';
 import 'fake_goals_repository.dart';
 import 'fake_local_data.dart';
 import 'fake_photos.dart';
@@ -33,6 +35,7 @@ Future<void> pumpApp(
   FakePhoneReminders? phoneReminders,
   FakeReminders? reminders,
   FakePhotos? photos,
+  FakeCoach? coach,
 }) async {
   final reloj = now ?? () => viernes;
   useFakes(
@@ -45,6 +48,7 @@ Future<void> pumpApp(
     phoneReminders: phoneReminders,
     reminders: reminders,
     photos: photos,
+    coach: coach,
   );
   addTearDown(getIt.reset);
   await tester.pumpWidget(const MisMetasApp());
@@ -61,6 +65,7 @@ void useFakes({
   FakePhoneReminders? phoneReminders,
   FakeReminders? reminders,
   FakePhotos? photos,
+  FakeCoach? coach,
 }) {
   configureDependencies();
   final phone = preferences ?? FakePreferences();
@@ -79,6 +84,7 @@ void useFakes({
       ),
     )
     ..registerSingleton<PhotoUseCases>(PhotoUseCases(photos ?? FakePhotos()))
+    ..registerSingleton<CoachRepository>(coach ?? FakeCoach())
     ..registerSingleton<SyncRepository>(sync ?? FakeSyncRepository())
     ..registerSingleton<GoalUseCases>(
       GoalUseCases(goals, () => 'nueva-${++next}', now),

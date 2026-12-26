@@ -179,8 +179,10 @@ class SyncRepositoryImpl implements SyncRepository {
   });
 
   @override
-  Future<bool> isFirstDownload() async =>
-      await _db.readState(StateKey.revision) == null;
+  Stream<bool> watchFirstDownload() => _db
+      .watchState(StateKey.revision)
+      .map((revision) => revision == null)
+      .distinct();
 
   @override
   Future<void> discardRejected() => _db.transaction(() async {

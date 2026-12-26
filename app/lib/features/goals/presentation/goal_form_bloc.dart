@@ -68,9 +68,13 @@ final class GoalFormGone extends GoalFormState {
 }
 
 class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
-  /// Sin [_goalId], la meta es nueva.
-  GoalFormBloc(this._goals, this._photos, this._goalId)
-    : super(const GoalFormLoading()) {
+  /// Sin [_goalId], la meta es nueva y puede empezar con una propuesta.
+  GoalFormBloc(
+    this._goals,
+    this._photos,
+    this._goalId, {
+    GoalDraft proposal = const GoalDraft(text: ''),
+  }) : super(const GoalFormLoading()) {
     on<GoalFormStarted>((event, emit) async {
       final all = await _goals.watchGoals().first;
       _others = all.where((g) => g.goal.id != _goalId).toList();
@@ -81,9 +85,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
       }
       emit(
         _editing(
-          current == null
-              ? const GoalDraft(text: '')
-              : GoalDraft.of(current.goal, _goals.today),
+          current == null ? proposal : GoalDraft.of(current.goal, _goals.today),
         ),
       );
     });

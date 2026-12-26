@@ -19,10 +19,12 @@ extension GraphQl on Dio {
   Future<Map<String, dynamic>> graphQl(
     String document, [
     Map<String, Object?> variables = const {},
+    Duration? limit,
   ]) async {
     final response = await post<Map<String, dynamic>>(
       '/graphql',
       data: {'query': document, 'variables': variables},
+      options: Options(receiveTimeout: limit),
     );
     final body = response.data!;
     if (body['errors'] case [final Map<String, dynamic> error, ...]) {

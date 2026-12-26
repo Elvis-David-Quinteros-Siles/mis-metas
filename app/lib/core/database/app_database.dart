@@ -119,6 +119,7 @@ enum StateKey {
   owner,
   theme,
   lastOpening,
+  guideShown,
 
   /// Hasta dónde se recibieron los cambios del servidor.
   revision,
@@ -164,10 +165,13 @@ class AppDatabase extends _$AppDatabase {
     beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
   );
 
-  Future<String?> readState(StateKey key) =>
-      (select(appStates)..where((row) => row.key.equals(key.name)))
-          .map((r) => r.value)
-          .getSingleOrNull();
+  SingleOrNullSelectable<String> _state(StateKey key) => (select(
+    appStates,
+  )..where((row) => row.key.equals(key.name))).map((r) => r.value);
+
+  Future<String?> readState(StateKey key) => _state(key).getSingleOrNull();
+
+  Stream<String?> watchState(StateKey key) => _state(key).watchSingleOrNull();
 
   Future<void> writeState(StateKey key, String value) => into(appStates)
       .insertOnConflictUpdate(
