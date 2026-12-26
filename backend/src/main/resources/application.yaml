@@ -58,6 +58,14 @@ mismetas:
       secret-key: ${MISMETAS_S3_SECRET_KEY:}
     # Después de eliminar las metas vencidas, que dejan sus fotos sin uso.
     cleanup-cron: "0 0 4 * * *"
+  ai:
+    # off, fake (respuestas fijas, sin costo) o claude (necesita la clave).
+    provider: ${MISMETAS_AI_PROVIDER:off}
+    api-key: ${MISMETAS_AI_API_KEY:}
+    model: ${MISMETAS_AI_MODEL:claude-opus-5-6}
+    url: https://api.anthropic.com
+    # Incluye el reintento: la app espera 20 s (S-22).
+    timeout: 18s
   auth-limits:
     window: 15m
     per-address: 100

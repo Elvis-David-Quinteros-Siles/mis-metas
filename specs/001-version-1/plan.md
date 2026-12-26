@@ -34,7 +34,7 @@ Comprobadas y fijadas en T001 el 2026-12-25.
 | Pruebas | Testcontainers 2.0.5, ArchUnit 1.5.1, JUnit 6.1.3 | La base de pruebas vive en memoria |
 | Archivos | Disco en desarrollo, S3 compatible en producción | S3 local: SeaweedFS 4.48. Clientes: AWS SDK 2.61.7 y TwelveMonkeys 3.15.3 para leer WebP |
 | Imágenes | Por elegir en T060 | Java no lee WebP sin una librería adicional |
-| IA | API de Claude desde el servidor | Modelo y SDK se eligen en T070 |
+| IA | API de Claude desde el servidor, con su SDK oficial de Java (`anthropic-java` 3.27) | `claude-opus-5-6` con esfuerzo bajo; `MISMETAS_AI_MODEL` lo cambia |
 
 ### Paquetes de la app
 
@@ -117,10 +117,10 @@ Tokens: `accessToken`, `accessExpiresAt`, `refreshToken`. Los errores REST usan 
 
 ### IA
 
-- `GoalCoachPort` define `suggest` e `improve`. Adaptadores: Claude y falso, con respuestas fijas para pruebas y desarrollo.
-- Respuesta con esquema JSON, validada antes del dominio. Si no es válida, un reintento, dentro del límite total (S-22).
+- `GoalCoachPort` define `suggest` e `improve`. `MISMETAS_AI_PROVIDER` elige el adaptador: `off` (por defecto, la IA responde `AI_UNAVAILABLE`), `fake`, con respuestas fijas para pruebas y desarrollo, o `claude`.
+- Respuesta con esquema JSON, validada antes del dominio. Si no es válida, un reintento, dentro del límite total (S-22). Un fallo del proveedor no se reintenta.
 - El texto de la persona se envía como datos, separado de las instrucciones. No se envían correo, fotos ni historial.
-- Deseos peligrosos: sin metas y con `supportMessage` (RF-09.5).
+- Deseos peligrosos: sin metas y con `supportMessage` (RF-09.5). El modelo solo avisa; el mensaje es un texto fijo del servidor. Si el modelo se niega a responder, se trata igual.
 - Límite diario con descuento atómico; si el proveedor falla, se devuelve la consulta.
 
 ## Sincronización
