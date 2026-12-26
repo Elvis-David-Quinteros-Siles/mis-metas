@@ -65,30 +65,50 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(texts.settingsTitle)),
           body: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
             children: [
               const _ThemeSelector(),
-              ListTile(
-                leading: const Icon(Icons.notifications_outlined),
-                title: Text(texts.reminders),
-                onTap: () => context.push(Routes.reminders),
+              const SizedBox(height: 16),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.notifications_outlined),
+                      title: Text(texts.reminders),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(Routes.reminders),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.restore),
+                      title: Text(texts.trash),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(Routes.trash),
+                    ),
+                  ],
+                ),
               ),
-              ListTile(
-                leading: const Icon(Icons.restore),
-                title: Text(texts.trash),
-                onTap: () => context.push(Routes.trash),
-              ),
-              ListTile(
-                leading: const Icon(Icons.logout),
-                title: Text(texts.signOut),
-                enabled: !busy,
-                onTap: () =>
-                    context.read<AuthBloc>().add(const SignOutRequested()),
-              ),
-              ListTile(
-                leading: const Icon(Icons.delete_outline),
-                title: Text(texts.deleteAccount),
-                enabled: !busy,
-                onTap: () => _deleteAccount(context),
+              const SizedBox(height: 16),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.logout),
+                      title: Text(texts.signOut),
+                      enabled: !busy,
+                      onTap: () => context.read<AuthBloc>().add(
+                        const SignOutRequested(),
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.delete_outline),
+                      title: Text(texts.deleteAccount),
+                      enabled: !busy,
+                      iconColor: Theme.of(context).colorScheme.error,
+                      textColor: Theme.of(context).colorScheme.error,
+                      onTap: () => _deleteAccount(context),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -113,26 +133,33 @@ class _ThemeSelector extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
             child: Semantics(
               header: true,
               child: Text(
                 texts.theme,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
           ),
-          for (final choice in ThemeChoice.values)
-            RadioListTile(
-              value: choice,
-              title: Text(switch (choice) {
-                ThemeChoice.system => texts.themeSystem,
-                ThemeChoice.light => texts.themeLight,
-                ThemeChoice.dark => texts.themeDark,
-              }),
+          Card(
+            child: Column(
+              children: [
+                for (final choice in ThemeChoice.values)
+                  RadioListTile(
+                    value: choice,
+                    title: Text(switch (choice) {
+                      ThemeChoice.system => texts.themeSystem,
+                      ThemeChoice.light => texts.themeLight,
+                      ThemeChoice.dark => texts.themeDark,
+                    }),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );

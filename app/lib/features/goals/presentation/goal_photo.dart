@@ -54,7 +54,7 @@ class GoalPhoto extends StatelessWidget {
       builder: (context, state) => switch (state) {
         PhotoLoading() => const SizedBox(height: _height),
         PhotoReady(:final content) => ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: Image.memory(
             content,
             height: _height,

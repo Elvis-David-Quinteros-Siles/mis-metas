@@ -253,6 +253,14 @@ Se aplicarán si la persona no dice lo contrario.
 **Diseño**
 
 - **S-25** Por contraste (medido con la paleta): no se escribe texto normal sobre las montañas claras cercanas (3,48:1) ni texto secundario sobre el cielo claro (4,07:1). En tema oscuro, los botones de acción llevan texto `#2A1230` (7,93:1), porque el blanco no alcanza (2,16:1).
+- **S-38** Rediseño visual pedido por la persona el 2026-12-26. No cambia qué hace la app. Donde difiere de «Diseño y experiencia» del documento de origen, manda esto:
+  - Fondo claro `#FFF9F4`. Tarjeta: `#FFFFFF` en claro y `#3A1C42` en oscuro. Tarjeta cumplida: `#FFE6EC` y `#54284F`, siempre junto con el ícono de cumplida.
+  - Título 34 en Hoy, Bienvenida y el nombre de la meta; 24 en las demás pantallas.
+  - Cada meta y cada grupo de opciones va en una tarjeta con esquinas de 20.
+  - Bajo «Hoy» se ve la fecha del día elegido, también si es hoy.
+  - Cada uno de los 7 días muestra su avance con un anillo; completo lleva además una marca. Un día sin cumplir se ve neutro (S-07).
+  - Los 7 días del formulario caben en una fila en una pantalla de 360.
+  - Los últimos 30 días se ordenan por día de la semana.
 
 ### Decisiones ya propuestas en el origen
 

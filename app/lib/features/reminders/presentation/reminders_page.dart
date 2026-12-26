@@ -27,9 +27,10 @@ class RemindersPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(texts.reminders)),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+            padding: const EdgeInsets.only(top: 8, bottom: 16),
             child: Text(texts.remindersExplanation),
           ),
           if (!state.allowed) const _NotAllowed(),
@@ -49,18 +50,24 @@ class RemindersPage extends StatelessWidget {
             onEnabled: (on) =>
                 cubit.save(settings.copyWith(eveningEnabled: on)),
           ),
-          const Divider(),
-          SwitchListTile(
-            title: Text(texts.showGoalsInReminder),
-            subtitle: Text(texts.showGoalsInReminderHelp),
-            value: state.options.showGoals,
-            onChanged: (show) => unawaited(cubit.showGoals(show: show)),
-          ),
-          SwitchListTile(
-            title: Text(texts.exactTime),
-            subtitle: Text(texts.exactTimeHelp),
-            value: state.options.exact,
-            onChanged: (exact) => unawaited(_setExact(context, exact)),
+          const SizedBox(height: 6),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  title: Text(texts.showGoalsInReminder),
+                  subtitle: Text(texts.showGoalsInReminderHelp),
+                  value: state.options.showGoals,
+                  onChanged: (show) => unawaited(cubit.showGoals(show: show)),
+                ),
+                SwitchListTile(
+                  title: Text(texts.exactTime),
+                  subtitle: Text(texts.exactTimeHelp),
+                  value: state.options.exact,
+                  onChanged: (exact) => unawaited(_setExact(context, exact)),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -75,7 +82,7 @@ class _NotAllowed extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -121,23 +128,28 @@ class _TimeRow extends StatelessWidget {
       hour: time.hour,
       minute: time.minute,
     ).format(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SwitchListTile(
-          title: Text(title),
-          value: enabled,
-          onChanged: onEnabled,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SwitchListTile(
+              title: Text(title),
+              value: enabled,
+              onChanged: onEnabled,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 0, 12, 8),
+              child: TextButton.icon(
+                icon: const Icon(Icons.schedule),
+                label: Text(texts.changeTime(label)),
+                onPressed: enabled ? () => unawaited(_pick(context)) : null,
+              ),
+            ),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 0, 12, 8),
-          child: TextButton.icon(
-            icon: const Icon(Icons.schedule),
-            label: Text(texts.changeTime(label)),
-            onPressed: enabled ? () => unawaited(_pick(context)) : null,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -154,27 +166,32 @@ class ReminderOffer extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     final cubit = context.read<RemindersCubit>();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(texts.reminderOffer),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FilledButton(
-                onPressed: () => unawaited(cubit.allow()),
-                child: Text(texts.allowReminders),
-              ),
-              TextButton(
-                onPressed: () => unawaited(cubit.decline()),
-                child: Text(texts.notNow),
+              Text(texts.reminderOffer),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton(
+                    onPressed: () => unawaited(cubit.allow()),
+                    child: Text(texts.allowReminders),
+                  ),
+                  TextButton(
+                    onPressed: () => unawaited(cubit.decline()),
+                    child: Text(texts.notNow),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
