@@ -1,6 +1,6 @@
 # Tareas: versión 1
 
-**Estado:** Fases 0 a 3 terminadas el 2026-12-25 y Fase 4 el 2026-12-26. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
+**Estado:** Fases 0 a 3 terminadas el 2026-12-25 y Fases 4 y 5 el 2026-12-26. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
 
 **Reglas:** una fase a la vez · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la fase: todas las pruebas, tareas marcadas, resumen y espera de aprobación.
 
@@ -90,9 +90,9 @@
   - 🧪 Días sin metas, todo cumplido, desmarcar después de cumplir horizonte de 14 días y aviso general desde el día 15 (RF-06.9)
 - [x] **T051** Crear ajustes de hora, permiso, «Hora exacta» y privacidad. Los horarios van al servidor; lo demás queda en el teléfono · P-09, P-12
   - 🧪 Permiso rechazado; un horario cambiado llega al otro teléfono
-- [ ] **T052** Probar reinicio, cambio de zona horaria y metas completas
+- [x] **T052** Probar reinicio, cambio de zona horaria y metas completas
 
-**Revisión:** los avisos llegan en un teléfono Android real, también con ahorro de batería.
+**Revisión:** los avisos llegan en un teléfono Android real, también con ahorro de batería. Comprobado en un emulador con Android 16; falta el teléfono real.
 
 ## Fase 6: fotos (RF-07)
 

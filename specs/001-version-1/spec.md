@@ -239,6 +239,9 @@ Se aplicarán si la persona no dice lo contrario.
 
 - **S-18** No hay aviso en un día sin metas programadas.
 - **S-19** El aviso de noche solo conoce lo que está en ese teléfono: si se cumplió todo en otro y este no se abrió, aparecerá.
+- **S-33** Sin «Hora exacta», Android puede retrasar un aviso hasta una hora: es su margen para ahorrar batería. Ajustes lo explica.
+- **S-34** Si cambia la zona horaria, los avisos ya programados conservan la hora anterior hasta que se abre la app; al abrirla se corrigen.
+- **S-35** El servidor se alojará en un servidor propio (VPS). La dirección y los accesos no se escriben en este repositorio, que es público.
 - **S-20** Una meta con foto nueva se sincroniza primero sin foto y se actualiza al terminar la subida.
 - **S-21** El servidor convierte todas las fotos a JPEG.
 - **S-22** El servidor limita la consulta de IA a 18 s, incluido su reintento, para responder antes de los 20 s.
