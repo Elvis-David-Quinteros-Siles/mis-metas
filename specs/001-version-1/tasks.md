@@ -88,7 +88,7 @@
 
 - [x] **T050** Programar avisos de mañana y noche · P-11
   - 🧪 Días sin metas, todo cumplido, desmarcar después de cumplir horizonte de 14 días y aviso general desde el día 15 (RF-06.9)
-- [ ] **T051** Crear ajustes de hora, permiso, «Hora exacta» y privacidad. Los horarios van al servidor; lo demás queda en el teléfono · P-09, P-12
+- [x] **T051** Crear ajustes de hora, permiso, «Hora exacta» y privacidad. Los horarios van al servidor; lo demás queda en el teléfono · P-09, P-12
   - 🧪 Permiso rechazado; un horario cambiado llega al otro teléfono
 - [ ] **T052** Probar reinicio, cambio de zona horaria y metas completas
 

@@ -14,6 +14,7 @@ import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_page.dart';
 import 'package:mismetas/features/goals/presentation/trash_cubit.dart';
 import 'package:mismetas/features/goals/presentation/trash_page.dart';
+import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/today_page.dart';
@@ -26,6 +27,7 @@ abstract final class Routes {
   static const otherOwner = '/otra-cuenta';
   static const today = '/';
   static const settings = '/ajustes';
+  static const reminders = '/ajustes/avisos';
   static const trash = '/ajustes/borradas';
   static const newGoal = '/metas/nueva';
   static String goal(String id) => '/metas/$id';
@@ -110,6 +112,10 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
         create: (_) => TrashCubit(getIt()),
         child: const TrashPage(),
       ),
+    ),
+    GoRoute(
+      path: Routes.reminders,
+      builder: (context, state) => const RemindersPage(),
     ),
     GoRoute(
       path: Routes.settings,

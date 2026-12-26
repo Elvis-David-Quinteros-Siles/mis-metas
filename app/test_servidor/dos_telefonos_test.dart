@@ -15,6 +15,8 @@ import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
+import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
 import 'package:mismetas/features/sync/domain/sync_repository.dart';
 
 import '../test/support/phone.dart';
@@ -142,6 +144,20 @@ void main() {
     expect(recibida.statuses, {uno.goals.today: CheckInStatus.minimal});
     await dos.goals.delete(meta.id);
     await sincronizar([dos, uno]);
+    await esperarIguales();
+  });
+
+  test('rf06.1 un horario cambiado llega al otro teléfono', () async {
+    const horario = ReminderSettings(
+      morningTime: ReminderTime(6, 15),
+      eveningEnabled: false,
+    );
+    await RemindersRepositoryImpl(uno.db, newUuidV7).saveSettings(horario);
+    await sincronizar([uno, dos]);
+    expect(
+      await RemindersRepositoryImpl(dos.db, newUuidV7).watchSettings().first,
+      horario,
+    );
     await esperarIguales();
   });
 

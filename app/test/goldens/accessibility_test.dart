@@ -195,6 +195,13 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('ajustes_$nombre.png'),
       );
+      await tester.tap(find.text('Avisos'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('avisos_$nombre.png'),
+      );
       handle.dispose();
     });
 
