@@ -75,7 +75,7 @@
 
 ## Fase 4: sincronización (RF-12)
 
-- [ ] **T040** Enviar operaciones pendientes con reintentos
+- [x] **T040** Enviar operaciones pendientes con reintentos
   - 🧪 Orden, esperas de 2, 8, 30 y 120 s, respuesta perdida sin duplicados y revisión de origen (S-14)
 - [ ] **T041** Recibir cambios y resolver conflictos
   - 🧪 Edición de campos distintos y del mismo campo; metas eliminadas; varias páginas

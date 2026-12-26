@@ -1,0 +1,80 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/core/ids.dart';
+import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/auth/data/local_data_impl.dart';
+import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
+import 'package:mismetas/features/goals/domain/goal_failure.dart';
+import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/sync/data/sync_api.dart';
+import 'package:mismetas/features/sync/data/sync_repository_impl.dart';
+import 'package:mismetas/features/sync/domain/sync_use_cases.dart';
+
+import 'fake_http.dart';
+import 'fake_server.dart';
+
+/// Un teléfono con su base en memoria y su propia conexión.
+class Phone {
+  Phone(Dio dio, this.now) {
+    goals = GoalUseCases(
+      GoalsRepositoryImpl(db, newUuidV7, now),
+      newUuidV7,
+      now,
+    );
+    repository = SyncRepositoryImpl(
+      db,
+      SyncApi(dio),
+      online: online.stream,
+      timeZone: () async => timeZone,
+      newId: newUuidV7,
+      now: now,
+    );
+    sync = SyncUseCases(repository);
+  }
+
+  factory Phone.of(FakeServer server, DateTime Function() now) {
+    final http = FakeHttp();
+    server.connect(http);
+    final dio = Dio(BaseOptions(baseUrl: 'http://servidor'))
+      ..httpClientAdapter = http;
+    return Phone(dio, now)..http = http;
+  }
+
+  final DateTime Function() now;
+  final db = AppDatabase(NativeDatabase.memory());
+  final online = StreamController<bool>.broadcast();
+  late final FakeHttp http;
+  late final GoalUseCases goals;
+  late final SyncRepositoryImpl repository;
+  late final SyncUseCases sync;
+  late final local = LocalDataImpl(db);
+  String timeZone = 'America/La_Paz';
+
+  Future<List<TrackedGoal>> get active => goals.watchGoals().first;
+  Future<TrackedGoal> get only async => (await active).single;
+  Future<List<Goal>> get deleted => goals.watchDeleted().first;
+
+  Future<Goal> create(GoalDraft draft) async =>
+      (await goals.create(draft) as Ok<Goal, GoalFailure>).value;
+
+  /// Cambia solo lo indicado, como hace el formulario.
+  Future<void> edit(String id, GoalDraft Function(GoalDraft) change) async {
+    final goal = (await active).firstWhere((g) => g.goal.id == id).goal;
+    await goals.edit(id, change(GoalDraft.of(goal, goals.today)));
+  }
+
+  Future<List<PendingOperationRow>> get queue => (db.select(
+    db.pendingOperations,
+  )..orderBy([(o) => OrderingTerm(expression: o.sequence)])).get();
+
+  Future<void> close() async {
+    await online.close();
+    await db.close();
+  }
+}

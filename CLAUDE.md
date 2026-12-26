@@ -46,7 +46,7 @@ mis-metas/
 │                               módulos: goal auth media ai reminder sync shared
 └── app/                        Flutter (Fase 0)
     └── lib/{app, core, features/<función>/{domain, data, presentation}}
-                                funciones: auth onboarding today goals reminders coach settings
+                                funciones: auth onboarding today goals reminders coach settings sync
 ```
 
 ## Comandos
@@ -67,7 +67,7 @@ No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, co
 | Pruebas, ArchUnit y cobertura del servidor | `backend/` | `.\gradlew.bat check` |
 | Una prueba del servidor | `backend/` | `.\gradlew.bat test --tests "*ScheduleTest"` |
 | Dependencias de la app | `app/` | `flutter pub get` |
-| Generar código (Drift, GraphQL, inyección) | `app/` | `dart run build_runner build` |
+| Generar código (Drift, inyección) | `app/` | `dart run build_runner build` |
 | Formato del servidor | `backend/` | `.\gradlew.bat spotlessApply` |
 | Formato y análisis | `app/` | `dart format lib test tool` y `flutter analyze` |
 | Pruebas de la app | `app/` | `flutter test --coverage` |
@@ -83,7 +83,7 @@ No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, co
 
 - **Servidor:** las entidades JPA y los tipos GraphQL no salen de su adaptador. Un adaptador nunca llama a otro. La hora viene de `ClockPort`.
 - **App:** un BLoC llama a casos de uso, nunca a repositorios. Los repositorios devuelven `Result<T, Failure>`. Los estados son `sealed` y se tratan con `switch`.
-- **Interfaz:** Drift es la fuente de verdad. El caché de GraphQL está apagado.
+- **Interfaz:** Drift es la fuente de verdad. GraphQL se usa con `dio`, sin caché.
 - **Fechas:** los registros usan la fecha local (`2026-12-25`), nunca un instante en UTC.
 - **Desmarcar** guarda `NONE`; no borra el registro.
 - **Seguridad:** un recurso ajeno responde igual que uno inexistente.

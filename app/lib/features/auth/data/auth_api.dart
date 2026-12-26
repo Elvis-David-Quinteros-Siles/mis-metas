@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:mismetas/core/network.dart';
 import 'package:mismetas/features/auth/data/auth_tokens.dart';
 
 /// Rutas públicas de `/auth`.
@@ -36,14 +37,10 @@ class AccountApi {
   final Dio _dio;
 
   Future<bool> deleteAccount(String password) async {
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/graphql',
-      data: {
-        'query': r'mutation($password: String!) { deleteAccount(password: $password) }',
-        'variables': {'password': password},
-      },
+    final data = await _dio.graphQl(
+      r'mutation($password: String!) { deleteAccount(password: $password) }',
+      {'password': password},
     );
-    final data = response.data!['data'] as Map<String, dynamic>;
     return data['deleteAccount'] as bool;
   }
 }

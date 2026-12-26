@@ -1,0 +1,233 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
+import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/core/network.dart';
+import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/auth/data/session_manager.dart';
+import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/sync/data/pending_operation.dart';
+import 'package:mismetas/features/sync/data/server_mapper.dart';
+import 'package:mismetas/features/sync/data/sync_api.dart';
+import 'package:mismetas/features/sync/domain/sync_repository.dart';
+
+class SyncRepositoryImpl implements SyncRepository {
+  SyncRepositoryImpl(
+    this._db,
+    this._api, {
+    required this._online,
+    required this._timeZone,
+    required this._newId,
+    required this._now,
+  }) : _goals = GoalStore(_db);
+
+  final AppDatabase _db;
+  final SyncApi _api;
+  final Stream<bool> _online;
+  final Future<String> Function() _timeZone;
+  final String Function() _newId;
+  final DateTime Function() _now;
+  final GoalStore _goals;
+
+  @override
+  Stream<PendingChanges> watchPending() {
+    final operations = _db.pendingOperations;
+    final rejected = countAll(filter: operations.rejected);
+    final all = countAll();
+    return (_db.selectOnly(operations)..addColumns([all, rejected]))
+        .map(
+          (row) => PendingChanges(
+            waiting: row.read(all)! - row.read(rejected)!,
+            rejected: row.read(rejected)!,
+          ),
+        )
+        .watchSingle()
+        .distinct();
+  }
+
+  @override
+  Stream<void> get reconnected {
+    var wasOnline = true;
+    return _online
+        .where((isOnline) {
+          final isBack = isOnline && !wasOnline;
+          wasOnline = isOnline;
+          return isBack;
+        })
+        .map((_) {});
+  }
+
+  @override
+  Future<Result<void, SyncFailure>> sendTimeZone() => _attempt(() async {
+    final owner = await _db.readState(StateKey.owner);
+    final String zone;
+    try {
+      zone = await _timeZone();
+      if (zone == await _db.readState(StateKey.timeZone)) return;
+      await _api.updateTimeZone(zone);
+    } on DioException {
+      rethrow;
+    } on Exception {
+      return; // Una zona desconocida no detiene lo demás.
+    }
+    await _db.transaction(() async {
+      if (await _db.readState(StateKey.owner) != owner) return;
+      await _db.writeState(StateKey.timeZone, zone);
+    });
+  });
+
+  @override
+  Future<Result<SendOutcome, SyncFailure>> sendNext() => _attempt(() async {
+    final operation = await _next();
+    if (operation == null) return SendOutcome.nothingLeft;
+    final OperationAnswer answer;
+    try {
+      answer = await _api.send(operation);
+    } on GraphQlException catch (e) {
+      if (!e.isBadRequest) rethrow;
+      await _reject(operation);
+      return SendOutcome.sent;
+    }
+    return _db.transaction(() => _apply(operation, answer));
+  });
+
+  @override
+  Future<void> retryRejected() => _db
+      .update(_db.pendingOperations)
+      .write(const PendingOperationsCompanion(rejected: Value(false)));
+
+  /// La más antigua que no espera detrás de un cambio rechazado de su meta.
+  Future<PendingOperation?> _next() async {
+    final operations = await _pending();
+    final blocked = {
+      for (final o in operations)
+        if (o.row.rejected) o.goalId,
+    };
+    return operations.where((o) => !blocked.contains(o.goalId)).firstOrNull;
+  }
+
+  Future<List<PendingOperation>> _pending() =>
+      (_db.select(_db.pendingOperations)
+            ..orderBy([(o) => OrderingTerm(expression: o.sequence)]))
+          .map(PendingOperation.new)
+          .get();
+
+  Future<SendOutcome> _apply(
+    PendingOperation operation,
+    OperationAnswer answer,
+  ) async {
+    final row = await (_db.select(
+      _db.pendingOperations,
+    )..whereSamePrimaryKey(operation.row)).getSingleOrNull();
+    // Se cerró la sesión mientras se esperaba la respuesta.
+    if (row?.operationId != operation.row.operationId) return SendOutcome.sent;
+    switch (answer.error) {
+      case 'CONFLICT' when !operation.isCreation:
+        // Un conflicto no se guarda como aplicado (S-15).
+        await _change(
+          operation,
+          PendingOperationsCompanion(operationId: Value(_newId())),
+        );
+        await _saveGoals([answer.goal!]);
+        return SendOutcome.conflict;
+      // Crear una meta que ya existe es haberla creado (S-27). Si la meta ya
+      // fue eliminada, el cambio se descarta sin molestar (S-17).
+      case null || 'CONFLICT' || 'NOT_FOUND':
+        await _db.delete(_db.pendingOperations).delete(operation.row);
+        if (answer.goal case final goal?) await _saveGoals([goal]);
+        if (answer.checkIn case final checkIn?) await _saveCheckIns([checkIn]);
+      default:
+        await _reject(operation);
+    }
+    return SendOutcome.sent;
+  }
+
+  Future<void> _reject(PendingOperation operation) => _change(
+    operation,
+    const PendingOperationsCompanion(rejected: Value(true)),
+  );
+
+  /// Guarda las metas del servidor sin perder los cambios que faltan enviar, y
+  /// actualiza la revisión de origen de esos cambios (S-14).
+  Future<void> _saveGoals(List<Json> goals) async {
+    final pending = await _pending();
+    for (final json in goals) {
+      final server = goalOfJson(json);
+      final own = pending
+          .where((o) => o.goalId == server.id && !o.isCheckIn)
+          .toList();
+      if (own.isEmpty) {
+        await _goals.save(server);
+        continue;
+      }
+      final local = (await _goals.find(server.id))?.$1;
+      await _goals.save(
+        own.fold(server, (goal, o) => o.over(goal, local, _now())),
+      );
+      for (final o in own.where((o) => o.payload.containsKey('baseRevision'))) {
+        await _change(
+          o,
+          PendingOperationsCompanion(
+            payload: Value(
+              jsonEncode({...o.payload, 'baseRevision': server.revision}),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  /// Adopta el id del servidor (S-13). Si la persona volvió a marcar ese día y
+  /// falta enviarlo, vale lo que marcó.
+  Future<void> _saveCheckIns(List<Json> checkIns) async {
+    final pending = {
+      for (final o in await _pending())
+        if (o.isCheckIn) (o.goalId, o.payload['localDate']): o.payload,
+    };
+    await _db.batch((batch) {
+      for (final json in checkIns) {
+        final goalId = json['goalId'] as String;
+        final date = json['localDate'] as String;
+        final current = pending[(goalId, date)] ?? json;
+        batch
+          ..deleteWhere(
+            _db.checkIns,
+            (c) => c.goalId.equals(goalId) & c.localDate.equals(date),
+          )
+          ..insert(
+            _db.checkIns,
+            CheckInsCompanion.insert(
+              id: json['id'] as String,
+              goalId: goalId,
+              localDate: date,
+              status: current['status'] as String,
+              revision: Value(json['revision'] as int),
+            ),
+          );
+      }
+    });
+  }
+
+  Future<void> _change(
+    PendingOperation operation,
+    PendingOperationsCompanion values,
+  ) => (_db.update(
+    _db.pendingOperations,
+  )..whereSamePrimaryKey(operation.row)).write(values);
+
+  static Future<Result<T, SyncFailure>> _attempt<T>(
+    Future<T> Function() step,
+  ) async {
+    try {
+      return Ok(await step());
+    } on DioException catch (e) {
+      if (e.error is SessionEndedException) {
+        return const Err(SyncFailure.sessionEnded);
+      }
+      return Err(e.isOffline ? SyncFailure.offline : SyncFailure.unavailable);
+    } on Exception {
+      return const Err(SyncFailure.unavailable);
+    }
+  }
+}

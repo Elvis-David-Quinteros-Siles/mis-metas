@@ -1,0 +1,179 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
+import 'fake_http.dart';
+
+/// Un servidor en memoria con las mismas reglas de sincronización que el real.
+/// Varios teléfonos pueden usarlo a la vez.
+class FakeServer {
+  FakeServer(this.now);
+
+  final DateTime Function() now;
+  final goals = <String, Map<String, dynamic>>{};
+  final checkIns = <String, Map<String, dynamic>>{};
+  final purged = <String, int>{};
+  final timeZones = <String>[];
+
+  /// Operaciones recibidas, también las repetidas.
+  final received = <({String id, String type})>[];
+  final _applied = <String>{};
+  int revision = 0;
+  int pageSize = 200;
+
+  /// Aplica la próxima operación, pero su respuesta no llega.
+  bool loseNextAnswer = false;
+
+  /// Lo que responde a una operación, en lugar de aplicarla.
+  final forced = <String, Map<String, dynamic>>{};
+
+  /// Ocurre justo antes de responder.
+  Future<void> Function(String type)? beforeAnswer;
+
+  void forgetOperations() => _applied.clear();
+
+  void connect(FakeHttp phone) => phone.routes['/graphql'] = _answer;
+
+  void purge(String goalId) {
+    goals.remove(goalId);
+    checkIns.removeWhere((_, c) => c['goalId'] == goalId);
+    purged[goalId] = ++revision;
+  }
+
+  Future<(int, Object?)> _answer(RequestOptions request) async {
+    // Como en la red: solo viaja lo que se puede escribir en JSON.
+    final body = jsonDecode(jsonEncode(request.data)) as Map<String, dynamic>;
+    final query = body['query'] as String;
+    final variables = body['variables'] as Map<String, dynamic>;
+    final type = RegExp(r'\{\s*(\w+)').firstMatch(query)!.group(1)!;
+    final result = switch (type) {
+      'changes' => {
+        'data': {type: _changes(variables['since'] as int)},
+      },
+      'updateTimeZone' => {
+        'data': {type: _timeZone(variables['timeZone'] as String)},
+      },
+      _ => _operation(type, variables),
+    };
+    // Se escribe ahora: lo que cambie después no está en la respuesta.
+    final text = jsonEncode(result);
+    if (loseNextAnswer && type != 'updateTimeZone') {
+      loseNextAnswer = false;
+      throw DioException.connectionError(
+        requestOptions: request,
+        reason: 'respuesta perdida',
+      );
+    }
+    await beforeAnswer?.call(type);
+    return (200, jsonDecode(text));
+  }
+
+  Map<String, dynamic> _timeZone(String zone) {
+    timeZones.add(zone);
+    return {'timeZone': zone};
+  }
+
+  Map<String, dynamic> _operation(String type, Map<String, dynamic> variables) {
+    final operationId = variables['operationId'] as String;
+    received.add((id: operationId, type: type));
+    if (forced[type] case final answer?) return answer;
+    final input = (variables['input'] ?? variables) as Map<String, dynamic>;
+    final isCheckIn = type == 'recordCheckIn';
+    final goal = goals[isCheckIn ? input['goalId'] : input['id']];
+    final repeated = _applied.contains(operationId);
+    Map<String, dynamic> payload(
+      Map<String, dynamic>? entity, [
+      String? error,
+    ]) => {
+      'data': {
+        type: {
+          isCheckIn ? 'checkIn' : 'goal': entity,
+          'errors': [
+            if (error != null) {'code': error},
+          ],
+        },
+      },
+    };
+    if (type == 'createGoal' && goal == null) {
+      _applied.add(operationId);
+      return payload(
+        goals[input['id'] as String] = {
+          for (final field in [
+            'id', 'text', 'dayPart', 'cue', 'why', 'minimalVersion', //
+          ])
+            field: input[field],
+          'schedules': [
+            {'effectiveFrom': input['effectiveFrom'], 'days': input['days']},
+          ],
+          'createdOn': input['effectiveFrom'],
+          'deletedAt': null,
+          'revision': ++revision,
+        },
+      );
+    }
+    if (goal == null) return payload(null, 'NOT_FOUND');
+    if (isCheckIn) {
+      final key = '${input['goalId']} ${input['localDate']}';
+      if (!repeated) {
+        checkIns[key] = {
+          ...input,
+          'id': checkIns[key]?['id'] ?? input['id'],
+          'revision': ++revision,
+        };
+        _applied.add(operationId);
+      }
+      return payload(checkIns[key]);
+    }
+    if (repeated) return payload(goal);
+    if (type == 'createGoal') return payload(goal, 'CONFLICT');
+    if (type == 'updateGoal' && input['baseRevision'] != goal['revision']) {
+      return payload(goal, 'CONFLICT');
+    }
+    switch (type) {
+      case 'updateGoal':
+        if (input.containsKey('days')) {
+          final from = input['effectiveFrom'] as String;
+          (goal['schedules'] as List)
+            ..removeWhere((s) => (s as Map)['effectiveFrom'] == from)
+            ..add({'effectiveFrom': from, 'days': input['days']});
+        }
+        for (final field in [
+          'text',
+          'dayPart',
+          'cue',
+          'why',
+          'minimalVersion',
+        ]) {
+          if (input.containsKey(field)) goal[field] = input[field];
+        }
+      case 'deleteGoal':
+        goal['deletedAt'] ??= now().toUtc().toIso8601String();
+      case 'restoreGoal':
+        goal['deletedAt'] = null;
+    }
+    goal['revision'] = ++revision;
+    _applied.add(operationId);
+    return payload(goal);
+  }
+
+  Map<String, dynamic> _changes(int since) {
+    final revisions = [
+      ...goals.values.map((g) => g['revision'] as int),
+      ...checkIns.values.map((c) => c['revision'] as int),
+      ...purged.values,
+    ].where((r) => r > since).toList()..sort();
+    final page = revisions.take(pageSize);
+    final last = page.isEmpty ? since : page.last;
+    bool isIn(int r) => r > since && r <= last;
+    return {
+      'goals': [...goals.values.where((g) => isIn(g['revision'] as int))],
+      'checkIns': [...checkIns.values.where((c) => isIn(c['revision'] as int))],
+      'purgedGoalIds': [
+        for (final MapEntry(:key, :value) in purged.entries)
+          if (isIn(value)) key,
+      ],
+      'nextRevision': last,
+      'hasMore': revisions.length > pageSize,
+    };
+  }
+}
