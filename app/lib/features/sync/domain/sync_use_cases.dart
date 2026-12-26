@@ -10,7 +10,11 @@ class SyncUseCases {
 
   Stream<void> get reconnected => _repository.reconnected;
 
+  Future<bool> isFirstDownload() => _repository.isFirstDownload();
+
   Future<void> retryRejected() => _repository.retryRejected();
+
+  Future<void> discardRejected() => _repository.discardRejected();
 
   /// Se detiene en el primer fallo. Lo que falte queda para el próximo intento.
   Future<Result<void, SyncFailure>> run() async {
@@ -18,7 +22,21 @@ class SyncUseCases {
     if (await _repository.sendTimeZone() case Err(:final failure)) {
       return Err(failure);
     }
-    return _send();
+    if (await _send() case Err(:final failure)) return Err(failure);
+    return _receive();
+  }
+
+  Future<Result<void, SyncFailure>> _receive() async {
+    while (true) {
+      switch (await _repository.receive()) {
+        case Ok(value: true):
+          continue;
+        case Ok():
+          return const Ok(null);
+        case Err(:final failure):
+          return Err(failure);
+      }
+    }
   }
 
   Future<Result<void, SyncFailure>> _send() async {

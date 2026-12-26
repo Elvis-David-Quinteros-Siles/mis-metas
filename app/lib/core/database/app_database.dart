@@ -84,6 +84,9 @@ enum StateKey {
   theme,
   lastOpening,
 
+  /// Hasta dónde se recibieron los cambios del servidor.
+  revision,
+
   /// La última zona horaria que recibió el servidor.
   timeZone,
 }

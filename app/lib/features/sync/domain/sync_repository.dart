@@ -38,6 +38,16 @@ abstract interface class SyncRepository {
   /// Envía la operación más antigua.
   Future<Result<SendOutcome, SyncFailure>> sendNext();
 
+  /// Guarda la siguiente página de cambios. Verdadero si faltan más.
+  Future<Result<bool, SyncFailure>> receive();
+
+  /// Si este teléfono todavía no terminó de recibir ninguna página.
+  Future<bool> isFirstDownload();
+
   /// Devuelve a la cola los cambios rechazados.
   Future<void> retryRejected();
+
+  /// Olvida los cambios rechazados. La próxima sincronización trae de nuevo lo
+  /// que hay en la cuenta.
+  Future<void> discardRejected();
 }
