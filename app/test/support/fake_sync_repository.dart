@@ -8,6 +8,14 @@ class FakeSyncRepository implements SyncRepository {
 
   /// Mientras no se complete, el envío no avanza.
   Completer<void>? gate;
+  void hold() => gate = Completer<void>();
+
+  void release() {
+    final waiting = gate;
+    gate = null;
+    waiting?.complete();
+  }
+
   final connection = StreamController<void>.broadcast(sync: true);
   int runs = 0;
   int retried = 0;

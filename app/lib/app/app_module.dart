@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show LazyDatabase;
 import 'package:drift/native.dart';
@@ -26,6 +27,11 @@ import 'package:mismetas/features/settings/data/preferences_repository_impl.dart
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
 import 'package:mismetas/features/settings/domain/theme_use_cases.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
+import 'package:mismetas/features/sync/data/sync_api.dart';
+import 'package:mismetas/features/sync/data/sync_repository_impl.dart';
+import 'package:mismetas/features/sync/domain/sync_repository.dart';
+import 'package:mismetas/features/sync/domain/sync_use_cases.dart';
+import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:path_provider/path_provider.dart';
@@ -44,6 +50,9 @@ Dio _newDio() => Dio(
     receiveTimeout: const Duration(seconds: 10),
   ),
 );
+
+Future<String> _timeZone() async =>
+    (await FlutterTimezone.getLocalTimezone()).identifier;
 
 @module
 abstract class AppModule {
@@ -74,13 +83,7 @@ abstract class AppModule {
     Dio secured,
     TokenStore store,
     SessionManager sessions,
-  ) => AuthRepositoryImpl(
-    api,
-    AccountApi(secured),
-    store,
-    sessions,
-    () async => (await FlutterTimezone.getLocalTimezone()).identifier,
-  );
+  ) => AuthRepositoryImpl(api, AccountApi(secured), store, sessions, _timeZone);
 
   @lazySingleton
   AuthUseCases authUseCases(AuthRepository repository, LocalData local) =>
@@ -111,6 +114,23 @@ abstract class AppModule {
   @lazySingleton
   GoalUseCases goalUseCases(GoalsRepository repository) =>
       GoalUseCases(repository, newUuidV7, DateTime.now);
+
+  @lazySingleton
+  SyncRepository syncRepository(AppDatabase database, Dio secured) =>
+      SyncRepositoryImpl(
+        database,
+        SyncApi(secured),
+        online: Connectivity().onConnectivityChanged.map(
+          (networks) => !networks.contains(ConnectivityResult.none),
+        ),
+        timeZone: _timeZone,
+        newId: newUuidV7,
+        now: DateTime.now,
+      );
+
+  @injectable
+  SyncCubit syncCubit(SyncRepository repository) =>
+      SyncCubit(SyncUseCases(repository));
 
   @injectable
   TodayBloc todayBloc(GoalUseCases goals, PreferencesRepository preferences) =>

@@ -17,6 +17,11 @@ final class SyncUpToDate extends SyncState {
   const SyncUpToDate();
 }
 
+/// Trae las metas de la cuenta a este teléfono por primera vez.
+final class SyncDownloading extends SyncState {
+  const SyncDownloading();
+}
+
 final class SyncPending extends SyncState {
   const SyncPending({this.offline = false});
 
@@ -52,6 +57,7 @@ class SyncCubit extends Cubit<SyncState> {
   bool _again = false;
   bool _late = false;
   bool _offline = false;
+  bool _downloading = false;
 
   void start() {
     if (_active) return;
@@ -59,6 +65,14 @@ class SyncCubit extends Cubit<SyncState> {
     _changes = _sync.watchPending().listen(_onPending);
     _connection = _sync.reconnected.listen((_) => synchronize());
     synchronize();
+    unawaited(_checkFirstDownload());
+  }
+
+  Future<void> _checkFirstDownload() async {
+    final isFirst = await _sync.isFirstDownload();
+    if (!isFirst || !_active || !_running) return;
+    _downloading = true;
+    _show();
   }
 
   void stop() {
@@ -66,7 +80,7 @@ class SyncCubit extends Cubit<SyncState> {
     _active = false;
     _halt();
     _pending = null;
-    _late = _offline = false;
+    _late = _offline = _downloading = false;
     _show();
   }
 
@@ -79,6 +93,11 @@ class SyncCubit extends Cubit<SyncState> {
 
   Future<void> retryRejected() async {
     await _sync.retryRejected();
+    synchronize();
+  }
+
+  Future<void> discardRejected() async {
+    await _sync.discardRejected();
     synchronize();
   }
 
@@ -103,6 +122,7 @@ class SyncCubit extends Cubit<SyncState> {
       Ok() => null,
       Err(:final failure) => failure,
     };
+    _downloading = false;
     _offline = failure == SyncFailure.offline;
     _show();
     if (failure == null || failure == SyncFailure.sessionEnded) return;
@@ -136,6 +156,8 @@ class SyncCubit extends Cubit<SyncState> {
         ? const SyncRejected()
         : _late
         ? SyncPending(offline: _offline)
+        : _downloading
+        ? const SyncDownloading()
         : const SyncUpToDate(),
   );
 

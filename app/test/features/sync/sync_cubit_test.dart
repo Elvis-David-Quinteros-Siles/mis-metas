@@ -149,6 +149,36 @@ void main() {
     });
   });
 
+  test('rf12.2 la primera descarga se nota hasta que termina', () {
+    conReloj((reloj, repositorio, cubit) {
+      repositorio
+        ..firstDownload = true
+        ..hold();
+      cubit.start();
+      reloj.flushMicrotasks();
+      expect(cubit.state, const SyncDownloading());
+      repositorio
+        ..failure = SyncFailure.unavailable
+        ..release();
+      reloj.flushMicrotasks();
+      expect(cubit.state, const SyncUpToDate());
+      cubit.stop();
+    });
+  });
+
+  test('rf01.5 cerrar la app durante la primera descarga no falla', () {
+    conReloj((reloj, repositorio, cubit) {
+      repositorio
+        ..firstDownload = true
+        ..hold();
+      cubit.start();
+      unawaited(cubit.close());
+      reloj.flushMicrotasks();
+      expect(cubit.state, const SyncUpToDate());
+      repositorio.release();
+    });
+  });
+
   test('rf12.3 reintentar lo rechazado vuelve a sincronizar', () {
     conReloj((reloj, repositorio, cubit) {
       repositorio.pending = const PendingChanges(rejected: 1);

@@ -69,11 +69,12 @@ No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, co
 | Dependencias de la app | `app/` | `flutter pub get` |
 | Generar código (Drift, inyección) | `app/` | `dart run build_runner build` |
 | Formato del servidor | `backend/` | `.\gradlew.bat spotlessApply` |
-| Formato y análisis | `app/` | `dart format lib test tool` y `flutter analyze` |
+| Formato y análisis | `app/` | `dart format lib test test_servidor tool` y `flutter analyze` |
 | Pruebas de la app | `app/` | `flutter test --coverage` |
 | Cobertura del dominio de la app | `app/` | `dart run tool/cobertura_dominio.dart` |
 | Una prueba de la app | `app/` | `flutter test test/ruta/archivo_test.dart` |
 | Actualizar las imágenes de referencia, y revisarlas | `app/` | `flutter test --update-goldens test/goldens` |
+| Dos teléfonos contra el servidor en marcha | `app/` | `flutter test test_servidor` |
 | Integración, con teléfono o emulador | `app/` | `flutter test integration_test` |
 | Conectar un teléfono por USB al servidor local | raíz | `adb reverse tcp:8080 tcp:8080` |
 | Compilar para Android | `app/` | `flutter build apk --release` |

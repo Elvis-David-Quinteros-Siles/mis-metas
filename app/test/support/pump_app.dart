@@ -6,6 +6,7 @@ import 'package:mismetas/features/auth/domain/local_data.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
+import 'package:mismetas/features/sync/domain/sync_repository.dart';
 import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 
@@ -13,6 +14,7 @@ import 'fake_auth_repository.dart';
 import 'fake_goals_repository.dart';
 import 'fake_local_data.dart';
 import 'fake_preferences.dart';
+import 'fake_sync_repository.dart';
 
 final viernes = DateTime(2026, 12, 25, 10);
 
@@ -23,6 +25,7 @@ Future<void> pumpApp(
   DateTime Function()? now,
   FakePreferences? preferences,
   FakeLocalData? local,
+  FakeSyncRepository? sync,
 }) async {
   final reloj = now ?? () => viernes;
   useFakes(
@@ -31,6 +34,7 @@ Future<void> pumpApp(
     auth: FakeAuthRepository()..session = true,
     preferences: preferences,
     local: local,
+    sync: sync,
   );
   addTearDown(getIt.reset);
   await tester.pumpWidget(const MisMetasApp());
@@ -43,6 +47,7 @@ void useFakes({
   DateTime Function() now = DateTime.now,
   FakePreferences? preferences,
   FakeLocalData? local,
+  FakeSyncRepository? sync,
 }) {
   configureDependencies();
   final phone = preferences ?? FakePreferences();
@@ -52,6 +57,7 @@ void useFakes({
     ..registerSingleton<AuthRepository>(auth)
     ..registerSingleton<LocalData>(local ?? FakeLocalData())
     ..registerSingleton<GoalsRepository>(goals)
+    ..registerSingleton<SyncRepository>(sync ?? FakeSyncRepository())
     ..registerSingleton<GoalUseCases>(
       GoalUseCases(goals, () => 'nueva-${++next}', now),
     )
