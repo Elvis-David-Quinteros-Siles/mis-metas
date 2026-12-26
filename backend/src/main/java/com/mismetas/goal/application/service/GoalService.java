@@ -12,6 +12,7 @@ import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
 import com.mismetas.shared.application.port.out.ClockPort;
+import com.mismetas.shared.application.port.out.PhotoExistsPort;
 import com.mismetas.shared.application.port.out.SyncLogPort;
 import com.mismetas.shared.application.port.out.SyncLogPort.AppliedOperation;
 import com.mismetas.shared.application.port.out.SyncLogPort.EntityType;
@@ -31,6 +32,7 @@ public class GoalService implements GoalUseCase {
   private final CheckInRepositoryPort checkIns;
   private final SyncLogPort log;
   private final UserTimeZonePort timeZones;
+  private final PhotoExistsPort photos;
   private final ClockPort clock;
 
   public GoalService(
@@ -38,11 +40,13 @@ public class GoalService implements GoalUseCase {
       CheckInRepositoryPort checkIns,
       SyncLogPort log,
       UserTimeZonePort timeZones,
+      PhotoExistsPort photos,
       ClockPort clock) {
     this.goals = goals;
     this.checkIns = checkIns;
     this.log = log;
     this.timeZones = timeZones;
+    this.photos = photos;
     this.clock = clock;
   }
 
@@ -61,7 +65,7 @@ public class GoalService implements GoalUseCase {
     if (goals.idExists(command.id())) {
       throw new InvalidGoalException("id");
     }
-    requireExistingPhoto(null, command.details().photoId());
+    requireExistingPhoto(userId, null, command.details().photoId());
     return save(
         operationId,
         Goal.create(
@@ -98,7 +102,7 @@ public class GoalService implements GoalUseCase {
             command.why().or(old.why()),
             command.minimalVersion().or(old.minimalVersion()),
             command.photoId().or(old.photoId()));
-    requireExistingPhoto(old.photoId(), details.photoId());
+    requireExistingPhoto(userId, old.photoId(), details.photoId());
     var updated = goal.withDetails(details);
     if (command.days().present()) {
       updated = updated.reschedule(command.days().value(), command.effectiveFrom(), latestDate());
@@ -204,9 +208,8 @@ public class GoalService implements GoalUseCase {
     return goals.find(userId, goalId).filter(goal -> !goal.isExpired(clock.now()));
   }
 
-  /** Las fotos llegan en la Fase 6: hasta entonces no existe ninguna. */
-  private static void requireExistingPhoto(UUID current, UUID wanted) {
-    if (wanted != null && !wanted.equals(current)) {
+  private void requireExistingPhoto(UUID userId, UUID current, UUID wanted) {
+    if (wanted != null && !wanted.equals(current) && !photos.photoExists(userId, wanted)) {
       throw new InvalidGoalException("photoId");
     }
   }

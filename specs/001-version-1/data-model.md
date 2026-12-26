@@ -45,7 +45,7 @@
 | `cue` | text | Opcional, hasta 120 (S-08) |
 | `why` | text | Opcional, hasta 300 (S-08) |
 | `minimal_version` | text | Opcional, hasta 120 (S-08) |
-| `photo_id` | uuid | Opcional, → `media_files`, del mismo dueño. Hasta la Fase 6 el servidor rechaza cualquier foto |
+| `photo_id` | uuid | Opcional, → `media_files`, del mismo dueño. |
 | `created_on` | date | Fecha local de creación. Las listas se ordenan por `created_on` e `id` |
 | `deleted_at` | timestamptz | Nulo si está activa |
 | `revision` | integer | Índice por (`user_id`, `revision`) |
@@ -92,13 +92,13 @@ Desmarcar guarda `NONE`; no se borra la fila. Si llega otro id para la misma met
 | Campo | Tipo | Reglas |
 | --- | --- | --- |
 | `id` | uuid | Clave primaria |
-| `user_id` | uuid | → `users` |
+| `user_id` | uuid | → `users`; nulo si se borró la cuenta |
 | `storage_key` | text | Aleatoria, creada por el servidor; nunca el nombre original |
 | `mime_type` | text | Detectado por contenido |
 | `size_bytes` | integer | |
 | `created_at` ➕ | timestamptz | Necesario para eliminar fotos sin meta después de 24 horas |
 
-Al borrar una cuenta hay que eliminar también los archivos: la base de datos no lo hace por sí sola.
+Al borrar una cuenta, `user_id` queda nulo y la foto deja de verse en ese momento; la limpieza diaria borra el archivo.
 
 ### `ai_usage`
 

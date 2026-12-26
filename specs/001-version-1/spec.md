@@ -244,6 +244,8 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-35** El servidor se alojará en un servidor propio (VPS). La dirección y los accesos no se escriben en este repositorio, que es público.
 - **S-20** Una meta con foto nueva se sincroniza primero sin foto y se actualiza al terminar la subida.
 - **S-21** El servidor convierte todas las fotos a JPEG.
+- **S-36** Al borrar una cuenta, o al eliminar o cambiar la foto de una meta, la foto deja de verse enseguida y su archivo se borra en la limpieza diaria.
+- **S-37** El servidor rechaza imágenes de más de 24 megapíxeles. La app las envía mucho más pequeñas (RF-07.2).
 - **S-22** El servidor limita la consulta de IA a 18 s, incluido su reintento, para responder antes de los 20 s.
 - **S-23** «Mejorar con IA» solo propone texto, rutina y versión mínima. No cambia días ni momento.
 - **S-24** El día del límite de IA se cuenta en la zona horaria guardada de la persona.

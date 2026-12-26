@@ -96,9 +96,9 @@
 
 ## Fase 6: fotos (RF-07)
 
-- [ ] **T060** Crear `FileStoragePort` y los adaptadores de disco y S3
+- [x] **T060** Crear `FileStoragePort` y los adaptadores de disco y S3
   - 🧪 Las mismas pruebas para ambos adaptadores
-- [ ] **T061** Crear rutas de subida y lectura protegidas · P-09
+- [x] **T061** Crear rutas de subida y lectura protegidas · P-09
   - 🧪 Archivo falso, mayor de 5 MB, foto ajena y metadatos eliminados
   - Incluye la limpieza de fotos sin meta y el borrado de archivos al eliminar una meta o una cuenta (RF-01.6, RF-08.3)
 - [ ] **T062** Elegir, reducir, mostrar y sincronizar fotos en la app
