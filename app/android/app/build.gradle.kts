@@ -1,8 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Clave de firma, fuera del repositorio. Sin ella, por ejemplo en la CI, se firma con la de
+// depuración: ese APK no actualiza al publicado ni puede entrar con Google.
+val signingFile = file(System.getenv("MISMETAS_FIRMA") ?: "${System.getProperty("user.home")}/.mismetas/key.properties")
+val signing = Properties().apply { if (signingFile.exists()) signingFile.inputStream().use(::load) }
 
 android {
     namespace = "com.mismetas"
@@ -29,10 +36,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!signing.isEmpty) {
+            create("mismetas") {
+                storeFile = file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Firma de depuración. La de publicación se decide antes de Google Play.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("mismetas") ?: signingConfigs.getByName("debug")
         }
     }
 }

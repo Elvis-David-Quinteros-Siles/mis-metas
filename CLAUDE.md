@@ -79,6 +79,7 @@ No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, co
 | Integración, con teléfono o emulador | `app/` | `flutter test integration_test` |
 | Conectar un teléfono por USB al servidor local | raíz | `adb reverse tcp:8080 tcp:8080` |
 | Compilar para Android | `app/` | `flutter build apk --release` |
+| Compilar con Google | `app/` | añadir `--dart-define=MISMETAS_GOOGLE_CLIENT_ID=…` |
 | Probar la imagen del servidor | raíz, con Git Bash | `docker build -t mis-metas-backend:prueba backend` y `backend/probar-imagen.sh mis-metas-backend:prueba` |
 
 ## Reglas que se olvidan fácilmente
@@ -93,3 +94,4 @@ No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, co
 - **Textos:** en archivos de idioma, nunca fijos en los widgets.
 - **Clave de IA:** se llama `MISMETAS_AI_API_KEY`, **nunca** `ANTHROPIC_API_KEY`: Claude Code la usaría en lugar de la suscripción.
 - **IA en pruebas y desarrollo:** siempre el adaptador falso.
+- **Firma del APK:** la clave vive en `~/.mismetas/`, fuera del repositorio. Si falta, se firma con la de depuración, que no puede actualizar la app publicada ni entrar con Google.
