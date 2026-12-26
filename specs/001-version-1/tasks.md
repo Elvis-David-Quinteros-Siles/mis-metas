@@ -115,7 +115,7 @@
   - 🧪 Token con otra firma, otro destinatario, vencido o sin correo verificado; cuenta que ya existe, contraseña incorrecta y dos entradas a la vez
 - [x] ➕ **T065** Botón «Continuar con Google» en la app · S-40, S-41
   - 🧪 Cancelar, sin internet, unir con contraseña y borrar confirmando con Google
-- [ ] ➕ **T066** Firmar el APK con una clave propia, fuera del repositorio
+- [x] ➕ **T066** Firmar el APK con una clave propia, fuera del repositorio
   - 🧪 Firma del APK y compilación sin la clave
 
 **Revisión:** en un teléfono con cuenta de Google se entra, se cierra sesión y se vuelve a entrar con las mismas metas.
