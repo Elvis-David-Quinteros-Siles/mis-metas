@@ -1,6 +1,6 @@
 # Tareas: versión 1
 
-**Estado:** Fases 0, 1, 2 y 3 terminadas el 2026-12-25. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
+**Estado:** Fases 0 a 3 terminadas el 2026-12-25 y Fase 4 el 2026-12-26. Los identificadores son los del documento de origen; ➕ marca las tareas agregadas.
 
 **Reglas:** una fase a la vez · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la fase: todas las pruebas, tareas marcadas, resumen y espera de aprobación.
 
