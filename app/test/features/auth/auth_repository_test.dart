@@ -5,6 +5,7 @@ import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_interceptor.dart';
 import 'package:mismetas/features/auth/data/auth_repository_impl.dart';
+import 'package:mismetas/features/auth/data/google_tokens.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/auth/data/token_store.dart';
 import 'package:mismetas/features/auth/domain/auth_failure.dart';
@@ -32,6 +33,7 @@ void main() {
   late SessionManager sessions;
   late AuthRepositoryImpl repository;
   late int issued;
+  late Future<String?> Function() google;
 
   Map<String, Object> tokens() {
     issued++;
@@ -61,7 +63,10 @@ void main() {
       store,
       sessions,
       () async => 'America/La_Paz',
+      google: () => google(),
     );
+    google = () async => 'token-de-google';
+    http.routes['/auth/google'] = (_) async => (200, tokens());
     http.routes['/auth/register'] = (_) async => (201, tokens());
     http.routes['/auth/login'] = (_) async => (200, tokens());
     http.routes['/auth/refresh'] = (_) async => (200, tokens());
@@ -205,4 +210,98 @@ void main() {
     );
     expect(await repository.hasSession(), isTrue);
   });
+
+  test('rf01.8 entrar con Google envía el token y la zona horaria', () async {
+    final result = await repository.enterWithGoogle();
+    expect(result, isA<Ok<void, AuthFailure>>());
+    expect(http.to('/auth/google').single.data, {
+      'idToken': 'token-de-google',
+      'timeZone': 'America/La_Paz',
+    });
+    expect(await repository.hasSession(), isTrue);
+    expect(await repository.enteredWithGoogle(), isTrue);
+  });
+
+  test('rf01.8 cancelar en Google no llama al servidor', () async {
+    google = () async => null;
+    expect(_failure(await repository.enterWithGoogle()), AuthFailure.cancelled);
+    expect(http.to('/auth/google'), isEmpty);
+  });
+
+  test('rf01.8 si Google falla en el teléfono, se informa', () async {
+    google = () async => throw const GoogleException();
+    expect(
+      _failure(await repository.enterWithGoogle()),
+      AuthFailure.googleUnavailable,
+    );
+  });
+
+  for (final (status, code, failure) in [
+    (401, 'GOOGLE_REJECTED', AuthFailure.googleUnavailable),
+    (503, 'GOOGLE_UNAVAILABLE', AuthFailure.googleUnavailable),
+    (409, 'LINK_REQUIRED', AuthFailure.linkRequired),
+  ]) {
+    test('rf01.8 el error $code se traduce a $failure', () async {
+      http.routes['/auth/google'] = (_) async => (status, {'code': code});
+      expect(_failure(await repository.enterWithGoogle()), failure);
+      expect(await repository.hasSession(), isFalse);
+      expect(await repository.enteredWithGoogle(), isFalse);
+    });
+  }
+
+  test('rf01.9 al unir se usa el mismo token, sin elegir otra vez', () async {
+    var choices = 0;
+    google = () async => 'token-${++choices}';
+    http.routes['/auth/google'] = (_) async => (409, {'code': 'LINK_REQUIRED'});
+    await repository.enterWithGoogle();
+    http.routes['/auth/google'] = (_) async => (200, tokens());
+
+    final result = await repository.enterWithGoogle(password: 'x' * 10);
+
+    expect(result, isA<Ok<void, AuthFailure>>());
+    expect(choices, 1);
+    expect(http.to('/auth/google').last.data, {
+      'idToken': 'token-1',
+      'timeZone': 'America/La_Paz',
+      'password': 'x' * 10,
+    });
+  });
+
+  test('s41 cuenta la última forma de entrar', () async {
+    await repository.enterWithGoogle();
+    await repository.signIn('ana@ejemplo.com', 'x' * 10);
+    expect(await repository.enteredWithGoogle(), isFalse);
+  });
+
+  test('rf01.10 borrar confirmando con Google termina la sesión', () async {
+    await repository.enterWithGoogle();
+    final result = await repository.deleteAccountWithGoogle();
+    expect(result, isA<Ok<void, AuthFailure>>());
+    final body = http.to('/graphql').single.data as Map;
+    expect(body['variables'], {'googleToken': 'token-de-google'});
+    expect(storage.values, isEmpty);
+  });
+
+  test('rf01.10 con otra cuenta de Google no se borra nada', () async {
+    await repository.enterWithGoogle();
+    http.routes['/graphql'] = (_) async => (
+      200,
+      {
+        'data': <String, Object>{'deleteAccount': false},
+      },
+    );
+    expect(
+      _failure(await repository.deleteAccountWithGoogle()),
+      AuthFailure.otherGoogleAccount,
+    );
+    google = () async => null;
+    expect(
+      _failure(await repository.deleteAccountWithGoogle()),
+      AuthFailure.cancelled,
+    );
+    expect(await repository.hasSession(), isTrue);
+  });
 }
+
+AuthFailure _failure(Result<void, AuthFailure> result) =>
+    (result as Err<void, AuthFailure>).failure;

@@ -32,6 +32,13 @@ class AuthUseCases {
   Future<Result<void, AuthFailure>> signIn(String email, String password) =>
       _repository.signIn(email.trim(), password);
 
+  bool get googleAvailable => _repository.googleAvailable;
+
+  Future<Result<void, AuthFailure>> enterWithGoogle({String? password}) =>
+      _repository.enterWithGoogle(password: password);
+
+  Future<bool> enteredWithGoogle() => _repository.enteredWithGoogle();
+
   /// Falso si el teléfono todavía guarda metas de otra cuenta (S-11).
   Future<bool> claimPhone() async {
     final user = await _repository.userId();
@@ -60,8 +67,11 @@ class AuthUseCases {
     await _local.clear();
   }
 
-  Future<Result<void, AuthFailure>> deleteAccount(String password) async {
-    final result = await _repository.deleteAccount(password);
+  /// Sin [password], se confirma con Google.
+  Future<Result<void, AuthFailure>> deleteAccount(String? password) async {
+    final result = await (password == null
+        ? _repository.deleteAccountWithGoogle()
+        : _repository.deleteAccount(password));
     if (result is Ok) await _local.clear();
     return result;
   }

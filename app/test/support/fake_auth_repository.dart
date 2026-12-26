@@ -8,6 +8,8 @@ class FakeAuthRepository implements AuthRepository {
   bool session = false;
   AuthFailure? nextFailure;
   int signOuts = 0;
+  bool google = false;
+  String? linkedWith;
   final rejected = StreamController<void>.broadcast();
 
   @override
@@ -36,12 +38,31 @@ class FakeAuthRepository implements AuthRepository {
       _answer(sessionAfter: true);
 
   @override
+  bool googleAvailable = true;
+
+  @override
+  Future<bool> enteredWithGoogle() async => google;
+
+  @override
+  Future<Result<void, AuthFailure>> enterWithGoogle({String? password}) async {
+    linkedWith = password;
+    final result = await _answer(sessionAfter: true);
+    google = result is Ok;
+    return result;
+  }
+
+  @override
+  Future<Result<void, AuthFailure>> deleteAccountWithGoogle() =>
+      _answer(sessionAfter: false);
+
+  @override
   Future<Result<void, AuthFailure>> deleteAccount(String password) =>
       _answer(sessionAfter: false);
 
   @override
   Future<void> signOut() async {
     signOuts++;
+    google = false;
     session = false;
   }
 }

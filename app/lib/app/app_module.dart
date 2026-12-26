@@ -15,6 +15,7 @@ import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_interceptor.dart';
 import 'package:mismetas/features/auth/data/auth_repository_impl.dart';
+import 'package:mismetas/features/auth/data/google_tokens.dart';
 import 'package:mismetas/features/auth/data/local_data_impl.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/auth/data/token_store.dart';
@@ -51,6 +52,9 @@ const _apiUrl = String.fromEnvironment(
   'MISMETAS_API_URL',
   defaultValue: 'http://localhost:8080',
 );
+
+/// Identificador público del cliente web de Google. Vacío: sin Google (S-40).
+const _googleClientId = String.fromEnvironment('MISMETAS_GOOGLE_CLIENT_ID');
 
 Dio _newDio() => Dio(
   BaseOptions(
@@ -94,7 +98,14 @@ abstract class AppModule {
     Dio secured,
     TokenStore store,
     SessionManager sessions,
-  ) => AuthRepositoryImpl(api, AccountApi(secured), store, sessions, _timeZone);
+  ) => AuthRepositoryImpl(
+    api,
+    AccountApi(secured),
+    store,
+    sessions,
+    _timeZone,
+    google: _googleClientId.isEmpty ? null : GoogleTokens(_googleClientId).call,
+  );
 
   @lazySingleton
   AuthUseCases authUseCases(AuthRepository repository, LocalData local) =>

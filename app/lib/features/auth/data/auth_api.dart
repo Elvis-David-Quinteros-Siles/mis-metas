@@ -18,6 +18,16 @@ class AuthApi {
   Future<AuthTokens> login(String email, String password) =>
       _tokens('/auth/login', {'email': email, 'password': password});
 
+  Future<AuthTokens> google(
+    String idToken,
+    String timeZone,
+    String? password,
+  ) => _tokens('/auth/google', {
+    'idToken': idToken,
+    'timeZone': timeZone,
+    'password': ?password,
+  });
+
   Future<AuthTokens> refresh(String refreshToken) =>
       _tokens('/auth/refresh', {'refreshToken': refreshToken});
 
@@ -36,10 +46,15 @@ class AccountApi {
 
   final Dio _dio;
 
-  Future<bool> deleteAccount(String password) async {
+  Future<bool> deleteAccount(String password) => _delete('password', password);
+
+  Future<bool> deleteAccountWithGoogle(String token) =>
+      _delete('googleToken', token);
+
+  Future<bool> _delete(String name, String value) async {
     final data = await _dio.graphQl(
-      r'mutation($password: String!) { deleteAccount(password: $password) }',
-      {'password': password},
+      'mutation(\$$name: String!) { deleteAccount($name: \$$name) }',
+      {name: value},
     );
     return data['deleteAccount'] as bool;
   }

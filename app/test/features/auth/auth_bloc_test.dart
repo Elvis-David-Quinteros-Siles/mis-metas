@@ -230,4 +230,60 @@ void main() {
       verify: (_) => expect(local.currentOwner, 'ana'),
     );
   });
+
+  blocTest<AuthBloc, AuthState>(
+    'rf01.8 entrar con Google inicia la sesión',
+    build: build,
+    act: (bloc) => bloc.add(const GoogleRequested()),
+    expect: () => [
+      const SignedOut(busy: true),
+      const SignedIn(withGoogle: true),
+    ],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    's40 cancelar en Google no muestra un error',
+    setUp: () => repository.nextFailure = AuthFailure.cancelled,
+    build: build,
+    act: (bloc) => bloc.add(const GoogleRequested()),
+    expect: () => [const SignedOut(busy: true), const SignedOut()],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'rf01.9 pide la contraseña y después une la cuenta',
+    setUp: () => repository.nextFailure = AuthFailure.linkRequired,
+    build: build,
+    act: (bloc) async {
+      bloc.add(const GoogleRequested());
+      await pumpEventQueue();
+      repository.nextFailure = null;
+      bloc.add(const GoogleRequested(password: 'una clave larga'));
+    },
+    expect: () => [
+      const SignedOut(busy: true),
+      const SignedOut(failure: AuthFailure.linkRequired),
+      const SignedOut(busy: true),
+      const SignedIn(withGoogle: true),
+    ],
+    verify: (_) => expect(repository.linkedWith, 'una clave larga'),
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'rf01.10 cancelar la confirmación conserva la cuenta',
+    setUp: () => repository
+      ..session = true
+      ..google = true,
+    build: build,
+    act: (bloc) async {
+      bloc.add(const AuthStarted());
+      await pumpEventQueue();
+      repository.nextFailure = AuthFailure.cancelled;
+      bloc.add(const AccountDeletionRequested.withGoogle());
+    },
+    expect: () => [
+      const SignedIn(withGoogle: true),
+      const SignedIn(withGoogle: true, busy: true),
+      const SignedIn(withGoogle: true),
+    ],
+  );
 }

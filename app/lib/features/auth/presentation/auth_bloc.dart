@@ -26,6 +26,13 @@ final class SignInRequested extends AuthEvent {
   final String password;
 }
 
+final class GoogleRequested extends AuthEvent {
+  const GoogleRequested({this.password});
+
+  /// La de la cuenta que ya tiene ese correo, para unirla (RF-01.9).
+  final String? password;
+}
+
 final class SignOutRequested extends AuthEvent {
   const SignOutRequested({this.confirmed = false});
 
@@ -34,8 +41,11 @@ final class SignOutRequested extends AuthEvent {
 }
 
 final class AccountDeletionRequested extends AuthEvent {
-  const AccountDeletionRequested(this.password);
-  final String password;
+  const AccountDeletionRequested(String this.password);
+  const AccountDeletionRequested.withGoogle() : password = null;
+
+  /// Nula si se confirma con Google.
+  final String? password;
 }
 
 /// Acepta borrar las metas de la otra cuenta (S-11).
@@ -68,16 +78,20 @@ final class SignedIn extends AuthState {
   const SignedIn({
     this.busy = false,
     this.confirmSignOut = false,
+    this.withGoogle = false,
     this.failure,
   });
   final bool busy;
 
   /// Pide confirmar: hay cambios sin enviar. Dura un solo estado.
   final bool confirmSignOut;
+
+  /// Entró con Google: así confirma el borrado de su cuenta.
+  final bool withGoogle;
   final AuthFailure? failure;
 
   @override
-  List<Object?> get props => [busy, confirmSignOut, failure];
+  List<Object?> get props => [busy, confirmSignOut, withGoogle, failure];
 }
 
 /// Hay sesión, pero el teléfono guarda metas de otra cuenta.
@@ -106,10 +120,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<SignInRequested>(
       (event, emit) => _enter(emit, _auth.signIn(event.email, event.password)),
     );
+    on<GoogleRequested>(
+      (event, emit) =>
+          _enter(emit, _auth.enterWithGoogle(password: event.password)),
+    );
     on<SignOutRequested>((event, emit) async {
       if (!event.confirmed && await _auth.hasPendingChanges()) {
-        emit(const SignedIn(confirmSignOut: true));
-        emit(const SignedIn());
+        final withGoogle = await _auth.enteredWithGoogle();
+        emit(SignedIn(withGoogle: withGoogle, confirmSignOut: true));
+        emit(SignedIn(withGoogle: withGoogle));
         return;
       }
       await _auth.signOut();
@@ -117,20 +136,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     });
     on<PhoneTakenOver>((event, emit) async {
       await _auth.takeOverPhone();
-      emit(const SignedIn());
+      emit(SignedIn(withGoogle: await _auth.enteredWithGoogle()));
     });
     on<EntryCancelled>((event, emit) async {
       await _auth.cancelEntry();
       emit(const SignedOut());
     });
     on<AccountDeletionRequested>((event, emit) async {
-      emit(const SignedIn(busy: true));
+      final withGoogle = await _auth.enteredWithGoogle();
+      emit(SignedIn(withGoogle: withGoogle, busy: true));
       final result = await _auth.deleteAccount(event.password);
       // La sesión pudo ser rechazada mientras se esperaba.
       if (state is! SignedIn) return;
       emit(switch (result) {
         Ok() => const SignedOut(),
-        Err(:final failure) => SignedIn(failure: failure),
+        Err(:final failure) => SignedIn(
+          withGoogle: withGoogle,
+          failure: _visible(failure),
+        ),
       });
     });
     on<_SessionExpired>((event, emit) => emit(const SignedOut(expired: true)));
@@ -142,8 +165,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthUseCases _auth;
   late final StreamSubscription<void> _rejections;
 
-  Future<AuthState> _admitted() async =>
-      await _auth.claimPhone() ? const SignedIn() : const OtherOwner();
+  bool get googleAvailable => _auth.googleAvailable;
+
+  Future<AuthState> _admitted() async => await _auth.claimPhone()
+      ? SignedIn(withGoogle: await _auth.enteredWithGoogle())
+      : const OtherOwner();
+
+  /// Cancelar en Google no es un error (S-40).
+  static AuthFailure? _visible(AuthFailure failure) =>
+      failure == AuthFailure.cancelled ? null : failure;
 
   Future<void> _enter(
     Emitter<AuthState> emit,
@@ -152,7 +182,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const SignedOut(busy: true));
     emit(switch (await request) {
       Ok() => await _admitted(),
-      Err(:final failure) => SignedOut(failure: failure),
+      Err(:final failure) => SignedOut(failure: _visible(failure)),
     });
   }
 

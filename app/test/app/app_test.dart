@@ -104,6 +104,65 @@ void main() {
     expect(find.text('Crear cuenta'), findsOneWidget);
   });
 
+  testWidgets('rf01.8 continuar con Google lleva a Hoy', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Continuar con Google'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoy'), findsOneWidget);
+  });
+
+  testWidgets('s40 sin Google configurado no aparece el botón', (tester) async {
+    repository.googleAvailable = false;
+    await open(tester);
+    expect(find.text('Continuar con Google'), findsNothing);
+    expect(find.text('Iniciar sesión'), findsOneWidget);
+  });
+
+  testWidgets('rf01.8 el error de Google se muestra bajo su botón', (
+    tester,
+  ) async {
+    repository.nextFailure = AuthFailure.googleUnavailable;
+    await open(tester);
+    await tester.tap(find.text('Continuar con Google'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No pudimos conectar con Google. Inténtalo otra vez.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('rf01.9 pide la contraseña una vez para unir la cuenta', (
+    tester,
+  ) async {
+    repository.nextFailure = AuthFailure.linkRequired;
+    await open(tester);
+    await tester.tap(find.text('Continuar con Google'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ya tienes una cuenta'), findsOneWidget);
+
+    repository.nextFailure = null;
+    await tester.enterText(find.byType(TextField), 'una clave larga');
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(repository.linkedWith, 'una clave larga');
+    expect(find.text('Hoy'), findsOneWidget);
+  });
+
+  testWidgets('rf01.10 borra la cuenta sin pedir contraseña', (tester) async {
+    repository
+      ..session = true
+      ..google = true;
+    await open(tester);
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Borrar mi cuenta'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Borrar'));
+    await tester.pumpAndSettle();
+    expect(repository.session, isFalse);
+  });
+
   testWidgets('rnf03 el acceso cumple las guías de accesibilidad', (
     tester,
   ) async {

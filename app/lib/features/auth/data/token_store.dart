@@ -7,6 +7,7 @@ class TokenStore {
   TokenStore(this._store);
 
   static const _tokens = 'auth.tokens';
+  static const _google = 'auth.google';
   static const _revocations = 'auth.pending_revocations';
 
   final KeyValueStore _store;
@@ -21,7 +22,16 @@ class TokenStore {
   Future<void> save(AuthTokens tokens) =>
       _store.write(_tokens, jsonEncode(tokens.toJson()));
 
-  Future<void> clear() => _store.delete(_tokens);
+  Future<void> clear() async {
+    await _store.delete(_tokens);
+    await _store.delete(_google);
+  }
+
+  /// La última forma de entrar en este teléfono (S-41).
+  Future<bool> enteredWithGoogle() async => await _store.read(_google) != null;
+
+  Future<void> saveEntry({required bool withGoogle}) =>
+      withGoogle ? _store.write(_google, 'true') : _store.delete(_google);
 
   /// Tokens de sesiones ya cerradas en el teléfono y todavía no en el servidor.
   Future<List<String>> pendingRevocations() async {

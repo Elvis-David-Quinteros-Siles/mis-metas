@@ -246,6 +246,12 @@ void main() {
       addTearDown(getIt.reset);
       await tester.pumpWidget(const MisMetasApp());
       await tester.pumpAndSettle();
+      // Las imágenes se leen fuera del reloj de la prueba.
+      final logo = tester.element(find.byType(Image));
+      await tester.runAsync(
+        () => precacheImage((logo.widget as Image).image, logo),
+      );
+      await tester.pumpAndSettle();
       await cumpleLasGuias(tester);
       await expectLater(
         find.byType(MaterialApp),
