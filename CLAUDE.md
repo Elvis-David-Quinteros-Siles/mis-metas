@@ -37,7 +37,7 @@ Manda sobre cualquier otro documento. Si una tarea obliga a romper una regla, de
 ```text
 mis-metas/
 ├── CLAUDE.md
-├── docker-compose.yml          PostgreSQL en el puerto 5440; S3 local desde la Fase 6
+├── docker-compose.yml          PostgreSQL en el puerto 5440; S3 local con el perfil `s3`
 ├── .env.example                Nombres de variables, sin valores reales (Fase 0)
 ├── docs/especificacion.md
 ├── specs/001-version-1/

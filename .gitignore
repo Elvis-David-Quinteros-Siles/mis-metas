@@ -19,3 +19,4 @@ Thumbs.db
 backend/.gradle/
 backend/build/
 backend/bin/
+backend/fotos/

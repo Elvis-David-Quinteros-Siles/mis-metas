@@ -32,7 +32,7 @@ Comprobadas y fijadas en T001 el 2026-12-25.
 | API | Spring for GraphQL 2.1.1, `graphql-java-extended-scalars` 24.1 | Los escalares funcionan con graphql-java 26.2 (T022). Límites: profundidad 8 y complejidad 200 |
 | Base de datos | PostgreSQL 18.7, Flyway 12.11.0 | |
 | Pruebas | Testcontainers 2.0.5, ArchUnit 1.5.1, JUnit 6.1.3 | La base de pruebas vive en memoria |
-| Archivos | Disco en desarrollo, S3 compatible en producción | El S3 local se elige y se agrega en T060 |
+| Archivos | Disco en desarrollo, S3 compatible en producción | S3 local: SeaweedFS 4.48. Clientes: AWS SDK 2.61.7 y TwelveMonkeys 3.15.3 para leer WebP |
 | Imágenes | Por elegir en T060 | Java no lee WebP sin una librería adicional |
 | IA | API de Claude desde el servidor | Modelo y SDK se eligen en T070 |
 
