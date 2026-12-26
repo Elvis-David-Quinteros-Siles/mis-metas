@@ -1,0 +1,228 @@
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mismetas/core/ids.dart';
+import 'package:mismetas/core/key_value_store.dart';
+import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/auth/data/auth_api.dart';
+import 'package:mismetas/features/auth/data/auth_interceptor.dart';
+import 'package:mismetas/features/auth/data/session_manager.dart';
+import 'package:mismetas/features/auth/data/token_store.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
+import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/sync/domain/sync_repository.dart';
+
+import '../test/support/phone.dart';
+
+const _url = String.fromEnvironment(
+  'MISMETAS_API_URL',
+  defaultValue: 'http://localhost:8080',
+);
+
+/// Corta la conexión al azar: antes de que la petición salga, o después de que
+/// el servidor la aplicó, y entonces se pierde la respuesta.
+class _Unreliable implements HttpClientAdapter {
+  _Unreliable(this._random);
+
+  final Random _random;
+  final _real = IOHttpClientAdapter();
+  bool cuts = false;
+  int lost = 0;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final chance = cuts ? _random.nextInt(8) : 8;
+    if (chance == 0) throw _cut(options);
+    final response = await _real.fetch(options, requestStream, cancelFuture);
+    if (chance > 2) return response;
+    await response.stream.drain<void>();
+    lost++;
+    throw _cut(options);
+  }
+
+  static DioException _cut(RequestOptions options) =>
+      DioException.connectionError(requestOptions: options, reason: 'corte');
+
+  @override
+  void close({bool force = false}) => _real.close(force: force);
+}
+
+class _Memory implements KeyValueStore {
+  final _values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(String key, String value) async => _values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => _values.remove(key);
+}
+
+/// Necesita el servidor en marcha: comprueba también el contrato GraphQL.
+void main() {
+  final azar = Random(const int.fromEnvironment('SEMILLA', defaultValue: 4));
+  final correo = 'prueba-${newUuidV7()}@ejemplo.test';
+  final clave = newUuidV7();
+  final auth = AuthApi(Dio(BaseOptions(baseUrl: _url)));
+  var desfase = Duration.zero;
+  DateTime ahora() => DateTime.now().subtract(desfase);
+
+  late Phone uno;
+  late Phone dos;
+  late Dio dioUno;
+  final redes = <_Unreliable>[];
+
+  Future<(Phone, Dio)> telefono({required bool registrar}) async {
+    final tokens = registrar
+        ? await auth.register(correo, clave, 'America/La_Paz')
+        : await auth.login(correo, clave);
+    final store = TokenStore(_Memory());
+    await store.save(tokens);
+    final red = _Unreliable(azar);
+    redes.add(red);
+    final dio = Dio(BaseOptions(baseUrl: _url))..httpClientAdapter = red;
+    dio.interceptors.add(
+      AuthInterceptor(SessionManager(auth, store, DateTime.now), dio),
+    );
+    final phone = Phone(dio, ahora);
+    await phone.local.saveOwner(tokens.userId);
+    return (phone, dio);
+  }
+
+  setUpAll(() async {
+    (uno, dioUno) = await telefono(registrar: true);
+    (dos, _) = await telefono(registrar: false);
+  });
+  tearDownAll(() async {
+    expect(await AccountApi(dioUno).deleteAccount(clave), isTrue);
+    await uno.close();
+    await dos.close();
+  });
+
+  Future<void> sincronizar(List<Phone> telefonos) async {
+    for (final telefono in telefonos) {
+      expect(await telefono.sync.run(), isA<Ok<void, SyncFailure>>());
+    }
+  }
+
+  Future<void> esperarIguales() async {
+    expect(await uno.queue, isEmpty);
+    expect(await dos.queue, isEmpty);
+    expect(await dos.active, await uno.active);
+    expect(await dos.deleted, await uno.deleted);
+  }
+
+  test('rf12.2 una meta con todos sus datos llega al otro teléfono', () async {
+    final meta = await uno.create(
+      const GoalDraft(
+        text: 'Leer 🌱',
+        days: {1, 3, 7},
+        dayPart: DayPart.night,
+        cue: 'La cena',
+        why: 'Me relaja',
+        minimalVersion: '1 página',
+      ),
+    );
+    await uno.goals.recordMinimal(meta.id, uno.goals.today);
+    await sincronizar([uno, dos]);
+    final recibida = await dos.only;
+    expect(recibida.goal.details, meta.details);
+    expect(recibida.goal.schedules, meta.schedules);
+    expect(recibida.statuses, {uno.goals.today: CheckInStatus.minimal});
+    await dos.goals.delete(meta.id);
+    await sincronizar([dos, uno]);
+    await esperarIguales();
+  });
+
+  test('rf12.1 un cambio rechazado se aparta y se puede descartar', () async {
+    desfase = const Duration(days: -5); // El teléfono tiene mal la fecha.
+    await uno.create(const GoalDraft(text: 'Del futuro'));
+    desfase = Duration.zero;
+    await sincronizar([uno]);
+    expect((await uno.queue).single.rejected, isTrue);
+    await uno.sync.discardRejected();
+    await sincronizar([uno]);
+    await esperarIguales();
+  });
+
+  test(
+    'rf12.1 con cortes al azar no hay duplicados ni cambios perdidos',
+    () async {
+      // Creadas ayer, para poder marcar ayer y hoy.
+      desfase = const Duration(days: 1);
+      final textos = <String, String>{};
+      for (var i = 0; i < 6; i++) {
+        final meta = await (i.isEven ? uno : dos).create(
+          GoalDraft(text: 'Meta $i'),
+        );
+        textos[meta.id] = 'Meta $i';
+      }
+      desfase = Duration.zero;
+      final hoy = uno.goals.today;
+      final ayer = hoy.addDays(-1);
+      await sincronizar([uno, dos, uno]);
+
+      // Cada teléfono cambia cosas distintas: al final deben estar todas.
+      final rutinas = <String, String>{};
+      final marcas = <String, Map<Phone, bool>>{
+        for (final id in textos.keys) id: {uno: false, dos: false},
+      };
+      for (final red in redes) {
+        red.cuts = true;
+      }
+      final ids = textos.keys.toList();
+      var fallos = 0;
+      for (var paso = 0; paso < 150; paso++) {
+        final id = ids[azar.nextInt(ids.length)];
+        final telefono = azar.nextBool() ? uno : dos;
+        switch (azar.nextInt(3)) {
+          case 0:
+            await telefono.goals.toggle(id, telefono == uno ? hoy : ayer);
+            marcas[id]!.update(telefono, (marcada) => !marcada);
+          case 1 when telefono == uno:
+            textos[id] = 'Texto $paso';
+            await uno.edit(id, (b) => b.copyWith(text: textos[id]));
+          case 1:
+            rutinas[id] = 'Rutina $paso';
+            await dos.edit(id, (b) => b.copyWith(cue: rutinas[id]));
+          default:
+            if (await telefono.sync.run() is Err) fallos++;
+        }
+      }
+      expect(fallos, greaterThan(5));
+      expect(redes.map((r) => r.lost), everyElement(greaterThan(0)));
+
+      for (final red in redes) {
+        red.cuts = false;
+      }
+      await sincronizar([uno, dos, uno, dos]);
+      await esperarIguales();
+      final metas = await uno.active;
+      expect(metas, hasLength(6));
+      for (final TrackedGoal(:goal, :isFulfilledOn) in metas) {
+        expect(goal.details.text, textos[goal.id]);
+        expect(goal.details.cue, rutinas[goal.id]);
+        expect(isFulfilledOn(hoy), marcas[goal.id]![uno], reason: 'hoy');
+        expect(isFulfilledOn(ayer), marcas[goal.id]![dos], reason: 'ayer');
+      }
+
+      // Un teléfono nuevo recibe lo mismo que ya tenían los otros.
+      final (tres, _) = await telefono(registrar: false);
+      await sincronizar([tres]);
+      expect(await tres.active, metas);
+      await tres.close();
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
+}

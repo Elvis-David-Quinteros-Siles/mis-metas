@@ -204,13 +204,13 @@ El sol sube detrás de las montañas a medida que se cumplen las metas del día.
 | App | Cada BLoC | `bloc_test` |
 | App | Repositorios | Drift en memoria |
 | App | Hoy en claro, oscuro y texto al 200 % | Imágenes de referencia |
-| App | Crear sin internet, marcar, reconectar y ver en el servidor | `integration_test` |
+| App | Dos teléfonos simulados contra el servidor real, con cortes al azar | `flutter test test_servidor` |
 
 ## Integración y entrega continuas
 
 | Flujo | Cuándo | Qué hace |
 | --- | --- | --- |
-| CI | Cada pull request y cada cambio en `main` | Servidor y app en paralelo: formato, análisis, pruebas, cobertura y compilación |
+| CI | Cada pull request y cada cambio en `main` | Servidor y app en paralelo: formato, análisis, pruebas, cobertura y compilación. Aparte, dos teléfonos simulados contra el servidor real |
 | CD | Cambio en `main`, solo si la CI pasa | Publica `mis-metas-backend` en Docker Hub con la etiqueta del commit y `latest`; sube el APK como archivo de la ejecución |
 
 - Credenciales en los secretos de GitHub: `DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN`, un token de acceso limitado y no la contraseña.

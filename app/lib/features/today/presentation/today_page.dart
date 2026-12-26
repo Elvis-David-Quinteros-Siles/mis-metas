@@ -8,6 +8,8 @@ import 'package:mismetas/app/router.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
+import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
 import 'package:mismetas/features/today/presentation/sunrise.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
@@ -137,6 +139,7 @@ class _Header extends StatelessWidget {
                   ],
                 ),
               ),
+              const SyncIndicator(),
               IconButton(
                 tooltip: texts.settingsTitle,
                 icon: const Icon(Icons.settings_outlined),
@@ -177,7 +180,11 @@ class _NoGoals extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     return SliverMainAxisGroup(
       slivers: [
-        _Message(texts.noGoals),
+        BlocBuilder<SyncCubit, SyncState>(
+          builder: (context, sync) => _Message(
+            sync is SyncDownloading ? texts.searchingGoals : texts.noGoals,
+          ),
+        ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),

@@ -9,6 +9,7 @@ import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
+import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 
 class MisMetasApp extends StatefulWidget {
   const MisMetasApp({super.key});
@@ -20,6 +21,9 @@ class MisMetasApp extends StatefulWidget {
 class _MisMetasAppState extends State<MisMetasApp> {
   late final _auth = getIt<AuthBloc>()..add(const AuthStarted());
   late final _theme = getIt<ThemeCubit>();
+  late final _sync = getIt<SyncCubit>();
+  late final StreamSubscription<AuthState> _sessions;
+  late final _lifecycle = AppLifecycleListener(onResume: _sync.synchronize);
   late final _routing = AuthRouting(_auth);
   late final _router = buildRouter(_routing);
 
@@ -27,14 +31,21 @@ class _MisMetasAppState extends State<MisMetasApp> {
   void initState() {
     super.initState();
     unawaited(_theme.load());
+    _lifecycle;
+    _sessions = _auth.stream.listen(
+      (state) => state is SignedIn ? _sync.start() : _sync.stop(),
+    );
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    unawaited(_sessions.cancel());
     _router.dispose();
     _routing.dispose();
     unawaited(_auth.close());
     unawaited(_theme.close());
+    unawaited(_sync.close());
     super.dispose();
   }
 
@@ -43,6 +54,7 @@ class _MisMetasAppState extends State<MisMetasApp> {
     providers: [
       BlocProvider.value(value: _auth),
       BlocProvider.value(value: _theme),
+      BlocProvider.value(value: _sync),
     ],
     child: BlocBuilder<ThemeCubit, ThemeChoice>(
       builder: (context, theme) => MaterialApp.router(
