@@ -8,6 +8,7 @@ import 'package:mismetas/app/router.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
@@ -227,6 +228,7 @@ class _Day extends StatelessWidget {
             ),
           ),
         ),
+        const SliverToBoxAdapter(child: ReminderOffer()),
         if (!state.isToday)
           SliverToBoxAdapter(
             child: Padding(

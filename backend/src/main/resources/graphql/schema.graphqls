@@ -5,6 +5,8 @@
 scalar Date
 "Instante con zona horaria: 2026-12-25T14:30:00Z"
 scalar DateTime
+"Hora local sin fecha: 07:40"
+scalar LocalTime
 
 enum DayPart { MORNING AFTERNOON NIGHT ANYTIME }
 enum Weekday { MON TUE WED THU FRI SAT SUN }
@@ -23,6 +25,7 @@ type Mutation {
   deleteGoal(operationId: ID!, id: ID!): GoalPayload!
   restoreGoal(operationId: ID!, id: ID!): GoalPayload!
   recordCheckIn(operationId: ID!, input: CheckInInput!): CheckInPayload!
+  updateReminders(operationId: ID!, input: ReminderInput!): ReminderPayload!
   updateTimeZone(timeZone: String!): User!
   "Devuelve false si la contraseña no es correcta."
   deleteAccount(password: String!): Boolean!
@@ -55,9 +58,19 @@ type CheckIn {
   revision: Int!
 }
 
+type Reminders {
+  morningTime: LocalTime!
+  morningEnabled: Boolean!
+  eveningTime: LocalTime!
+  eveningEnabled: Boolean!
+  revision: Int!
+}
+
 type ChangeSet {
   goals: [Goal!]!
   checkIns: [CheckIn!]!
+  "Nulo si no cambió."
+  reminders: Reminders
   purgedGoalIds: [ID!]!
   nextRevision: Int!
   hasMore: Boolean!
@@ -70,6 +83,7 @@ type UserError { code: ErrorCode! message: String! field: String }
 type GoalPayload { goal: Goal errors: [UserError!]! }
 "checkIn.id puede ser distinto del enviado si ya había un registro de esa meta y fecha (S-13)."
 type CheckInPayload { checkIn: CheckIn errors: [UserError!]! }
+type ReminderPayload { reminders: Reminders errors: [UserError!]! }
 
 input CreateGoalInput {
   id: ID!
@@ -103,3 +117,9 @@ input UpdateGoalInput {
 }
 
 input CheckInInput { id: ID! goalId: ID! localDate: Date! status: CheckInStatus! }
+input ReminderInput {
+  morningTime: LocalTime!
+  morningEnabled: Boolean!
+  eveningTime: LocalTime!
+  eveningEnabled: Boolean!
+}

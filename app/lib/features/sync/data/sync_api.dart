@@ -5,7 +5,12 @@ import 'package:mismetas/features/sync/data/pending_operation.dart';
 typedef Json = Map<String, dynamic>;
 
 /// Respuesta a una operación. Con `CONFLICT`, [goal] es la versión del servidor.
-typedef OperationAnswer = ({String? error, Json? goal, Json? checkIn});
+typedef OperationAnswer = ({
+  String? error,
+  Json? goal,
+  Json? checkIn,
+  Json? reminders,
+});
 
 class SyncApi {
   SyncApi(this._dio);
@@ -15,10 +20,14 @@ class SyncApi {
       'schedules { effectiveFrom days } createdOn deletedAt revision';
   static const _checkIn = 'id goalId localDate status revision';
 
+  static const _reminders =
+      'morningTime morningEnabled eveningTime eveningEnabled';
+
   static const _inputs = {
     'createGoal': 'CreateGoalInput',
     'updateGoal': 'UpdateGoalInput',
     'recordCheckIn': 'CheckInInput',
+    'updateReminders': 'ReminderInput',
   };
 
   final Dio _dio;
@@ -32,6 +41,8 @@ class SyncApi {
         : ('input', input, operation.payload);
     final entity = operation.isCheckIn
         ? 'checkIn { $_checkIn }'
+        : operation.isReminders
+        ? 'reminders { $_reminders }'
         : 'goal { $_goal }';
     final data = await _dio.graphQl(
       'mutation(\$operationId: ID!, \$$name: $kind!) { '
@@ -45,14 +56,15 @@ class SyncApi {
       error: errors.firstOrNull?['code'] as String?,
       goal: payload['goal'] as Json?,
       checkIn: payload['checkIn'] as Json?,
+      reminders: payload['reminders'] as Json?,
     );
   }
 
-  /// Los horarios de los avisos se piden desde la Fase 5.
   Future<Json> changes(int sinceRevision) async {
     final data = await _dio.graphQl(
       'query(\$since: Int!) { changes(sinceRevision: \$since) { '
       'goals { $_goal } checkIns { $_checkIn } '
+      'reminders { $_reminders } '
       'purgedGoalIds nextRevision hasMore } }',
       {'since': sinceRevision},
     );

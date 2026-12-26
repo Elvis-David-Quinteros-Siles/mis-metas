@@ -18,6 +18,7 @@ class FakeServer {
   /// Operaciones recibidas, también las repetidas.
   final received = <({String id, String type})>[];
   final _applied = <String>{};
+  Map<String, dynamic>? reminders;
   int revision = 0;
   int pageSize = 200;
 
@@ -78,6 +79,16 @@ class FakeServer {
     received.add((id: operationId, type: type));
     if (forced[type] case final answer?) return answer;
     final input = (variables['input'] ?? variables) as Map<String, dynamic>;
+    if (type == 'updateReminders') {
+      if (_applied.add(operationId)) {
+        reminders = {...input, 'revision': ++revision};
+      }
+      return {
+        'data': {
+          type: {'reminders': reminders, 'errors': <Object>[]},
+        },
+      };
+    }
     final isCheckIn = type == 'recordCheckIn';
     final goal = goals[isCheckIn ? input['goalId'] : input['id']];
     final repeated = _applied.contains(operationId);
@@ -161,6 +172,7 @@ class FakeServer {
       ...goals.values.map((g) => g['revision'] as int),
       ...checkIns.values.map((c) => c['revision'] as int),
       ...purged.values,
+      ?reminders?['revision'] as int?,
     ].where((r) => r > since).toList()..sort();
     final page = revisions.take(pageSize);
     final last = page.isEmpty ? since : page.last;
@@ -168,6 +180,7 @@ class FakeServer {
     return {
       'goals': [...goals.values.where((g) => isIn(g['revision'] as int))],
       'checkIns': [...checkIns.values.where((c) => isIn(c['revision'] as int))],
+      'reminders': isIn(reminders?['revision'] as int? ?? 0) ? reminders : null,
       'purgedGoalIds': [
         for (final MapEntry(:key, :value) in purged.entries)
           if (isIn(value)) key,

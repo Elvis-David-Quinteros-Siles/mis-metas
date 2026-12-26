@@ -9,7 +9,8 @@ public interface SyncLogPort {
 
   enum EntityType {
     GOAL,
-    CHECK_IN
+    CHECK_IN,
+    REMINDERS
   }
 
   record AppliedOperation(EntityType type, UUID entityId) {}

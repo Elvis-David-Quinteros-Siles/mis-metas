@@ -5,6 +5,8 @@ import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.port.out.PurgedGoal;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
+import com.mismetas.reminder.application.port.out.ReminderRepositoryPort;
+import com.mismetas.reminder.domain.ReminderSettings;
 import com.mismetas.sync.application.port.in.ChangeSet;
 import com.mismetas.sync.application.port.in.ChangesUseCase;
 import java.util.UUID;
@@ -19,10 +21,13 @@ public class ChangesService implements ChangesUseCase {
 
   private final GoalRepositoryPort goals;
   private final CheckInRepositoryPort checkIns;
+  private final ReminderRepositoryPort reminders;
 
-  public ChangesService(GoalRepositoryPort goals, CheckInRepositoryPort checkIns) {
+  public ChangesService(
+      GoalRepositoryPort goals, CheckInRepositoryPort checkIns, ReminderRepositoryPort reminders) {
     this.goals = goals;
     this.checkIns = checkIns;
+    this.reminders = reminders;
   }
 
   /**
@@ -36,12 +41,14 @@ public class ChangesService implements ChangesUseCase {
     var changedGoals = goals.changedSince(userId, sinceRevision, size + 1);
     var changedCheckIns = checkIns.changedSince(userId, sinceRevision, size + 1);
     var purged = goals.purgedSince(userId, sinceRevision, size + 1);
+    var changedReminders = reminders.find(userId).filter(r -> r.revision() > sinceRevision);
     // Cada escritura tiene su propia revisión: la última de la página separa lo que falta.
     var revisions =
         Stream.of(
                 changedGoals.stream().map(Goal::revision),
                 changedCheckIns.stream().map(CheckIn::revision),
-                purged.stream().map(PurgedGoal::revision))
+                purged.stream().map(PurgedGoal::revision),
+                changedReminders.stream().map(ReminderSettings::revision))
             .flatMap(Function.identity())
             .mapToInt(Integer::intValue)
             .sorted()
@@ -52,6 +59,7 @@ public class ChangesService implements ChangesUseCase {
     return new ChangeSet(
         changedGoals.stream().filter(g -> g.revision() <= last).toList(),
         changedCheckIns.stream().filter(c -> c.revision() <= last).toList(),
+        changedReminders.filter(r -> r.revision() <= last).orElse(null),
         purged.stream().filter(p -> p.revision() <= last).map(PurgedGoal::goalId).toList(),
         last,
         hasMore);

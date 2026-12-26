@@ -7,6 +7,7 @@ import 'package:mismetas/core/network.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/sync/data/pending_operation.dart';
 import 'package:mismetas/features/sync/data/server_mapper.dart';
 import 'package:mismetas/features/sync/data/sync_api.dart';
@@ -106,6 +107,7 @@ class SyncRepositoryImpl implements SyncRepository {
       }
       await _saveGoals((page['goals'] as List).cast<Json>());
       await _saveCheckIns((page['checkIns'] as List).cast<Json>());
+      if (page['reminders'] case final Json json) await _saveReminders(json);
       await _remove((page['purgedGoalIds'] as List).cast<String>());
       await _db.writeState(StateKey.revision, '${page['nextRevision']}');
       return page['hasMore'] as bool;
@@ -124,14 +126,17 @@ class SyncRepositoryImpl implements SyncRepository {
     }
     await _remove([
       for (final o in rejected)
-        if (o.isCreation) o.goalId,
+        if (o.isCreation) o.goalId!,
     ]);
+    if (rejected.any((o) => o.isReminders)) {
+      await _db.delete(_db.reminderRows).go();
+    }
     // Los registros que sí estén en la cuenta volverán a llegar.
     await _db.batch((batch) {
       for (final o in rejected.where((o) => o.isCheckIn)) {
         batch.deleteWhere(
           _db.checkIns,
-          (c) => _isDay(c, o.goalId, o.payload['localDate'] as String),
+          (c) => _isDay(c, o.goalId!, o.payload['localDate'] as String),
         );
       }
     });
@@ -200,6 +205,7 @@ class SyncRepositoryImpl implements SyncRepository {
         await _db.delete(_db.pendingOperations).delete(operation.row);
         if (answer.goal case final goal?) await _saveGoals([goal]);
         if (answer.checkIn case final checkIn?) await _saveCheckIns([checkIn]);
+        if (answer.reminders case final json?) await _saveReminders(json);
       default:
         await _reject(operation);
     }
@@ -267,6 +273,14 @@ class SyncRepositoryImpl implements SyncRepository {
           );
       }
     });
+  }
+
+  /// Si falta enviar un cambio de horario, vale el de este teléfono.
+  Future<void> _saveReminders(Json json) async {
+    if ((await _pending()).any((o) => o.isReminders)) return;
+    await _db
+        .into(_db.reminderRows)
+        .insertOnConflictUpdate(remindersOfJson(json).toRow());
   }
 
   Future<void> _change(

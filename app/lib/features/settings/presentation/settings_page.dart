@@ -68,6 +68,11 @@ class SettingsPage extends StatelessWidget {
             children: [
               const _ThemeSelector(),
               ListTile(
+                leading: const Icon(Icons.notifications_outlined),
+                title: Text(texts.reminders),
+                onTap: () => context.push(Routes.reminders),
+              ),
+              ListTile(
                 leading: const Icon(Icons.restore),
                 title: Text(texts.trash),
                 onTap: () => context.push(Routes.trash),

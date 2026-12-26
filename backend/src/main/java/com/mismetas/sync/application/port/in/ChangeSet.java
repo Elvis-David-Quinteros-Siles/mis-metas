@@ -2,13 +2,18 @@ package com.mismetas.sync.application.port.in;
 
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
+import com.mismetas.reminder.domain.ReminderSettings;
 import java.util.List;
 import java.util.UUID;
 
-/** Una página de cambios. Cada lista va en orden de revisión. */
+/**
+ * Una página de cambios. Cada lista va en orden de revisión; {@code reminders} es nulo si no
+ * cambió.
+ */
 public record ChangeSet(
     List<Goal> goals,
     List<CheckIn> checkIns,
+    ReminderSettings reminders,
     List<UUID> purgedGoalIds,
     int nextRevision,
     boolean hasMore) {}

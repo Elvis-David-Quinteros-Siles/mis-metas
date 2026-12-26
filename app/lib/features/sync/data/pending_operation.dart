@@ -16,5 +16,8 @@ class PendingOperation {
 
   bool get isCreation => row.type == 'createGoal';
 
-  String get goalId => payload[isCheckIn ? 'goalId' : 'id'] as String;
+  bool get isReminders => row.type == 'updateReminders';
+
+  /// Nulo en los horarios de los avisos.
+  String? get goalId => payload[isCheckIn ? 'goalId' : 'id'] as String?;
 }

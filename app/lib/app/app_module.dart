@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show LazyDatabase;
 import 'package:drift/native.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:injectable/injectable.dart';
@@ -23,6 +24,12 @@ import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
+import 'package:mismetas/features/reminders/data/android_reminders.dart';
+import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
+import 'package:mismetas/features/reminders/domain/phone_reminders.dart';
+import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
+import 'package:mismetas/features/reminders/domain/reminders_repository.dart';
+import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
 import 'package:mismetas/features/settings/domain/theme_use_cases.dart';
@@ -127,6 +134,25 @@ abstract class AppModule {
         newId: newUuidV7,
         now: DateTime.now,
       );
+
+  @lazySingleton
+  RemindersRepository remindersRepository(AppDatabase database) =>
+      RemindersRepositoryImpl(database, newUuidV7);
+
+  @lazySingleton
+  PhoneReminders get phoneReminders =>
+      AndroidReminders(AndroidFlutterLocalNotificationsPlugin());
+
+  @lazySingleton
+  ReminderUseCases reminderUseCases(
+    RemindersRepository repository,
+    GoalsRepository goals,
+    PhoneReminders phone,
+  ) => ReminderUseCases(repository, goals, phone, DateTime.now);
+
+  @injectable
+  RemindersCubit remindersCubit(ReminderUseCases reminders) =>
+      RemindersCubit(reminders);
 
   @injectable
   SyncCubit syncCubit(SyncRepository repository) =>
