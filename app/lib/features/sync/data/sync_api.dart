@@ -16,7 +16,7 @@ class SyncApi {
   SyncApi(this._dio);
 
   static const _goal =
-      'id text dayPart cue why minimalVersion '
+      'id text dayPart cue why minimalVersion photoId '
       'schedules { effectiveFrom days } createdOn deletedAt revision';
   static const _checkIn = 'id goalId localDate status revision';
 
@@ -58,6 +58,23 @@ class SyncApi {
       checkIn: payload['checkIn'] as Json?,
       reminders: payload['reminders'] as Json?,
     );
+  }
+
+  /// Devuelve el id de la foto en el servidor.
+  Future<String> upload(List<int> photo) async {
+    const limit = Duration(minutes: 1);
+    final response = await _dio.post<Json>(
+      '/media',
+      data: FormData.fromMap({
+        'file': MultipartFile.fromBytes(photo, filename: 'foto.jpg'),
+      }),
+      options: Options(
+        contentType: Headers.multipartFormDataContentType,
+        sendTimeout: limit,
+        receiveTimeout: limit,
+      ),
+    );
+    return response.data!['id'] as String;
   }
 
   Future<Json> changes(int sinceRevision) async {

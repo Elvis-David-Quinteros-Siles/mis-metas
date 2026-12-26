@@ -27,7 +27,15 @@ class FakeHttp implements HttpClientAdapter {
       );
     }
     requests.add(options);
-    final (status, body) = await routes[options.path]!(options);
+    if (options.data is FormData) {
+      final parts = await requestStream!.toList();
+      options.extra['body'] = [for (final part in parts) ...part];
+    }
+    final path = routes.containsKey(options.path)
+        ? options.path
+        : options.path.replaceFirst(RegExp(r'[^/]+$'), '');
+    final (status, body) = await routes[path]!(options);
+    if (body is Uint8List) return ResponseBody.fromBytes(body, status);
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),
       status,

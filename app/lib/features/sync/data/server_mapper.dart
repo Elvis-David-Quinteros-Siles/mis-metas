@@ -26,6 +26,7 @@ GoalDetails _details(Json json) => GoalDetails(
   cue: json['cue'] as String?,
   why: json['why'] as String?,
   minimalVersion: json['minimalVersion'] as String?,
+  photoId: json['photoId'] as String?,
 );
 
 Schedule _schedule(Json json) =>
@@ -54,6 +55,7 @@ extension Reapply on PendingOperation {
         'cue': before.cue,
         'why': before.why,
         'minimalVersion': before.minimalVersion,
+        'photoId': before.photoId,
         ...payload,
       }),
     );

@@ -11,6 +11,7 @@ import 'package:injectable/injectable.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/ids.dart';
 import 'package:mismetas/core/key_value_store.dart';
+import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_interceptor.dart';
 import 'package:mismetas/features/auth/data/auth_repository_impl.dart';
@@ -22,8 +23,11 @@ import 'package:mismetas/features/auth/domain/auth_use_cases.dart';
 import 'package:mismetas/features/auth/domain/local_data.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
+import 'package:mismetas/features/goals/data/phone_photo_picker.dart';
+import 'package:mismetas/features/goals/data/photos_repository_impl.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
+import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/reminders/data/android_reminders.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/reminders/domain/phone_reminders.dart';
@@ -97,7 +101,29 @@ abstract class AppModule {
       AuthUseCases(repository, local);
 
   @lazySingleton
-  LocalData localData(AppDatabase database) => LocalDataImpl(database);
+  PhotoFiles get photoFiles => PhotoFiles(
+    () async =>
+        Directory('${(await getApplicationSupportDirectory()).path}/fotos'),
+  );
+
+  @lazySingleton
+  LocalData localData(AppDatabase database, PhotoFiles files) =>
+      LocalDataImpl(database, files);
+
+  @lazySingleton
+  PhotoUseCases photoUseCases(
+    AppDatabase database,
+    PhotoFiles files,
+    Dio secured,
+  ) => PhotoUseCases(
+    PhotosRepositoryImpl(
+      database,
+      files,
+      secured,
+      pick: pickPhonePhoto,
+      newId: newUuidV7,
+    ),
+  );
 
   @injectable
   ThemeCubit themeCubit(PreferencesRepository preferences) =>
@@ -123,17 +149,21 @@ abstract class AppModule {
       GoalUseCases(repository, newUuidV7, DateTime.now);
 
   @lazySingleton
-  SyncRepository syncRepository(AppDatabase database, Dio secured) =>
-      SyncRepositoryImpl(
-        database,
-        SyncApi(secured),
-        online: Connectivity().onConnectivityChanged.map(
-          (networks) => !networks.contains(ConnectivityResult.none),
-        ),
-        timeZone: _timeZone,
-        newId: newUuidV7,
-        now: DateTime.now,
-      );
+  SyncRepository syncRepository(
+    AppDatabase database,
+    Dio secured,
+    PhotoFiles files,
+  ) => SyncRepositoryImpl(
+    database,
+    SyncApi(secured),
+    files,
+    online: Connectivity().onConnectivityChanged.map(
+      (networks) => !networks.contains(ConnectivityResult.none),
+    ),
+    timeZone: _timeZone,
+    newId: newUuidV7,
+    now: DateTime.now,
+  );
 
   @lazySingleton
   RemindersRepository remindersRepository(AppDatabase database) =>

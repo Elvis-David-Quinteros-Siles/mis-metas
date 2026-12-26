@@ -34,6 +34,7 @@ final class GoalDetails extends Equatable {
     this.cue,
     this.why,
     this.minimalVersion,
+    this.photoId,
   });
 
   final String text;
@@ -41,9 +42,19 @@ final class GoalDetails extends Equatable {
   final String? cue;
   final String? why;
   final String? minimalVersion;
+  final String? photoId;
+
+  GoalDetails withPhoto(String? photoId) => GoalDetails(
+    text: text,
+    dayPart: dayPart,
+    cue: cue,
+    why: why,
+    minimalVersion: minimalVersion,
+    photoId: photoId,
+  );
 
   @override
-  List<Object?> get props => [text, dayPart, cue, why, minimalVersion];
+  List<Object?> get props => [text, dayPart, cue, why, minimalVersion, photoId];
 
   @override
   bool get stringify => false;

@@ -5,6 +5,7 @@ import 'package:mismetas/features/auth/domain/auth_repository.dart';
 import 'package:mismetas/features/auth/domain/local_data.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
+import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
 import 'package:mismetas/features/sync/domain/sync_repository.dart';
@@ -14,6 +15,7 @@ import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'fake_auth_repository.dart';
 import 'fake_goals_repository.dart';
 import 'fake_local_data.dart';
+import 'fake_photos.dart';
 import 'fake_preferences.dart';
 import 'fake_reminders.dart';
 import 'fake_sync_repository.dart';
@@ -30,6 +32,7 @@ Future<void> pumpApp(
   FakeSyncRepository? sync,
   FakePhoneReminders? phoneReminders,
   FakeReminders? reminders,
+  FakePhotos? photos,
 }) async {
   final reloj = now ?? () => viernes;
   useFakes(
@@ -41,6 +44,7 @@ Future<void> pumpApp(
     sync: sync,
     phoneReminders: phoneReminders,
     reminders: reminders,
+    photos: photos,
   );
   addTearDown(getIt.reset);
   await tester.pumpWidget(const MisMetasApp());
@@ -56,6 +60,7 @@ void useFakes({
   FakeSyncRepository? sync,
   FakePhoneReminders? phoneReminders,
   FakeReminders? reminders,
+  FakePhotos? photos,
 }) {
   configureDependencies();
   final phone = preferences ?? FakePreferences();
@@ -73,6 +78,7 @@ void useFakes({
         now,
       ),
     )
+    ..registerSingleton<PhotoUseCases>(PhotoUseCases(photos ?? FakePhotos()))
     ..registerSingleton<SyncRepository>(sync ?? FakeSyncRepository())
     ..registerSingleton<GoalUseCases>(
       GoalUseCases(goals, () => 'nueva-${++next}', now),

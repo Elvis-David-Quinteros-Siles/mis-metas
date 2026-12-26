@@ -36,6 +36,8 @@ void main() {
       (await base.select(base.pendingOperations).getSingle()).rejected,
       isFalse,
     );
+    expect((await base.select(base.goals).getSingle()).photoId, isNull);
+    expect(await base.select(base.pendingPhotos).get(), isEmpty);
     // Un registro puede llegar antes que su meta.
     await base
         .into(base.checkIns)

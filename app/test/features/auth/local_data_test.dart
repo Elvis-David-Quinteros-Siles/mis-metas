@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/features/auth/data/local_data_impl.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
@@ -13,7 +16,10 @@ void main() {
   test('rf01.5 borra todo lo de la cuenta y conserva el tema', () async {
     final base = AppDatabase(NativeDatabase.memory());
     addTearDown(base.close);
-    final local = LocalDataImpl(base);
+    final carpeta = Directory.systemTemp.createTempSync('mismetas');
+    addTearDown(() => carpeta.delete(recursive: true));
+    final fotos = PhotoFiles(() async => carpeta);
+    final local = LocalDataImpl(base, fotos);
     final preferencias = PreferencesRepositoryImpl(base);
     var id = 0;
     final metas = GoalsRepositoryImpl(
@@ -25,6 +31,7 @@ void main() {
     expect(await local.hasPendingChanges(), isFalse);
 
     await local.saveOwner('ana');
+    await fotos.write('foto', [1]);
     await preferencias.saveTheme(ThemeChoice.dark);
     await preferencias.saveOpening(d('2026-12-25'));
     await metas.create(goalOf());
@@ -34,6 +41,7 @@ void main() {
     expect(await local.hasPendingChanges(), isTrue);
 
     await local.clear();
+    expect(await fotos.read('foto'), isNull);
     expect(await local.owner(), isNull);
     expect(await local.hasGoals(), isFalse);
     expect(await local.hasPendingChanges(), isFalse);

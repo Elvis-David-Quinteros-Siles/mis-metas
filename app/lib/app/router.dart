@@ -125,6 +125,7 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
 );
 
 Widget _goalForm(String? id) => BlocProvider(
-  create: (_) => GoalFormBloc(getIt(), id)..add(const GoalFormStarted()),
+  create: (_) =>
+      GoalFormBloc(getIt(), getIt(), id)..add(const GoalFormStarted()),
   child: GoalFormPage(isNew: id == null),
 );

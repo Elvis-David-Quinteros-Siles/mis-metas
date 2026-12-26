@@ -1,21 +1,29 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 
 import '../../support/fake_goals_repository.dart';
+import '../../support/fake_photos.dart';
 import '../../support/goals.dart';
 
 void main() {
   late FakeGoalsRepository repositorio;
+  late FakePhotos fotos;
 
-  setUp(() => repositorio = FakeGoalsRepository());
+  setUp(() {
+    repositorio = FakeGoalsRepository();
+    fotos = FakePhotos();
+  });
 
   GoalFormBloc crear([String? id]) => GoalFormBloc(
     GoalUseCases(repositorio, () => 'nueva', () => DateTime(2026, 12, 25, 10)),
+    PhotoUseCases(fotos),
     id,
   )..add(const GoalFormStarted());
 
@@ -35,6 +43,50 @@ void main() {
         TrackedGoal(goalOf(id: 'm$i', days: dias), const {}),
     ]);
   }
+
+  blocTest<GoalFormBloc, GoalFormState>(
+    'rf07.1 la foto elegida se guarda con la meta',
+    build: crear,
+    act: (bloc) async {
+      await pumpEventQueue();
+      bloc
+        ..add(GoalDraftChanged((d) => d.copyWith(text: 'Leer')))
+        ..add(const GoalPhotoRequested(PhotoSource.camera));
+      await pumpEventQueue();
+      bloc.add(const GoalSubmitted());
+    },
+    verify: (_) {
+      expect(fotos.sources, [PhotoSource.camera]);
+      expect(repositorio.goals.single.goal.details.photoId, 'foto-1');
+    },
+  );
+
+  blocTest<GoalFormBloc, GoalFormState>(
+    'rf07.1 volver sin elegir no cambia nada',
+    setUp: () => fotos.picked = const Ok(null),
+    build: crear,
+    act: alCargar(
+      (bloc) => bloc
+        ..add(GoalDraftChanged((d) => d.copyWith(photoId: () => 'anterior')))
+        ..add(const GoalPhotoRequested(PhotoSource.gallery)),
+    ),
+    verify: (bloc) => expect(editando(bloc).draft.photoId, 'anterior'),
+  );
+
+  blocTest<GoalFormBloc, GoalFormState>(
+    'rf07.3 una foto que no se puede usar no borra lo escrito',
+    setUp: () => fotos.picked = const Err(PhotoFailure.unusable),
+    build: crear,
+    act: alCargar(
+      (bloc) => bloc
+        ..add(GoalDraftChanged((d) => d.copyWith(text: 'Leer')))
+        ..add(const GoalPhotoRequested(PhotoSource.gallery)),
+    ),
+    verify: (bloc) {
+      expect(editando(bloc).failure, GoalFailure.photoUnusable);
+      expect(editando(bloc).draft.text, 'Leer');
+    },
+  );
 
   blocTest<GoalFormBloc, GoalFormState>(
     'rf03.2 una meta nueva empieza con los siete días',

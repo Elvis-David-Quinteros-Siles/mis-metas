@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/network.dart';
+import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
@@ -16,7 +17,8 @@ import 'package:mismetas/features/sync/domain/sync_repository.dart';
 class SyncRepositoryImpl implements SyncRepository {
   SyncRepositoryImpl(
     this._db,
-    this._api, {
+    this._api,
+    this._files, {
     required this._online,
     required this._timeZone,
     required this._newId,
@@ -25,6 +27,7 @@ class SyncRepositoryImpl implements SyncRepository {
 
   final AppDatabase _db;
   final SyncApi _api;
+  final PhotoFiles _files;
   final Stream<bool> _online;
   final Future<String> Function() _timeZone;
   final String Function() _newId;
@@ -33,14 +36,17 @@ class SyncRepositoryImpl implements SyncRepository {
 
   @override
   Stream<PendingChanges> watchPending() {
-    final operations = _db.pendingOperations;
-    final rejected = countAll(filter: operations.rejected);
-    final all = countAll();
-    return (_db.selectOnly(operations)..addColumns([all, rejected]))
+    return _db
+        .customSelect(
+          'select count(*) as total, coalesce(sum(rejected), 0) as rejected '
+          'from (select rejected from pending_operations '
+          'union all select rejected from pending_photos)',
+          readsFrom: {_db.pendingOperations, _db.pendingPhotos},
+        )
         .map(
           (row) => PendingChanges(
-            waiting: row.read(all)! - row.read(rejected)!,
-            rejected: row.read(rejected)!,
+            waiting: row.read<int>('total') - row.read<int>('rejected'),
+            rejected: row.read<int>('rejected'),
           ),
         )
         .watchSingle()
@@ -81,7 +87,7 @@ class SyncRepositoryImpl implements SyncRepository {
   @override
   Future<Result<SendOutcome, SyncFailure>> sendNext() => _attempt(() async {
     final operation = await _next();
-    if (operation == null) return SendOutcome.nothingLeft;
+    if (operation == null) return _uploadNext();
     final OperationAnswer answer;
     try {
       answer = await _api.send(operation);
@@ -92,6 +98,64 @@ class SyncRepositoryImpl implements SyncRepository {
     }
     return _db.transaction(() => _apply(operation, answer));
   });
+
+  /// Sube una foto y deja en la cola el cambio que la pone en su meta (S-20).
+  Future<SendOutcome> _uploadNext() async {
+    final blocked = {for (final o in await _pending()) o.goalId};
+    final photo =
+        (await (_db.select(
+              _db.pendingPhotos,
+            )..where((p) => p.rejected.not())).get())
+            .where((p) => !blocked.contains(p.goalId))
+            .firstOrNull;
+    if (photo == null) return SendOutcome.nothingLeft;
+    final content = await _files.read(photo.photoId);
+    if (content == null) {
+      // El archivo ya no está: vale lo que tenga la cuenta.
+      await _db.transaction(() async {
+        await _db.delete(_db.pendingPhotos).delete(photo);
+        await _forgetRevision();
+      });
+      return SendOutcome.sent;
+    }
+    final String uploaded;
+    try {
+      uploaded = await _api.upload(content);
+    } on DioException catch (e) {
+      if (!const {413, 415}.contains(e.response?.statusCode)) rethrow;
+      await (_db.update(_db.pendingPhotos)..whereSamePrimaryKey(photo)).write(
+        const PendingPhotosCompanion(rejected: Value(true)),
+      );
+      return SendOutcome.sent;
+    }
+    await _db.transaction(() async {
+      final current = await (_db.select(
+        _db.pendingPhotos,
+      )..whereSamePrimaryKey(photo)).getSingleOrNull();
+      // Mientras subía se cambió, se quitó o se cerró la sesión.
+      if (current?.photoId != photo.photoId) return;
+      final goal = (await _goals.find(photo.goalId))?.$1.goal;
+      await _db.delete(_db.pendingPhotos).delete(photo);
+      if (goal == null) return;
+      await _files.write(uploaded, content);
+      await _goals.save(goal.withDetails(goal.details.withPhoto(uploaded)));
+      await _db
+          .into(_db.pendingOperations)
+          .insert(
+            PendingOperationsCompanion.insert(
+              operationId: _newId(),
+              type: 'updateGoal',
+              entityId: goal.id,
+              payload: jsonEncode({
+                'id': goal.id,
+                'baseRevision': goal.revision,
+                'photoId': uploaded,
+              }),
+            ),
+          );
+    });
+    return SendOutcome.sent;
+  }
 
   @override
   Future<Result<bool, SyncFailure>> receive() => _attempt(() async {
@@ -140,10 +204,14 @@ class SyncRepositoryImpl implements SyncRepository {
         );
       }
     });
-    await (_db.delete(
-      _db.appStates,
-    )..where((s) => s.key.equals(StateKey.revision.name))).go();
+    await (_db.delete(_db.pendingPhotos)..where((p) => p.rejected)).go();
+    await _forgetRevision();
   });
+
+  /// Hace que la próxima vez se reciba todo de nuevo.
+  Future<void> _forgetRevision() => (_db.delete(
+    _db.appStates,
+  )..where((s) => s.key.equals(StateKey.revision.name))).go();
 
   /// Quita metas con todo lo suyo, también lo que faltaba enviar.
   Future<void> _remove(List<String> goalIds) async {
@@ -153,6 +221,9 @@ class SyncRepositoryImpl implements SyncRepository {
         await _db.delete(_db.pendingOperations).delete(o.row);
       }
     }
+    await (_db.delete(
+      _db.pendingPhotos,
+    )..where((p) => p.goalId.isIn(goalIds))).go();
     await (_db.delete(_db.checkIns)..where((c) => c.goalId.isIn(goalIds))).go();
     await (_db.delete(_db.goals)..where((g) => g.id.isIn(goalIds))).go();
   }
@@ -161,9 +232,26 @@ class SyncRepositoryImpl implements SyncRepository {
       c.goalId.equals(goalId) & c.localDate.equals(day);
 
   @override
-  Future<void> retryRejected() => _db
-      .update(_db.pendingOperations)
-      .write(const PendingOperationsCompanion(rejected: Value(false)));
+  Future<void> retryRejected() => _db.transaction(() async {
+    for (final o in (await _pending()).where((o) => o.row.rejected)) {
+      final photoId = o.photoId;
+      if (photoId == null) continue;
+      // El servidor borra a las 24 h una foto sin meta: se sube otra vez.
+      await _db.delete(_db.pendingOperations).delete(o.row);
+      await _db
+          .into(_db.pendingPhotos)
+          .insert(
+            PendingPhotosCompanion.insert(goalId: o.goalId!, photoId: photoId),
+            mode: InsertMode.insertOrIgnore,
+          );
+    }
+    await _db
+        .update(_db.pendingOperations)
+        .write(const PendingOperationsCompanion(rejected: Value(false)));
+    await _db
+        .update(_db.pendingPhotos)
+        .write(const PendingPhotosCompanion(rejected: Value(false)));
+  });
 
   /// La más antigua que no espera detrás de un cambio rechazado de su meta.
   Future<PendingOperation?> _next() async {
@@ -221,8 +309,15 @@ class SyncRepositoryImpl implements SyncRepository {
   /// actualiza la revisión de origen de esos cambios (S-14).
   Future<void> _saveGoals(List<Json> goals) async {
     final pending = await _pending();
+    final photos = {
+      for (final p in await _db.select(_db.pendingPhotos).get())
+        p.goalId: p.photoId,
+    };
     for (final json in goals) {
-      final server = goalOfJson(json);
+      var server = goalOfJson(json);
+      if (photos[server.id] case final photo?) {
+        server = server.withDetails(server.details.withPhoto(photo));
+      }
       final own = pending
           .where((o) => o.goalId == server.id && !o.isCheckIn)
           .toList();

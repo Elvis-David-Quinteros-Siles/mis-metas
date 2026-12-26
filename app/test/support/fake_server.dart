@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -33,7 +34,38 @@ class FakeServer {
 
   void forgetOperations() => _applied.clear();
 
-  void connect(FakeHttp phone) => phone.routes['/graphql'] = _answer;
+  void connect(FakeHttp phone) => phone.routes
+    ..['/graphql'] = _answer
+    ..['/media'] = _upload
+    ..['/media/'] = _photo;
+
+  /// Fotos recibidas. [uploadStatus] permite rechazarlas.
+  final photos = <String, Uint8List>{};
+  int uploadStatus = 201;
+
+  Future<(int, Object?)> _upload(RequestOptions request) async {
+    if (uploadStatus != 201) return (uploadStatus, null);
+    final body = latin1.decode(request.extra['body'] as List<int>);
+    final start = body.indexOf('\r\n\r\n') + 4;
+    final id = 'servidor-${photos.length + 1}';
+    photos[id] = latin1.encode(
+      body.substring(start, body.indexOf('\r\n--', start)),
+    );
+    await beforeAnswer?.call('media');
+    if (loseNextAnswer) {
+      loseNextAnswer = false;
+      throw DioException.connectionError(
+        requestOptions: request,
+        reason: 'respuesta perdida',
+      );
+    }
+    return (201, {'id': id});
+  }
+
+  Future<(int, Object?)> _photo(RequestOptions request) async {
+    final photo = photos[request.path.split('/').last];
+    return photo == null ? (404, null) : (200, photo);
+  }
 
   void purge(String goalId) {
     goals.remove(goalId);
@@ -113,6 +145,7 @@ class FakeServer {
             'id', 'text', 'dayPart', 'cue', 'why', 'minimalVersion', //
           ])
             field: input[field],
+          'photoId': null,
           'schedules': [
             {'effectiveFrom': input['effectiveFrom'], 'days': input['days']},
           ],
@@ -140,6 +173,9 @@ class FakeServer {
     if (type == 'updateGoal' && input['baseRevision'] != goal['revision']) {
       return payload(goal, 'CONFLICT');
     }
+    if (input['photoId'] case final String id when !photos.containsKey(id)) {
+      return payload(null, 'VALIDATION');
+    }
     switch (type) {
       case 'updateGoal':
         if (input.containsKey('days')) {
@@ -154,6 +190,7 @@ class FakeServer {
           'cue',
           'why',
           'minimalVersion',
+          'photoId',
         ]) {
           if (input.containsKey(field)) goal[field] = input[field];
         }

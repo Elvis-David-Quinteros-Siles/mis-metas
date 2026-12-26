@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 
 sealed class GoalFormEvent {
@@ -16,6 +17,11 @@ final class GoalFormStarted extends GoalFormEvent {
 final class GoalDraftChanged extends GoalFormEvent {
   const GoalDraftChanged(this.change);
   final GoalDraft Function(GoalDraft draft) change;
+}
+
+final class GoalPhotoRequested extends GoalFormEvent {
+  const GoalPhotoRequested(this.source);
+  final PhotoSource source;
 }
 
 final class GoalSubmitted extends GoalFormEvent {
@@ -63,7 +69,8 @@ final class GoalFormGone extends GoalFormState {
 
 class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
   /// Sin [_goalId], la meta es nueva.
-  GoalFormBloc(this._goals, this._goalId) : super(const GoalFormLoading()) {
+  GoalFormBloc(this._goals, this._photos, this._goalId)
+    : super(const GoalFormLoading()) {
     on<GoalFormStarted>((event, emit) async {
       final all = await _goals.watchGoals().first;
       _others = all.where((g) => g.goal.id != _goalId).toList();
@@ -83,6 +90,25 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
     on<GoalDraftChanged>((event, emit) {
       if (state case GoalFormEditing(:final draft, saving: false)) {
         emit(_editing(event.change(draft)));
+      }
+    });
+    on<GoalPhotoRequested>((event, emit) async {
+      final result = await _photos.pick(event.source);
+      final current = state;
+      if (current is! GoalFormEditing || current.saving) return;
+      switch (result) {
+        case Ok(value: null):
+          break;
+        case Ok(:final value):
+          emit(_editing(current.draft.copyWith(photoId: () => value)));
+        case Err():
+          emit(
+            GoalFormEditing(
+              current.draft,
+              crowded: current.crowded,
+              failure: GoalFailure.photoUnusable,
+            ),
+          );
       }
     });
     on<GoalSubmitted>((event, emit) async {
@@ -105,6 +131,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
   }
 
   final GoalUseCases _goals;
+  final PhotoUseCases _photos;
   final String? _goalId;
   List<TrackedGoal> _others = const [];
 

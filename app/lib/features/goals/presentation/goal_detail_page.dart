@@ -7,6 +7,7 @@ import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
+import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 
 /// Al tocar «Borrar» se cierra con `true`: Hoy borra y ofrece «Deshacer».
 class GoalDetailPage extends StatelessWidget {
@@ -59,6 +60,10 @@ class _Detail extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 32),
       children: [
+        if (details.photoId case final id?) ...[
+          GoalPhoto(id, label: texts.photoOf(details.text)),
+          const SizedBox(height: 16),
+        ],
         Text(details.text, style: theme.textTheme.titleLarge),
         if (streak > 0) ...[
           const SizedBox(height: 8),

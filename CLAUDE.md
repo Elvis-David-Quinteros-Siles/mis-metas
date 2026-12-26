@@ -56,6 +56,7 @@ Shell: PowerShell. En este equipo, Flutter 3.50.4 y Java 25 no están en el PATH
 ```powershell
 $env:JAVA_HOME = 'C:\jdk-25'; $env:ANDROID_HOME = 'C:\Android\Sdk'
 $env:Path = "C:\flutter-3.50.4\bin;C:\jdk-25\bin;$env:Path"
+$env:GRADLE_OPTS = '-Dorg.gradle.java.home=C:/jdk-25' # Flutter está configurado con Java 17
 ```
 
 No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, copia `.env.example` como `.env` y cambia la clave.

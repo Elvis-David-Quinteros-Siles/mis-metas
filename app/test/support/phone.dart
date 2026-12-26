@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/ids.dart';
+import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/local_data_impl.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
+import 'package:mismetas/features/goals/data/photos_repository_impl.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
@@ -27,9 +30,17 @@ class Phone {
       newUuidV7,
       now,
     );
+    photos = PhotosRepositoryImpl(
+      db,
+      files,
+      dio,
+      pick: (_) async => camera,
+      newId: newUuidV7,
+    );
     repository = SyncRepositoryImpl(
       db,
       SyncApi(dio),
+      files,
       online: online.stream,
       timeZone: () async => timeZone,
       newId: newUuidV7,
@@ -50,10 +61,16 @@ class Phone {
   final db = AppDatabase(NativeDatabase.memory());
   final online = StreamController<bool>.broadcast();
   late final FakeHttp http;
+  final _folder = Directory.systemTemp.createTempSync('mismetas');
+  late final files = PhotoFiles(() async => _folder);
   late final GoalUseCases goals;
+  late final PhotosRepositoryImpl photos;
+
+  /// Lo que devuelve la cámara.
+  Uint8List? camera;
   late final SyncRepositoryImpl repository;
   late final SyncUseCases sync;
-  late final local = LocalDataImpl(db);
+  late final local = LocalDataImpl(db, files);
   String timeZone = 'America/La_Paz';
 
   Future<List<TrackedGoal>> get active => goals.watchGoals().first;
@@ -76,5 +93,6 @@ class Phone {
   Future<void> close() async {
     await online.close();
     await db.close();
+    await _folder.delete(recursive: true);
   }
 }
