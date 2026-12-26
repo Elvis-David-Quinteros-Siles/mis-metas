@@ -15,15 +15,18 @@ import '../support/fake_preferences.dart';
 import '../support/goals.dart';
 import '../support/pump_app.dart';
 
-/// Cada sistema suaviza los bordes un poco distinto. Se cuenta un píxel solo si
-/// algún canal cambia mucho, así un cambio de color o de lugar sí se nota.
+typedef _Pixels = ({int width, Uint8List bytes});
+
+/// Cada sistema suaviza los bordes de las letras un poco distinto. Solo cuentan
+/// las manchas de 3 × 3 píxeles que cambian mucho: los bordes son más finos, y
+/// un cambio de color, de lugar o de tamaño sí las deja.
 class _Tolerant extends LocalFileComparator {
   _Tolerant(super.testFile);
 
   static const _strong = 48;
 
-  /// Entre Windows y Linux se midió hasta 0,37 %, solo en bordes de letras.
-  static const _allowed = 0.005;
+  /// Entre Windows y Linux se midió 0; un cuadro de 20 × 20 da 0,03 %.
+  static const _allowed = 0.0002;
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
@@ -35,29 +38,47 @@ class _Tolerant extends LocalFileComparator {
     if (result.passed) return true;
     final a = await _pixels(imageBytes);
     final b = await _pixels(expected);
-    if (a.length == b.length) {
-      var strong = 0;
-      for (var i = 0; i < a.length; i += 4) {
-        if ((a[i] - b[i]).abs() > _strong ||
-            (a[i + 1] - b[i + 1]).abs() > _strong ||
-            (a[i + 2] - b[i + 2]).abs() > _strong) {
-          strong++;
-        }
-      }
-      final share = strong / (a.length / 4);
+    if (a.bytes.length == b.bytes.length) {
+      final share = _spots(a, b);
       if (share <= _allowed) return true;
       debugPrint('$golden: ${(share * 100).toStringAsFixed(3)} % muy distinto');
     }
     throw FlutterError(await generateFailureOutput(result, golden, basedir));
   }
 
-  static Future<Uint8List> _pixels(Uint8List png) async {
+  /// Parte de la imagen que ocupan los centros de esas manchas.
+  static double _spots(_Pixels a, _Pixels b) {
+    final width = a.width;
+    final count = a.bytes.length ~/ 4;
+    final strong = List.generate(count, (pixel) {
+      final i = pixel * 4;
+      return [0, 1, 2].any(
+        (channel) =>
+            (a.bytes[i + channel] - b.bytes[i + channel]).abs() > _strong,
+      );
+    });
+    var spots = 0;
+    for (var pixel = width; pixel < count - width; pixel++) {
+      final column = pixel % width;
+      if (!strong[pixel] || column == 0 || column == width - 1) continue;
+      final isSpot = [
+        -width,
+        0,
+        width,
+      ].every((row) => [-1, 0, 1].every((side) => strong[pixel + row + side]));
+      if (isSpot) spots++;
+    }
+    return spots / count;
+  }
+
+  static Future<_Pixels> _pixels(Uint8List png) async {
     final codec = await instantiateImageCodec(png);
     final image = (await codec.getNextFrame()).image;
     final data = await image.toByteData();
+    final width = image.width;
     image.dispose();
     codec.dispose();
-    return data!.buffer.asUint8List();
+    return (width: width, bytes: data!.buffer.asUint8List());
   }
 }
 
