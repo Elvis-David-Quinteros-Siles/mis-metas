@@ -48,6 +48,17 @@ class SyncApi {
     );
   }
 
+  /// Los horarios de los avisos se piden desde la Fase 5.
+  Future<Json> changes(int sinceRevision) async {
+    final data = await _dio.graphQl(
+      'query(\$since: Int!) { changes(sinceRevision: \$since) { '
+      'goals { $_goal } checkIns { $_checkIn } '
+      'purgedGoalIds nextRevision hasMore } }',
+      {'since': sinceRevision},
+    );
+    return data['changes'] as Json;
+  }
+
   Future<void> updateTimeZone(String timeZone) => _dio.graphQl(
     r'mutation($timeZone: String!) { '
     r'updateTimeZone(timeZone: $timeZone) { timeZone } }',

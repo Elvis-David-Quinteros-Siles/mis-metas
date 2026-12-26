@@ -11,6 +11,8 @@ class FakeSyncRepository implements SyncRepository {
   final connection = StreamController<void>.broadcast(sync: true);
   int runs = 0;
   int retried = 0;
+  int discarded = 0;
+  bool firstDownload = false;
 
   final _changes = StreamController<PendingChanges>.broadcast(sync: true);
   PendingChanges _pending = const PendingChanges();
@@ -37,6 +39,18 @@ class FakeSyncRepository implements SyncRepository {
   @override
   Future<Result<SendOutcome, SyncFailure>> sendNext() async =>
       const Ok(SendOutcome.nothingLeft);
+
+  @override
+  Future<Result<bool, SyncFailure>> receive() async => const Ok(false);
+
+  @override
+  Future<bool> isFirstDownload() async => firstDownload;
+
+  @override
+  Future<void> discardRejected() async {
+    discarded++;
+    pending = const PendingChanges();
+  }
 
   @override
   Future<void> retryRejected() async {

@@ -77,7 +77,7 @@
 
 - [x] **T040** Enviar operaciones pendientes con reintentos
   - 🧪 Orden, esperas de 2, 8, 30 y 120 s, respuesta perdida sin duplicados y revisión de origen (S-14)
-- [ ] **T041** Recibir cambios y resolver conflictos
+- [x] **T041** Recibir cambios y resolver conflictos
   - 🧪 Edición de campos distintos y del mismo campo; metas eliminadas; varias páginas
 - [ ] **T042** Probar dos teléfonos con la misma cuenta y cortes de conexión
   - Incluye el indicador de cambios pendientes (RF-12.3) y el envío de la zona horaria

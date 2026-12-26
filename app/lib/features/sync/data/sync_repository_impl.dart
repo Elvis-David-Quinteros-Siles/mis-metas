@@ -93,6 +93,69 @@ class SyncRepositoryImpl implements SyncRepository {
   });
 
   @override
+  Future<Result<bool, SyncFailure>> receive() => _attempt(() async {
+    final owner = await _db.readState(StateKey.owner);
+    if (owner == null) return false;
+    final since = await _db.readState(StateKey.revision);
+    final page = await _api.changes(int.parse(since ?? '0'));
+    return _db.transaction(() async {
+      // Si mientras tanto cambió la cuenta o se empezó de nuevo, no sirve.
+      if (await _db.readState(StateKey.owner) != owner ||
+          await _db.readState(StateKey.revision) != since) {
+        return false;
+      }
+      await _saveGoals((page['goals'] as List).cast<Json>());
+      await _saveCheckIns((page['checkIns'] as List).cast<Json>());
+      await _remove((page['purgedGoalIds'] as List).cast<String>());
+      await _db.writeState(StateKey.revision, '${page['nextRevision']}');
+      return page['hasMore'] as bool;
+    });
+  });
+
+  @override
+  Future<bool> isFirstDownload() async =>
+      await _db.readState(StateKey.revision) == null;
+
+  @override
+  Future<void> discardRejected() => _db.transaction(() async {
+    final rejected = (await _pending()).where((o) => o.row.rejected).toList();
+    for (final operation in rejected) {
+      await _db.delete(_db.pendingOperations).delete(operation.row);
+    }
+    await _remove([
+      for (final o in rejected)
+        if (o.isCreation) o.goalId,
+    ]);
+    // Los registros que sí estén en la cuenta volverán a llegar.
+    await _db.batch((batch) {
+      for (final o in rejected.where((o) => o.isCheckIn)) {
+        batch.deleteWhere(
+          _db.checkIns,
+          (c) => _isDay(c, o.goalId, o.payload['localDate'] as String),
+        );
+      }
+    });
+    await (_db.delete(
+      _db.appStates,
+    )..where((s) => s.key.equals(StateKey.revision.name))).go();
+  });
+
+  /// Quita metas con todo lo suyo, también lo que faltaba enviar.
+  Future<void> _remove(List<String> goalIds) async {
+    if (goalIds.isEmpty) return;
+    for (final o in await _pending()) {
+      if (goalIds.contains(o.goalId)) {
+        await _db.delete(_db.pendingOperations).delete(o.row);
+      }
+    }
+    await (_db.delete(_db.checkIns)..where((c) => c.goalId.isIn(goalIds))).go();
+    await (_db.delete(_db.goals)..where((g) => g.id.isIn(goalIds))).go();
+  }
+
+  static Expression<bool> _isDay($CheckInsTable c, String goalId, String day) =>
+      c.goalId.equals(goalId) & c.localDate.equals(day);
+
+  @override
   Future<void> retryRejected() => _db
       .update(_db.pendingOperations)
       .write(const PendingOperationsCompanion(rejected: Value(false)));
@@ -191,10 +254,7 @@ class SyncRepositoryImpl implements SyncRepository {
         final date = json['localDate'] as String;
         final current = pending[(goalId, date)] ?? json;
         batch
-          ..deleteWhere(
-            _db.checkIns,
-            (c) => c.goalId.equals(goalId) & c.localDate.equals(date),
-          )
+          ..deleteWhere(_db.checkIns, (c) => _isDay(c, goalId, date))
           ..insert(
             _db.checkIns,
             CheckInsCompanion.insert(

@@ -18,10 +18,11 @@ void main() {
   late DateTime ahora;
   final hoy = d('2026-12-25');
 
-  setUp(() {
+  setUp(() async {
     ahora = DateTime(2026, 12, 25, 10);
     servidor = FakeServer(() => ahora);
     telefono = Phone.of(servidor, () => ahora);
+    await telefono.local.saveOwner('ana');
   });
   tearDown(() => telefono.close());
 
@@ -218,7 +219,6 @@ void main() {
   });
 
   test('s11 cerrar sesión durante el envío no deja nada guardado', () async {
-    await telefono.local.saveOwner('ana');
     await telefono.create(const GoalDraft(text: 'Leer'));
     servidor.beforeAnswer = (tipo) async {
       if (tipo == 'createGoal') await telefono.local.clear();
