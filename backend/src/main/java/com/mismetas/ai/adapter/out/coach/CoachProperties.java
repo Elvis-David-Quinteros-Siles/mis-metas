@@ -11,7 +11,7 @@ record CoachProperties(Provider provider, String apiKey, String model, URI url, 
   enum Provider {
     OFF,
     FAKE,
-    CLAUDE
+    GROQ
   }
 
   @Override

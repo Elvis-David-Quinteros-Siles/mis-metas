@@ -130,6 +130,8 @@
   - 🧪 Nada se guarda sin «Agregar»; reintentar o escribir a mano
 - [x] **T073** Crear la guía de inicio con plantillas de respaldo
   - 🧪 Saltar en cada paso, sin internet y cuenta que ya tiene metas
+- [x] **T074** Cambiar el adaptador de Claude por el de Groq · P-16
+  - 🧪 Las mismas pruebas de T070, con el formato de Groq
 
 **Revisión:** la app sigue siendo útil con la IA apagada.
 

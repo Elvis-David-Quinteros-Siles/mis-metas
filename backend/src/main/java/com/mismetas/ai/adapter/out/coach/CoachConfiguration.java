@@ -14,7 +14,7 @@ class CoachConfiguration {
     return switch (properties.provider()) {
       case OFF -> new NoCoach();
       case FAKE -> new FakeCoach();
-      case CLAUDE -> new ClaudeCoach(properties);
+      case GROQ -> new GroqCoach(properties);
     };
   }
 }

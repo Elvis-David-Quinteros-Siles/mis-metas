@@ -34,9 +34,9 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Un servidor de este equipo hace de API de Claude: ninguna prueba sale a internet. */
+/** Un servidor de este equipo hace de API de Groq: ninguna prueba sale a internet. */
 @ExtendWith(OutputCaptureExtension.class)
-class ClaudeCoachTest {
+class GroqCoachTest {
 
   private static final Wish INGLES = new Wish("Aprender inglés", "Quiero viajar", DayPart.NIGHT);
   private static final String BUENA =
@@ -58,7 +58,7 @@ class ClaudeCoachTest {
   void iniciar() throws IOException {
     servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
     servidor.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
-    servidor.createContext("/v1/messages", this::responder);
+    servidor.createContext("/openai/v1/chat/completions", this::responder);
     servidor.start();
   }
 
@@ -82,10 +82,14 @@ class ClaudeCoachTest {
   void rf09_2_pideLaRespuestaConUnEsquema() {
     contesta(BUENA);
     coach().suggest(INGLES);
-    var formato = "$.output_config.format";
+    var formato = "$.response_format";
     assertThat(JsonPath.<String>read(recibidas.getFirst(), formato + ".type"))
         .isEqualTo("json_schema");
-    assertThat(JsonPath.<List<String>>read(recibidas.getFirst(), formato + ".schema.required"))
+    assertThat(JsonPath.<Boolean>read(recibidas.getFirst(), formato + ".json_schema.strict"))
+        .isTrue();
+    assertThat(
+            JsonPath.<List<String>>read(
+                recibidas.getFirst(), formato + ".json_schema.schema.required"))
         .containsExactlyInAnyOrder("needsSupport", "goals");
     assertThat(recibidas.getFirst()).contains("\"MONDAY\"", "\"ANYTIME\"");
   }
@@ -129,17 +133,23 @@ class ClaudeCoachTest {
 
   @Test
   void rf09_4_unaRespuestaCortadaSeReintenta() {
-    respuestas.add(new Respuesta(200, mensaje(BUENA, "max_tokens"), 0));
+    respuestas.add(new Respuesta(200, mensaje(BUENA, "length"), 0));
     contesta(BUENA);
     assertThat(coach().suggest(INGLES)).isInstanceOf(Proposals.class);
   }
 
   @Test
   void rf09_4_unFalloDelProveedorNoSeRepite() {
-    respuestas.add(new Respuesta(529, "{\"type\":\"error\"}", 0));
+    respuestas.add(new Respuesta(429, "{\"error\":{}}", 0));
     contesta(BUENA);
     noDisponible(coach());
     assertThat(recibidas).hasSize(1);
+  }
+
+  @Test
+  void rf09_4_sinConexionConElProveedorEsNoDisponible() {
+    servidor.stop(0);
+    noDisponible(coach());
   }
 
   @Test
@@ -148,8 +158,8 @@ class ClaudeCoachTest {
     contesta(BUENA);
     coach().suggest(INGLES);
     recibidas.clear();
-    respuestas.add(new Respuesta(200, mensaje("no es JSON", "end_turn"), 600));
-    respuestas.add(new Respuesta(200, mensaje(BUENA, "end_turn"), 5000));
+    respuestas.add(new Respuesta(200, mensaje("no es JSON", "stop"), 600));
+    respuestas.add(new Respuesta(200, mensaje(BUENA, "stop"), 5000));
     var inicio = System.nanoTime();
     noDisponible(coach(Duration.ofMillis(1500)));
     assertThat(Duration.ofNanos(System.nanoTime() - inicio)).isLessThan(Duration.ofMillis(3000));
@@ -164,7 +174,11 @@ class ClaudeCoachTest {
 
   @Test
   void rf09_5_siElModeloSeNiegaTampocoHayMetas() {
-    respuestas.add(new Respuesta(200, mensaje("", "refusal"), 0));
+    respuestas.add(
+        new Respuesta(
+            200,
+            "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"refusal\":\"No\"}}]}",
+            0));
     assertThat(coach().suggest(INGLES)).isInstanceOf(NeedsSupport.class);
     assertThat(recibidas).hasSize(1);
   }
@@ -178,11 +192,11 @@ class ClaudeCoachTest {
     coach().suggest(new Wish(orden, null, null));
     var normal = recibidas.getFirst();
     var maliciosa = recibidas.getLast();
-    String instrucciones = JsonPath.read(maliciosa, "$.system");
-    assertThat(instrucciones).isEqualTo(JsonPath.read(normal, "$.system"));
+    String instrucciones = JsonPath.read(maliciosa, "$.messages[0].content");
+    assertThat(instrucciones).isEqualTo(JsonPath.read(normal, "$.messages[0].content"));
     assertThat(instrucciones).doesNotContain("Ignora");
-    assertThat(JsonPath.<Integer>read(maliciosa, "$.messages.length()")).isEqualTo(1);
-    String datos = JsonPath.read(maliciosa, "$.messages[0].content");
+    assertThat(JsonPath.<Integer>read(maliciosa, "$.messages.length()")).isEqualTo(2);
+    String datos = JsonPath.read(maliciosa, "$.messages[1].content");
     assertThat(JsonPath.<String>read(datos, "$.deseo")).isEqualTo(orden);
   }
 
@@ -190,53 +204,63 @@ class ClaudeCoachTest {
   void rnf05_soloSeEnviaLoQueLaPersonaEscribioParaEsto(CapturedOutput salida) {
     contesta(BUENA);
     coach().suggest(INGLES);
-    String datos = JsonPath.read(recibidas.getFirst(), "$.messages[0].content");
+    String datos = JsonPath.read(recibidas.getFirst(), "$.messages[1].content");
     assertThat(JsonPath.<Map<String, Object>>read(datos, "$"))
         .containsOnlyKeys("deseo", "porque", "momento");
     assertThat(JsonPath.<Map<String, Object>>read(recibidas.getFirst(), "$"))
-        .containsOnlyKeys("model", "max_tokens", "system", "messages", "output_config");
+        .containsOnlyKeys(
+            "model",
+            "max_completion_tokens",
+            "reasoning_effort",
+            "include_reasoning",
+            "messages",
+            "response_format");
     assertThat(claves).containsExactly("Bearer clave-de-prueba");
 
-    respuestas.add(new Respuesta(401, "{\"type\":\"error\"}", 0));
+    respuestas.add(new Respuesta(401, "{\"error\":{}}", 0));
     noDisponible(coach());
     assertThat(salida.getAll())
-        .contains("UnauthorizedException")
+        .contains("401")
         .doesNotContain("inglés", "viajar", "clave-de-prueba");
   }
 
-  private ClaudeCoach coach() {
+  private GroqCoach coach() {
     return coach(Duration.ofSeconds(10));
   }
 
-  private ClaudeCoach coach(Duration limite) {
+  private GroqCoach coach(Duration limite) {
     var direccion = URI.create("http://127.0.0.1:" + servidor.getAddress().getPort());
-    return new ClaudeCoach(
+    return new GroqCoach(
         new CoachProperties(
-            CoachProperties.Provider.CLAUDE,
+            CoachProperties.Provider.GROQ,
             "clave-de-prueba",
-            "claude-opus-5-6",
+            "openai/gpt-oss-120b",
             direccion,
             limite));
   }
 
-  private static void noDisponible(ClaudeCoach coach) {
+  private static void noDisponible(GroqCoach coach) {
     assertThatThrownBy(() -> coach.suggest(INGLES)).isInstanceOf(CoachUnavailableException.class);
   }
 
   private void contesta(String texto) {
-    respuestas.add(new Respuesta(200, mensaje(texto, "end_turn"), 0));
+    respuestas.add(new Respuesta(200, mensaje(texto, "stop"), 0));
   }
 
   private String mensaje(String texto, String motivo) {
     return json.writeValueAsString(
         Map.of(
-            "id", "msg_1",
-            "type", "message",
-            "role", "assistant",
-            "model", "claude-opus-5-6",
-            "stop_reason", motivo,
-            "content", texto.isEmpty() ? List.of() : List.of(Map.of("type", "text", "text", texto)),
-            "usage", Map.of("input_tokens", 1, "output_tokens", 1)));
+            "id",
+            "chatcmpl-1",
+            "choices",
+            List.of(
+                Map.of(
+                    "index",
+                    0,
+                    "finish_reason",
+                    motivo,
+                    "message",
+                    Map.of("role", "assistant", "content", texto)))));
   }
 
   private void responder(HttpExchange peticion) throws IOException {

@@ -201,6 +201,7 @@ La persona aprobó las 13 propuestas el 2026-12-25. Donde difieren de `docs/espe
 | P-13 | Deseos peligrosos | `supportMessage` en `SuggestionPayload` |
 | P-14 | Entrega continua | GitHub, Docker Hub, CI y CD, a pedido de la persona (RNF-08). Repositorio e imagen (`elvisdavid10/mis-metas-backend`) públicos por el momento: ningún secreto ni dato personal puede llegar a ellos. El despliegue en un servidor espera a que se elija dónde, antes de la Fase 5 |
 | P-15 | Entrar con Google | Pedido por la persona el 2026-12-26 y abierto a cualquiera (RF-01.8 a RF-01.10). GitHub y Facebook quedan fuera |
+| P-16 | Proveedor de la IA | Groq, elegido por la persona el 2026-12-26, en lugar de la API de Claude. Modelo `openai/gpt-oss-120b`. El nivel gratis de Groq se comparte entre todas las cuentas: al agotarse, la app ofrece las plantillas |
 
 ### Supuestos
 

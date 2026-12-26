@@ -27,8 +27,6 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("com.graphql-java:graphql-java-extended-scalars:24.1")
-    // API de Claude (RF-09, RF-10).
-    implementation("com.anthropic:anthropic-java:3.27.0")
     implementation("org.flywaydb:flyway-database-postgresql")
     // Argon2id (Spring Security lo necesita para calcular el hash).
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
