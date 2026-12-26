@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.mismetas"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // Lo exige el paquete de avisos. No cambia en qué teléfonos se instala.
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
