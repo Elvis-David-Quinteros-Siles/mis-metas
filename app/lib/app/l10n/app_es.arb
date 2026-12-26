@@ -154,7 +154,7 @@
   "showGoalsInReminder": "Mostrar mis metas en el aviso",
   "showGoalsInReminderHelp": "También se verán con la pantalla bloqueada.",
   "exactTime": "Hora exacta",
-  "exactTimeHelp": "Sin esto, el aviso puede llegar unos minutos tarde para ahorrar batería. Android te pedirá un permiso especial.",
+  "exactTimeHelp": "Sin esto, Android puede retrasar el aviso hasta una hora para ahorrar batería. Android te pedirá un permiso especial.",
   "exactNotAllowed": "Android no permitió la hora exacta. Los avisos siguen activos.",
   "morningReminder": "Buenos días",
   "eveningReminder": "Antes de terminar el día",

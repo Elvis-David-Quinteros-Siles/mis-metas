@@ -49,6 +49,32 @@ void main() {
     expect(hayAvisoHoy(), isTrue);
   });
 
+  testWidgets('rf06.4 al volver a la app se calculan de nuevo', (tester) async {
+    var ahora = viernes;
+    await pumpApp(
+      tester,
+      FakeGoalsRepository([TrackedGoal(goalOf(), const {})]),
+      now: () => ahora,
+      phoneReminders: telefono,
+      reminders: guardado,
+    );
+    expect(telefono.plan.first.at, esaNoche);
+    // Otro día, u otra zona horaria: cambia la hora del teléfono.
+    ahora = DateTime(2026, 12, 27, 9);
+    for (final paso in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(paso);
+    }
+    await tester.pumpAndSettle();
+    expect(telefono.plan.first.at, DateTime(2026, 12, 27, 20, 40));
+  });
+
   testWidgets('rf06.2 explica los avisos antes de pedir el permiso', (
     tester,
   ) async {
