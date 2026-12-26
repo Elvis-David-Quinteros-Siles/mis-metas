@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
+import 'package:mismetas/features/auth/presentation/google_entry.dart';
 import 'package:mismetas/features/today/presentation/sunrise.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -50,6 +51,10 @@ class WelcomePage extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 40),
+                      if (context.read<AuthBloc>().googleAvailable) ...[
+                        const GoogleEntry(),
+                        const SizedBox(height: 12),
+                      ],
                       FilledButton(
                         onPressed: () => context.push(Routes.signUp),
                         child: Text(texts.signUp, textAlign: TextAlign.center),

@@ -5,6 +5,7 @@ import 'package:mismetas/core/network.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_tokens.dart';
+import 'package:mismetas/features/auth/data/google_tokens.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/auth/data/token_store.dart';
 import 'package:mismetas/features/auth/domain/auth_failure.dart';
@@ -16,14 +17,19 @@ class AuthRepositoryImpl implements AuthRepository {
     this._account,
     this._store,
     this._sessions,
-    this._timeZone,
-  );
+    this._timeZone, {
+    this._google,
+  });
 
   final AuthApi _api;
   final AccountApi _account;
   final TokenStore _store;
   final SessionManager _sessions;
   final Future<String> Function() _timeZone;
+
+  /// Abre el selector de Google. Nulo si esta versión no lo tiene.
+  final Future<String?> Function()? _google;
+  String? _googleToken;
   Future<void>? _revoking;
 
   @override
@@ -47,6 +53,27 @@ class AuthRepositoryImpl implements AuthRepository {
       _start(() => _api.login(email, password));
 
   @override
+  bool get googleAvailable => _google != null;
+
+  @override
+  Future<bool> enteredWithGoogle() => _store.enteredWithGoogle();
+
+  @override
+  Future<Result<void, AuthFailure>> enterWithGoogle({String? password}) async {
+    try {
+      final token = password == null ? await _google!() : _googleToken;
+      if (token == null) return const Err(AuthFailure.cancelled);
+      _googleToken = token;
+      return await _start(
+        () async => _api.google(token, await _timeZone(), password),
+        withGoogle: true,
+      );
+    } on GoogleException {
+      return const Err(AuthFailure.googleUnavailable);
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     final tokens = await _store.read();
     if (tokens == null) return;
@@ -59,11 +86,31 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Result<void, AuthFailure>> deleteAccount(String password) async {
+  Future<Result<void, AuthFailure>> deleteAccount(String password) => _delete(
+    () => _account.deleteAccount(password),
+    refused: AuthFailure.invalidCredentials,
+  );
+
+  @override
+  Future<Result<void, AuthFailure>> deleteAccountWithGoogle() async {
     try {
-      if (!await _account.deleteAccount(password)) {
-        return const Err(AuthFailure.invalidCredentials);
-      }
+      final token = await _google!();
+      if (token == null) return const Err(AuthFailure.cancelled);
+      return await _delete(
+        () => _account.deleteAccountWithGoogle(token),
+        refused: AuthFailure.otherGoogleAccount,
+      );
+    } on GoogleException {
+      return const Err(AuthFailure.googleUnavailable);
+    }
+  }
+
+  Future<Result<void, AuthFailure>> _delete(
+    Future<bool> Function() request, {
+    required AuthFailure refused,
+  }) async {
+    try {
+      if (!await request()) return Err(refused);
       await _store.clear();
       return const Ok(null);
     } on DioException catch (e) {
@@ -74,10 +121,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   Future<Result<void, AuthFailure>> _start(
-    Future<AuthTokens> Function() request,
-  ) async {
+    Future<AuthTokens> Function() request, {
+    bool withGoogle = false,
+  }) async {
     try {
       await _store.save(await request());
+      await _store.saveEntry(withGoogle: withGoogle);
+      _googleToken = null;
     } on DioException catch (e) {
       return Err(_failureOf(e));
     }
@@ -107,6 +157,9 @@ class AuthRepositoryImpl implements AuthRepository {
       'INVALID_EMAIL' => AuthFailure.invalidEmail,
       'INVALID_PASSWORD' => AuthFailure.invalidPassword,
       'EMAIL_TAKEN' => AuthFailure.emailTaken,
+      'LINK_REQUIRED' => AuthFailure.linkRequired,
+      'GOOGLE_REJECTED' ||
+      'GOOGLE_UNAVAILABLE' => AuthFailure.googleUnavailable,
       'RATE_LIMITED' => AuthFailure.rateLimited,
       _ => e.isOffline ? AuthFailure.offline : AuthFailure.unexpected,
     };

@@ -9,6 +9,9 @@ extension AuthTexts on AppLocalizations {
     AuthFailure.invalidCredentials => authInvalidCredentials,
     AuthFailure.emailTaken => authEmailTaken,
     AuthFailure.rateLimited => authRateLimited,
-    AuthFailure.unexpected => authUnexpected,
+    AuthFailure.googleUnavailable => authGoogleUnavailable,
+    AuthFailure.linkRequired => linkExplanation,
+    AuthFailure.otherGoogleAccount => authOtherGoogleAccount,
+    AuthFailure.cancelled || AuthFailure.unexpected => authUnexpected,
   };
 }

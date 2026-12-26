@@ -15,11 +15,18 @@ class SettingsPage extends StatelessWidget {
 
   Future<void> _deleteAccount(BuildContext context) async {
     final bloc = context.read<AuthBloc>();
+    final state = bloc.state;
+    final withGoogle = state is SignedIn && state.withGoogle;
     final password = await showDialog<String>(
       context: context,
-      builder: (context) => const _DeleteAccountDialog(),
+      builder: (context) => _DeleteAccountDialog(withGoogle: withGoogle),
     );
-    if (password != null) bloc.add(AccountDeletionRequested(password));
+    if (password == null) return;
+    bloc.add(
+      withGoogle
+          ? const AccountDeletionRequested.withGoogle()
+          : AccountDeletionRequested(password),
+    );
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
@@ -167,7 +174,9 @@ class _ThemeSelector extends StatelessWidget {
 }
 
 class _DeleteAccountDialog extends StatefulWidget {
-  const _DeleteAccountDialog();
+  const _DeleteAccountDialog({required this.withGoogle});
+
+  final bool withGoogle;
 
   @override
   State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
@@ -191,14 +200,18 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(texts.deleteAccountExplanation),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            autofillHints: const [AutofillHints.password],
-            decoration: InputDecoration(labelText: texts.password),
-          ),
+          if (widget.withGoogle)
+            Text(texts.deleteAccountWithGoogle)
+          else ...[
+            Text(texts.deleteAccountExplanation),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _password,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+              decoration: InputDecoration(labelText: texts.password),
+            ),
+          ],
         ],
       ),
       actions: [
