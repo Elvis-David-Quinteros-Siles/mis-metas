@@ -98,7 +98,13 @@ class _FormState extends State<_Form> {
                   const SizedBox(height: 8),
                   _Days(
                     chosen: draft.days,
-                    onChanged: (days) => _change((d) => d.copyWith(days: days)),
+                    onChanged: (day, {required chosen}) => _change(
+                      (d) => d.copyWith(
+                        days: chosen
+                            ? {...d.days, day}
+                            : d.days.difference({day}),
+                      ),
+                    ),
                   ),
                   if (errorFor({GoalFailure.noDays}) case final error?)
                     _Notice(error, isError: true),
@@ -206,7 +212,7 @@ class _Days extends StatelessWidget {
   const _Days({required this.chosen, required this.onChanged});
 
   final Set<int> chosen;
-  final ValueChanged<Set<int>> onChanged;
+  final void Function(int day, {required bool chosen}) onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -236,9 +242,8 @@ class _Days extends StatelessWidget {
                         ),
                       ),
                       selected: chosen.contains(day),
-                      onSelected: (selected) => onChanged(
-                        selected ? {...chosen, day} : chosen.difference({day}),
-                      ),
+                      onSelected: (selected) =>
+                          onChanged(day, chosen: selected),
                     ),
                   ),
                 ),

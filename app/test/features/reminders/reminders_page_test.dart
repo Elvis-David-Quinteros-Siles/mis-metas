@@ -162,6 +162,9 @@ void main() {
     expect(guardado.options.exact, isFalse);
     expect(find.textContaining('no permitió la hora exacta'), findsOneWidget);
 
+    // El mensaje se cierra solo: en una pantalla baja tapa la opción.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     telefono.answer = true;
     await tester.tap(find.text('Hora exacta'));
     await tester.pumpAndSettle();
