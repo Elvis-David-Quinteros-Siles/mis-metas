@@ -1,0 +1,136 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
+import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/reminders/domain/reminder_plan.dart';
+import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
+
+import '../../support/goals.dart';
+
+void main() {
+  // Viernes, antes del aviso de la mañana.
+  final temprano = DateTime(2026, 12, 25, 6);
+  final hoy = d('2026-12-25');
+  const horarios = ReminderSettings();
+
+  TrackedGoal meta({
+    String id = 'a',
+    Set<int> dias = const {1, 2, 3, 4, 5, 6, 7},
+    CheckInStatus? marcada,
+  }) => TrackedGoal(goalOf(id: id, text: id, days: dias), {hoy: ?marcada});
+
+  List<PlannedReminder> deHoy(List<PlannedReminder> plan) => [
+    for (final r in plan)
+      if (r.at.isBefore(DateTime(2026, 12, 26))) r,
+  ];
+
+  test('rf06.1 por defecto avisa a las 7:40 y a las 20:40', () {
+    expect(deHoy(planReminders([meta()], horarios, temprano)), [
+      PlannedReminder(
+        ReminderKind.morning,
+        DateTime(2026, 12, 25, 7, 40),
+        const ['a'],
+      ),
+      PlannedReminder(
+        ReminderKind.evening,
+        DateTime(2026, 12, 25, 20, 40),
+        const ['a'],
+      ),
+    ]);
+  });
+
+  test('rf06.1 cada aviso se puede cambiar o apagar', () {
+    final plan = planReminders(
+      [meta()],
+      horarios.copyWith(
+        morningEnabled: false,
+        eveningTime: const ReminderTime(21, 5),
+      ),
+      temprano,
+    );
+    expect(plan.map((r) => r.kind).toSet(), {ReminderKind.evening});
+    expect(plan.first.at, DateTime(2026, 12, 25, 21, 5));
+  });
+
+  test('una hora que ya pasó no se programa para hoy', () {
+    final plan = planReminders(
+      [meta()],
+      horarios,
+      DateTime(2026, 12, 25, 7, 40),
+    );
+    expect(deHoy(plan).single.kind, ReminderKind.evening);
+  });
+
+  test('s18 no hay aviso en los días sin metas', () {
+    final plan = planReminders(
+      [
+        meta(dias: {1}),
+      ],
+      horarios,
+      temprano,
+    );
+    final conCantidad = plan.where((r) => r.goals != null);
+    expect(conCantidad.map((r) => r.at.weekday).toSet(), {DateTime.monday});
+    expect(conCantidad, hasLength(4));
+  });
+
+  test('rf06.3 con todo cumplido no hay aviso esa noche, sí las demás', () {
+    final tarde = DateTime(2026, 12, 25, 15);
+    final plan = planReminders(
+      [meta(marcada: CheckInStatus.minimal)],
+      horarios,
+      tarde,
+    );
+    expect(deHoy(plan), isEmpty);
+    expect(plan.any((r) => r.at == DateTime(2026, 12, 26, 20, 40)), isTrue);
+  });
+
+  test('rf06.3 al desmarcar vuelve el aviso de la noche', () {
+    final tarde = DateTime(2026, 12, 25, 15);
+    final plan = planReminders(
+      [meta(marcada: CheckInStatus.none)],
+      horarios,
+      tarde,
+    );
+    expect(deHoy(plan), hasLength(1));
+  });
+
+  test('rf06.8 cuenta solo lo que falta', () {
+    final plan = planReminders(
+      [meta(marcada: CheckInStatus.done), meta(id: 'b'), meta(id: 'c')],
+      horarios,
+      temprano,
+    );
+    expect(plan.first.goals, ['b', 'c']);
+  });
+
+  test('rf06.9 14 días con cantidad y desde el 15 uno general', () {
+    final plan = planReminders([meta()], horarios, temprano);
+    final conCantidad = plan.where((r) => r.goals != null).toList();
+    expect(conCantidad, hasLength(28));
+    expect(conCantidad.last.at, DateTime(2027, 1, 7, 20, 40));
+    expect(plan.where((r) => r.goals == null), [
+      PlannedReminder(ReminderKind.morning, DateTime(2027, 1, 8, 7, 40), null),
+      PlannedReminder(ReminderKind.evening, DateTime(2027, 1, 8, 20, 40), null),
+    ]);
+  });
+
+  test('sin ninguna meta no hay avisos', () {
+    expect(planReminders(const [], horarios, temprano), isEmpty);
+  });
+
+  test('cada aviso conserva su id al volver a planear', () {
+    int? id(DateTime ahora) => planReminders(
+      [meta()],
+      horarios,
+      ahora,
+    ).where((r) => r.at == DateTime(2026, 12, 28, 7, 40)).firstOrNull?.id;
+    expect(id(temprano), id(DateTime(2026, 12, 27, 9)));
+    final ids = planReminders([meta()], horarios, temprano).map((r) => r.id);
+    expect(ids.toSet(), hasLength(30));
+  });
+
+  test('las horas se leen y se escriben como en el servidor', () {
+    expect('${const ReminderTime(7, 5)}', '07:05');
+    expect(ReminderTime.parse('20:40:00'), const ReminderTime(20, 40));
+  });
+}

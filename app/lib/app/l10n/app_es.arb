@@ -135,6 +135,46 @@
   "themeSystem": "El del teléfono",
   "themeLight": "Claro",
   "themeDark": "Oscuro",
+  "reminders": "Avisos",
+  "remindersExplanation": "Dos avisos al día te ayudan a recordar tus metas. Si por la noche ya cumpliste todo, no te molestamos.",
+  "reminderOffer": "¿Te recordamos tus metas? Un aviso por la mañana y otro por la noche. Puedes cambiarlos cuando quieras en Ajustes.",
+  "allowReminders": "Permitir avisos",
+  "notNow": "Ahora no",
+  "remindersNotAllowed": "Android no permite los avisos de esta app. Toca el botón o actívalos en los ajustes del teléfono: Aplicaciones, Mis metas, Notificaciones.",
+  "morningReminderSetting": "Aviso de la mañana",
+  "eveningReminderSetting": "Aviso de la noche",
+  "changeTime": "A las {time}. Cambiar",
+  "@changeTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "showGoalsInReminder": "Mostrar mis metas en el aviso",
+  "showGoalsInReminderHelp": "También se verán con la pantalla bloqueada.",
+  "exactTime": "Hora exacta",
+  "exactTimeHelp": "Sin esto, el aviso puede llegar unos minutos tarde para ahorrar batería. Android te pedirá un permiso especial.",
+  "exactNotAllowed": "Android no permitió la hora exacta. Los avisos siguen activos.",
+  "morningReminder": "Buenos días",
+  "eveningReminder": "Antes de terminar el día",
+  "generalReminder": "Tus metas te esperan. Empieza con una.",
+  "morningReminderCount": "{count, plural, =1{Hoy tienes 1 meta.} other{Hoy tienes {count} metas.}}",
+  "@morningReminderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eveningReminderCount": "{count, plural, =1{Todavía puedes marcar 1 meta.} other{Todavía puedes marcar {count} metas.}}",
+  "@eveningReminderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchingGoals": "Buscando tus metas…",
   "pendingChanges": "Cambios sin enviar",
   "savedOffline": "Sin conexión. Tus cambios están guardados aquí.",

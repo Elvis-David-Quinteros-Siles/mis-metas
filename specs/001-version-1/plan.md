@@ -165,7 +165,7 @@ Tokens: `accessToken`, `accessExpiresAt`, `refreshToken`. Los errores REST usan 
 
 ### Avisos
 
-- El teléfono programa los próximos 14 días y los renueva al abrir la app o cambiar una meta. Desde el día 15 queda un aviso diario general (RF-06.9); T050 confirma cómo hacerlo con `flutter_local_notifications`.
+- El teléfono programa los próximos 14 días y los renueva al abrir la app o cambiar una meta. Desde el día 15 queda un aviso diario general (RF-06.9). Es una repetición cada 24 h que empieza ese día: la repetición por hora del paquete empezaría hoy y duplicaría los avisos.
 - Al completar todo, se cancela solo el aviso nocturno de hoy; si se desmarca antes de esa hora, se programa otra vez.
 - Se reprograman si cambia la hora, la zona horaria o la versión de la app, y al reiniciar.
 - Alarma inexacta por defecto: el aviso puede llegar con retraso, más aún con ahorro de batería. «Hora exacta» pide el permiso especial (RF-06.7).
