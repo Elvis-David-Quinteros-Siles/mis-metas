@@ -10,7 +10,7 @@ class SyncUseCases {
 
   Stream<void> get reconnected => _repository.reconnected;
 
-  Future<bool> isFirstDownload() => _repository.isFirstDownload();
+  Future<bool> isFirstDownload() => _repository.watchFirstDownload().first;
 
   Future<void> retryRejected() => _repository.retryRejected();
 

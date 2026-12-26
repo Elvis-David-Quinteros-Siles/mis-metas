@@ -8,6 +8,7 @@ import 'package:mismetas/app/router.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
 import 'package:mismetas/features/coach/presentation/coach_widgets.dart';
+import 'package:mismetas/features/coach/presentation/templates.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 
@@ -52,6 +53,7 @@ class _IdeasPageState extends State<IdeasPage> {
           why: _why.text.trim(),
           availableAt: _part,
         ),
+        templates: AppLocalizations.of(context).templates(_part),
       ),
     );
   }
@@ -70,7 +72,16 @@ class _IdeasPageState extends State<IdeasPage> {
           if (!didPop) setState(() => _step--);
         },
         child: Scaffold(
-          appBar: AppBar(title: Text(texts.helpMeChoose)),
+          appBar: AppBar(
+            title: Text(texts.helpMeChoose),
+            actions: [
+              if (state is CoachAsking || state is CoachThinking)
+                TextButton(
+                  onPressed: () => context.pop(),
+                  child: Text(texts.skip),
+                ),
+            ],
+          ),
           body: SafeArea(
             child: Column(
               children: [
@@ -82,7 +93,7 @@ class _IdeasPageState extends State<IdeasPage> {
                       child: switch (state) {
                         CoachAsking() => _question(texts),
                         CoachThinking() => const CoachWaiting(),
-                        CoachReady(:final proposals) => _Proposals(proposals),
+                        final CoachReady ready => _Proposals(ready),
                         CoachSupported(:final message) => CoachMessage(
                           message,
                           icon: Icons.favorite_outline,
@@ -117,15 +128,21 @@ class _IdeasPageState extends State<IdeasPage> {
       child: Text(_step < _questions - 1 ? texts.next : texts.seeIdeas),
     ),
     CoachThinking() => null,
-    CoachFailed() || CoachReady(proposals: []) => FilledButton(
+    CoachReady(:final proposals) when proposals.any((p) => p.added) => _done(
+      context,
+      texts,
+    ),
+    CoachFailed() ||
+    CoachReady(proposals: []) ||
+    CoachReady(failure: _?) => FilledButton(
       onPressed: () => context.pushReplacement(Routes.newGoal),
       child: Text(texts.writeMyGoal),
     ),
-    CoachReady() || CoachSupported() => FilledButton(
-      onPressed: () => context.pop(),
-      child: Text(texts.done),
-    ),
+    CoachReady() || CoachSupported() => _done(context, texts),
   };
+
+  Widget _done(BuildContext context, AppLocalizations texts) =>
+      FilledButton(onPressed: () => context.pop(), child: Text(texts.done));
 
   Widget _question(AppLocalizations texts) {
     final theme = Theme.of(context);
@@ -202,20 +219,29 @@ class _IdeasPageState extends State<IdeasPage> {
 }
 
 class _Proposals extends StatelessWidget {
-  const _Proposals(this.proposals);
+  const _Proposals(this.ready);
 
-  final List<Proposal> proposals;
+  final CoachReady ready;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    final CoachReady(:proposals, :failure) = ready;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (failure != null) ...[
+          CoachFailureMessage(failure),
+          const SizedBox(height: 16),
+        ],
         Semantics(
           liveRegion: true,
           child: Text(
-            proposals.isEmpty ? texts.noMoreIdeas : texts.chooseIdeas,
+            proposals.isEmpty
+                ? texts.noMoreIdeas
+                : failure == null
+                ? texts.chooseIdeas
+                : texts.chooseTemplates,
           ),
         ),
         for (final proposal in proposals)

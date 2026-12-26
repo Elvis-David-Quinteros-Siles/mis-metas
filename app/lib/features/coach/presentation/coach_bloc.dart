@@ -9,8 +9,11 @@ sealed class CoachEvent {
 }
 
 final class IdeasRequested extends CoachEvent {
-  const IdeasRequested(this.wish);
+  const IdeasRequested(this.wish, {this.templates = const []});
   final Wish wish;
+
+  /// Lo que se ofrece si la IA no puede ayudar (RF-02.3).
+  final List<GoalDraft> templates;
 }
 
 final class ImprovementRequested extends CoachEvent {
@@ -51,6 +54,10 @@ final class Proposal extends Equatable {
   List<Object?> get props => [id, draft, added];
 }
 
+List<Proposal> _numbered(List<GoalDraft> drafts) => [
+  for (final (id, draft) in drafts.indexed) Proposal(id, draft),
+];
+
 sealed class CoachState extends Equatable {
   const CoachState();
 
@@ -68,15 +75,21 @@ final class CoachThinking extends CoachState {
 }
 
 final class CoachReady extends CoachState {
-  const CoachReady(this.proposals, {this.notSaved = false});
+  const CoachReady(this.proposals, {this.failure, this.notSaved = false});
 
   final List<Proposal> proposals;
+
+  /// Por qué son plantillas y no propuestas de la IA.
+  final CoachFailure? failure;
 
   /// No se pudo guardar una. Dura un solo estado.
   final bool notSaved;
 
   @override
-  List<Object?> get props => [proposals, notSaved];
+  List<Object?> get props => [proposals, failure, notSaved];
+
+  CoachReady withProposals(List<Proposal> proposals) =>
+      CoachReady(proposals, failure: failure);
 }
 
 final class CoachSupported extends CoachState {
@@ -87,6 +100,7 @@ final class CoachSupported extends CoachState {
   List<Object?> get props => [message];
 }
 
+/// Sin respuesta ni plantillas.
 final class CoachFailed extends CoachState {
   const CoachFailed(this.failure);
   final CoachFailure failure;
@@ -98,21 +112,27 @@ final class CoachFailed extends CoachState {
 class CoachBloc extends Bloc<CoachEvent, CoachState> {
   CoachBloc(this._coach, this._goals) : super(const CoachAsking()) {
     on<IdeasRequested>(
-      (event, emit) => _ask(emit, () => _coach.suggest(event.wish)),
+      (event, emit) => _ask(
+        emit,
+        () => _coach.suggest(event.wish),
+        templates: event.templates,
+      ),
     );
     on<ImprovementRequested>(
       (event, emit) => _ask(emit, () => _coach.improve(event.text, event.why)),
     );
     on<CoachRetried>((event, emit) async {
-      if (_question case final question?) await _ask(emit, question);
+      if (_question case final question?) {
+        await _ask(emit, question, templates: _templates);
+      }
     });
     on<ProposalAdded>(_add);
     on<ProposalEdited>((event, emit) => _markAdded(emit, event.id));
     on<ProposalDiscarded>((event, emit) {
-      if (state case CoachReady(:final proposals)) {
+      if (state case final CoachReady current) {
         emit(
-          CoachReady([
-            for (final p in proposals)
+          current.withProposals([
+            for (final p in current.proposals)
               if (p.id != event.id) p,
           ]),
         );
@@ -124,20 +144,22 @@ class CoachBloc extends Bloc<CoachEvent, CoachState> {
   final GoalUseCases _goals;
   final _saving = <int>{};
   Future<Result<CoachAnswer, CoachFailure>> Function()? _question;
+  List<GoalDraft> _templates = const [];
 
   Future<void> _ask(
     Emitter<CoachState> emit,
-    Future<Result<CoachAnswer, CoachFailure>> Function() question,
-  ) async {
+    Future<Result<CoachAnswer, CoachFailure>> Function() question, {
+    List<GoalDraft> templates = const [],
+  }) async {
     if (state is CoachThinking) return;
     _question = question;
+    _templates = templates;
     emit(const CoachThinking());
     emit(switch (await question()) {
-      Ok(value: CoachProposals(:final drafts)) => CoachReady([
-        for (final (id, draft) in drafts.indexed) Proposal(id, draft),
-      ]),
+      Ok(value: CoachProposals(:final drafts)) => CoachReady(_numbered(drafts)),
       Ok(value: CoachSupport(:final message)) => CoachSupported(message),
-      Err(:final failure) => CoachFailed(failure),
+      Err(:final failure) when templates.isEmpty => CoachFailed(failure),
+      Err(:final failure) => CoachReady(_numbered(templates), failure: failure),
     });
   }
 
@@ -154,18 +176,18 @@ class CoachBloc extends Bloc<CoachEvent, CoachState> {
       case Ok():
         _markAdded(emit, event.id);
       case Err():
-        if (state case CoachReady(:final proposals)) {
-          emit(CoachReady(proposals, notSaved: true));
-          emit(CoachReady(proposals));
+        if (state case CoachReady(:final proposals, :final failure)) {
+          emit(CoachReady(proposals, failure: failure, notSaved: true));
+          emit(CoachReady(proposals, failure: failure));
         }
     }
   }
 
   void _markAdded(Emitter<CoachState> emit, int id) {
-    if (state case CoachReady(:final proposals)) {
+    if (state case final CoachReady current) {
       emit(
-        CoachReady([
-          for (final p in proposals)
+        current.withProposals([
+          for (final p in current.proposals)
             p.id == id ? Proposal(id, p.draft, added: true) : p,
         ]),
       );

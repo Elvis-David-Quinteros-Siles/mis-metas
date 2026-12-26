@@ -281,6 +281,22 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('mejorar_$nombre.png'),
       );
+      await tocar('Conservar la mía');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tocar('Listo');
+
+      ia.answer = const Err(CoachFailure.offline);
+      await tocar('Ayúdame a elegir');
+      await tester.enterText(find.byType(TextField), 'Aprender inglés');
+      await tocar('Siguiente');
+      await tocar('Siguiente');
+      await tocar('Ver ideas');
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('plantillas_$nombre.png'),
+      );
       handle.dispose();
     });
 

@@ -42,7 +42,7 @@ abstract interface class SyncRepository {
   Future<Result<bool, SyncFailure>> receive();
 
   /// Si este teléfono todavía no terminó de recibir ninguna página.
-  Future<bool> isFirstDownload();
+  Stream<bool> watchFirstDownload();
 
   /// Devuelve a la cola los cambios rechazados.
   Future<void> retryRejected();

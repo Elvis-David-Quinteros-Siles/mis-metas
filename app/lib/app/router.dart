@@ -17,6 +17,7 @@ import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_page.dart';
 import 'package:mismetas/features/goals/presentation/trash_cubit.dart';
 import 'package:mismetas/features/goals/presentation/trash_page.dart';
+import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
@@ -93,8 +94,13 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
     ),
     GoRoute(
       path: Routes.today,
-      builder: (context, state) => BlocProvider(
-        create: (_) => getIt<TodayBloc>()..add(const TodayStarted()),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => getIt<TodayBloc>()..add(const TodayStarted()),
+          ),
+          BlocProvider(create: (_) => getIt<GuideCubit>()),
+        ],
         child: const TodayPage(),
       ),
     ),

@@ -98,6 +98,7 @@ jobs:
           MISMETAS_DB_URL: jdbc:postgresql://localhost:5440/prueba
           MISMETAS_DB_USER: prueba
           MISMETAS_DB_PASSWORD: prueba
+          MISMETAS_AI_PROVIDER: fake
         run: |
           # Clave de un solo uso, solo para esta ejecución.
           MISMETAS_JWT_PRIVATE_KEY="$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 |

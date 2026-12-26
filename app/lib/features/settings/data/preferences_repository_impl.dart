@@ -19,6 +19,14 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
       _database.writeState(StateKey.lastOpening, '$date');
 
   @override
+  Future<bool> guideShown() async =>
+      await _database.readState(StateKey.guideShown) != null;
+
+  @override
+  Future<void> saveGuideShown() =>
+      _database.writeState(StateKey.guideShown, 'true');
+
+  @override
   Future<ThemeChoice?> theme() async =>
       ThemeChoice.values.asNameMap()[await _database.readState(StateKey.theme)];
 

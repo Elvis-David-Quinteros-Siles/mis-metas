@@ -122,13 +122,13 @@
 
 ## Fase 7: IA y guía de inicio (RF-02, RF-09, RF-10)
 
-- [ ] **T070** Crear `GoalCoachPort`, adaptador falso y adaptador de Claude
+- [x] **T070** Crear `GoalCoachPort`, adaptador falso y adaptador de Claude
   - 🧪 Respuesta inválida con un reintento, tiempo agotado y nada privado en el envío
-- [ ] **T071** Crear límite diario, validación y casos de seguridad · P-13
+- [x] **T071** Crear límite diario, validación y casos de seguridad · P-13
   - 🧪 Consultas simultáneas en el límite, falla sin descuento, deseo peligroso con `supportMessage` e instrucciones dentro del texto
-- [ ] **T072** Crear propuestas y «Mejorar con IA» en la app
+- [x] **T072** Crear propuestas y «Mejorar con IA» en la app
   - 🧪 Nada se guarda sin «Agregar»; reintentar o escribir a mano
-- [ ] **T073** Crear la guía de inicio con plantillas de respaldo
+- [x] **T073** Crear la guía de inicio con plantillas de respaldo
   - 🧪 Saltar en cada paso, sin internet y cuenta que ya tiene metas
 
 **Revisión:** la app sigue siendo útil con la IA apagada.

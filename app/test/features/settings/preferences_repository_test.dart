@@ -15,4 +15,13 @@ void main() {
     await preferencias.saveOpening(d('2026-12-25'));
     expect(await preferencias.lastOpening(), d('2026-12-25'));
   });
+
+  test('rf02.1 recuerda que la guía ya se mostró', () async {
+    final base = AppDatabase(NativeDatabase.memory());
+    addTearDown(base.close);
+    final preferencias = PreferencesRepositoryImpl(base);
+    expect(await preferencias.guideShown(), isFalse);
+    await preferencias.saveGuideShown();
+    expect(await preferencias.guideShown(), isTrue);
+  });
 }

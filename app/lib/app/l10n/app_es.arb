@@ -230,6 +230,18 @@
       }
     }
   },
+  "chooseTemplates": "Mientras tanto, estas metas sirven a muchas personas. Puedes cambiarlas antes de agregarlas.",
+  "templateWalk": "Caminar 10 minutos",
+  "templateWalkMinimal": "Caminar 2 minutos",
+  "templateRead": "Leer 5 páginas",
+  "templateReadMinimal": "Leer 1 página",
+  "templateWater": "Tomar un vaso de agua",
+  "templateWaterMinimal": "Tomar unos sorbos",
+  "templateCueMorning": "Después de desayunar",
+  "templateCueAfternoon": "Después de almorzar",
+  "templateCueNight": "Después de cenar",
+  "templateCueAnytime": "Después de comer",
+  "skip": "Saltar",
   "addIdea": "Agregar",
   "ideaAdded": "Agregada",
   "writeMyGoal": "Escribir mi meta",

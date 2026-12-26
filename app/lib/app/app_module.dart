@@ -32,6 +32,8 @@ import 'package:mismetas/features/goals/data/photos_repository_impl.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
+import 'package:mismetas/features/onboarding/domain/guide.dart';
+import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/reminders/data/android_reminders.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/reminders/domain/phone_reminders.dart';
@@ -212,6 +214,13 @@ abstract class AppModule {
   @injectable
   TodayBloc todayBloc(GoalUseCases goals, PreferencesRepository preferences) =>
       TodayBloc(goals, WelcomeBack(preferences), DateTime.now);
+
+  @injectable
+  GuideCubit guideCubit(
+    PreferencesRepository preferences,
+    GoalsRepository goals,
+    SyncRepository sync,
+  ) => GuideCubit(Guide(preferences, goals, sync));
 
   @lazySingleton
   PreferencesRepository preferences(AppDatabase database) =>
