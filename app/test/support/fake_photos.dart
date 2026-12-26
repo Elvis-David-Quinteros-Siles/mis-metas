@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
@@ -22,6 +21,6 @@ class FakePhotos implements PhotosRepository {
   }
 
   @override
-  Future<Result<Uint8List, PhotoFailure>> open(String id) async =>
+  Future<Result<List<int>, PhotoFailure>> open(String id) async =>
       online ? Ok(unPixel) : const Err(PhotoFailure.unavailable);
 }

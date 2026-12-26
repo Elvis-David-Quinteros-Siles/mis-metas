@@ -43,7 +43,7 @@ void main() {
   Future<String?> fotoDe(Phone telefono) async =>
       (await telefono.only).goal.details.photoId;
 
-  Future<Uint8List?> ver(Phone telefono) async =>
+  Future<List<int>?> ver(Phone telefono) async =>
       switch (await telefono.photos.open((await fotoDe(telefono))!)) {
         Ok(:final value) => value,
         Err() => null,
