@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:mismetas/core/result.dart';
 
 enum PhotoSource { gallery, camera }
@@ -19,7 +17,7 @@ abstract interface class PhotosRepository {
   Future<Result<String?, PhotoFailure>> pick(PhotoSource source);
 
   /// La busca en el teléfono y, si no está, en el servidor.
-  Future<Result<Uint8List, PhotoFailure>> open(String id);
+  Future<Result<List<int>, PhotoFailure>> open(String id);
 }
 
 class PhotoUseCases {
@@ -30,6 +28,6 @@ class PhotoUseCases {
   Future<Result<String?, PhotoFailure>> pick(PhotoSource source) =>
       _repository.pick(source);
 
-  Future<Result<Uint8List, PhotoFailure>> open(String id) =>
+  Future<Result<List<int>, PhotoFailure>> open(String id) =>
       _repository.open(id);
 }

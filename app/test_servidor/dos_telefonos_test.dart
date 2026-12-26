@@ -176,7 +176,7 @@ void main() {
     final photoId = recibida.goal.details.photoId!;
     expect(photoId, isNot(id));
     final descargada =
-        await dos.photos.open(photoId) as Ok<Uint8List, PhotoFailure>;
+        await dos.photos.open(photoId) as Ok<List<int>, PhotoFailure>;
     // El servidor la convirtió a JPEG (S-21).
     expect(descargada.value.take(3), [0xFF, 0xD8, 0xFF]);
 

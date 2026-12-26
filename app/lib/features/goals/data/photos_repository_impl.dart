@@ -41,7 +41,7 @@ class PhotosRepositoryImpl implements PhotosRepository {
   }
 
   @override
-  Future<Result<Uint8List, PhotoFailure>> open(String id) async {
+  Future<Result<List<int>, PhotoFailure>> open(String id) async {
     try {
       if (await _files.read(id) case final photo?) return Ok(photo);
       final owner = await _db.readState(StateKey.owner);
@@ -52,7 +52,7 @@ class PhotosRepositoryImpl implements PhotosRepository {
           receiveTimeout: const Duration(minutes: 1),
         ),
       );
-      final photo = Uint8List.fromList(response.data!);
+      final photo = response.data!;
       // Si se cerró la sesión mientras tanto, no queda en el teléfono.
       if (owner != null && await _db.readState(StateKey.owner) == owner) {
         await _files.write(id, photo);

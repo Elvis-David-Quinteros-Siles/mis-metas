@@ -33,7 +33,7 @@ class PhotoCubit extends Cubit<PhotoState> {
     final result = await _photos.open(id);
     if (isClosed) return;
     emit(switch (result) {
-      Ok(:final value) => PhotoReady(value),
+      Ok(:final value) => PhotoReady(Uint8List.fromList(value)),
       Err() => const PhotoUnavailable(),
     });
   }
