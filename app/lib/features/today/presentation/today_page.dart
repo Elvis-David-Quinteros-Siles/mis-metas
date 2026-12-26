@@ -239,11 +239,24 @@ class _NoGoals extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Center(
-              child: FilledButton(
-                onPressed: () => context.push(Routes.newGoal),
-                child: Text(texts.writeFirstGoal, textAlign: TextAlign.center),
-              ),
+            child: Column(
+              children: [
+                FilledButton(
+                  onPressed: () => context.push(Routes.newGoal),
+                  child: Text(
+                    texts.writeFirstGoal,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.auto_awesome),
+                  label: Text(texts.helpMeChoose),
+                  onPressed: () => context.push(Routes.ideas),
+                ),
+                // Para que «+» no tape el botón con letra grande.
+                const SizedBox(height: 96),
+              ],
             ),
           ),
         ),

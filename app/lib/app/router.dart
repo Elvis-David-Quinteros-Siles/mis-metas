@@ -8,6 +8,9 @@ import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/credentials_page.dart';
 import 'package:mismetas/features/auth/presentation/other_owner_page.dart';
 import 'package:mismetas/features/auth/presentation/welcome_page.dart';
+import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
+import 'package:mismetas/features/coach/presentation/ideas_page.dart';
+import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_page.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
@@ -29,6 +32,7 @@ abstract final class Routes {
   static const settings = '/ajustes';
   static const reminders = '/ajustes/avisos';
   static const trash = '/ajustes/borradas';
+  static const ideas = '/ideas';
   static const newGoal = '/metas/nueva';
   static String goal(String id) => '/metas/$id';
   static String editGoal(String id) => '/metas/$id/editar';
@@ -94,7 +98,23 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
         child: const TodayPage(),
       ),
     ),
-    GoRoute(path: Routes.newGoal, builder: (context, state) => _goalForm(null)),
+    GoRoute(
+      path: Routes.ideas,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<CoachBloc>(),
+        child: const IdeasPage(),
+      ),
+    ),
+    GoRoute(
+      path: Routes.newGoal,
+      builder: (context, state) => _goalForm(
+        null,
+        proposal: switch (state.extra) {
+          final GoalDraft draft => draft,
+          _ => const GoalDraft(text: ''),
+        },
+      ),
+    ),
     GoRoute(
       path: Routes.goal(':id'),
       builder: (context, state) => BlocProvider(
@@ -124,8 +144,12 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
   ],
 );
 
-Widget _goalForm(String? id) => BlocProvider(
+Widget _goalForm(
+  String? id, {
+  GoalDraft proposal = const GoalDraft(text: ''),
+}) => BlocProvider(
   create: (_) =>
-      GoalFormBloc(getIt(), getIt(), id)..add(const GoalFormStarted()),
+      GoalFormBloc(getIt(), getIt(), id, proposal: proposal)
+        ..add(const GoalFormStarted()),
   child: GoalFormPage(isNew: id == null),
 );

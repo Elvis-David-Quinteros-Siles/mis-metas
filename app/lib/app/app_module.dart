@@ -23,6 +23,9 @@ import 'package:mismetas/features/auth/domain/auth_repository.dart';
 import 'package:mismetas/features/auth/domain/auth_use_cases.dart';
 import 'package:mismetas/features/auth/domain/local_data.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
+import 'package:mismetas/features/coach/data/coach_repository_impl.dart';
+import 'package:mismetas/features/coach/domain/coach.dart';
+import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/data/phone_photo_picker.dart';
 import 'package:mismetas/features/goals/data/photos_repository_impl.dart';
@@ -158,6 +161,13 @@ abstract class AppModule {
   @lazySingleton
   GoalUseCases goalUseCases(GoalsRepository repository) =>
       GoalUseCases(repository, newUuidV7, DateTime.now);
+
+  @lazySingleton
+  CoachRepository coachRepository(Dio secured) => CoachRepositoryImpl(secured);
+
+  @injectable
+  CoachBloc coachBloc(CoachRepository repository, GoalUseCases goals) =>
+      CoachBloc(CoachUseCases(repository), goals);
 
   @lazySingleton
   SyncRepository syncRepository(

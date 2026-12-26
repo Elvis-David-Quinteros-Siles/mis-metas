@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/router.dart';
+import 'package:mismetas/features/coach/presentation/improve_sheet.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
@@ -20,7 +24,8 @@ class GoalFormPage extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     return BlocConsumer<GoalFormBloc, GoalFormState>(
       listener: (context, state) {
-        if (state is GoalFormSaved || state is GoalFormGone) context.pop();
+        if (state is GoalFormSaved) context.pop(true);
+        if (state is GoalFormGone) context.pop();
       },
       builder: (context, state) => Scaffold(
         appBar: AppBar(title: Text(isNew ? texts.newGoal : texts.editGoal)),
@@ -51,6 +56,7 @@ class _FormState extends State<_Form> {
   late final _cue = TextEditingController(text: _initial.cue);
   late final _why = TextEditingController(text: _initial.why);
   late final _minimal = TextEditingController(text: _initial.minimalVersion);
+  final _details = ExpansibleController();
 
   @override
   void dispose() {
@@ -58,11 +64,30 @@ class _FormState extends State<_Form> {
     _cue.dispose();
     _why.dispose();
     _minimal.dispose();
+    _details.dispose();
     super.dispose();
   }
 
   void _change(GoalDraft Function(GoalDraft) change) =>
       context.read<GoalFormBloc>().add(GoalDraftChanged(change));
+
+  Future<void> _improve(GoalDraft own) async {
+    FocusScope.of(context).unfocus();
+    final better = await showImproveSheet(context, own);
+    if (better == null || !mounted) return;
+    _text.text = better.text;
+    _cue.text = better.cue;
+    _minimal.text = better.minimalVersion;
+    _change(
+      (d) => d.copyWith(
+        text: better.text,
+        cue: better.cue,
+        minimalVersion: better.minimalVersion,
+      ),
+    );
+    // Lo que se completó tiene que verse antes de guardar.
+    _details.expand();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,14 +111,24 @@ class _FormState extends State<_Form> {
                     controller: _text,
                     label: texts.goalText,
                     maxLength: GoalDraft.shortText,
-                    autofocus: widget.isNew,
+                    autofocus: widget.isNew && _initial.text.isEmpty,
                     error: errorFor({
                       GoalFailure.textRequired,
                       GoalFailure.textTooLong,
                     }),
                     onChanged: (v) => _change((d) => d.copyWith(text: v)),
                   ),
-                  const SizedBox(height: 16),
+                  if (draft.text.trim().isNotEmpty)
+                    _Help(
+                      texts.improveWithAi,
+                      onPressed: () => unawaited(_improve(draft)),
+                    )
+                  else if (widget.isNew)
+                    _Help(
+                      texts.helpMeChoose,
+                      onPressed: () => context.pushReplacement(Routes.ideas),
+                    ),
+                  const SizedBox(height: 8),
                   Text(texts.whichDays, style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 8),
                   _Days(
@@ -111,6 +146,7 @@ class _FormState extends State<_Form> {
                   if (crowded) _Notice(texts.startWithFewer),
                   const SizedBox(height: 8),
                   ExpansionTile(
+                    controller: _details,
                     title: Text(texts.moreDetails),
                     tilePadding: EdgeInsets.zero,
                     shape: const Border(),
@@ -204,6 +240,24 @@ class _FormState extends State<_Form> {
       ),
     );
   }
+}
+
+/// Ayuda opcional bajo el texto de la meta.
+class _Help extends StatelessWidget {
+  const _Help(this.text, {required this.onPressed});
+
+  final String text;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton.icon(
+      icon: const Icon(Icons.auto_awesome),
+      label: Text(text),
+      onPressed: onPressed,
+    ),
+  );
 }
 
 /// Los 7 días en una fila (S-38). Cada uno mide al menos 48 en una pantalla de

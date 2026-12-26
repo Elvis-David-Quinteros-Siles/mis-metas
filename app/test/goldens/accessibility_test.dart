@@ -7,12 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/app.dart';
 import 'package:mismetas/app/injection.dart';
+import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
 
 import '../support/fake_auth_repository.dart';
+import '../support/fake_coach.dart';
 import '../support/fake_goals_repository.dart';
 import '../support/fake_preferences.dart';
 import '../support/goals.dart';
@@ -231,6 +234,52 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('avisos_$nombre.png'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 la ayuda de la IA es accesible: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final ia = FakeCoach();
+      await pumpApp(
+        tester,
+        FakeGoalsRepository(),
+        preferences: FakePreferences()..choice = tema,
+        coach: ia,
+      );
+      Future<void> tocar(String boton) async {
+        await tester.ensureVisible(find.text(boton).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(boton).first);
+        await tester.pumpAndSettle();
+      }
+
+      await tocar('Ayúdame a elegir');
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('pregunta_$nombre.png'),
+      );
+      await tester.enterText(find.byType(TextField), 'Aprender inglés');
+      await tocar('Siguiente');
+      await tocar('Siguiente');
+      await cumpleLasGuias(tester);
+      await tocar('Ver ideas');
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('ideas_$nombre.png'),
+      );
+      await tocar('Editar');
+      ia.answer = const Ok(CoachProposals([vocabulario]));
+      await tocar('Mejorar con IA');
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('mejorar_$nombre.png'),
       );
       handle.dispose();
     });
