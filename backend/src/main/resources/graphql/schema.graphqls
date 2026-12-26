@@ -1,5 +1,4 @@
-# Parte ya construida de specs/001-version-1/contracts/schema.graphqls.
-# Faltan los avisos (Fase 5) y la IA (Fase 7).
+# Copia de specs/001-version-1/contracts/schema.graphqls, sin su encabezado: allí se cambia primero.
 
 "Fecha local sin hora: 2026-12-25"
 scalar Date
@@ -26,6 +25,8 @@ type Mutation {
   restoreGoal(operationId: ID!, id: ID!): GoalPayload!
   recordCheckIn(operationId: ID!, input: CheckInInput!): CheckInPayload!
   updateReminders(operationId: ID!, input: ReminderInput!): ReminderPayload!
+  suggestGoals(input: SuggestGoalsInput!): SuggestionPayload!
+  improveGoal(input: ImproveGoalInput!): SuggestionPayload!
   updateTimeZone(timeZone: String!): User!
   "Se envía la contraseña o un token de Google. Devuelve false si no corresponde a la cuenta."
   deleteAccount(password: String, googleToken: String): Boolean!
@@ -58,6 +59,7 @@ type CheckIn {
   revision: Int!
 }
 
+# P-12: la privacidad del aviso y «Hora exacta» se guardan solo en el teléfono.
 type Reminders {
   morningTime: LocalTime!
   morningEnabled: Boolean!
@@ -76,7 +78,15 @@ type ChangeSet {
   hasMore: Boolean!
 }
 
-enum ErrorCode { VALIDATION NOT_FOUND CONFLICT }
+type GoalSuggestion {
+  text: String!
+  days: [Weekday!]!
+  dayPart: DayPart!
+  cue: String
+  minimalVersion: String
+}
+
+enum ErrorCode { VALIDATION NOT_FOUND CONFLICT AI_LIMIT AI_UNAVAILABLE }
 type UserError { code: ErrorCode! message: String! field: String }
 
 "Con CONFLICT, goal contiene la versión actual del servidor."
@@ -84,6 +94,14 @@ type GoalPayload { goal: Goal errors: [UserError!]! }
 "checkIn.id puede ser distinto del enviado si ya había un registro de esa meta y fecha (S-13)."
 type CheckInPayload { checkIn: CheckIn errors: [UserError!]! }
 type ReminderPayload { reminders: Reminders errors: [UserError!]! }
+type SuggestionPayload {
+  "De 1 a 3 en suggestGoals; una en improveGoal. Vacía si hay errores o supportMessage."
+  suggestions: [GoalSuggestion!]!
+  remainingToday: Int!
+  errors: [UserError!]!
+  "Mensaje de apoyo ante un deseo peligroso. Si viene, suggestions está vacía."
+  supportMessage: String
+}
 
 input CreateGoalInput {
   id: ID!
@@ -123,3 +141,5 @@ input ReminderInput {
   eveningTime: LocalTime!
   eveningEnabled: Boolean!
 }
+input SuggestGoalsInput { wish: String! why: String availableAt: DayPart }
+input ImproveGoalInput { text: String! why: String }

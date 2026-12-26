@@ -66,6 +66,8 @@ mismetas:
     url: https://api.anthropic.com
     # Incluye el reintento: la app espera 20 s (S-22).
     timeout: 18s
+    # RF-10.3: consultas por persona y día.
+    daily-limit: ${MISMETAS_AI_DAILY_LIMIT:20}
   auth-limits:
     window: 15m
     per-address: 100
