@@ -31,6 +31,25 @@ class JpaUserRepository implements UserRepositoryPort, AccountExistsPort, UserTi
   }
 
   @Override
+  public Optional<User> findByGoogleSubject(String subject) {
+    return entities
+        .createQuery("from UserEntity where googleSubject = :subject", UserEntity.class)
+        .setParameter("subject", subject)
+        .getResultStream()
+        .findFirst()
+        .map(UserEntity::toDomain);
+  }
+
+  @Override
+  public void linkGoogle(UUID id, String subject) {
+    entities
+        .createQuery("update UserEntity set googleSubject = :subject where id = :id")
+        .setParameter("subject", subject)
+        .setParameter("id", id)
+        .executeUpdate();
+  }
+
+  @Override
   public Optional<User> findById(UUID id) {
     return Optional.ofNullable(entities.find(UserEntity.class, id)).map(UserEntity::toDomain);
   }
@@ -80,13 +99,15 @@ class JpaUserRepository implements UserRepositoryPort, AccountExistsPort, UserTi
     return entities
             .createNativeQuery(
                 """
-                insert into users (id, email, password_hash, time_zone)
-                values (:id, :email, :passwordHash, :timeZone)
+                insert into users (id, email, password_hash, google_subject, time_zone)
+                values (:id, :email, cast(:passwordHash as text),
+                        cast(:googleSubject as text), :timeZone)
                 on conflict do nothing
                 """)
             .setParameter("id", user.id())
             .setParameter("email", user.email().value())
             .setParameter("passwordHash", user.passwordHash())
+            .setParameter("googleSubject", user.googleSubject())
             .setParameter("timeZone", user.timeZone().getId())
             .executeUpdate()
         == 1;

@@ -1,6 +1,7 @@
 package com.mismetas.auth.adapter.in.rest;
 
 import com.mismetas.auth.application.port.in.AuthTokens;
+import com.mismetas.auth.application.port.in.GoogleUseCase;
 import com.mismetas.auth.application.port.in.LoginUseCase;
 import com.mismetas.auth.application.port.in.LogoutUseCase;
 import com.mismetas.auth.application.port.in.RefreshUseCase;
@@ -36,6 +37,14 @@ class AuthController {
     }
   }
 
+  record GoogleRequest(String idToken, String timeZone, String password) {
+
+    @Override
+    public String toString() {
+      return "GoogleRequest[oculto]";
+    }
+  }
+
   record RefreshRequest(String refreshToken) {
     @Override
     public String toString() {
@@ -57,6 +66,7 @@ class AuthController {
 
   private final RegisterUseCase register;
   private final LoginUseCase login;
+  private final GoogleUseCase google;
   private final RefreshUseCase refresh;
   private final LogoutUseCase logout;
   private final ClockPort clock;
@@ -66,12 +76,14 @@ class AuthController {
   AuthController(
       RegisterUseCase register,
       LoginUseCase login,
+      GoogleUseCase google,
       RefreshUseCase refresh,
       LogoutUseCase logout,
       ClockPort clock,
       AuthLimitProperties limits) {
     this.register = register;
     this.login = login;
+    this.google = google;
     this.refresh = refresh;
     this.logout = logout;
     this.clock = clock;
@@ -92,6 +104,15 @@ class AuthController {
     limitAccount(body.email());
     return login
         .login(body.email(), body.password())
+        .map(TokensResponse::of)
+        .orElseThrow(() -> new AuthProblem(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
+  }
+
+  @PostMapping("/google")
+  TokensResponse google(@RequestBody GoogleRequest body, HttpServletRequest request) {
+    limitAddress(request);
+    return google
+        .enter(body.idToken(), body.timeZone(), body.password())
         .map(TokensResponse::of)
         .orElseThrow(() -> new AuthProblem(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
   }

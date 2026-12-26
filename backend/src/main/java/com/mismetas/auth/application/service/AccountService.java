@@ -4,6 +4,7 @@ import com.mismetas.auth.application.port.in.AccountNotFoundException;
 import com.mismetas.auth.application.port.in.AccountUseCase;
 import com.mismetas.auth.application.port.out.PasswordHasherPort;
 import com.mismetas.auth.application.port.out.UserRepositoryPort;
+import com.mismetas.auth.domain.GoogleIdentity;
 import com.mismetas.auth.domain.User;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +29,13 @@ public class AccountService implements AccountUseCase {
   @Transactional
   public User updateTimeZone(UUID userId, String timeZone) {
     var user = users.findById(userId).orElseThrow(AccountNotFoundException::new);
-    var updated = new User(user.id(), user.email(), user.passwordHash(), TimeZones.parse(timeZone));
+    var updated =
+        new User(
+            user.id(),
+            user.email(),
+            user.passwordHash(),
+            user.googleSubject(),
+            TimeZones.parse(timeZone));
     users.updateTimeZone(updated.id(), updated.timeZone());
     return updated;
   }
@@ -37,7 +44,20 @@ public class AccountService implements AccountUseCase {
   @Transactional
   public boolean deleteAccount(UUID userId, String password) {
     var user = users.findById(userId).orElseThrow(AccountNotFoundException::new);
-    if (!hasher.matches(password, user.passwordHash())) {
+    if (password == null
+        || user.passwordHash() == null
+        || !hasher.matches(password, user.passwordHash())) {
+      return false;
+    }
+    users.delete(userId);
+    return true;
+  }
+
+  /** Falso si la identidad no es la que está unida a la cuenta. */
+  @Transactional
+  public boolean deleteWithGoogle(UUID userId, GoogleIdentity identity) {
+    var user = users.findById(userId).orElseThrow(AccountNotFoundException::new);
+    if (!identity.subject().equals(user.googleSubject())) {
       return false;
     }
     users.delete(userId);

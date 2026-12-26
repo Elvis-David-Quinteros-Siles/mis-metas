@@ -10,6 +10,11 @@ public interface UserRepositoryPort {
 
   Optional<User> findByEmail(Email email);
 
+  Optional<User> findByGoogleSubject(String subject);
+
+  /** Desde ahora la cuenta también entra con esa cuenta de Google. */
+  void linkGoogle(UUID id, String subject);
+
   Optional<User> findById(UUID id);
 
   void updateTimeZone(UUID id, ZoneId timeZone);
@@ -17,6 +22,6 @@ public interface UserRepositoryPort {
   /** Borra también todo lo que pertenece a la persona. */
   void delete(UUID id);
 
-  /** Devuelve falso, sin guardar nada, si el correo ya tiene cuenta. */
+  /** Devuelve falso, sin guardar nada, si el correo o la cuenta de Google ya tienen cuenta. */
   boolean insertIfEmailFree(User user);
 }

@@ -17,7 +17,8 @@
 | --- | --- | --- |
 | `id` | uuid | Clave primaria |
 | `email` | text | Único sin distinguir mayúsculas, hasta 254 |
-| `password_hash` | text | Argon2id |
+| `password_hash` | text | Argon2id. Nulo si la cuenta solo entra con Google |
+| `google_subject` | text | Identificador de Google, único. Nulo si no se unió |
 | `time_zone` | text | Zona IANA válida, como `America/La_Paz` |
 | `sync_revision` | integer | Empieza en 0 y aumenta en cada escritura, con la fila bloqueada |
 

@@ -38,6 +38,7 @@ class SecurityConfiguration {
                     HttpMethod.POST,
                     "/auth/register",
                     "/auth/login",
+                    "/auth/google",
                     "/auth/refresh",
                     "/auth/logout")
                 .permitAll()
