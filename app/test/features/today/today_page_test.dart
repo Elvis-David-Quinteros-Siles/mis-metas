@@ -102,6 +102,35 @@ void main() {
     expect(find.text('domingo, 20 de diciembre'), findsNothing);
   });
 
+  testWidgets('rf04 bajo el título se ve la fecha, también la de hoy', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      FakeGoalsRepository([TrackedGoal(goalOf(), const {})]),
+    );
+    expect(find.text('viernes, 25 de diciembre'), findsOneWidget);
+  });
+
+  testWidgets('rf04 cada día muestra cuánto se avanzó', (tester) async {
+    await pumpApp(
+      tester,
+      FakeGoalsRepository([
+        TrackedGoal(goalOf(), {hoy: CheckInStatus.done}),
+        TrackedGoal(goalOf(id: 'otra', text: 'Caminar'), const {}),
+      ]),
+    );
+    final anillos = tester
+        .widgetList<CircularProgressIndicator>(
+          find.descendant(
+            of: find.byType(WeekStrip),
+            matching: find.byType(CircularProgressIndicator),
+          ),
+        )
+        .map((anillo) => anillo.value);
+    expect(anillos, [0, 0, 0, 0, 0, 0, 0.5]);
+  });
+
   testWidgets('rf04 un día sin metas lo dice sin regañar', (tester) async {
     await pumpApp(
       tester,

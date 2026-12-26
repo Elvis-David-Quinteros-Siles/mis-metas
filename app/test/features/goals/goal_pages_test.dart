@@ -41,9 +41,18 @@ void main() {
   });
 
   testWidgets('rf03.2 pide al menos un día', (tester) async {
+    tester.view
+      ..physicalSize = const Size(720, 1440)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
     await pumpApp(tester, FakeGoalsRepository());
     await tester.tap(find.byTooltip('Nueva meta'));
     await tester.pumpAndSettle();
+    // S-38: ninguno queda solo en otra fila en una pantalla de 360.
+    expect({
+      for (var i = 0; i < 7; i++)
+        tester.getTopLeft(find.byType(FilterChip).at(i)).dy,
+    }, hasLength(1));
     await tester.enterText(find.byType(TextField).first, 'Leer');
     for (final chip in tester.widgetList<FilterChip>(find.byType(FilterChip))) {
       chip.onSelected!(false);

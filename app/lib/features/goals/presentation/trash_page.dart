@@ -31,28 +31,38 @@ class TrashPage extends StatelessWidget {
           TrashEmpty() => message(texts.trashEmpty),
           TrashError() => message(texts.loadFailed),
           TrashReady(:final goals) => ListView(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
             children: [
               for (final (goal, daysLeft) in goals)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        goal.details.text,
-                        style: theme.textTheme.titleMedium,
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            goal.details.text,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          Text(
+                            texts.daysLeft(daysLeft),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton.icon(
+                              icon: const Icon(Icons.restore),
+                              label: Text(texts.restore),
+                              onPressed: () => _restore(context, goal.id),
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        texts.daysLeft(daysLeft),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => _restore(context, goal.id),
-                        child: Text(texts.restore),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
             ],

@@ -104,6 +104,9 @@
 - [x] **T062** Elegir, reducir, mostrar y sincronizar fotos en la app
   - 🧪 Foto sin internet, subida interrumpida y foto vista en el otro teléfono
 
+- [x] ➕ **T063** Mejorar el diseño de todas las pantallas · S-38 (RNF-03)
+  - 🧪 Los 7 días en una fila, fecha siempre visible, avance de cada día e imágenes de referencia en claro, oscuro y texto al 200 %
+
 **Revisión:** se rechazan un archivo falso, uno grande y una foto ajena.
 
 ## Fase 7: IA y guía de inicio (RF-02, RF-09, RF-10)

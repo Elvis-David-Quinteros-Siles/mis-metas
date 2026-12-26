@@ -5,11 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/app.dart';
+import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
 
+import '../support/fake_auth_repository.dart';
 import '../support/fake_goals_repository.dart';
 import '../support/fake_preferences.dart';
 import '../support/goals.dart';
@@ -176,6 +179,12 @@ void main() {
         matchesGoldenFile('hoy_$nombre.png'),
       );
 
+      // Con letra grande queda más abajo.
+      await tester.scrollUntilVisible(
+        find.byTooltip('Ver «Leer»'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.byTooltip('Ver «Leer»'));
       await tester.pumpAndSettle();
       await cumpleLasGuias(tester);
@@ -222,6 +231,33 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('avisos_$nombre.png'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 entrar es accesible: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      useFakes(
+        goals: FakeGoalsRepository(),
+        auth: FakeAuthRepository(),
+        preferences: FakePreferences()..choice = tema,
+      );
+      addTearDown(getIt.reset);
+      await tester.pumpWidget(const MisMetasApp());
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('bienvenida_$nombre.png'),
+      );
+      await tester.ensureVisible(find.text('Crear cuenta'));
+      await tester.tap(find.text('Crear cuenta'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('cuenta_$nombre.png'),
       );
       handle.dispose();
     });

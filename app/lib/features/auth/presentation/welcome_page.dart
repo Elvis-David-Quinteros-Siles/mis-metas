@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
+import 'package:mismetas/features/today/presentation/sunrise.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -19,44 +20,52 @@ class WelcomePage extends StatelessWidget {
       },
     );
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+      body: LayoutBuilder(
+        builder: (context, screen) {
+          final scene = (screen.maxHeight * 0.42).floorToDouble();
+          return SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(
-                  Icons.wb_twilight,
-                  size: 96,
-                  color: theme.colorScheme.primary,
+                Sunrise(
+                  progress: 1,
+                  sceneHeight: scene * 0.8,
+                  child: SizedBox(height: scene),
                 ),
-                const SizedBox(height: 24),
-                Text(
-                  texts.appTitle,
-                  style: theme.textTheme.headlineMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  expired ? texts.authExpired : texts.welcomeMessage,
-                  style: theme.textTheme.bodyLarge,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 32),
-                FilledButton(
-                  onPressed: () => context.push(Routes.signUp),
-                  child: Text(texts.signUp),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: () => context.push(Routes.signIn),
-                  child: Text(texts.signIn),
+                SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        texts.appTitle,
+                        style: theme.textTheme.headlineMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        expired ? texts.authExpired : texts.welcomeMessage,
+                        style: theme.textTheme.bodyLarge,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 40),
+                      FilledButton(
+                        onPressed: () => context.push(Routes.signUp),
+                        child: Text(texts.signUp, textAlign: TextAlign.center),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: () => context.push(Routes.signIn),
+                        child: Text(texts.signIn, textAlign: TextAlign.center),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

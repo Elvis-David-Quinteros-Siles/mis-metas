@@ -78,7 +78,7 @@ class _FormState extends State<_Form> {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -96,26 +96,9 @@ class _FormState extends State<_Form> {
                   const SizedBox(height: 16),
                   Text(texts.whichDays, style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 4,
-                    children: [
-                      for (final day in everyDay)
-                        FilterChip(
-                          showCheckmark: false,
-                          label: Text(
-                            texts.weekdayInitial(day),
-                            semanticsLabel: texts.weekdayName(day),
-                          ),
-                          selected: draft.days.contains(day),
-                          onSelected: (chosen) => _change(
-                            (d) => d.copyWith(
-                              days: chosen
-                                  ? {...d.days, day}
-                                  : d.days.difference({day}),
-                            ),
-                          ),
-                        ),
-                    ],
+                  _Days(
+                    chosen: draft.days,
+                    onChanged: (days) => _change((d) => d.copyWith(days: days)),
                   ),
                   if (errorFor({GoalFailure.noDays}) case final error?)
                     _Notice(error, isError: true),
@@ -125,6 +108,7 @@ class _FormState extends State<_Form> {
                     title: Text(texts.moreDetails),
                     tilePadding: EdgeInsets.zero,
                     shape: const Border(),
+                    childrenPadding: const EdgeInsets.only(top: 8),
                     initiallyExpanded: _initial.hasExtras,
                     maintainState: true,
                     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,6 +120,7 @@ class _FormState extends State<_Form> {
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
+                        runSpacing: 4,
                         children: [
                           for (final part in DayPart.values)
                             ChoiceChip(
@@ -210,6 +195,56 @@ class _FormState extends State<_Form> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Los 7 días en una fila (S-38). Cada uno mide al menos 48 en una pantalla de
+/// 360, usando también parte del margen lateral.
+class _Days extends StatelessWidget {
+  const _Days({required this.chosen, required this.onChanged});
+
+  final Set<int> chosen;
+  final ValueChanged<Set<int>> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return LayoutBuilder(
+      builder: (context, space) => SizedBox(
+        height: 48,
+        child: OverflowBox(
+          maxWidth: space.maxWidth + 20,
+          child: Row(
+            children: [
+              for (final day in everyDay)
+                Expanded(
+                  child: Center(
+                    child: FilterChip(
+                      showCheckmark: false,
+                      shape: const CircleBorder(),
+                      padding: const EdgeInsets.all(8),
+                      labelPadding: EdgeInsets.zero,
+                      label: SizedBox.square(
+                        dimension: 24,
+                        child: FittedBox(
+                          child: Text(
+                            texts.weekdayInitial(day),
+                            semanticsLabel: texts.weekdayName(day),
+                          ),
+                        ),
+                      ),
+                      selected: chosen.contains(day),
+                      onSelected: (selected) => onChanged(
+                        selected ? {...chosen, day} : chosen.difference({day}),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

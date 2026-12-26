@@ -5,12 +5,14 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
+import 'package:mismetas/features/today/domain/day_plan.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
 import 'package:mismetas/features/today/presentation/sunrise.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
@@ -111,8 +113,9 @@ class _Header extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          // El texto queda sobre el cielo, nunca sobre las montañas (S-25).
-          padding: const EdgeInsets.fromLTRB(18, 4, 4, 96),
+          // El texto queda sobre el cielo, nunca sobre las montañas (S-25). El
+          // avance puede acercarse más: lleva su propio fondo.
+          padding: const EdgeInsets.fromLTRB(18, 4, 4, Sunrise.compact - 24),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -127,16 +130,16 @@ class _Header extends StatelessWidget {
                         style: theme.textTheme.titleLarge,
                       ),
                     ),
-                    if (plan != null && plan.total > 0)
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          plan.isComplete
-                              ? texts.allDone
-                              : texts.progress(plan.done, plan.total),
-                          style: theme.textTheme.bodyMedium,
-                        ),
+                    if (plan != null)
+                      Text(
+                        DateFormat.MMMMEEEEd(texts.localeName)
+                            .format(plan.date.midnight),
+                        style: theme.textTheme.bodyMedium,
                       ),
+                    if (plan != null && plan.total > 0) ...[
+                      const SizedBox(height: 8),
+                      _Progress(plan),
+                    ],
                   ],
                 ),
               ),
@@ -149,6 +152,52 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «1 de 3» o «¡Cumpliste todo!», legible sobre cualquier parte del cielo.
+class _Progress extends StatelessWidget {
+  const _Progress(this.plan);
+
+  final DayPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 6, 16, 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              plan.isComplete ? Icons.check_circle : Icons.wb_twilight,
+              size: 22,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  plan.isComplete
+                      ? texts.allDone
+                      : texts.progress(plan.done, plan.total),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -181,6 +230,7 @@ class _NoGoals extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     return SliverMainAxisGroup(
       slivers: [
+        const SliverToBoxAdapter(child: _NoGoalsIcon()),
         BlocBuilder<SyncCubit, SyncState>(
           builder: (context, sync) => _Message(
             sync is SyncDownloading ? texts.searchingGoals : texts.noGoals,
@@ -198,6 +248,25 @@ class _NoGoals extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _NoGoalsIcon extends StatelessWidget {
+  const _NoGoalsIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 40),
+      child: Center(
+        child: CircleAvatar(
+          radius: 44,
+          backgroundColor: colors.primaryContainer,
+          child: Icon(Icons.flag_outlined, size: 44, color: colors.primary),
+        ),
+      ),
     );
   }
 }
@@ -220,7 +289,7 @@ class _Day extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.only(top: 4, bottom: 12),
             child: WeekStrip(
               week: state.week,
               selected: plan.date,
@@ -229,17 +298,6 @@ class _Day extends StatelessWidget {
           ),
         ),
         const SliverToBoxAdapter(child: ReminderOffer()),
-        if (!state.isToday)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Text(
-                DateFormat.MMMMEEEEd(texts.localeName)
-                    .format(plan.date.midnight),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
-          ),
         if (plan.total == 0) _Message(texts.noGoalsThatDay),
         SliverList.builder(
           itemCount: plan.rescue.length,
@@ -250,14 +308,32 @@ class _Day extends StatelessWidget {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
                   child: Semantics(
                     header: true,
-                    child: Text(
-                      texts.dayPart(section.part),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          switch (section.part) {
+                            DayPart.morning => Icons.wb_twilight,
+                            DayPart.afternoon => Icons.wb_sunny_outlined,
+                            DayPart.night => Icons.nightlight_outlined,
+                            DayPart.anytime => Icons.schedule,
+                          },
+                          size: 20,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            texts.dayPart(section.part),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

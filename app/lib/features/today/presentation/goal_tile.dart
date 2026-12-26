@@ -37,8 +37,10 @@ class GoalTile extends StatelessWidget {
       if (rescue) minimal == null ? texts.rescue : texts.rescueWithMinimal,
       ?goal.goal.details.cue,
       if (goal.statusOn(date) == CheckInStatus.minimal) texts.minimalVersion,
-      if (streak > 1) texts.streak(streak),
     ];
+    final secondary = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
     final toggle = MergeSemantics(
       child: Semantics(
         checked: fulfilled,
@@ -51,13 +53,15 @@ class GoalTile extends StatelessWidget {
           onTap: onToggle,
           onLongPress: minimal == null ? null : onMinimal,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 4, 16),
             child: Row(
               children: [
                 AnimatedSwitcher(
                   duration: MediaQuery.disableAnimationsOf(context)
                       ? Duration.zero
                       : const Duration(milliseconds: 150),
+                  transitionBuilder: (child, animation) =>
+                      ScaleTransition(scale: animation, child: child),
                   child: Icon(
                     fulfilled ? Icons.check_circle : Icons.circle_outlined,
                     key: ValueKey(fulfilled),
@@ -65,7 +69,7 @@ class GoalTile extends StatelessWidget {
                     color: fulfilled ? colors.primary : colors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,10 +79,28 @@ class GoalTile extends StatelessWidget {
                         style: theme.textTheme.titleMedium,
                       ),
                       for (final detail in details)
-                        Text(
-                          detail,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(detail, style: secondary),
+                        ),
+                      if (streak > 1)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.local_fire_department,
+                                size: 16,
+                                color: colors.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  texts.streak(streak),
+                                  style: secondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                     ],
@@ -96,24 +118,38 @@ class GoalTile extends StatelessWidget {
         IconButton(
           tooltip: texts.seeGoal(goal.goal.details.text),
           icon: const Icon(Icons.chevron_right),
+          color: colors.onSurfaceVariant,
           onPressed: onOpen,
         ),
         const SizedBox(width: 4),
       ],
     );
-    if (!rescue || minimal == null) return row;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        row,
-        Padding(
-          padding: const EdgeInsets.fromLTRB(58, 0, 18, 8),
-          child: TextButton(
-            onPressed: onMinimal,
-            child: Text(texts.tryMinimal(minimal)),
-          ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+      child: Card(
+        color: fulfilled ? colors.primaryContainer : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            row,
+            if (rescue && minimal != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.primaryContainer,
+                    foregroundColor: colors.onPrimaryContainer,
+                  ),
+                  onPressed: onMinimal,
+                  child: Text(
+                    texts.tryMinimal(minimal),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

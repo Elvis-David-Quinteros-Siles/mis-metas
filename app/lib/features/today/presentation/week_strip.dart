@@ -49,7 +49,9 @@ class _Day extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final color = selected ? colors.onPrimary : colors.onSurface;
+    final accent = selected ? colors.onPrimary : colors.primary;
     final date = day.date.midnight;
+    final radius = BorderRadius.circular(20);
     return Semantics(
       button: true,
       selected: selected,
@@ -62,12 +64,12 @@ class _Day extends StatelessWidget {
       onTap: onTap,
       child: Material(
         color: selected ? colors.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: radius,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: radius,
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.only(top: 8, bottom: 4),
             child: Column(
               children: [
                 FittedBox(
@@ -76,19 +78,40 @@ class _Day extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.copyWith(color: color),
                   ),
                 ),
-                FittedBox(
-                  child: Text(
-                    '${day.date.day}',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: color),
+                const SizedBox(height: 4),
+                SizedBox.square(
+                  dimension: 38,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CircularProgressIndicator(
+                        value: day.total == 0 ? 0 : day.done / day.total,
+                        strokeWidth: 3,
+                        color: accent,
+                        backgroundColor: selected
+                            ? colors.onPrimary.withValues(alpha: 0.3)
+                            : colors.outlineVariant,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: FittedBox(
+                          child: Text(
+                            '${day.date.day}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Icon(
-                  day.isComplete ? Icons.check_circle : Icons.circle_outlined,
-                  size: 16,
-                  color: day.isComplete || selected
-                      ? color
-                      : colors.onSurfaceVariant,
+                SizedBox(
+                  height: 14,
+                  child: day.isComplete
+                      ? Icon(Icons.check_rounded, size: 14, color: accent)
+                      : null,
                 ),
               ],
             ),
