@@ -25,6 +25,7 @@ type Mutation {
   restoreGoal(operationId: ID!, id: ID!): GoalPayload!
   recordCheckIn(operationId: ID!, input: CheckInInput!): CheckInPayload!
   "Gana la última recibida."
+  addAmount(operationId: ID!, input: AmountInput!): CheckInPayload!
   setRestDay(operationId: ID!, input: RestDayInput!): RestDayPayload!
   saveReward(operationId: ID!, input: RewardInput!): RewardPayload!
   startChallenge(operationId: ID!, input: StartChallengeInput!): ChallengePayload!
@@ -217,6 +218,11 @@ input CheckInInput {
   "Solo con status NONE; con otro es VALIDATION."
   skipped: Boolean = false
 }
+"""
+Suma delta, que puede ser negativo. El resultado queda entre 0 y 999, y al llegar a la
+cantidad el registro pasa a DONE. Enviar la suma y no el total junta dos teléfonos (RF-20.5).
+"""
+input AmountInput { id: ID! goalId: ID! localDate: Date! delta: Int! }
 input RestDayInput { localDate: Date! resting: Boolean! }
 "Estado completo del premio: gana el último recibido."
 input RewardInput {

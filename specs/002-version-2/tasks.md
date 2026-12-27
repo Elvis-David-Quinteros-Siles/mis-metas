@@ -71,7 +71,7 @@
 
 - [x] **T130** Probar y crear cantidad, duración e importante en el dominio de la app y del servidor · V12
   - 🧪 Límites, cantidad o duración pero no ambas, cambio de cantidad sin tocar días anteriores
-- [ ] **T131** Crear `addAmount` y lo que hace la app 8 con metas con cantidad
+- [x] **T131** Crear `addAmount` y lo que hace la app 8 con metas con cantidad
   - 🧪 Suma repetida, negativa y simultánea; `DONE` y `NONE` de la app 8
 - [ ] **T132** Crear el esquema 7 de Drift y sumar los cambios pendientes a lo recibido
   - 🧪 3 en un teléfono y 2 en otro son 5, con cortes al azar

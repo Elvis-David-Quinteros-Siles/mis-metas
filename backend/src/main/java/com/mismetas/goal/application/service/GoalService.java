@@ -1,5 +1,6 @@
 package com.mismetas.goal.application.service;
 
+import com.mismetas.goal.application.port.in.AddAmountCommand;
 import com.mismetas.goal.application.port.in.CreateGoalCommand;
 import com.mismetas.goal.application.port.in.GoalResult;
 import com.mismetas.goal.application.port.in.GoalUseCase;
@@ -21,6 +22,7 @@ import com.mismetas.shared.application.port.out.UserTimeZonePort;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -133,27 +135,52 @@ public class GoalService implements GoalUseCase {
   @Transactional
   public Optional<CheckIn> recordCheckIn(
       UUID userId, UUID operationId, RecordCheckInCommand command) {
+    return changeDay(
+        userId,
+        operationId,
+        command.goalId(),
+        command.id(),
+        command.localDate(),
+        (day, target) -> day.marked(command.status(), command.skipped(), target));
+  }
+
+  @Override
+  @Transactional
+  public Optional<CheckIn> addAmount(UUID userId, UUID operationId, AddAmountCommand command) {
+    return changeDay(
+        userId,
+        operationId,
+        command.goalId(),
+        command.id(),
+        command.localDate(),
+        (day, target) -> day.adding(command.delta(), target));
+  }
+
+  /** {@code change} recibe el registro de ese día y su cantidad. */
+  private Optional<CheckIn> changeDay(
+      UUID userId,
+      UUID operationId,
+      UUID goalId,
+      UUID id,
+      LocalDate date,
+      BiFunction<CheckIn, Integer, CheckIn> change) {
     log.lock(userId);
-    var goal = findAvailable(userId, command.goalId());
+    var goal = findAvailable(userId, goalId);
     if (goal.isEmpty()) {
       return Optional.empty();
     }
     var applied = log.findApplied(userId, operationId);
     if (applied.isPresent()) {
-      var current = checkIns.find(userId, command.goalId(), command.localDate());
+      var current = checkIns.find(userId, goalId, date);
       requireSame(applied.get(), EntityType.CHECK_IN, current.map(CheckIn::id).orElse(null));
       return current;
     }
-    var checkIn = checkInFor(goal.get(), command);
-    var operation = new AppliedOperation(EntityType.CHECK_IN, checkIn.id());
-    var saved = checkIn.withRevision(log.apply(userId, operationId, operation, clock.now()));
+    var day = dayFor(goal.get(), id, date);
+    var changed = change.apply(day, dayTarget(goal.get(), day));
+    var operation = new AppliedOperation(EntityType.CHECK_IN, changed.id());
+    var saved = changed.withRevision(log.apply(userId, operationId, operation, clock.now()));
     checkIns.save(saved);
     return Optional.of(saved);
-  }
-
-  private CheckIn checkInFor(Goal goal, RecordCheckInCommand command) {
-    var day = dayFor(goal, command.id(), command.localDate());
-    return day.marked(command.status(), command.skipped(), dayTarget(goal, day));
   }
 
   /** El registro de ese día, que conserva su id (S-13), o uno vacío. */

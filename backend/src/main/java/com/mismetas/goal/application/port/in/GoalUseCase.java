@@ -20,4 +20,7 @@ public interface GoalUseCase {
 
   /** Vacío si la meta no existe. El id puede ser distinto del enviado (S-13). */
   Optional<CheckIn> recordCheckIn(UUID userId, UUID operationId, RecordCheckInCommand command);
+
+  /** Suma al total de ese día (RF-20.5). Responde igual que {@link #recordCheckIn}. */
+  Optional<CheckIn> addAmount(UUID userId, UUID operationId, AddAmountCommand command);
 }

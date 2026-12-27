@@ -1,5 +1,6 @@
 package com.mismetas.goal.adapter.in.graphql;
 
+import com.mismetas.goal.application.port.in.AddAmountCommand;
 import com.mismetas.goal.application.port.in.Change;
 import com.mismetas.goal.application.port.in.CreateGoalCommand;
 import com.mismetas.goal.application.port.in.RecordCheckInCommand;
@@ -102,6 +103,13 @@ final class GoalInputs {
 
     RecordCheckInCommand toCommand() {
       return new RecordCheckInCommand(id, goalId, localDate, status, Boolean.TRUE.equals(skipped));
+    }
+  }
+
+  record AmountInput(UUID id, UUID goalId, LocalDate localDate, int delta) {
+
+    AddAmountCommand toCommand() {
+      return new AddAmountCommand(id, goalId, localDate, delta);
     }
   }
 
