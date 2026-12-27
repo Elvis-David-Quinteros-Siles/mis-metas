@@ -34,6 +34,8 @@ class AndroidTimerAlarm implements TimerAlarm {
     final end = timer.endsAt;
     if (end == null) return cancel();
     await _notifications.initialize();
+    // Si queda a la vista el final del anterior, el de este no sonaría.
+    await _plugin.cancel(id: PhoneNotifications.timerEnd);
     await _plugin.zonedSchedule(
       id: PhoneNotifications.timerEnd,
       title: _texts.timerEnd,

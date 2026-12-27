@@ -110,6 +110,16 @@ void main() {
     expect(llamadas.map((l) => l.method), isNot(contains('show')));
   });
 
+  test('rf21.4 empezar otro quita el final del anterior', () async {
+    await alarma.schedule(timer);
+    final metodos = [for (final l in llamadas) l.method];
+    expect(quitados(), [PhoneNotifications.timerEnd]);
+    expect(
+      metodos.indexOf('cancel'),
+      lessThan(metodos.indexOf('zonedSchedule')),
+    );
+  });
+
   test('rf21.3 abrir la app no borra el aviso del temporizador', () async {
     visibles = [8, PhoneNotifications.timerRunning];
     await AndroidReminders(avisos)

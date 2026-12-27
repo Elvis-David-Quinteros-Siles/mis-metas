@@ -116,8 +116,10 @@ class TimerUseCases {
   }
 
   /// Devuelve el día a como estaba.
-  Future<void> undo(GoalTimer timer, CheckInStatus before) =>
-      _goals.mark(timer.goalId, timer.date, before);
+  Future<void> undo(GoalTimer timer, CheckInStatus before) async {
+    await _goals.mark(timer.goalId, timer.date, before);
+    await _alarm.cancel();
+  }
 
   /// Al cerrar sesión, los datos ya se borraron.
   Future<void> silence() => _alarm.cancel();
