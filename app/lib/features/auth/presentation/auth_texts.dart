@@ -12,6 +12,8 @@ extension AuthTexts on AppLocalizations {
     AuthFailure.googleUnavailable => authGoogleUnavailable,
     AuthFailure.linkRequired => linkExplanation,
     AuthFailure.otherGoogleAccount => authOtherGoogleAccount,
+    AuthFailure.codeInvalid => authCodeInvalid,
+    AuthFailure.mailUnavailable => authMailUnavailable,
     AuthFailure.cancelled || AuthFailure.unexpected => authUnexpected,
   };
 }

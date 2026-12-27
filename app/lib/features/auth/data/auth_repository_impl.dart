@@ -53,6 +53,23 @@ class AuthRepositoryImpl implements AuthRepository {
       _start(() => _api.login(email, password));
 
   @override
+  Future<Result<void, AuthFailure>> sendCode(String email) async {
+    try {
+      await _api.sendCode(email);
+      return const Ok(null);
+    } on DioException catch (e) {
+      return Err(_failureOf(e));
+    }
+  }
+
+  @override
+  Future<Result<void, AuthFailure>> resetPassword(
+    String email,
+    String code,
+    String newPassword,
+  ) => _start(() => _api.resetPassword(email, code, newPassword));
+
+  @override
   bool get googleAvailable => _google != null;
 
   @override
@@ -160,6 +177,8 @@ class AuthRepositoryImpl implements AuthRepository {
       'LINK_REQUIRED' => AuthFailure.linkRequired,
       'GOOGLE_REJECTED' ||
       'GOOGLE_UNAVAILABLE' => AuthFailure.googleUnavailable,
+      'CODE_INVALID' => AuthFailure.codeInvalid,
+      'MAIL_UNAVAILABLE' => AuthFailure.mailUnavailable,
       'RATE_LIMITED' => AuthFailure.rateLimited,
       _ => e.isOffline ? AuthFailure.offline : AuthFailure.unexpected,
     };

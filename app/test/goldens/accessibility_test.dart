@@ -143,6 +143,23 @@ FakeGoalsRepository _mes() {
   ]);
 }
 
+/// Con el texto grande, lo de abajo no existe hasta que se llega a ello.
+Future<void> _bajarYTocar(WidgetTester tester, Finder destino) async {
+  await tester.scrollUntilVisible(
+    destino,
+    80,
+    scrollable: find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.ensureVisible(destino);
+  await tester.pumpAndSettle();
+  await tester.tap(destino);
+}
+
 void main() {
   setUpAll(() async {
     goldenFileComparator = _Tolerant(
@@ -426,6 +443,32 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('cuenta_$nombre.png'),
+      );
+
+      final entrar = find.widgetWithText(TextButton, 'Iniciar sesión');
+      await _bajarYTocar(tester, entrar);
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('entrar_$nombre.png'),
+      );
+      await tester.enterText(find.byType(TextField).first, 'ana@ejemplo.com');
+      await _bajarYTocar(tester, find.text('¿Olvidaste tu contraseña?'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('recuperar_$nombre.png'),
+      );
+      await _bajarYTocar(tester, find.text('Enviar código'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '4829');
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('codigo_$nombre.png'),
       );
       handle.dispose();
     });

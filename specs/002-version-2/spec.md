@@ -1,6 +1,6 @@
 # Especificación: versión 2, motivación
 
-**Estado:** aprobada el 2026-12-27 (P-20 a P-27). RF-24 y P-28 a P-30 esperan aprobación junto con el plan. Todavía no autoriza a programar · **Fecha:** 2026-12-27 · **Origen:** `docs/especificacion.md`, «Versión 2: motivación» · **Plataforma:** solo Android
+**Estado:** aprobada el 2026-12-27; avance en `tasks.md` · **Fecha:** 2026-12-27 · **Origen:** `docs/especificacion.md`, «Versión 2: motivación» · **Plataforma:** solo Android
 
 La versión 1 sigue vigente en `specs/001-version-1/spec.md`. Este archivo solo describe lo que se agrega o cambia. La numeración continúa la de la versión 1 para que cada prueba tenga un requisito único.
 
@@ -205,7 +205,7 @@ Cada parte termina con su propio APK, y la persona lo prueba antes de seguir.
 
 ### Decisiones aprobadas
 
-La persona aprobó las 8 propuestas el 2026-12-27.
+La persona aprobó P-20 a P-30 el 2026-12-27.
 
 | ID | Tema | Decisión |
 | --- | --- | --- |
@@ -217,14 +217,9 @@ La persona aprobó las 8 propuestas el 2026-12-27.
 | P-25 | Datos para la IA | El mensaje y, de las metas activas, texto, días y cumplimiento de los últimos 7 días. Nunca correo, fotos ni porqué |
 | P-26 | Límite de la IA | Se mantiene en 20 consultas al día: el nivel gratis de Groq se comparte entre todas las cuentas (P-16) |
 | P-27 | Recuperar la contraseña | Se agrega antes de la parte 2.1 (RF-24) |
-
-### Por confirmar con el plan
-
-| ID | Pregunta | Propuesta | Alternativa |
-| --- | --- | --- | --- |
-| P-28 | ¿Qué servicio envía los correos? | Resend, con su plan gratis. Se usa por SMTP, así que se puede cambiar sin tocar el código. La persona crea la cuenta y la clave | Brevo, u otro servicio con SMTP |
-| P-29 | ¿Qué más recibe la IA para ordenar el día? | Además de P-25: momento, duración, si la meta es importante y si tiene versión mínima (sí o no). Sin eso no puede repartir los minutos | Ordenar sin IA, solo por importancia y momento |
-| P-30 | ¿De dónde salen los sonidos? | Los genera un guion propio del repositorio (lluvia, mar y una campana). Sin problemas de licencia | Buscar grabaciones de licencia libre |
+| P-28 | Servicio de correo | Servidor de correo propio por SMTP, con un buzón que solo envía. Si los correos llegaran a «no deseados», Resend, sin tocar el código (cambiado el 2026-12-27) |
+| P-29 | Datos para ordenar el día | Además de P-25: momento, duración, si la meta es importante y si tiene versión mínima (sí o no) |
+| P-30 | Sonidos | Los genera un guion propio del repositorio (lluvia, mar y una campana) |
 
 ### Supuestos
 
@@ -252,7 +247,8 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-81** El sonido de fondo suena mientras el modo enfoque está abierto. Al salir, se detiene.
 - **S-82** La aceptación para usar el chat, el resumen y el orden se guarda en cada teléfono. «Crear» y «Mejorar» con IA siguen como en la versión 1, porque solo envían lo que la persona escribe ahí.
 - **S-83** Recuperar la contraseña no reabre el registro con correo, que sigue cerrado en el servidor publicado.
+- **S-84** Al cambiar la contraseña, otro teléfono puede seguir conectado hasta 15 minutos: lo que le queda a su token de acceso.
 
 ## Siguiente paso
 
-El diseño técnico está en `plan.md`, `data-model.md` y `contracts/schema.graphqls`; el trabajo, en `tasks.md`. Con ellos aprobados empieza la parte 2.0.
+El diseño técnico está en `plan.md`, `data-model.md` y `contracts/schema.graphqls`; el trabajo, en `tasks.md`. Todo está aprobado; las partes se hacen de una en una.

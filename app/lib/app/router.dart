@@ -7,6 +7,8 @@ import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/credentials_page.dart';
 import 'package:mismetas/features/auth/presentation/other_owner_page.dart';
+import 'package:mismetas/features/auth/presentation/recover_cubit.dart';
+import 'package:mismetas/features/auth/presentation/recover_page.dart';
 import 'package:mismetas/features/auth/presentation/welcome_page.dart';
 import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
 import 'package:mismetas/features/coach/presentation/ideas_page.dart';
@@ -30,6 +32,7 @@ abstract final class Routes {
   static const welcome = '/bienvenida';
   static const signUp = '/bienvenida/crear-cuenta';
   static const signIn = '/bienvenida/iniciar-sesion';
+  static const recover = '/bienvenida/recuperar';
   static const otherOwner = '/otra-cuenta';
   static const today = '/';
   static const month = '/mes';
@@ -90,6 +93,13 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
     GoRoute(
       path: Routes.signIn,
       builder: (context, state) => const CredentialsPage(isNewAccount: false),
+    ),
+    GoRoute(
+      path: Routes.recover,
+      builder: (context, state) => BlocProvider(
+        create: (_) => RecoverCubit(getIt()),
+        child: RecoverPage(email: state.extra as String? ?? ''),
+      ),
     ),
     GoRoute(
       path: Routes.otherOwner,

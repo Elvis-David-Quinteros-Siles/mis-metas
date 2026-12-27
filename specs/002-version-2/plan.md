@@ -1,6 +1,6 @@
 # Plan técnico: versión 2
 
-**Estado:** propuesta, en espera de aprobación. Describe solo lo que cambia respecto a `specs/001-version-1/plan.md` · Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
+**Estado:** aprobado el 2026-12-27. Describe solo lo que cambia respecto a `specs/001-version-1/plan.md` · Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
 
 ## Resumen
 
@@ -24,7 +24,7 @@ La arquitectura no cambia. Casi todo lo nuevo se calcula en el teléfono; el ser
 
 | Módulo | Cambio |
 | --- | --- |
-| `auth` | Recuperar la contraseña. `MailPort` con adaptadores `off`, `fake` y `smtp` |
+| `auth` | Recuperar la contraseña. `MailPort` con adaptadores `off` y `smtp` |
 | `goal` | `skipped`, reinicio, descansos, cantidades, duración e importante |
 | `progress` (nuevo) | Premios, retos y `account_gardens` |
 | `ai` | Chat, resumen y orden, con su propio puerto |
@@ -36,14 +36,14 @@ La arquitectura no cambia. Casi todo lo nuevo se calcula en el teléfono; el ser
 
 | Ruta | Acceso | Entrada | Respuesta |
 | --- | --- | --- | --- |
-| `POST /auth/password/forgot` | Pública, con límite | `email` | 202 siempre |
-| `POST /auth/password/reset` | Pública, con límite | `email`, `code`, `password` | 204; 400 `CODE_INVALID` igual para código incorrecto, vencido, usado o cuenta inexistente |
+| `POST /auth/password/forgot` | Pública, con límite | `email` | 202 siempre; 503 `MAIL_UNAVAILABLE` sin servicio de correo |
+| `POST /auth/password/reset` | Pública, con límite | `email`, `code`, `password` | 200 con tokens, para entrar sin otro paso; 400 `CODE_INVALID` igual para código incorrecto, vencido, usado o cuenta inexistente |
 
 - El correo se envía después de responder, para que el tiempo de respuesta no revele si la cuenta existe. Al comprobar el código de una cuenta inexistente se calcula igual un hash.
 - El código sale de un generador seguro. El quinto intento fallido se cuenta con la fila bloqueada, para que dos peticiones a la vez no lo esquiven.
 - Si el envío falla, se anota un error sin correo ni código. La persona puede pedir otro.
 - Sin servicio de correo configurado (`off`), la ruta responde 503 y la app lo dice.
-- Variables nuevas: `MISMETAS_MAIL_PROVIDER`, `MISMETAS_MAIL_HOST`, `MISMETAS_MAIL_PORT`, `MISMETAS_MAIL_USER`, `MISMETAS_MAIL_PASSWORD` y `MISMETAS_MAIL_FROM`. La contraseña la escribe la persona en el servidor, como la clave de la IA.
+- Variables nuevas: `MISMETAS_MAIL_PROVIDER`, `MISMETAS_MAIL_HOST`, `MISMETAS_MAIL_PORT`, `MISMETAS_MAIL_SECURITY`, `MISMETAS_MAIL_USER`, `MISMETAS_MAIL_PASSWORD` y `MISMETAS_MAIL_FROM`. La contraseña la escribe la persona en el servidor, como la clave de la IA.
 
 ### IA
 
@@ -121,7 +121,7 @@ Se mantienen los tipos de la versión 1. Se agregan:
 | Cantidades | Dos teléfonos simulados con cortes al azar: el total es la suma de los dos |
 | Mucho historial (RNF-01) | 10 metas con 3 años de registros: calcular Hoy, planta y mejor racha |
 | Temporizador | Reloj simulado: pausa, cierre, reinicio y paso de medianoche. En el teléfono, RNF-11 |
-| Correo | Adaptador falso en las pruebas; SMTP contra un servidor de prueba local |
+| Correo | Un buzón en memoria en las pruebas; SMTP contra un servidor mínimo dentro de la prueba |
 | Datos enviados a la IA | Se revisa el cuerpo exacto de la petición |
 
 ## Publicación
@@ -134,7 +134,7 @@ Se mantienen los tipos de la versión 1. Se agregan:
 
 | Para | Qué |
 | --- | --- |
-| Parte 2.0 | Crear la cuenta del servicio de correo (P-28), verificar el dominio con los registros DNS que indique y escribir su clave en el servidor |
+| Parte 2.0 | Autorizar el buzón en su servidor de correo (P-28, hecho) y confirmar que los correos llegan a la bandeja de entrada |
 | Parte 2.4 | La clave nueva de Groq en el servidor |
 | Cada parte | Aprobar el diseño, probar el APK y autorizar la publicación |
 
@@ -143,7 +143,7 @@ Se mantienen los tipos de la versión 1. Se agregan:
 | Riesgo | Respuesta |
 | --- | --- |
 | Cambiar la regla de la racha altera rachas actuales | Sin descansos ni reinicios el resultado debe ser idéntico; una prueba compara la regla nueva con la anterior en historiales al azar |
-| El VPS no puede conectar con el servicio de correo | Se comprueba en T100, antes de programar |
+| El VPS no puede conectar con el servicio de correo | Comprobado en T100: el contenedor conecta por el puerto 465 |
 | Los correos llegan a la carpeta de no deseados | Registros SPF y DKIM del dominio; se prueba con cuentas reales |
 | El aviso del temporizador llega tarde con ahorro de batería | «Hora exacta» y explicación (S-80); se mide en el teléfono |
 | Hoy se llena de botones | Diseño aprobado antes de programar, y medir que marcar siga siendo un toque |

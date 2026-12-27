@@ -9,6 +9,8 @@ import com.mismetas.auth.application.port.in.RefreshUseCase;
 import com.mismetas.auth.application.port.in.RegisterUseCase;
 import com.mismetas.auth.application.port.out.AccessTokenPort;
 import com.mismetas.auth.application.port.out.PasswordHasherPort;
+import com.mismetas.auth.application.port.out.PasswordResetRepositoryPort;
+import com.mismetas.auth.application.port.out.RecoveryCodePort;
 import com.mismetas.auth.application.port.out.RefreshSessionRepositoryPort;
 import com.mismetas.auth.application.port.out.RefreshTokenPort;
 import com.mismetas.auth.application.port.out.UserRepositoryPort;
@@ -16,6 +18,7 @@ import com.mismetas.auth.domain.Email;
 import com.mismetas.auth.domain.GoogleIdentity;
 import com.mismetas.auth.domain.InvalidEmailException;
 import com.mismetas.auth.domain.InvalidPasswordException;
+import com.mismetas.auth.domain.PasswordReset;
 import com.mismetas.auth.domain.RawPassword;
 import com.mismetas.auth.domain.RefreshSession;
 import com.mismetas.auth.domain.User;
@@ -28,8 +31,24 @@ import org.springframework.transaction.annotation.Transactional;
 
 public class AuthService implements RegisterUseCase, LoginUseCase, RefreshUseCase, LogoutUseCase {
 
+  /** Qué se le puede enviar a quien pide recuperar su contraseña. */
+  sealed interface Recovery {
+    record WithCode(String code) implements Recovery {
+      @Override
+      public String toString() {
+        return "WithCode[oculto]";
+      }
+    }
+
+    record OnlyGoogle() implements Recovery {}
+
+    record NoAccount() implements Recovery {}
+  }
+
   private final UserRepositoryPort users;
   private final RefreshSessionRepositoryPort sessions;
+  private final PasswordResetRepositoryPort resets;
+  private final RecoveryCodePort recoveryCodes;
   private final PasswordHasherPort hasher;
   private final RefreshTokenPort refreshTokens;
   private final AccessTokenPort accessTokens;
@@ -40,6 +59,8 @@ public class AuthService implements RegisterUseCase, LoginUseCase, RefreshUseCas
   public AuthService(
       UserRepositoryPort users,
       RefreshSessionRepositoryPort sessions,
+      PasswordResetRepositoryPort resets,
+      RecoveryCodePort recoveryCodes,
       PasswordHasherPort hasher,
       RefreshTokenPort refreshTokens,
       AccessTokenPort accessTokens,
@@ -47,6 +68,8 @@ public class AuthService implements RegisterUseCase, LoginUseCase, RefreshUseCas
       IdGeneratorPort ids) {
     this.users = users;
     this.sessions = sessions;
+    this.resets = resets;
+    this.recoveryCodes = recoveryCodes;
     this.hasher = hasher;
     this.refreshTokens = refreshTokens;
     this.accessTokens = accessTokens;
@@ -153,6 +176,50 @@ public class AuthService implements RegisterUseCase, LoginUseCase, RefreshUseCas
     sessions
         .lockByTokenHash(refreshTokens.hash(refreshToken))
         .ifPresent(session -> sessions.revokeFamily(session.familyId(), clock.now()));
+  }
+
+  /** Un código nuevo reemplaza al anterior (RF-24.2). */
+  @Transactional
+  public Recovery startRecovery(Email email) {
+    var found = users.findByEmail(email);
+    if (found.isEmpty()) {
+      return new Recovery.NoAccount();
+    }
+    var user = found.get();
+    if (user.passwordHash() == null) {
+      return new Recovery.OnlyGoogle();
+    }
+    var code = recoveryCodes.generate();
+    resets.save(PasswordReset.start(user.id(), hasher.hash(code), clock.now()));
+    return new Recovery.WithCode(code);
+  }
+
+  /** Cambia la contraseña, cierra todas las sesiones y empieza una nueva (RF-24.3). */
+  @Transactional
+  public Optional<AuthTokens> resetPassword(String email, String code, String newPassword) {
+    var validPassword = new RawPassword(newPassword);
+    var validEmail = new Email(email);
+    var now = clock.now();
+    var reset =
+        users
+            .findByEmail(validEmail)
+            .flatMap(u -> resets.lock(u.id()))
+            .filter(r -> r.isUsable(now));
+    // Sin código vigente también se calcula un hash, como al iniciar sesión.
+    var hash = reset.map(PasswordReset::codeHash).orElse(unknownUserHash);
+    var matches = hasher.matches(code == null ? "" : code, hash);
+    if (reset.isEmpty()) {
+      return Optional.empty();
+    }
+    var userId = reset.get().userId();
+    if (!matches) {
+      resets.save(reset.get().failed());
+      return Optional.empty();
+    }
+    resets.delete(userId);
+    users.updatePassword(userId, hasher.hash(validPassword.value()));
+    sessions.revokeAll(userId, now);
+    return Optional.of(startSession(userId));
   }
 
   private AuthTokens startSession(UUID userId) {

@@ -267,6 +267,38 @@ void main() {
     });
   });
 
+  test('rf24.1 pedir un código envía solo el correo', () async {
+    http.routes['/auth/password/forgot'] = (_) async => (202, null);
+    final result = await repository.sendCode('ana@ejemplo.com');
+    expect(result, isA<Ok<void, AuthFailure>>());
+    expect(http.to('/auth/password/forgot').single.data, {
+      'email': 'ana@ejemplo.com',
+    });
+  });
+
+  test('rf24.3 cambiar la contraseña deja la sesión iniciada', () async {
+    http.routes['/auth/password/reset'] = (_) async => (200, tokens());
+    await repository.resetPassword('ana@ejemplo.com', '482913', 'x' * 10);
+    expect(http.to('/auth/password/reset').single.data, {
+      'email': 'ana@ejemplo.com',
+      'code': '482913',
+      'password': 'x' * 10,
+    });
+    expect(await repository.hasSession(), isTrue);
+    expect(await repository.enteredWithGoogle(), isFalse);
+  });
+
+  for (final (status, code, failure) in [
+    (400, 'CODE_INVALID', AuthFailure.codeInvalid),
+    (503, 'MAIL_UNAVAILABLE', AuthFailure.mailUnavailable),
+  ]) {
+    test('rf24 el error $code se traduce a $failure', () async {
+      http.routes['/auth/password/forgot'] = (_) async =>
+          (status, {'code': code});
+      expect(_failure(await repository.sendCode('ana@ejemplo.com')), failure);
+    });
+  }
+
   test('s41 cuenta la última forma de entrar', () async {
     await repository.enterWithGoogle();
     await repository.signIn('ana@ejemplo.com', 'x' * 10);

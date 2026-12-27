@@ -68,6 +68,17 @@ mismetas:
     timeout: 18s
     # RF-10.3: consultas por persona y día.
     daily-limit: ${MISMETAS_AI_DAILY_LIMIT:20}
+  mail:
+    # off (no se puede recuperar la contraseña) o smtp.
+    provider: ${MISMETAS_MAIL_PROVIDER:off}
+    host: ${MISMETAS_MAIL_HOST:}
+    port: ${MISMETAS_MAIL_PORT:465}
+    # tls, starttls o none (sin cifrar: solo para pruebas en el mismo equipo).
+    security: ${MISMETAS_MAIL_SECURITY:tls}
+    user: ${MISMETAS_MAIL_USER:}
+    password: ${MISMETAS_MAIL_PASSWORD:}
+    # Dirección que ve la persona, por ejemplo avisos@ejemplo.com.
+    from: ${MISMETAS_MAIL_FROM:}
   auth-limits:
     window: 15m
     per-address: 100

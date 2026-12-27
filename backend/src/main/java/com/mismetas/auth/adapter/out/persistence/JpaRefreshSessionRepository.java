@@ -61,6 +61,19 @@ class JpaRefreshSessionRepository implements RefreshSessionRepositoryPort {
   }
 
   @Override
+  public void revokeAll(UUID userId, Instant at) {
+    entities
+        .createQuery(
+            """
+            update RefreshSessionEntity set revokedAt = :at
+            where userId = :user and revokedAt is null
+            """)
+        .setParameter("at", at)
+        .setParameter("user", userId)
+        .executeUpdate();
+  }
+
+  @Override
   public void deleteExpiredBefore(Instant limit) {
     entities
         .createQuery("delete from RefreshSessionEntity where expiresAt < :limit")

@@ -1,6 +1,6 @@
 # Modelo de datos: versión 2
 
-**Estado:** propuesta, en espera de aprobación. Solo describe lo que se agrega a `specs/001-version-1/data-model.md`. Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
+**Estado:** aprobado el 2026-12-27. Solo describe lo que se agrega a `specs/001-version-1/data-model.md`. Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
 
 ## Reglas
 

@@ -51,6 +51,11 @@ class AuthFakes {
           }
 
           @Override
+          public void updatePassword(UUID id, String passwordHash) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
           public void updateTimeZone(UUID id, ZoneId timeZone) {
             throw new UnsupportedOperationException();
           }
@@ -99,6 +104,11 @@ class AuthFakes {
           }
 
           @Override
+          public void revokeAll(UUID userId, Instant at) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
           public void revokeFamily(UUID familyId, Instant at) {
             sessions.replaceAll((id, s) -> s.familyId().equals(familyId) ? s.revoked(at) : s);
           }
@@ -134,6 +144,8 @@ class AuthFakes {
     return new AuthService(
         userRepository,
         sessionRepository,
+        null, // La recuperación se prueba con la base real (RecoveryApiTest).
+        null,
         hasher,
         refreshTokens,
         accessTokens,

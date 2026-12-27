@@ -74,6 +74,15 @@ class JpaUserRepository implements UserRepositoryPort, AccountExistsPort, UserTi
   }
 
   @Override
+  public void updatePassword(UUID id, String passwordHash) {
+    entities
+        .createQuery("update UserEntity set passwordHash = :hash where id = :id")
+        .setParameter("hash", passwordHash)
+        .setParameter("id", id)
+        .executeUpdate();
+  }
+
+  @Override
   public void updateTimeZone(UUID id, ZoneId timeZone) {
     entities
         .createQuery("update UserEntity set timeZone = :zone where id = :id")

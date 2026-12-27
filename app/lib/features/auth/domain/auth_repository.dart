@@ -14,6 +14,16 @@ abstract interface class AuthRepository {
 
   Future<Result<void, AuthFailure>> signIn(String email, String password);
 
+  /// Pide un código por correo. No dice si la cuenta existe (RF-24.1).
+  Future<Result<void, AuthFailure>> sendCode(String email);
+
+  /// Cambia la contraseña y entra.
+  Future<Result<void, AuthFailure>> resetPassword(
+    String email,
+    String code,
+    String newPassword,
+  );
+
   /// Falso si esta versión se compiló sin Google (S-40).
   bool get googleAvailable;
 

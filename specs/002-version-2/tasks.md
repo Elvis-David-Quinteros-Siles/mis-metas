@@ -1,6 +1,6 @@
 # Tareas: versión 2
 
-**Estado:** propuesta, en espera de aprobación. Los números siguen después de los de la versión 1.
+**Estado:** aprobadas el 2026-12-27. Los números siguen después de los de la versión 1.
 
 **Reglas:** una parte a la vez y con aprobación · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la parte: todas las pruebas, tareas marcadas, APK, resumen y espera de aprobación.
 
@@ -9,15 +9,15 @@
 ## Parte 2.0: recuperar la contraseña (RF-24)
 
 - [ ] **T100** Comprobar el servicio de correo · P-28
-  - 👤 Crear la cuenta, verificar el dominio y escribir la clave en el servidor
-  - Comprobar desde el VPS que se puede conectar; si no, proponer otra vía y esperar respuesta
-- [ ] **T101** Probar y crear el código de recuperación en el dominio
+  - Hecho el 2026-12-27: buzón propio que solo envía, con su clave creada y guardada en el servidor. El dominio ya tenía SPF, DKIM y DMARC, y Gmail aceptó el correo de prueba
+  - 👤 Falta confirmar que llegó a la bandeja de entrada y no a «no deseados»
+- [x] **T101** Probar y crear el código de recuperación en el dominio
   - 🧪 6 cifras, 15 minutos, un solo uso, quinto intento, código nuevo que anula el anterior
-- [ ] **T102** Crear `MailPort` con adaptadores `off`, `fake` y `smtp`
+- [x] **T102** Crear `MailPort` con adaptadores `off` y `smtp`
   - 🧪 Ni el correo ni el código aparecen en los registros del sistema (RNF-12)
-- [ ] **T103** Crear las rutas y su límite de intentos
+- [x] **T103** Crear las rutas y su límite de intentos
   - 🧪 Misma respuesta exista o no la cuenta; cuenta solo de Google; cierre de todas las sesiones; dos intentos a la vez
-- [ ] **T104** 👤 Mostrar el diseño; después crear las pantallas y `RecoverBloc`
+- [x] **T104** 👤 Mostrar el diseño; después crear las pantallas y `RecoverCubit`
   - 🧪 Mismo mensaje para todo código inválido; los cambios pendientes se conservan (RF-24.7)
 - [ ] **T105** Actualizar la política de privacidad y la guía, y publicar
   - Copia de la base, servidor, comprobación con la app 8 y APK · 👤 autorizar

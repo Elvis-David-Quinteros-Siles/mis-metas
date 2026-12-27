@@ -4,6 +4,7 @@ class FakeLocalData implements LocalData {
   String? currentOwner;
   bool goals = false;
   bool pending = false;
+  int clears = 0;
 
   @override
   Future<String?> owner() async => currentOwner;
@@ -19,6 +20,7 @@ class FakeLocalData implements LocalData {
 
   @override
   Future<void> clear() async {
+    clears++;
     currentOwner = null;
     goals = false;
     pending = false;
