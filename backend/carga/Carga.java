@@ -29,6 +29,25 @@ public class Carga {
   static final Duration CALENTAR = Duration.ofSeconds(10);
   static final Duration MEDIR = Duration.ofSeconds(30);
 
+  // Las mismas consultas que la app (sync_api.dart), con los datos como variables.
+  static final String META =
+      "id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt revision";
+  static final String REGISTRO = "id goalId localDate status revision";
+  static final String CREAR =
+      "mutation($operationId: ID!, $input: CreateGoalInput!) { createGoal(operationId: $operationId, input: $input) { goal { "
+          + META
+          + " } errors { code } } }";
+  static final String MARCAR =
+      "mutation($operationId: ID!, $input: CheckInInput!) { recordCheckIn(operationId: $operationId, input: $input) { checkIn { "
+          + REGISTRO
+          + " } errors { code } } }";
+  static final String CAMBIOS =
+      "query($since: Int!) { changes(sinceRevision: $since) { goals { "
+          + META
+          + " } checkIns { "
+          + REGISTRO
+          + " } reminders { morningTime morningEnabled eveningTime eveningEnabled revision } purgedGoalIds nextRevision hasMore } }";
+
   static final HttpClient http =
       HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
   static final Map<String, ConcurrentLinkedQueue<Long>> tiempos = new ConcurrentHashMap<>();
@@ -87,7 +106,8 @@ public class Carga {
     for (var m = 0; m < METAS; m++) {
       graphql(
           token,
-          "mutation{createGoal(operationId:\"%s\",input:{id:\"%s\",text:\"Meta %d\",days:[MON,TUE,WED,THU,FRI,SAT,SUN],effectiveFrom:\"%s\"}){goal{id} errors{code}}}"
+          CREAR,
+          "{\"operationId\":\"%s\",\"input\":{\"id\":\"%s\",\"text\":\"Meta %d\",\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\",\"SAT\",\"SUN\"],\"effectiveFrom\":\"%s\"}}"
               .formatted(id(), id(), m, LocalDate.now().minusYears(1)));
     }
     return null;
@@ -101,7 +121,7 @@ public class Carga {
     var metas = new ArrayList<String>();
     var ids =
         Pattern.compile("\"id\":\"([^\"]+)\"")
-            .matcher(graphql(token, "{changes(sinceRevision:0){goals{id}}}"));
+            .matcher(graphql(token, "{ changes(sinceRevision: 0) { goals { id } } }", "{}"));
     while (ids.find()) metas.add(ids.group(1));
     if (metas.size() != METAS) throw new IllegalStateException("Metas: " + metas.size());
     return new Persona(token, metas);
@@ -120,30 +140,30 @@ public class Carga {
               medir(
                   "marcar una meta",
                   persona.token,
-                  "mutation{recordCheckIn(operationId:\"%s\",input:{id:\"%s\",goalId:\"%s\",localDate:\"%s\",status:DONE}){checkIn{id revision} errors{code}}}"
+                  MARCAR,
+                  "{\"operationId\":\"%s\",\"input\":{\"id\":\"%s\",\"goalId\":\"%s\",\"localDate\":\"%s\",\"status\":\"DONE\"}}"
                       .formatted(
                           id(),
                           id(),
                           persona.metas.get(azar.nextInt(METAS)),
                           LocalDate.now().minusDays(azar.nextInt(7))));
             } else if (dado < 90) {
-              medir("buscar cambios", persona.token, cambios(1_000_000));
+              medir("buscar cambios", persona.token, CAMBIOS, desde(1_000_000));
             } else {
-              medir("bajar una página", persona.token, cambios(azar.nextInt(2000)));
+              medir("bajar una página", persona.token, CAMBIOS, desde(azar.nextInt(2000)));
             }
           }
           return null;
         });
   }
 
-  static String cambios(int desde) {
-    return "{changes(sinceRevision:%d){goals{id text dayPart schedules{effectiveFrom days} revision} checkIns{id goalId localDate status revision} nextRevision hasMore}}"
-        .formatted(desde);
+  static String desde(int revision) {
+    return "{\"since\":%d}".formatted(revision);
   }
 
-  static void medir(String nombre, String token, String consulta) throws Exception {
+  static void medir(String nombre, String token, String consulta, String variables) throws Exception {
     var inicio = System.nanoTime();
-    graphql(token, consulta);
+    graphql(token, consulta, variables);
     tiempos
         .computeIfAbsent(nombre, n -> new ConcurrentLinkedQueue<>())
         .add(System.nanoTime() - inicio);
@@ -180,12 +200,12 @@ public class Carga {
     return token.group(1);
   }
 
-  static String graphql(String token, String consulta) throws Exception {
+  static String graphql(String token, String consulta, String variables) throws Exception {
     var texto =
         pedir(
             HttpRequest.newBuilder(URI.create(servidor + "/graphql"))
                 .header("Authorization", "Bearer " + token),
-            "{\"query\":\"" + consulta.replace("\"", "\\\"") + "\"}");
+            "{\"query\":\"" + consulta + "\",\"variables\":" + variables + "}");
     // GraphQL responde 200 aunque falle: un error rápido no puede contar como bueno.
     if (texto.contains("\"code\"") || texto.contains("\"message\"")) {
       throw new IllegalStateException(texto);
