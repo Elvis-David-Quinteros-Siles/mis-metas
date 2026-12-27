@@ -10,7 +10,12 @@ import 'package:mismetas/features/auth/presentation/auth_texts.dart';
 /// Botón «Continuar con Google», con sus errores y el paso para unir una cuenta
 /// que ya existe (RF-01.9).
 class GoogleEntry extends StatefulWidget {
-  const GoogleEntry({super.key});
+  const GoogleEntry({this.enabled = true, this.onAsked, super.key});
+
+  final bool enabled;
+
+  /// La persona eligió Google: los errores de ahora en adelante son de aquí.
+  final VoidCallback? onAsked;
 
   @override
   State<GoogleEntry> createState() => _GoogleEntryState();
@@ -22,6 +27,7 @@ class _GoogleEntryState extends State<GoogleEntry> {
 
   void _enter({String? password}) {
     setState(() => _asked = true);
+    widget.onAsked?.call();
     context.read<AuthBloc>().add(GoogleRequested(password: password));
   }
 
@@ -52,7 +58,7 @@ class _GoogleEntryState extends State<GoogleEntry> {
           children: [
             OutlinedButton(
               style: _style(theme.brightness),
-              onPressed: busy ? null : _enter,
+              onPressed: busy || !widget.enabled ? null : _enter,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
