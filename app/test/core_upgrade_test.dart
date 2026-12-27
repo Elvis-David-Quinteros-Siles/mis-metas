@@ -56,6 +56,9 @@ void main() {
     expect(meta.goal.restartedOn, isNull);
     expect(meta.isFulfilledOn(d('2026-12-25')), isTrue);
     expect(meta.skipped, isEmpty);
+    expect(meta.amounts, isEmpty);
+    expect(meta.goal.details.measure, isNull);
+    expect(meta.goal.details.important, isFalse);
     expect(meta.restDays, isEmpty);
     expect(await base.select(base.pendingOperations).get(), hasLength(1));
     // S-64: los logros que ya tenía no se celebran, y se cuentan una sola vez.

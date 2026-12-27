@@ -9,6 +9,7 @@ import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/sync/data/pending_operation.dart';
@@ -382,30 +383,34 @@ class SyncRepositoryImpl implements SyncRepository {
     }
   }
 
-  /// Adopta el id del servidor (S-13). Si la persona volvió a marcar ese día y
-  /// falta enviarlo, vale lo que marcó.
+  /// Adopta el id del servidor (S-13) y pone encima lo que falta enviar de ese
+  /// día: lo sumado aquí se junta con lo recibido (RF-20.5).
   Future<void> _saveCheckIns(List<Json> checkIns) async {
-    final pending = {
-      for (final o in await _pending())
-        if (o.isCheckIn) (o.goalId, o.payload['localDate']): o.payload,
+    final pending = (await _pending()).where((o) => o.isCheckIn).toList();
+    final targets = {
+      for (final goal in await _db.select(_db.goals).get())
+        goal.id: goal.target,
     };
+    final today = LocalDate.of(_now());
     await _db.batch((batch) {
       for (final json in checkIns) {
         final goalId = json['goalId'] as String;
         final date = json['localDate'] as String;
-        final current = pending[(goalId, date)] ?? json;
+        final record = pending
+            .where((o) => o.goalId == goalId && o.payload['localDate'] == date)
+            .fold(
+              recordOfJson(json),
+              (record, o) => o.overDay(record, targets[goalId], today),
+            );
         batch
           ..deleteWhere(_db.checkIns, (c) => _isDay(c, goalId, date))
           ..insert(
             _db.checkIns,
-            CheckInsCompanion.insert(
+            record.toRow(
               id: json['id'] as String,
               goalId: goalId,
               localDate: date,
-              status: current['status'] as String,
-              // Un cambio guardado por la versión anterior no lo lleva.
-              skipped: Value(current['skipped'] as bool? ?? false),
-              revision: Value(json['revision'] as int),
+              revision: json['revision'] as int,
             ),
           );
       }

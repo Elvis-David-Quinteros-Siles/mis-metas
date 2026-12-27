@@ -64,11 +64,19 @@ class FakeGoalsRepository implements GoalsRepository {
       statuses: {...g.statuses, date: record.status},
       amounts: {
         ...g.amounts,
-        date: (amount: record.amount, target: record.target),
+        if (record.amount > 0 || record.target != null)
+          date: (amount: record.amount, target: record.target),
       },
       skipped: _toggled(g.skipped, date, on: record.skipped),
     );
   });
+
+  @override
+  Future<Result<void, GoalFailure>> addAmount(
+    String goalId,
+    LocalDate date,
+    DayAddition? Function(TrackedGoal current) change,
+  ) => record(goalId, date, (current) => change(current)?.record);
 
   @override
   Future<Result<void, GoalFailure>> setRest(

@@ -82,6 +82,14 @@ class GoalStore {
               for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
                 LocalDate.parse(c.localDate): c.domainStatus,
             },
+            amounts: {
+              for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
+                if (c.amount > 0 || c.target != null)
+                  LocalDate.parse(c.localDate): (
+                    amount: c.amount,
+                    target: c.target,
+                  ),
+            },
             skipped: {
               for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
                 if (c.skipped) LocalDate.parse(c.localDate),

@@ -12,7 +12,10 @@ class PendingOperation {
   /// Con los nombres del esquema GraphQL.
   final Map<String, dynamic> payload;
 
-  bool get isCheckIn => row.type == 'recordCheckIn';
+  /// Si cambia un día de una meta: marcarlo o sumar.
+  bool get isCheckIn => row.type == 'recordCheckIn' || isAmount;
+
+  bool get isAmount => row.type == 'addAmount';
 
   bool get isCreation => row.type == 'createGoal';
 
@@ -39,6 +42,7 @@ class PendingOperation {
   /// Nulo en los horarios de los avisos y en los descansos.
   String? get goalId => switch (row.type) {
     'recordCheckIn' ||
+    'addAmount' ||
     'saveReward' ||
     'startChallenge' => payload['goalId'] as String,
     'endChallenge' => row.entityId,

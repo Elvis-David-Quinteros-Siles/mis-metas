@@ -241,6 +241,36 @@ class GoalUseCases {
         ),
       );
 
+  /// Suma [delta], que puede ser negativo (RF-20.2, RF-20.3).
+  Future<Result<void, GoalFailure>> addAmount(
+    String id,
+    LocalDate date,
+    int delta,
+  ) => _add(id, date, (_) => delta);
+
+  /// Deja el día en [total] (RF-20.3).
+  Future<Result<void, GoalFailure>> setAmount(
+    String id,
+    LocalDate date,
+    int total,
+  ) => _add(id, date, (current) => total - current.amountOn(date));
+
+  Future<Result<void, GoalFailure>> _add(
+    String id,
+    LocalDate date,
+    int Function(TrackedGoal current) deltaOf,
+  ) async {
+    if (!_canRecord(date)) return const Err(GoalFailure.dateNotAllowed);
+    return _repository.addAmount(id, date, (current) {
+      final target = current.targetOn(date, today);
+      if (target == null) return null;
+      final before = current.recordOn(date) ?? const DayRecord();
+      final record = before.add(deltaOf(current), target);
+      final delta = record.amount - before.amount;
+      return delta == 0 ? null : (delta: delta, record: record);
+    });
+  }
+
   /// No hace nada si la meta no tiene una versión mínima escrita (S-02).
   Future<Result<void, GoalFailure>> recordMinimal(String id, LocalDate date) =>
       _record(
@@ -291,6 +321,8 @@ class GoalUseCases {
     target: current.targetOn(date, today),
   );
 
+  bool _canRecord(LocalDate date) => date <= today && !_isTooOld(date);
+
   bool _isTooOld(LocalDate date) => date < today.addDays(-correctableDays);
 
   Future<Result<void, GoalFailure>> _record(
@@ -298,9 +330,7 @@ class GoalUseCases {
     LocalDate date,
     DayRecord? Function(TrackedGoal current) change,
   ) async {
-    if (date > today || _isTooOld(date)) {
-      return const Err(GoalFailure.dateNotAllowed);
-    }
+    if (!_canRecord(date)) return const Err(GoalFailure.dateNotAllowed);
     return _repository.record(id, date, change);
   }
 }

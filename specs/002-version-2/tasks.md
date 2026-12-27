@@ -73,7 +73,7 @@
   - 🧪 Límites, cantidad o duración pero no ambas, cambio de cantidad sin tocar días anteriores
 - [x] **T131** Crear `addAmount` y lo que hace la app 8 con metas con cantidad
   - 🧪 Suma repetida, negativa y simultánea; `DONE` y `NONE` de la app 8
-- [ ] **T132** Crear el esquema 7 de Drift y sumar los cambios pendientes a lo recibido
+- [x] **T132** Crear el esquema 7 de Drift y sumar los cambios pendientes a lo recibido
   - 🧪 3 en un teléfono y 2 en otro son 5, con cortes al azar
 - [ ] **T133** 👤 Mostrar el diseño; después llevar cantidades, importantes y frase a Hoy y al formulario
   - 🧪 Rescate antes que importantes; como máximo 3; sumar, restar y completar con lector de pantalla

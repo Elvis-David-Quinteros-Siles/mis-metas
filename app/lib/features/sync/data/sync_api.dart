@@ -20,8 +20,10 @@ class SyncApi {
 
   static const _goal =
       'id text dayPart cue why minimalVersion photoId '
-      'schedules { effectiveFrom days } createdOn deletedAt restartedOn revision';
-  static const _checkIn = 'id goalId localDate status skipped revision';
+      'schedules { effectiveFrom days } createdOn deletedAt restartedOn '
+      'target unit durationMinutes important revision';
+  static const _checkIn =
+      'id goalId localDate status skipped amount target revision';
   static const _restDay = 'localDate resting revision';
 
   static const _reward =
@@ -39,6 +41,7 @@ class SyncApi {
     'deleteGoal': (null, 'goal { $_goal }'),
     'restoreGoal': (null, 'goal { $_goal }'),
     'recordCheckIn': ('CheckInInput', 'checkIn { $_checkIn }'),
+    'addAmount': ('AmountInput', 'checkIn { $_checkIn }'),
     'setRestDay': ('RestDayInput', 'restDay { $_restDay }'),
     'updateReminders': ('ReminderInput', 'reminders { $_reminders }'),
     'saveReward': ('RewardInput', 'reward { $_reward }'),
