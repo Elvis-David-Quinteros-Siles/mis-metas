@@ -257,6 +257,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-91** El día en que empieza un reto ya cuenta, si la meta se cumple ese día. El avance no pasa del total del reto.
 - **S-92** Un logro se celebra en el teléfono donde se marcó el día. Los que llegan de otro teléfono, o al entrar en uno nuevo, aparecen en «Tu planta» sin celebración.
 - **S-93** Diseño aprobado de la parte 2.2. La planta crece hasta ser un árbol con frutos, en una maceta que siempre sonríe, y conserva los colores de la app. A «Tu planta» se llega desde Tu mes y desde una celebración. El reto se empieza y se sigue en el detalle de la meta; Hoy solo muestra «Reto: 12 de 21».
+- **S-94** El premio de un logro se escribe y se cambia en «Tu planta», y el de un reto, al empezarlo o en su menú. Dejar un reto pide confirmación, porque no se puede reanudar. El mensaje único por los logros que ya había (S-64) es una tarjeta en Hoy, que se queda hasta que la persona la cierra.
 
 ## Siguiente paso
 

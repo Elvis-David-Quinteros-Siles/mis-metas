@@ -58,7 +58,7 @@
   - 🧪 La planta no se encoge; eliminación y suma ocurren juntas o ninguna (S-65)
 - [x] **T123** Crear el esquema 6 de Drift y la sincronización
   - 🧪 Dos teléfonos empiezan un reto sin internet (S-77); eliminar una meta limpia todo lo suyo
-- [ ] **T124** 👤 Mostrar el diseño de la planta y las celebraciones; después dibujarlas
+- [x] **T124** 👤 Mostrar el diseño de la planta y las celebraciones; después dibujarlas
   - 🧪 Todas las etapas en claro, oscuro y sin movimiento; nunca triste (RF-18.2)
 - [ ] **T125** Crear «Tu planta», premios y retos
   - 🧪 Una sola celebración por logro, dejar un reto, texto al 200 % y lector de pantalla
