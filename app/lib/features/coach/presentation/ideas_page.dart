@@ -1,15 +1,20 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
+import 'package:mismetas/app/sol/sol_header.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
+import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
 import 'package:mismetas/features/coach/presentation/coach_widgets.dart';
 import 'package:mismetas/features/coach/presentation/templates.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
+import 'package:mismetas/features/goals/presentation/day_part_picker.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 
 /// Tres preguntas y, al final, metas para elegir (RF-02, RF-09).
@@ -72,19 +77,16 @@ class _IdeasPageState extends State<IdeasPage> {
           if (!didPop) setState(() => _step--);
         },
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(texts.helpMeChoose),
-            actions: [
-              if (state is CoachAsking || state is CoachThinking)
-                TextButton(
-                  onPressed: () => context.pop(),
-                  child: Text(texts.skip),
-                ),
-            ],
-          ),
           body: SafeArea(
+            top: false,
             child: Column(
               children: [
+                _Scene(
+                  state,
+                  step: _step,
+                  // Se encoge con el teclado, pero no se va.
+                  share: state is CoachAsking ? 0.34 : 0.24,
+                ),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
@@ -94,10 +96,7 @@ class _IdeasPageState extends State<IdeasPage> {
                         CoachAsking() => _question(texts),
                         CoachThinking() => const CoachWaiting(),
                         final CoachReady ready => _Proposals(ready),
-                        CoachSupported(:final message) => CoachMessage(
-                          message,
-                          icon: Icons.favorite_outline,
-                        ),
+                        CoachSupported(:final message) => CoachMessage(message),
                         CoachFailed(:final failure) => CoachFailureMessage(
                           failure,
                         ),
@@ -150,6 +149,27 @@ class _IdeasPageState extends State<IdeasPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              for (var i = 0; i < _questions; i++)
+                Expanded(
+                  flex: i == _step ? 3 : 1,
+                  child: Container(
+                    height: 8,
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: i <= _step
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.outlineVariant,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
         Text(
           texts.progress(_step + 1, _questions),
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -157,31 +177,44 @@ class _IdeasPageState extends State<IdeasPage> {
           ),
         ),
         const SizedBox(height: 4),
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child: Text(title, style: theme.appBarTheme.titleTextStyle),
-        ),
+        Semantics(header: true, liveRegion: true, child: SceneTitle(title)),
         const SizedBox(height: 16),
         switch (_step) {
-          0 => _answer(
-            _wish,
-            title,
-            texts.askWishHelp,
-            error: _wishMissing ? texts.wishRequired : null,
+          0 => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _answer(
+                _wish,
+                title,
+                texts.askWishHelp,
+                error: _wishMissing ? texts.wishRequired : null,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final example in [
+                    texts.wishRead,
+                    texts.wishMove,
+                    texts.wishSleep,
+                    texts.wishSave,
+                  ])
+                    ActionChip(
+                      label: Text(example),
+                      onPressed: () => setState(() {
+                        _wish.text = example;
+                        _wishMissing = false;
+                      }),
+                    ),
+                ],
+              ),
+            ],
           ),
           1 => _answer(_why, title, texts.canBeEmpty),
-          _ => Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final part in DayPart.values)
-                ChoiceChip(
-                  label: Text(texts.dayPart(part)),
-                  selected: _part == part,
-                  onSelected: (_) => setState(() => _part = part),
-                ),
-            ],
+          _ => DayPartPicker(
+            selected: _part,
+            onSelected: (part) => setState(() => _part = part),
           ),
         },
       ],
@@ -198,7 +231,8 @@ class _IdeasPageState extends State<IdeasPage> {
     child: TextField(
       key: ValueKey(controller),
       controller: controller,
-      autofocus: true,
+      // En la primera, el teclado taparía los ejemplos.
+      autofocus: _step > 0,
       maxLength: Wish.maxLength,
       maxLines: null,
       keyboardType: TextInputType.text,
@@ -218,6 +252,56 @@ class _IdeasPageState extends State<IdeasPage> {
   );
 }
 
+class _Scene extends StatelessWidget {
+  const _Scene(this.state, {required this.step, required this.share});
+
+  final CoachState state;
+  final int step;
+
+  /// Qué parte del alto libre ocupa.
+  final double share;
+
+  @override
+  Widget build(BuildContext context) {
+    final stage = state is CoachAsking ? 3 + step : 5;
+    final color = Theme.of(context).extension<SkyColors>()!.stages[stage].text;
+    final media = MediaQuery.of(context);
+    final free = media.size.height - media.viewInsets.bottom;
+    return SolScene(
+      stage: stage,
+      mood: coachMood(state),
+      child: AnimatedContainer(
+        duration: media.disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        // Entero: si no, se ve una línea entre las dos partes.
+        height: max(free * share, media.padding.top + 100).floorToDouble(),
+        child: SafeArea(
+          bottom: false,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  BackButton(color: color),
+                  if (state is CoachAsking || state is CoachThinking)
+                    TextButton(
+                      style: TextButton.styleFrom(foregroundColor: color),
+                      onPressed: () => context.pop(),
+                      child: Text(AppLocalizations.of(context).skip),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Proposals extends StatelessWidget {
   const _Proposals(this.ready);
 
@@ -234,6 +318,8 @@ class _Proposals extends StatelessWidget {
           CoachFailureMessage(failure),
           const SizedBox(height: 16),
         ],
+        SceneTitle(texts.ideasTitle),
+        const SizedBox(height: 4),
         Semantics(
           liveRegion: true,
           child: Text(

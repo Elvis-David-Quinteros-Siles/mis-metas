@@ -3,14 +3,13 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/bottom_bar.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/option_switch.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
+import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_wheel.dart';
-
-bool _isLargeText(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(10) > 13;
 
 class MonthPage extends StatefulWidget {
   const MonthPage({super.key});
@@ -226,7 +225,7 @@ class _Result extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 20, right: 8),
       // Con letra grande, Sol va debajo para que las palabras no se partan.
-      child: _isLargeText(context)
+      child: isLargeText(context)
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [result, sol],
@@ -264,73 +263,12 @@ class _Switch extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final cubit = context.read<MonthCubit>();
-    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(3),
-          child: Row(
-            children: [
-              _option(
-                context,
-                texts.byDay,
-                isOn: focus is DayFocus,
-                onTap: cubit.lookAtDays,
-              ),
-              _option(
-                context,
-                texts.byGoal,
-                isOn: focus is GoalFocus,
-                onTap: cubit.lookAtGoals,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _option(
-    BuildContext context,
-    String text, {
-    required bool isOn,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: isOn,
-        child: Material(
-          color: isOn ? theme.colorScheme.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(15),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Center(
-                heightFactor: 1,
-                child: Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isOn
-                        ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation.weight(800)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
+      child: OptionSwitch(
+        options: {true: texts.byDay, false: texts.byGoal},
+        selected: focus is DayFocus,
+        onSelected: (days) => days ? cubit.lookAtDays() : cubit.lookAtGoals(),
       ),
     );
   }
@@ -436,7 +374,7 @@ class _Goals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Con letra grande no caben dos por fila.
-    final perRow = _isLargeText(context) ? 1 : 2;
+    final perRow = isLargeText(context) ? 1 : 2;
     final goals = summary.goals;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),

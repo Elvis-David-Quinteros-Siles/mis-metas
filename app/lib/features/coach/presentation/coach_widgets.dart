@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
 import 'package:mismetas/features/coach/presentation/coach_texts.dart';
@@ -28,34 +29,29 @@ class CoachWaiting extends StatelessWidget {
   );
 }
 
-/// Un mensaje con su ícono, que el lector de pantalla anuncia.
+/// Un mensaje que el lector de pantalla anuncia. Sol lo acompaña arriba.
 class CoachMessage extends StatelessWidget {
-  const CoachMessage(this.text, {required this.icon, super.key});
+  const CoachMessage(this.text, {super.key});
 
   final String text;
-  final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        const SizedBox(height: 16),
-        CircleAvatar(
-          radius: 36,
-          backgroundColor: colors.primaryContainer,
-          child: Icon(icon, size: 36, color: colors.primary),
-        ),
-        const SizedBox(height: 16),
-        Semantics(
-          liveRegion: true,
-          child: Text(text, textAlign: TextAlign.center),
-        ),
-        const SizedBox(height: 16),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 16),
+    child: Semantics(
+      liveRegion: true,
+      child: Text(text, textAlign: TextAlign.center),
+    ),
+  );
 }
+
+/// Cómo está Sol mientras la IA ayuda.
+SolMood coachMood(CoachState state) => switch (state) {
+  CoachAsking() => SolMood.greeting,
+  CoachThinking() => SolMood.thinking,
+  CoachReady(failure: null) => SolMood.happy,
+  CoachReady() || CoachSupported() || CoachFailed() => SolMood.tender,
+};
 
 class CoachFailureMessage extends StatelessWidget {
   const CoachFailureMessage(this.failure, {super.key});
@@ -68,10 +64,7 @@ class CoachFailureMessage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CoachMessage(
-          texts.coachFailure(failure),
-          icon: Icons.lightbulb_outline,
-        ),
+        CoachMessage(texts.coachFailure(failure)),
         if (failure.canRetry)
           OutlinedButton(
             onPressed: () =>

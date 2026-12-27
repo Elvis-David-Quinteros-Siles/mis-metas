@@ -33,6 +33,7 @@
   "cancel": "Cancelar",
   "delete": "Borrar",
   "deleteAccount": "Borrar mi cuenta",
+  "deleteAccountHelp": "Se borran también tus metas y tus fotos",
   "deleteAccountQuestion": "¿Borrar tu cuenta?",
   "deleteAccountExplanation": "Se borrarán tu cuenta, tus metas y tus fotos. No se pueden recuperar. Escribe tu contraseña para confirmar.",
   "deleteAccountWithGoogle": "Se borrarán tu cuenta, tus metas y tus fotos. No se pueden recuperar. Para confirmar, elige tu cuenta de Google.",
@@ -50,6 +51,7 @@
   "afternoon": "Tarde",
   "night": "Noche",
   "anytime": "Cualquier momento",
+  "anytimeShort": "Siempre",
   "noGoals": "El sol espera tu primera meta",
   "noGoalsThatDay": "No hay metas para este día.",
   "loadFailed": "No pudimos abrir tus metas. Cierra la app y vuelve a entrar.",
@@ -132,6 +134,18 @@
   "goalDeleted": "Meta borrada",
   "goalRestored": "Meta recuperada",
   "last30Days": "Últimos 30 días",
+  "goalRoutine": "Tu rutina",
+  "onHardDays": "En un día difícil",
+  "yourDays": "Tus días",
+  "quoted": "«{text}»",
+  "@quoted": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteGoal": "Borrar esta meta",
   "noHistory": "Aquí aparecerán tus avances.",
   "fulfilledDays": "{days, plural, =1{Cumplida 1 día} other{Cumplida {days} días}}",
   "@fulfilledDays": {
@@ -142,9 +156,11 @@
     }
   },
   "trash": "Borradas",
+  "trashHelp": "Se pueden recuperar durante 30 días",
+  "trashExplanation": "Te las guardamos durante 30 días.",
   "trashEmpty": "No hay metas borradas.",
   "restore": "Recuperar",
-  "daysLeft": "{days, plural, =1{Queda 1 día para recuperarla} other{Quedan {days} días para recuperarla}}",
+  "daysLeft": "{days, plural, =1{Queda 1 día} other{Quedan {days} días}}",
   "@daysLeft": {
     "placeholders": {
       "days": {
@@ -165,8 +181,8 @@
   },
   "welcomeBack": "Qué bueno verte. Empecemos con una",
   "seeAll": "Ver todas",
-  "theme": "Tema",
-  "themeSystem": "El del teléfono",
+  "theme": "Cómo se ve",
+  "themeSystem": "Automático",
   "themeLight": "Claro",
   "themeDark": "Oscuro",
   "photo": "Foto",
@@ -189,16 +205,22 @@
   "allowReminders": "Permitir avisos",
   "notNow": "Ahora no",
   "remindersNotAllowed": "Android no permite los avisos de esta app. Toca el botón o actívalos en los ajustes del teléfono: Aplicaciones, Mis metas, Notificaciones.",
-  "morningReminderSetting": "Aviso de la mañana",
-  "eveningReminderSetting": "Aviso de la noche",
-  "changeTime": "A las {time}. Cambiar",
-  "@changeTime": {
+  "morningReminderSetting": "Al despertar",
+  "eveningReminderSetting": "Antes de dormir",
+  "reminderOff": "Apagado",
+  "bothTimes": "{morning} y {evening}",
+  "@bothTimes": {
     "placeholders": {
-      "time": {
+      "morning": {
+        "type": "String"
+      },
+      "evening": {
         "type": "String"
       }
     }
   },
+  "remindersOff": "Apagados",
+  "changeTime": "Cambiar la hora",
   "showGoalsInReminder": "Mostrar mis metas en el aviso",
   "showGoalsInReminderHelp": "También se verán con la pantalla bloqueada.",
   "exactTime": "Hora exacta",
@@ -239,6 +261,12 @@
   "helpMeChoose": "Ayúdame a elegir",
   "askWish": "¿Qué quieres lograr?",
   "askWishHelp": "Por ejemplo, aprender inglés o dormir mejor.",
+  "ideasTitle": "Ideas para empezar",
+  "betterTitle": "¿Qué tal así?",
+  "wishRead": "Leer más",
+  "wishMove": "Moverme más",
+  "wishSleep": "Dormir mejor",
+  "wishSave": "Ahorrar",
   "wishRequired": "Escribe lo que quieres lograr.",
   "canBeEmpty": "Puedes dejarlo en blanco.",
   "askMoment": "¿En qué momento tienes tiempo?",

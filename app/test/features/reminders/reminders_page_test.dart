@@ -30,6 +30,10 @@ void main() {
   );
 
   Future<void> abrirAjustes(WidgetTester tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await abrir(tester);
     await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
@@ -127,9 +131,12 @@ void main() {
     await abrirAjustes(tester);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await tester.tap(find.text('Aviso de la mañana'));
+    expect(find.text('Apagado'), findsNothing);
+    await tester.tap(find.text('Al despertar'));
     await tester.pumpAndSettle();
     expect(guardado.settings.morningEnabled, isFalse);
+    // S-60: no solo cambia el color.
+    expect(find.text('Apagado'), findsOneWidget);
     expect(telefono.plan.map((r) => r.kind).toSet(), {ReminderKind.evening});
 
     await tester.tap(find.textContaining('Cambiar').last);

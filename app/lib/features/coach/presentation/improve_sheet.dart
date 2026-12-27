@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/sol/sol_header.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
 import 'package:mismetas/features/coach/presentation/coach_widgets.dart';
@@ -13,7 +15,8 @@ Future<GoalDraft?> showImproveSheet(BuildContext context, GoalDraft own) =>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      clipBehavior: Clip.antiAlias,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (context) => BlocProvider(
         create: (_) =>
             getIt<CoachBloc>()..add(ImprovementRequested(own.text, own.why)),
@@ -38,24 +41,27 @@ class _ImproveSheet extends StatelessWidget {
           ),
           _ => null,
         };
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+        final content = SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (better != null) ...[
+                  SceneTitle(texts.betterTitle),
+                  const SizedBox(height: 12),
+                ],
                 _Version(texts.yourGoal, own.text),
                 const SizedBox(height: 12),
                 switch (state) {
-                  CoachSupported(:final message) => CoachMessage(
-                    message,
-                    icon: Icons.favorite_outline,
-                  ),
+                  CoachSupported(:final message) => CoachMessage(message),
                   CoachFailed(:final failure) => CoachFailureMessage(failure),
                   CoachReady() when better != null => _Version(
                     texts.proposedGoal,
                     better.text,
+                    isProposal: true,
                     // Solo lo que cambiaría en su meta.
                     cue: better.cue == own.cue ? null : better.cue,
                     minimal: better.minimalVersion == own.minimalVersion
@@ -79,24 +85,45 @@ class _ImproveSheet extends StatelessWidget {
             ),
           ),
         );
+        return SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SolScene(
+                stage: 3,
+                mood: coachMood(state),
+                child: const SizedBox(height: 176, width: double.infinity),
+              ),
+              content,
+            ],
+          ),
+        );
       },
     );
   }
 }
 
 class _Version extends StatelessWidget {
-  const _Version(this.title, this.text, {this.cue, this.minimal});
+  const _Version(
+    this.title,
+    this.text, {
+    this.cue,
+    this.minimal,
+    this.isProposal = false,
+  });
 
   final String title;
   final String text;
   final String? cue;
   final String? minimal;
+  final bool isProposal;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Card(
+      color: isProposal ? theme.colorScheme.primaryContainer : null,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

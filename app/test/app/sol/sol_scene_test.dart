@@ -1,7 +1,6 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mismetas/app/sol/sol_pose.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/app/theme.dart';
 
@@ -53,6 +52,16 @@ void main() {
     for (final mood in SolMood.values) {
       expect(SolPose.of(mood).mouth.isKind, isTrue, reason: mood.name);
     }
+  });
+
+  test('s56 solo de noche es una luna, y lo que sostiene es de su ánimo', () {
+    for (final mood in SolMood.values) {
+      final pose = SolPose.of(mood);
+      expect(pose.moon, mood == SolMood.moon ? 1 : 0, reason: mood.name);
+    }
+    expect(SolPose.of(SolMood.reading).prop, SolProp.book);
+    expect(SolPose.of(SolMood.ringing).prop, SolProp.bell);
+    expect(SolPose.of(SolMood.writing).prop, SolProp.pencil);
   });
 
   testWidgets('s46 Sol se mueve y a los 30 s descansa', (tester) async {
