@@ -164,6 +164,7 @@ Como persona, quiero que la app me acompañe con alegría. · P-18
 - **RF-15.4** Al escribir el correo, Sol lo sigue con la mirada. Al escribir la contraseña se tapa los ojos, y espía si la persona la muestra.
 - **RF-15.5** Al crear la cuenta se ve cuántos caracteres le faltan a la contraseña.
 - **RF-15.6** Ninguna animación obliga a esperar, y todas se apagan si el teléfono pide reducir el movimiento.
+- **RF-15.7** El icono de la app en el teléfono es Sol asomado detrás de las colinas, y admite los iconos temáticos de Android 13.
 
 ## Requisitos no funcionales
 
@@ -224,6 +225,7 @@ La persona aprobó las 13 propuestas el 2026-12-25. Donde difieren de `docs/espe
 | P-15 | Entrar con Google | Pedido por la persona el 2026-12-26 y abierto a cualquiera (RF-01.8 a RF-01.10). GitHub y Facebook quedan fuera |
 | P-17 | Vista del mes | «Tu mes» (RF-14) pasa de la versión 2 a la 1, pedida por la persona el 2026-12-26 a partir de un calendario circular de papel |
 | P-18 | Diseño con Sol | Diseño animado con el personaje Sol en todas las pantallas (RF-15), aprobado el 2026-12-26. Se hace en tres partes: acceso y Hoy; «Tu mes»; las demás pantallas |
+| P-19 | Icono de la app | Icono propio en lugar del de Flutter, pedido el 2026-12-26 (RF-15.7) |
 | P-16 | Proveedor de la IA | Groq, elegido por la persona el 2026-12-26, en lugar de la API de Claude. Modelo `openai/gpt-oss-120b`. El nivel gratis de Groq se comparte entre todas las cuentas: al agotarse, la app ofrece las plantillas |
 
 ### Supuestos
@@ -314,6 +316,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-58** La primera pregunta de la guía ofrece ejemplos que se tocan para no empezar en blanco. Lo escrito se puede cambiar igual.
 - **S-59** «Agregar» y «Editar» se mantienen en cada idea, aunque el diseño muestre solo un «+»: RF-02.2 pide poder editarla. «Mejorar con IA» sigue siendo una hoja sobre el formulario, para no perder de vista lo escrito.
 - **S-60** Un aviso apagado dice «Apagado» y su hora no se puede tocar: el color no es la única señal.
+- **S-61** El icono se dibuja con el mismo código que Sol: una prueba compara los archivos de Android con ese dibujo. Si Sol cambia, el icono se actualiza con las demás imágenes de referencia.
 
 ### Decisiones ya propuestas en el origen
 

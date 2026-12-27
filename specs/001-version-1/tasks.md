@@ -158,6 +158,11 @@ Va antes de la Fase 8.
 - [x] ➕ **T094** Llevar el diseño a la guía, ideas, metas, avisos, Ajustes y «Borradas»
   - 🧪 Imágenes de referencia en claro, oscuro y texto al 200 %
 
+**Añadido a pedido de la persona**
+
+- [x] ➕ **T095** Crear el icono de la app con Sol · RF-15.7, S-61
+  - 🧪 Los archivos de Android coinciden con el dibujo de Sol
+
 **Revisión:** la persona prueba cada parte en su teléfono antes de seguir con la siguiente.
 
 ## Fase 8: cierre
