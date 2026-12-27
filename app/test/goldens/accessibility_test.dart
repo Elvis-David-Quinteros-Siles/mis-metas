@@ -24,6 +24,7 @@ import '../support/fake_coach.dart';
 import '../support/fake_goals_repository.dart';
 import '../support/fake_preferences.dart';
 import '../support/fake_progress_repository.dart';
+import '../support/fake_timer.dart';
 import '../support/goals.dart';
 import '../support/pump_app.dart';
 
@@ -404,6 +405,72 @@ void main() {
       );
       await tester.pumpAndSettle();
       await imagen('como_contar');
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 el modo enfoque es accesible: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      var ahora = viernes;
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          TrackedGoal(
+            goalOf(
+              text: 'Meditar',
+              measure: const Minutes(20),
+              minimalVersion: '5 minutos',
+              createdOn: '2026-12-25',
+            ),
+            const {},
+          ),
+        ]),
+        now: () => ahora,
+        preferences: FakePreferences()..choice = tema,
+        alarm: FakeTimerAlarm()..punctual = false,
+      );
+      Future<void> pasan(Duration tiempo) async {
+        ahora = ahora.add(tiempo);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> imagen(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> tocar(Finder destino) async {
+        if (destino.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            destino,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        await tester.ensureVisible(destino);
+        await tester.pumpAndSettle();
+        await tester.tap(destino);
+        await tester.pumpAndSettle();
+      }
+
+      await tocar(find.byTooltip('Empezar el tiempo de «Meditar»'));
+      await imagen('enfoque_tarde');
+      await tocar(find.text('Ahora no'));
+      await pasan(const Duration(minutes: 7, seconds: 30));
+      await imagen('enfoque');
+      await tocar(find.text('Terminar'));
+      await imagen('enfoque_contar');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await imagen('hoy_tiempo');
+      await tocar(find.byTooltip('Ver el tiempo de «Meditar»'));
+      await tocar(find.text('Seguir'));
+      await pasan(const Duration(minutes: 13));
+      await imagen('enfoque_final');
       handle.dispose();
     });
 

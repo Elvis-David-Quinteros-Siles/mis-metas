@@ -7,6 +7,7 @@ import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 
@@ -23,6 +24,8 @@ class GoalTile extends StatelessWidget {
     required this.onAmount,
     required this.onMinimal,
     required this.onOpen,
+    this.onTimer,
+    this.clock,
     this.challenge,
     super.key,
   });
@@ -41,8 +44,20 @@ class GoalTile extends StatelessWidget {
 
   /// Abre la hoja de la cantidad.
   final VoidCallback onAmount;
+
+  /// Empieza el tiempo o abre el que está en marcha. Nulo si no hay.
+  final VoidCallback? onTimer;
+
+  /// «Quedan 12:30», si es el que está en marcha.
+  final String? clock;
   final VoidCallback onMinimal;
   final VoidCallback onOpen;
+
+  String? _minutes(AppLocalizations texts) =>
+      switch (goal.goal.details.measure) {
+        Minutes(:final minutes) => texts.minutesText(minutes),
+        _ => null,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +78,7 @@ class GoalTile extends StatelessWidget {
         target != null &&
         (amount >= target || goal.statusOn(date) != CheckInStatus.done);
     final details = [
+      if (clock ?? _minutes(texts) case final time?) time,
       if (counts) texts.amountText(amount, target, goal.goal.details.measure),
       if (rescue) minimal == null ? texts.rescue : texts.rescueWithMinimal,
       ?goal.goal.details.cue,
@@ -171,6 +187,19 @@ class GoalTile extends StatelessWidget {
     final offersMinimal =
         minimal != null && target == null && !fulfilled && !rescue;
     final actions = [
+      if (onTimer case final onTimer?)
+        IconButton(
+          tooltip: clock == null
+              ? texts.startTimerOf(goal.goal.details.text)
+              : texts.seeTimerOf(goal.goal.details.text),
+          icon: Icon(
+            clock == null
+                ? Icons.play_circle_outline_rounded
+                : Icons.timer_outlined,
+          ),
+          color: colors.primary,
+          onPressed: onTimer,
+        ),
       if (target != null)
         IconButton(
           tooltip: texts.changeAmount(goal.goal.details.text),

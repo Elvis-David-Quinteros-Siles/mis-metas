@@ -14,6 +14,8 @@ import 'package:mismetas/features/goals/presentation/goal_history.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/progress/presentation/challenge_card.dart';
+import 'package:mismetas/features/timer/presentation/timer_actions.dart';
+import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
 
 /// Al tocar «Borrar» se cierra con `true`: Hoy borra y ofrece «Deshacer».
 class GoalDetailPage extends StatelessWidget {
@@ -43,6 +45,11 @@ class GoalDetailPage extends StatelessWidget {
                   ),
                 ),
               ),
+              if (state.goal.goal.details.measure case Minutes(:final minutes))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: _StartTimer(state.goal, minutes),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                 child: GoalActions(goal: state.goal, today: state.today),
@@ -133,6 +140,30 @@ class _Header extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// También se puede empezar desde aquí (RF-21.2).
+class _StartTimer extends StatelessWidget {
+  const _StartTimer(this.goal, this.minutes);
+
+  final TrackedGoal goal;
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final isRunning = context.select(
+      (TimerBloc bloc) => switch (bloc.state) {
+        TimerActive(goal: final running) => running.goal.id == goal.goal.id,
+        _ => false,
+      },
+    );
+    return FilledButton.icon(
+      icon: Icon(isRunning ? Icons.timer_outlined : Icons.play_arrow_rounded),
+      label: Text(isRunning ? texts.seeTimer : texts.startMinutes(minutes)),
+      onPressed: () => openTimer(context, goal),
     );
   }
 }

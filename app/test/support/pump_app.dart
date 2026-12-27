@@ -11,6 +11,10 @@ import 'package:mismetas/features/progress/domain/progress_use_cases.dart';
 import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
 import 'package:mismetas/features/sync/domain/sync_repository.dart';
+import 'package:mismetas/features/timer/domain/timer_alarm.dart';
+import 'package:mismetas/features/timer/domain/timer_repository.dart';
+import 'package:mismetas/features/timer/domain/timer_use_cases.dart';
+import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
 import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 
@@ -23,6 +27,7 @@ import 'fake_preferences.dart';
 import 'fake_progress_repository.dart';
 import 'fake_reminders.dart';
 import 'fake_sync_repository.dart';
+import 'fake_timer.dart';
 
 final viernes = DateTime(2026, 12, 25, 10);
 
@@ -39,6 +44,8 @@ Future<void> pumpApp(
   FakePhotos? photos,
   FakeCoach? coach,
   FakeProgressRepository? progress,
+  FakeTimerRepository? timer,
+  FakeTimerAlarm? alarm,
 }) async {
   final reloj = now ?? () => viernes;
   useFakes(
@@ -53,6 +60,8 @@ Future<void> pumpApp(
     photos: photos,
     coach: coach,
     progress: progress,
+    timer: timer,
+    alarm: alarm,
   );
   addTearDown(getIt.reset);
   await tester.pumpWidget(const MisMetasApp());
@@ -71,6 +80,8 @@ void useFakes({
   FakePhotos? photos,
   FakeCoach? coach,
   FakeProgressRepository? progress,
+  FakeTimerRepository? timer,
+  FakeTimerAlarm? alarm,
 }) {
   configureDependencies();
   final phone = preferences ?? FakePreferences();
@@ -100,6 +111,11 @@ void useFakes({
         () => 'nuevo-${++next}',
         now,
       ),
+    )
+    ..registerSingleton<TimerRepository>(timer ?? FakeTimerRepository())
+    ..registerSingleton<TimerAlarm>(alarm ?? FakeTimerAlarm())
+    ..registerFactory<TimerBloc>(
+      () => TimerBloc(TimerUseCases(getIt(), getIt(), getIt(), now)),
     )
     ..registerSingleton<PreferencesRepository>(phone)
     ..registerFactory<TodayBloc>(
