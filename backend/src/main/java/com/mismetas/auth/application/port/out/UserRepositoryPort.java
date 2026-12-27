@@ -17,6 +17,8 @@ public interface UserRepositoryPort {
 
   Optional<User> findById(UUID id);
 
+  void updatePassword(UUID id, String passwordHash);
+
   void updateTimeZone(UUID id, ZoneId timeZone);
 
   /** Borra también todo lo que pertenece a la persona. */

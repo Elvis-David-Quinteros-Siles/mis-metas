@@ -18,5 +18,8 @@ public interface RefreshSessionRepositoryPort {
 
   void revokeFamily(UUID familyId, Instant at);
 
+  /** Cierra la sesión en todos los teléfonos. */
+  void revokeAll(UUID userId, Instant at);
+
   void deleteExpiredBefore(Instant limit);
 }

@@ -40,7 +40,9 @@ class SecurityConfiguration {
                     "/auth/login",
                     "/auth/google",
                     "/auth/refresh",
-                    "/auth/logout")
+                    "/auth/logout",
+                    "/auth/password/forgot",
+                    "/auth/password/reset")
                 .permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health")
                 .permitAll()

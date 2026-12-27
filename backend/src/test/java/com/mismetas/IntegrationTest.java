@@ -14,5 +14,5 @@ import org.springframework.context.annotation.Import;
 @SpringBootTest(
     properties = {"mismetas.photos.folder=build/tmp/fotos-de-prueba", "mismetas.ai.provider=fake"})
 @AutoConfigureMockMvc
-@Import({PostgresDePrueba.class, ClaveJwtDePrueba.class, GoogleDePrueba.class})
+@Import({PostgresDePrueba.class, ClaveJwtDePrueba.class, GoogleDePrueba.class, BuzonDePrueba.class})
 public @interface IntegrationTest {}

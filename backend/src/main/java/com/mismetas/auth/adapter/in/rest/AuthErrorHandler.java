@@ -5,6 +5,7 @@ import com.mismetas.auth.application.port.in.GoogleRejectedException;
 import com.mismetas.auth.application.port.in.GoogleUnavailableException;
 import com.mismetas.auth.application.port.in.InvalidTimeZoneException;
 import com.mismetas.auth.application.port.in.LinkRequiredException;
+import com.mismetas.auth.application.port.in.MailUnavailableException;
 import com.mismetas.auth.domain.InvalidEmailException;
 import com.mismetas.auth.domain.InvalidPasswordException;
 import org.springframework.http.HttpStatus;
@@ -49,6 +50,11 @@ class AuthErrorHandler {
   @ExceptionHandler
   ProblemDetail handle(GoogleUnavailableException e) {
     return problem(HttpStatus.SERVICE_UNAVAILABLE, "GOOGLE_UNAVAILABLE");
+  }
+
+  @ExceptionHandler
+  ProblemDetail handle(MailUnavailableException e) {
+    return problem(HttpStatus.SERVICE_UNAVAILABLE, "MAIL_UNAVAILABLE");
   }
 
   @ExceptionHandler
