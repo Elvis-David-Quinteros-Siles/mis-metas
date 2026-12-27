@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
+import 'package:mismetas/features/today/presentation/today_page.dart';
 
 import '../../support/fake_coach.dart';
 import '../../support/fake_goals_repository.dart';
@@ -71,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Anotar 3 palabras nuevas'), findsNothing);
     await tocar(tester, 'Listo');
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
     expect(metas.goals.single.goal.details.why, 'Quiero viajar');
   });
 
@@ -115,7 +116,7 @@ void main() {
     expect(find.text('Nueva meta'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
   });
 
   testWidgets('rf10.3 al llegar al límite no ofrece reintentar', (
@@ -150,7 +151,7 @@ void main() {
     expect(find.text('Aprender inglés'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
   });
 
   group('rf10 mejorar', () {

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/app.dart';
 import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/domain/auth_failure.dart';
+import 'package:mismetas/features/today/presentation/today_page.dart';
 
 import '../support/fake_auth_repository.dart';
 import '../support/fake_goals_repository.dart';
@@ -30,8 +31,8 @@ void main() {
   testWidgets('t004 con sesión abre en Hoy y en español', (tester) async {
     repository.session = true;
     await open(tester);
-    expect(find.text('Hoy'), findsOneWidget);
-    final context = tester.element(find.text('Hoy'));
+    expect(find.byType(TodayPage), findsOneWidget);
+    final context = tester.element(find.byType(TodayPage));
     expect(Localizations.localeOf(context).languageCode, 'es');
     expect(MaterialLocalizations.of(context).cancelButtonLabel, 'Cancelar');
   });
@@ -41,7 +42,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     repository.session = true;
     await open(tester);
-    final context = tester.element(find.text('Hoy'));
+    final context = tester.element(find.byType(TodayPage));
     expect(Theme.of(context).brightness, Brightness.dark);
   });
 
@@ -52,7 +53,7 @@ void main() {
     await fill(tester, 'ana@ejemplo.com', 'una clave larga');
     await tester.tap(find.widgetWithText(FilledButton, 'Crear cuenta'));
     await tester.pumpAndSettle();
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
   });
 
   testWidgets('rf01.1 el error aparece junto al campo', (tester) async {
@@ -108,7 +109,7 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Continuar con Google'));
     await tester.pumpAndSettle();
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
   });
 
   testWidgets('s40 sin Google configurado no aparece el botón', (tester) async {
@@ -145,7 +146,7 @@ void main() {
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
     expect(repository.linkedWith, 'una clave larga');
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
   });
 
   testWidgets('rf01.10 borra la cuenta sin pedir contraseña', (tester) async {

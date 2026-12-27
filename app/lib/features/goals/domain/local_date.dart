@@ -20,6 +20,8 @@ final class LocalDate extends Equatable implements Comparable<LocalDate> {
   // En UTC todos los días duran 24 horas: sumar días es exacto.
   final DateTime _utc;
 
+  int get year => _utc.year;
+  int get month => _utc.month;
   int get day => _utc.day;
 
   /// De 1 (lunes) a 7 (domingo).

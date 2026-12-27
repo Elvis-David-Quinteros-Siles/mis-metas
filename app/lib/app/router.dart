@@ -17,6 +17,8 @@ import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_page.dart';
 import 'package:mismetas/features/goals/presentation/trash_cubit.dart';
 import 'package:mismetas/features/goals/presentation/trash_page.dart';
+import 'package:mismetas/features/month/presentation/month_cubit.dart';
+import 'package:mismetas/features/month/presentation/month_page.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
@@ -30,6 +32,7 @@ abstract final class Routes {
   static const signIn = '/bienvenida/iniciar-sesion';
   static const otherOwner = '/otra-cuenta';
   static const today = '/';
+  static const month = '/mes';
   static const settings = '/ajustes';
   static const reminders = '/ajustes/avisos';
   static const trash = '/ajustes/borradas';
@@ -102,6 +105,17 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
           BlocProvider(create: (_) => getIt<GuideCubit>()),
         ],
         child: const TodayPage(),
+      ),
+    ),
+    GoRoute(
+      path: Routes.month,
+      // Las dos pestañas están al mismo nivel: aparece en el mismo sitio.
+      pageBuilder: (context, state) => NoTransitionPage(
+        key: state.pageKey,
+        child: BlocProvider(
+          create: (_) => MonthCubit(getIt()),
+          child: const MonthPage(),
+        ),
       ),
     ),
     GoRoute(

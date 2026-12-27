@@ -4,6 +4,7 @@ import 'package:mismetas/app/app.dart';
 import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/auth/domain/auth_failure.dart';
+import 'package:mismetas/features/today/presentation/today_page.dart';
 
 import '../../support/fake_auth_repository.dart';
 import '../../support/fake_goals_repository.dart';
@@ -87,7 +88,7 @@ void main() {
     await tester.ensureVisible(find.text('Continuar con Google'));
     await tester.tap(find.text('Continuar con Google'));
     await tester.pumpAndSettle();
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
   });
 
   testWidgets('rf01 un error de Google no aparece dos veces', (tester) async {

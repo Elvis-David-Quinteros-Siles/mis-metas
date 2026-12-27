@@ -13,6 +13,9 @@ enum SolPlace {
 
   /// A la derecha, para dejar sitio al texto.
   corner,
+
+  /// Solo Sol, sin paisaje.
+  alone,
 }
 
 /// El paisaje con Sol. Detrás de [child], que decide el tamaño.
@@ -240,21 +243,26 @@ class ScenePainter extends CustomPainter {
     final seconds = _scene._seconds;
     final life = _scene._life;
     final (sun, radius, hills) = _layout(size, look.lift);
-    canvas
-      ..save()
-      ..clipRect(Offset.zero & size)
-      ..drawRect(Offset.zero & size, Paint()..color = sky.sky);
-    _stars(canvas, size, look.night, seconds, life);
-    _clouds(canvas, size, 1 - look.night, seconds, life);
+    final isAlone = place == SolPlace.alone;
+    canvas.save();
+    if (!isAlone) {
+      canvas
+        ..clipRect(Offset.zero & size)
+        ..drawRect(Offset.zero & size, Paint()..color = sky.sky);
+      _stars(canvas, size, look.night, seconds, life);
+      _clouds(canvas, size, 1 - look.night, seconds, life);
+    }
     canvas.drawCircle(
       sun,
       radius * (1.68 + 0.06 * life * sin(2 * pi * seconds / 5)),
       Paint()
-        ..color = Color.lerp(
-          sky.sky,
-          const Color(0xFFFFF3CF),
-          0.4 - 0.24 * look.night,
-        )!,
+        ..color = isAlone
+            ? const Color(0xFFFFC83D).withValues(alpha: 0.2)
+            : Color.lerp(
+                sky.sky,
+                const Color(0xFFFFF3CF),
+                0.4 - 0.24 * look.night,
+              )!,
     );
     paintSol(
       canvas,
@@ -264,6 +272,7 @@ class ScenePainter extends CustomPainter {
       seconds: seconds,
       life: life,
     );
+    if (isAlone) return canvas.restore();
     _confetti(canvas, size);
     for (final (color, ridge) in [
       (sky.far, const [(0.0, 0.35), (0.3, 0.02), (0.7, 0.42), (1.0, 0.1)]),
@@ -298,6 +307,7 @@ class ScenePainter extends CustomPainter {
       36,
       82,
     ),
+    SolPlace.alone => (size.center(Offset.zero), size.shortestSide * 0.28, 0),
     SolPlace.center => () {
       final radius = min(size.width * 0.2, size.height * 0.2);
       return (

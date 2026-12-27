@@ -118,6 +118,31 @@ FakeGoalsRepository _metas() {
   ]);
 }
 
+/// Ocho metas con algunos días sueltos sin marcar.
+FakeGoalsRepository _mes() {
+  final hoy = d('2026-12-25');
+  const metas = [
+    ('Ahorrar 5 USD', {1, 2, 3, 4, 5, 6, 7}, 9),
+    ('Leer 10 páginas', {1, 2, 3, 4, 5, 6, 7}, 11),
+    ('Levantarme a las 6', {1, 2, 3, 4, 5}, 7),
+    ('Entrenar', {1, 3, 5}, 8),
+    ('Meditar', {1, 2, 3, 4, 5, 6, 7}, 5),
+    ('Estudiar inglés', {1, 2, 3, 4, 5}, 9),
+    ('Tomar agua', {1, 2, 3, 4, 5, 6, 7}, 40),
+    ('Dormir temprano', {1, 2, 3, 4, 5, 6, 7}, 7),
+  ];
+  return FakeGoalsRepository([
+    for (final (i, (texto, dias, cada)) in metas.indexed)
+      TrackedGoal(goalOf(id: 'mes-$i', text: texto, days: dias), {
+        for (var atras = i == 7 ? 1 : 0; atras < 25; atras++)
+          if ((atras + i) % cada != 3)
+            hoy.addDays(-atras): (atras + i) % 10 == 6
+                ? CheckInStatus.minimal
+                : CheckInStatus.done,
+      }),
+  ]);
+}
+
 void main() {
   setUpAll(() async {
     goldenFileComparator = _Tolerant(
@@ -205,6 +230,39 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('formulario_$nombre.png'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 Tu mes es accesible: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        _mes(),
+        preferences: FakePreferences()..choice = tema,
+      );
+      await tester.tap(find.text('Tu mes'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('mes_$nombre.png'),
+      );
+
+      await tester.scrollUntilVisible(find.text('Por día'), 200);
+      await tester.ensureVisible(find.text('Por día'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Por día'));
+      await tester.pumpAndSettle();
+      // Desde el selector y no una distancia fija: lo de arriba puede medir un
+      // píxel más en otro sistema.
+      await Scrollable.ensureVisible(tester.element(find.text('Por día')));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('mes_dia_$nombre.png'),
       );
       handle.dispose();
     });

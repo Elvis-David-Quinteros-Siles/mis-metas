@@ -4,6 +4,7 @@ import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
+import 'package:mismetas/features/today/presentation/today_page.dart';
 
 import '../../support/fake_goals_repository.dart';
 import '../../support/fake_photos.dart';
@@ -34,7 +35,7 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
     expect(find.text('Leer'), findsOneWidget);
     expect(find.text('La cena'), findsOneWidget);
     expect(repositorio.goals.single.goal.details.dayPart, DayPart.night);
