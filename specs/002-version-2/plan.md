@@ -1,6 +1,6 @@
 # Plan técnico: versión 2
 
-**Estado:** propuesta, en espera de aprobación. Describe solo lo que cambia respecto a `specs/001-version-1/plan.md` · Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
+**Estado:** aprobado el 2026-12-27. Describe solo lo que cambia respecto a `specs/001-version-1/plan.md` · Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
 
 ## Resumen
 
@@ -24,7 +24,7 @@ La arquitectura no cambia. Casi todo lo nuevo se calcula en el teléfono; el ser
 
 | Módulo | Cambio |
 | --- | --- |
-| `auth` | Recuperar la contraseña. `MailPort` con adaptadores `off`, `fake` y `smtp` |
+| `auth` | Recuperar la contraseña. `MailPort` con adaptadores `off` y `smtp` |
 | `goal` | `skipped`, reinicio, descansos, cantidades, duración e importante |
 | `progress` (nuevo) | Premios, retos y `account_gardens` |
 | `ai` | Chat, resumen y orden, con su propio puerto |
@@ -36,14 +36,14 @@ La arquitectura no cambia. Casi todo lo nuevo se calcula en el teléfono; el ser
 
 | Ruta | Acceso | Entrada | Respuesta |
 | --- | --- | --- | --- |
-| `POST /auth/password/forgot` | Pública, con límite | `email` | 202 siempre |
-| `POST /auth/password/reset` | Pública, con límite | `email`, `code`, `password` | 204; 400 `CODE_INVALID` igual para código incorrecto, vencido, usado o cuenta inexistente |
+| `POST /auth/password/forgot` | Pública, con límite | `email` | 202 siempre; 503 `MAIL_UNAVAILABLE` sin servicio de correo |
+| `POST /auth/password/reset` | Pública, con límite | `email`, `code`, `password` | 200 con tokens, para entrar sin otro paso; 400 `CODE_INVALID` igual para código incorrecto, vencido, usado o cuenta inexistente |
 
 - El correo se envía después de responder, para que el tiempo de respuesta no revele si la cuenta existe. Al comprobar el código de una cuenta inexistente se calcula igual un hash.
 - El código sale de un generador seguro. El quinto intento fallido se cuenta con la fila bloqueada, para que dos peticiones a la vez no lo esquiven.
 - Si el envío falla, se anota un error sin correo ni código. La persona puede pedir otro.
 - Sin servicio de correo configurado (`off`), la ruta responde 503 y la app lo dice.
-- Variables nuevas: `MISMETAS_MAIL_PROVIDER`, `MISMETAS_MAIL_HOST`, `MISMETAS_MAIL_PORT`, `MISMETAS_MAIL_USER`, `MISMETAS_MAIL_PASSWORD` y `MISMETAS_MAIL_FROM`. La contraseña la escribe la persona en el servidor, como la clave de la IA.
+- Variables nuevas: `MISMETAS_MAIL_PROVIDER`, `MISMETAS_MAIL_HOST`, `MISMETAS_MAIL_PORT`, `MISMETAS_MAIL_SECURITY`, `MISMETAS_MAIL_USER`, `MISMETAS_MAIL_PASSWORD` y `MISMETAS_MAIL_FROM`. La contraseña la escribe la persona en el servidor, como la clave de la IA.
 
 ### IA
 
@@ -121,7 +121,7 @@ Se mantienen los tipos de la versión 1. Se agregan:
 | Cantidades | Dos teléfonos simulados con cortes al azar: el total es la suma de los dos |
 | Mucho historial (RNF-01) | 10 metas con 3 años de registros: calcular Hoy, planta y mejor racha |
 | Temporizador | Reloj simulado: pausa, cierre, reinicio y paso de medianoche. En el teléfono, RNF-11 |
-| Correo | Adaptador falso en las pruebas; SMTP contra un servidor de prueba local |
+| Correo | Un buzón en memoria en las pruebas; SMTP contra un servidor mínimo dentro de la prueba |
 | Datos enviados a la IA | Se revisa el cuerpo exacto de la petición |
 
 ## Publicación

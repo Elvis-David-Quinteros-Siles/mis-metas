@@ -1,6 +1,6 @@
 # Tareas: versión 2
 
-**Estado:** propuesta, en espera de aprobación. Los números siguen después de los de la versión 1.
+**Estado:** aprobadas el 2026-12-27. Los números siguen después de los de la versión 1.
 
 **Reglas:** una parte a la vez y con aprobación · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la parte: todas las pruebas, tareas marcadas, APK, resumen y espera de aprobación.
 
@@ -13,7 +13,7 @@
   - Comprobar desde el VPS que se puede conectar; si no, proponer otra vía y esperar respuesta
 - [ ] **T101** Probar y crear el código de recuperación en el dominio
   - 🧪 6 cifras, 15 minutos, un solo uso, quinto intento, código nuevo que anula el anterior
-- [ ] **T102** Crear `MailPort` con adaptadores `off`, `fake` y `smtp`
+- [ ] **T102** Crear `MailPort` con adaptadores `off` y `smtp`
   - 🧪 Ni el correo ni el código aparecen en los registros del sistema (RNF-12)
 - [ ] **T103** Crear las rutas y su límite de intentos
   - 🧪 Misma respuesta exista o no la cuenta; cuenta solo de Google; cierre de todas las sesiones; dos intentos a la vez
