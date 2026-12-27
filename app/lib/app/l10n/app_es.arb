@@ -655,5 +655,95 @@
     }
   },
   "anotherChallenge": "Empezar otro reto",
-  "withoutChallenge": "Seguir sin reto"
+  "withoutChallenge": "Seguir sin reto",
+  "dailyPhrases": "Un paso pequeño también avanza.\nHoy es un buen día para empezar por lo fácil.\nLo que repites con calma, crece.\nNo hace falta hacerlo perfecto, basta con hacerlo.\nCinco minutos ya cuentan.\nCada marca de hoy es un regalo para mañana.\nVe a tu ritmo, llegas igual.\nEmpieza por la que más te guste.\nLo simple, hecho cada día, se vuelve grande.\nRespira, elige una y dale.\nTu yo de mañana te lo agradece.\nPoquito a poco se llena el vaso.\nHoy no compites con nadie.\nUna meta a la vez es suficiente.\nLo importante es volver, no llegar primero.\nUn buen día se arma con cosas chiquitas.\nLa constancia también sabe descansar.\nHaz sitio para lo que te hace bien.\nLo que cuidas todos los días, florece.\nEmpezar ya es la mitad del camino.\nHoy puedes sorprenderte.\nUn ratito para ti también es una meta.\nLas raíces crecen aunque no se vean.\nCon ganas o sin ellas, la versión corta vale.\nCelebra lo pequeño, suma mucho.\nTu calma también es progreso.\nHazlo fácil y te saldrá más veces.\nHoy cuenta, aunque sea un poquito.\nLo que empieza suave, dura más.\nMira cuánto has caminado ya.\nUn día sencillo también es un gran día.",
+  "phraseSetting": "Frase del día",
+  "phraseSettingHelp": "Una frase breve en Hoy",
+  "howToCount": "¿Cómo la cuentas?",
+  "countOnce": "Una vez",
+  "countAmount": "Cantidad",
+  "countTime": "Tiempo",
+  "targetLabel": "¿Cuánto al día?",
+  "unitLabel": "¿De qué? (opcional)",
+  "unitHint": "vasos, páginas…",
+  "minutesLabel": "Minutos",
+  "important": "Importante",
+  "importantHelp": "Aparece primero en su momento del día.",
+  "importantFull": "Ya tienes 3 metas importantes. Quita una para elegir otra.",
+  "amountOf": "{amount} de {total}",
+  "@amountOf": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "amountOfUnit": "{amount} de {total} {unit}",
+  "@amountOfUnit": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "targetUnit": "de {total} {unit}",
+  "@targetUnit": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "perDay": "{total} {unit} al día",
+  "@perDay": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "perDayTimes": "{total} al día",
+  "@perDayTimes": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesText": "{minutes, plural, =1{1 minuto} other{{minutes} minutos}}",
+  "@minutesText": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "changeAmount": "Cambiar la cantidad de «{goal}»",
+  "@changeAmount": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "addOne": "Sumar uno",
+  "subtractOne": "Restar uno",
+  "completeAll": "Completar",
+  "amountToday": "Cantidad de hoy",
+  "unmark": "Desmarcar"
 }

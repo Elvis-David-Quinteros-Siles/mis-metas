@@ -16,6 +16,7 @@ import 'package:mismetas/features/goals/presentation/day_part_picker.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/goals/presentation/measure_field.dart';
 
 class GoalFormPage extends StatelessWidget {
   const GoalFormPage({required this.isNew, super.key});
@@ -174,6 +175,25 @@ class _FormState extends State<_Form> {
                     maintainState: true,
                     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      MeasureField(
+                        measure: draft.measure,
+                        error: errorFor({
+                          GoalFailure.targetNotAllowed,
+                          GoalFailure.minutesNotAllowed,
+                        }),
+                        unitError: errorFor({GoalFailure.unitTooLong}),
+                        onChanged: (measure) =>
+                            _change((d) => d.copyWith(measure: () => measure)),
+                      ),
+                      const SizedBox(height: 8),
+                      _Important(
+                        value: draft.important,
+                        // Quitarla siempre se puede.
+                        enabled: draft.important || widget.state.canBeImportant,
+                        onChanged: (value) =>
+                            _change((d) => d.copyWith(important: value)),
+                      ),
+                      const SizedBox(height: 16),
                       _Field(
                         controller: _cue,
                         label: texts.goalCue,
@@ -368,6 +388,31 @@ class _Field extends StatelessWidget {
       errorMaxLines: 3,
     ),
   );
+}
+
+class _Important extends StatelessWidget {
+  const _Important({
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final bool enabled;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: Icon(value ? Icons.star_rounded : Icons.star_outline_rounded),
+      title: Text(texts.important),
+      subtitle: Text(enabled ? texts.importantHelp : texts.importantFull),
+      value: value,
+      onChanged: enabled ? onChanged : null,
+    );
+  }
 }
 
 class _PhotoField extends StatelessWidget {

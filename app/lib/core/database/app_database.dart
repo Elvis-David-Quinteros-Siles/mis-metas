@@ -206,6 +206,9 @@ enum StateKey {
 
   /// Falta contar que ya había logros al actualizar la app (S-64).
   previousAchievements,
+
+  /// `false` si la persona apagó la frase del día.
+  dailyPhrase,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.

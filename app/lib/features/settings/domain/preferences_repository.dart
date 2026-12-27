@@ -12,6 +12,11 @@ abstract interface class PreferencesRepository {
 
   Future<void> saveGuideShown();
 
+  /// Verdadero si la persona no la apagó (RF-22.3).
+  Future<bool> phraseShown();
+
+  Future<void> savePhraseShown({required bool shown});
+
   Future<ThemeChoice?> theme();
 
   Future<void> saveTheme(ThemeChoice choice);

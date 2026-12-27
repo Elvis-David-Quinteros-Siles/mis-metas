@@ -27,6 +27,26 @@ extension GoalTexts on AppLocalizations {
     GoalFailure.storage => notSaved,
   };
 
+  /// «5 de 8 vasos».
+  String amountText(int amount, int target, GoalMeasure? measure) =>
+      switch (measure) {
+        Quantity(:final unit?) => amountOfUnit(amount, target, unit),
+        _ => amountOf(amount, target),
+      };
+
+  /// «de 8 vasos».
+  String targetText(int target, GoalMeasure? measure) => switch (measure) {
+    Quantity(:final unit?) => targetUnit(target, unit),
+    _ => ofTotal(target),
+  };
+
+  /// «8 vasos al día» o «20 minutos».
+  String measureText(GoalMeasure measure) => switch (measure) {
+    Quantity(:final target, :final unit?) => perDay(target, unit),
+    Quantity(:final target) => perDayTimes(target),
+    Minutes(:final minutes) => minutesText(minutes),
+  };
+
   /// «Todos los días» o «Lun, mié».
   String daysSummary(Set<int> days) {
     if (days.length == everyDay.length) return allDays;

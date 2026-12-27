@@ -45,8 +45,10 @@ import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
 import 'package:mismetas/features/reminders/domain/reminders_repository.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
+import 'package:mismetas/features/settings/domain/phrase_use_cases.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
 import 'package:mismetas/features/settings/domain/theme_use_cases.dart';
+import 'package:mismetas/features/settings/presentation/phrase_cubit.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 import 'package:mismetas/features/sync/data/sync_api.dart';
 import 'package:mismetas/features/sync/data/sync_repository_impl.dart';
@@ -148,6 +150,10 @@ abstract class AppModule {
   @injectable
   ThemeCubit themeCubit(PreferencesRepository preferences) =>
       ThemeCubit(ThemeUseCases(preferences));
+
+  @injectable
+  PhraseCubit phraseCubit(PreferencesRepository preferences) =>
+      PhraseCubit(PhraseUseCases(preferences));
 
   /// Se abre en segundo plano, con la primera consulta.
   @lazySingleton

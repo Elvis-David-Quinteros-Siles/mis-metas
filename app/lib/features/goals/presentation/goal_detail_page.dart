@@ -6,6 +6,7 @@ import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_header.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/app/theme.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_actions.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
@@ -157,6 +158,12 @@ class _About extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         for (final (icon, label, value) in [
+          if (details.measure case final measure?)
+            (
+              measure is Minutes ? Icons.timer_outlined : Icons.numbers_rounded,
+              measure is Minutes ? texts.countTime : texts.countAmount,
+              texts.measureText(measure),
+            ),
           (Icons.link, texts.goalRoutine, details.cue),
           (Icons.bolt_outlined, texts.onHardDays, details.minimalVersion),
           (

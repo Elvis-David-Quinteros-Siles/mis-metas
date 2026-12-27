@@ -11,6 +11,7 @@ import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/auth_texts.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
+import 'package:mismetas/features/settings/presentation/phrase_cubit.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -80,6 +81,7 @@ class SettingsPage extends StatelessWidget {
               const _ThemeSelector(),
               const SizedBox(height: 16),
               _Group([
+                const _PhraseSwitch(),
                 _Row(
                   icon: Icons.notifications_outlined,
                   title: texts.reminders,
@@ -189,6 +191,37 @@ class _Row extends StatelessWidget {
       trailing: Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
       enabled: onTap != null,
       onTap: onTap,
+    );
+  }
+}
+
+class _PhraseSwitch extends StatelessWidget {
+  const _PhraseSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return ListTileTheme.merge(
+      minTileHeight: 64,
+      iconColor: theme.colorScheme.primary,
+      titleTextStyle: theme.textTheme.bodyMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        fontVariations: const [FontVariation.weight(800)],
+      ),
+      subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+        fontSize: 14,
+        height: 20 / 14,
+      ),
+      child: SwitchListTile(
+        secondary: const Icon(Icons.format_quote_rounded),
+        title: Text(texts.phraseSetting),
+        subtitle: Text(texts.phraseSettingHelp),
+        value: context.watch<PhraseCubit>().state,
+        onChanged: (shown) =>
+            unawaited(context.read<PhraseCubit>().show(shown: shown)),
+      ),
     );
   }
 }

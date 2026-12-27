@@ -10,6 +10,7 @@ import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
+import 'package:mismetas/features/settings/presentation/phrase_cubit.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 
@@ -23,6 +24,7 @@ class MisMetasApp extends StatefulWidget {
 class _MisMetasAppState extends State<MisMetasApp> {
   late final _auth = getIt<AuthBloc>()..add(const AuthStarted());
   late final _theme = getIt<ThemeCubit>();
+  late final _phrase = getIt<PhraseCubit>();
   late final _sync = getIt<SyncCubit>();
   late final _reminders = getIt<RemindersCubit>();
   late final _progress = getIt<ProgressCubit>();
@@ -42,6 +44,7 @@ class _MisMetasAppState extends State<MisMetasApp> {
   void initState() {
     super.initState();
     unawaited(_theme.load());
+    unawaited(_phrase.load());
     _lifecycle;
     _sessions = _auth.stream.listen((state) {
       if (state is SignedIn) {
@@ -79,6 +82,7 @@ class _MisMetasAppState extends State<MisMetasApp> {
     _routing.dispose();
     unawaited(_auth.close());
     unawaited(_theme.close());
+    unawaited(_phrase.close());
     unawaited(_sync.close());
     unawaited(_reminders.close());
     unawaited(_progress.close());
@@ -90,6 +94,7 @@ class _MisMetasAppState extends State<MisMetasApp> {
     providers: [
       BlocProvider.value(value: _auth),
       BlocProvider.value(value: _theme),
+      BlocProvider.value(value: _phrase),
       BlocProvider.value(value: _sync),
       BlocProvider.value(value: _reminders),
       BlocProvider.value(value: _progress),

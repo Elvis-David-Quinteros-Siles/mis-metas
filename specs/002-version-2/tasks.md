@@ -75,7 +75,7 @@
   - 🧪 Suma repetida, negativa y simultánea; `DONE` y `NONE` de la app 8
 - [x] **T132** Crear el esquema 7 de Drift y sumar los cambios pendientes a lo recibido
   - 🧪 3 en un teléfono y 2 en otro son 5, con cortes al azar
-- [ ] **T133** 👤 Mostrar el diseño; después llevar cantidades, importantes y frase a Hoy y al formulario
+- [x] **T133** 👤 Mostrar el diseño; después llevar cantidades, importantes y frase a Hoy y al formulario
   - 🧪 Rescate antes que importantes; como máximo 3; sumar, restar y completar con lector de pantalla
 - [ ] **T134** Probar y crear el temporizador sin pantallas
   - 🧪 Pausa, cierre de la app, reinicio del teléfono, medianoche y uno a la vez
