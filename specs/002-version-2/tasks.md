@@ -8,9 +8,9 @@
 
 ## Parte 2.0: recuperar la contraseña (RF-24)
 
-- [ ] **T100** Comprobar el servicio de correo · P-28
+- [x] **T100** Comprobar el servicio de correo · P-28
   - Hecho el 2026-12-27: buzón propio que solo envía, con su clave creada y guardada en el servidor. El dominio ya tenía SPF, DKIM y DMARC, y Gmail aceptó el correo de prueba
-  - 👤 Falta confirmar que llegó a la bandeja de entrada y no a «no deseados»
+  - La persona confirmó que el correo de prueba llegó bien
 - [x] **T101** Probar y crear el código de recuperación en el dominio
   - 🧪 6 cifras, 15 minutos, un solo uso, quinto intento, código nuevo que anula el anterior
 - [x] **T102** Crear `MailPort` con adaptadores `off` y `smtp`
@@ -19,8 +19,9 @@
   - 🧪 Misma respuesta exista o no la cuenta; cuenta solo de Google; cierre de todas las sesiones; dos intentos a la vez
 - [x] **T104** 👤 Mostrar el diseño; después crear las pantallas y `RecoverCubit`
   - 🧪 Mismo mensaje para todo código inválido; los cambios pendientes se conservan (RF-24.7)
-- [ ] **T105** Actualizar la política de privacidad y la guía, y publicar
-  - Copia de la base, servidor, comprobación con la app 8 y APK · 👤 autorizar
+- [x] **T105** Actualizar la política de privacidad y la guía, y publicar
+  - Copia de la base, servidor, comprobación con la app 8 y APK · 👤 autorizado
+  - Publicado el 2026-12-27: servidor, política y APK 9 (0.2.0). La recuperación se probó en el servidor real con una cuenta temporal, ya borrada
 
 **Revisión:** la persona recupera una contraseña de verdad y el correo no llega a «no deseados».
 
