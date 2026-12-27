@@ -10,12 +10,12 @@
 
 - [ ] **T100** Comprobar el servicio de correo · P-28
   - 👤 Crear la cuenta, verificar el dominio y escribir la clave en el servidor
-  - Comprobar desde el VPS que se puede conectar; si no, proponer otra vía y esperar respuesta
-- [ ] **T101** Probar y crear el código de recuperación en el dominio
+  - Comprobado el 2026-12-27: el VPS conecta por los puertos 465 y 587. Falta la cuenta de envío
+- [x] **T101** Probar y crear el código de recuperación en el dominio
   - 🧪 6 cifras, 15 minutos, un solo uso, quinto intento, código nuevo que anula el anterior
-- [ ] **T102** Crear `MailPort` con adaptadores `off` y `smtp`
+- [x] **T102** Crear `MailPort` con adaptadores `off` y `smtp`
   - 🧪 Ni el correo ni el código aparecen en los registros del sistema (RNF-12)
-- [ ] **T103** Crear las rutas y su límite de intentos
+- [x] **T103** Crear las rutas y su límite de intentos
   - 🧪 Misma respuesta exista o no la cuenta; cuenta solo de Google; cierre de todas las sesiones; dos intentos a la vez
 - [ ] **T104** 👤 Mostrar el diseño; después crear las pantallas y `RecoverBloc`
   - 🧪 Mismo mensaje para todo código inválido; los cambios pendientes se conservan (RF-24.7)
