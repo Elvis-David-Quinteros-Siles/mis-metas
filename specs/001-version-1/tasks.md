@@ -135,6 +135,31 @@
 
 **Revisión:** la app sigue siendo útil con la IA apagada.
 
+## Fase 9: diseño con Sol (RF-14, RF-15) · P-17, P-18
+
+Va antes de la Fase 8.
+
+**Primera parte: acceso y Hoy**
+
+- [ ] ➕ **T090** Crear a Sol y su paisaje animado · S-46, S-47
+  - 🧪 Cada ánimo, el descanso, el movimiento reducido y el contraste en los 6 cielos
+- [ ] ➕ **T091** Rehacer bienvenida, iniciar sesión y crear cuenta
+  - 🧪 Mirada, ojos tapados, espiar, error sin tristeza y caracteres que faltan
+- [ ] ➕ **T092** Rehacer la pantalla Hoy · S-48, S-49
+  - 🧪 Ánimo y frase según el avance, «Mínimo», sin metas e imágenes de referencia
+
+**Segunda parte: Tu mes**
+
+- [ ] ➕ **T093** Calcular el mes en el dominio y mostrar «Tu mes» con la barra inferior · S-50
+  - 🧪 Meses de 28 a 31 días, cambio de días, borradas, versión mínima y más de 8 metas
+
+**Tercera parte: las demás pantallas**
+
+- [ ] ➕ **T094** Llevar el diseño a la guía, ideas, metas, avisos, Ajustes y «Borradas»
+  - 🧪 Imágenes de referencia en claro, oscuro y texto al 200 %
+
+**Revisión:** la persona prueba cada parte en su teléfono antes de seguir con la siguiente.
+
 ## Fase 8: cierre
 
 - [ ] **T080** Medir los requisitos no funcionales y corregir fallas
