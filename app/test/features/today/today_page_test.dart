@@ -213,7 +213,7 @@ void main() {
     );
   });
 
-  testWidgets('rf11 al volver ve una sola meta y ningún día fallado', (
+  testWidgets('rf11.2 al volver ve una sola meta y ningún día fallado', (
     tester,
   ) async {
     await pumpApp(

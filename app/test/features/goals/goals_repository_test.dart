@@ -220,7 +220,7 @@ void main() {
     );
   });
 
-  test('rf08 borrar la quita de Hoy y se puede recuperar', () async {
+  test('rf08.2 borrar la quita de Hoy y se puede recuperar', () async {
     final creada = await crear();
     await metas.delete(creada.id);
     expect(await metas.watchGoals().first, isEmpty);
