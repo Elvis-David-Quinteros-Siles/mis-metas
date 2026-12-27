@@ -192,7 +192,9 @@ class _Result extends StatelessWidget {
                 : texts.fulfilledGoals(summary.done),
             style: theme.appBarTheme.titleTextStyle?.copyWith(
               fontSize: 26,
-              height: 1.2,
+              // Altos de línea enteros: medio píxel se redondea distinto en cada
+              // sistema.
+              height: 32 / 26,
             ),
           ),
         ),
@@ -206,7 +208,7 @@ class _Result extends StatelessWidget {
                 sunny == 0 ? texts.sunnyDayMeaning : texts.sunnyDays(sunny),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: 15,
-                  height: 1.3,
+                  height: 20 / 15,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -391,7 +393,7 @@ class _Focus extends StatelessWidget {
                     title,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      height: 1.25,
+                      height: 24 / 19,
                       fontWeight: FontWeight.w800,
                       fontVariations: const [FontVariation.weight(800)],
                     ),
@@ -401,7 +403,7 @@ class _Focus extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontSize: 15,
-                      height: 1.3,
+                      height: 20 / 15,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
