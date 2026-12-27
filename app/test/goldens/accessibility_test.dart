@@ -255,7 +255,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Por día'));
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      // Desde el selector y no una distancia fija: lo de arriba puede medir un
+      // píxel más en otro sistema.
+      await Scrollable.ensureVisible(tester.element(find.text('Por día')));
       await tester.pumpAndSettle();
       await cumpleLasGuias(tester);
       await expectLater(
