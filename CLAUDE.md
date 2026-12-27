@@ -48,7 +48,7 @@ mis-metas/
 │                               módulos: goal progress auth media ai reminder sync shared
 └── app/                        Flutter (Fase 0)
     └── lib/{app, core, features/<función>/{domain, data, presentation}}
-                                funciones: auth onboarding today month goals progress reminders coach settings sync
+                                funciones: auth onboarding today month goals progress reminders coach settings sync timer
 ```
 
 ## Comandos
@@ -73,6 +73,7 @@ No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, co
 | Generar código (Drift, inyección) | `app/` | `dart run build_runner build` |
 | Formato del servidor | `backend/` | `.\gradlew.bat spotlessApply` |
 | Formato y análisis | `app/` | `dart format lib test test_servidor tool` y `flutter analyze` |
+| Generar los sonidos otra vez | `app/` | `dart run tool/sonidos.dart` |
 | Pruebas de la app | `app/` | `flutter test --coverage` |
 | Cobertura del dominio de la app | `app/` | `dart run tool/cobertura_dominio.dart` |
 | Una prueba de la app | `app/` | `flutter test test/ruta/archivo_test.dart` |

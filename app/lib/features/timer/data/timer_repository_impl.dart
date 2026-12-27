@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/timer/domain/focus_sound.dart';
 import 'package:mismetas/features/timer/domain/goal_timer.dart';
 import 'package:mismetas/features/timer/domain/timer_repository.dart';
 
@@ -49,4 +50,15 @@ class TimerRepositoryImpl implements TimerRepository {
   @override
   Future<void> saveDelayExplained() =>
       _database.writeState(StateKey.timerExplained, 'true');
+
+  @override
+  Future<FocusSound> sound() async =>
+      FocusSound.values.asNameMap()[await _database.readState(
+        StateKey.timerSound,
+      )] ??
+      FocusSound.silence;
+
+  @override
+  Future<void> saveSound(FocusSound sound) =>
+      _database.writeState(StateKey.timerSound, sound.name);
 }

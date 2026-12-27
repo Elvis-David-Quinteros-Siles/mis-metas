@@ -815,5 +815,8 @@
       }
     }
   },
-  "seeTimer": "Ver el tiempo"
+  "seeTimer": "Ver el tiempo",
+  "soundSilence": "Silencio",
+  "soundRain": "Lluvia",
+  "soundSea": "Mar"
 }

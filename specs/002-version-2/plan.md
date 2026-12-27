@@ -105,7 +105,7 @@ La arquitectura no cambia. Casi todo lo nuevo se calcula en el teléfono; el ser
 | Parte | Nuevo | Motivo |
 | --- | --- | --- |
 | 2.0 | Servidor: `spring-boot-starter-mail` | Enviar correo por SMTP |
-| 2.3 | App: un paquete de audio, por elegir en T137 | Sonido de fondo en bucle; Flutter no trae uno |
+| 2.3 | App: `just_audio` 0.10.6 | Sonido de fondo en bucle sin cortes; Flutter no trae uno. Se detiene solo si entra una llamada |
 
 Ninguno más. Las versiones exactas se comprueban en la tarea que las instala.
 

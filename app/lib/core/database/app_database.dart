@@ -215,6 +215,9 @@ enum StateKey {
 
   /// Ya se explicó que el aviso final puede llegar tarde (S-80).
   timerExplained,
+
+  /// El sonido de fondo elegido.
+  timerSound,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.

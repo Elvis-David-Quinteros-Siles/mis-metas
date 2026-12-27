@@ -24,6 +24,7 @@ class AndroidTimerAlarm implements TimerAlarm {
     _texts.timerEndChannel,
     importance: Importance.max,
     priority: Priority.high,
+    sound: const RawResourceAndroidNotificationSound('campana'),
     category: AndroidNotificationCategory.alarm,
     visibility: NotificationVisibility.public,
   );

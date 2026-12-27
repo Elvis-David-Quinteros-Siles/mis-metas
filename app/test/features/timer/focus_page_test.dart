@@ -1,8 +1,11 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/core/screen.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/timer/domain/focus_sound.dart';
 import 'package:mismetas/features/timer/domain/goal_timer.dart';
 
 import '../../support/fake_goals_repository.dart';
@@ -165,5 +168,62 @@ void main() {
     await tocar(tester, find.text('Meditar'));
     expect(estado(), CheckInStatus.done);
     expect(find.byTooltip('Empezar el tiempo de «Meditar»'), findsNothing);
+  });
+
+  testWidgets('rf21.7 y s81 el sonido suena solo mientras corre y se ve', (
+    tester,
+  ) async {
+    final sonido = FakeSoundPlayer();
+    final guardado = FakeTimerRepository();
+    await pumpApp(
+      tester,
+      metas,
+      now: () => ahora,
+      sound: sonido,
+      timer: guardado,
+    );
+    await tocar(tester, find.byTooltip('Empezar el tiempo de «Meditar»'));
+    expect(sonido.playing, FocusSound.silence);
+    await tocar(tester, find.text('Lluvia'));
+    expect(sonido.playing, FocusSound.rain);
+    expect(guardado.chosen, FocusSound.rain);
+    await tocar(tester, find.text('Pausar'));
+    expect(sonido.playing, FocusSound.silence);
+    await tocar(tester, find.text('Seguir'));
+    expect(sonido.playing, FocusSound.rain);
+    for (final estado in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(estado);
+    }
+    await tester.pump();
+    expect(sonido.playing, FocusSound.silence);
+    for (final estado in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(estado);
+    }
+    await tester.pump();
+    expect(sonido.playing, FocusSound.rain);
+    await atras(tester);
+    expect(sonido.playing, FocusSound.silence);
+    expect(sonido.disposed, isTrue);
+  });
+
+  testWidgets('rf21.7 recuerda el sonido y calla al terminar', (tester) async {
+    final sonido = FakeSoundPlayer();
+    await pumpApp(
+      tester,
+      metas,
+      now: () => ahora,
+      sound: sonido,
+      timer: FakeTimerRepository()..chosen = FocusSound.sea,
+    );
+    await tocar(tester, find.byTooltip('Empezar el tiempo de «Meditar»'));
+    expect(sonido.playing, FocusSound.sea);
+    await pasan(tester, const Duration(minutes: 20));
+    expect(sonido.playing, FocusSound.silence);
   });
 }

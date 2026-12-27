@@ -14,6 +14,7 @@ import 'package:mismetas/features/sync/domain/sync_repository.dart';
 import 'package:mismetas/features/timer/domain/timer_alarm.dart';
 import 'package:mismetas/features/timer/domain/timer_repository.dart';
 import 'package:mismetas/features/timer/domain/timer_use_cases.dart';
+import 'package:mismetas/features/timer/presentation/focus_sound_cubit.dart';
 import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
 import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
@@ -46,6 +47,7 @@ Future<void> pumpApp(
   FakeProgressRepository? progress,
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
+  FakeSoundPlayer? sound,
 }) async {
   final reloj = now ?? () => viernes;
   useFakes(
@@ -62,6 +64,7 @@ Future<void> pumpApp(
     progress: progress,
     timer: timer,
     alarm: alarm,
+    sound: sound,
   );
   addTearDown(getIt.reset);
   await tester.pumpWidget(const MisMetasApp());
@@ -82,6 +85,7 @@ void useFakes({
   FakeProgressRepository? progress,
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
+  FakeSoundPlayer? sound,
 }) {
   configureDependencies();
   final phone = preferences ?? FakePreferences();
@@ -114,6 +118,9 @@ void useFakes({
     )
     ..registerSingleton<TimerRepository>(timer ?? FakeTimerRepository())
     ..registerSingleton<TimerAlarm>(alarm ?? FakeTimerAlarm())
+    ..registerFactory<FocusSoundCubit>(
+      () => FocusSoundCubit(getIt(), sound ?? FakeSoundPlayer()),
+    )
     ..registerFactory<TimerBloc>(
       () => TimerBloc(TimerUseCases(getIt(), getIt(), getIt(), now)),
     )

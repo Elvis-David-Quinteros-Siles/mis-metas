@@ -4,11 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/option_switch.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/core/screen.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/timer/domain/focus_sound.dart';
+import 'package:mismetas/features/timer/presentation/focus_sound_cubit.dart';
 import 'package:mismetas/features/timer/presentation/timer_actions.dart';
 import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
 
@@ -22,6 +25,8 @@ class FocusPage extends StatefulWidget {
 
 class _FocusPageState extends State<FocusPage> {
   late final TimerBloc _bloc;
+  late final FocusSoundCubit _sound;
+  late final AppLifecycleListener _lifecycle;
 
   /// Se sigue viendo mientras la pantalla se cierra.
   TimerState _shown = const TimerIdle();
@@ -30,11 +35,23 @@ class _FocusPageState extends State<FocusPage> {
   void initState() {
     super.initState();
     _bloc = context.read<TimerBloc>();
+    _sound = context.read<FocusSoundCubit>();
+    unawaited(_sound.load());
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _sound.setVisible(visible: false),
+      onShow: () => _sound.setVisible(visible: true),
+    );
+    _playWith(_bloc.state);
     unawaited(keepScreenOn(on: true));
   }
 
+  void _playWith(TimerState state) => unawaited(
+    _sound.setRunning(running: state is TimerActive && !state.timer.isPaused),
+  );
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     unawaited(keepScreenOn(on: false));
     // La marca ya se vio aquí: no hace falta decirlo otra vez en Hoy.
     if (!_bloc.isClosed) _bloc.add(const TimerDismissed());
@@ -43,9 +60,14 @@ class _FocusPageState extends State<FocusPage> {
 
   @override
   Widget build(BuildContext context) => BlocConsumer<TimerBloc, TimerState>(
-    listenWhen: (before, after) => before is! TimerIdle && after is TimerIdle,
-    listener: (context, _) {
-      if (ModalRoute.of(context)?.isCurrent ?? false) context.pop();
+    listenWhen: (before, after) => before != after,
+    listener: (context, state) {
+      _playWith(state);
+      if (state is TimerIdle &&
+          _shown is! TimerIdle &&
+          (ModalRoute.of(context)?.isCurrent ?? false)) {
+        context.pop();
+      }
     },
     builder: (context, state) {
       if (state is! TimerIdle) _shown = state;
@@ -171,7 +193,12 @@ class _Active extends StatelessWidget {
         if (asking)
           _HowToCount(goal)
         else ...[
-          if (state.explainDelay) const _MayBeLate(),
+          if (state.explainDelay)
+            const _MayBeLate()
+          else ...[
+            const _Sounds(),
+            const SizedBox(height: 12),
+          ],
           FilledButton.icon(
             icon: Icon(
               timer.isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
@@ -245,6 +272,25 @@ class _HowToCount extends StatelessWidget {
           child: Text(texts.resumeTimer),
         ),
       ],
+    );
+  }
+}
+
+class _Sounds extends StatelessWidget {
+  const _Sounds();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return OptionSwitch(
+      options: {
+        FocusSound.silence: texts.soundSilence,
+        FocusSound.rain: texts.soundRain,
+        FocusSound.sea: texts.soundSea,
+      },
+      selected: context.watch<FocusSoundCubit>().state,
+      onSelected: (sound) =>
+          unawaited(context.read<FocusSoundCubit>().choose(sound)),
     );
   }
 }

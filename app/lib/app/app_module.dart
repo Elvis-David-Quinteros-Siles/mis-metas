@@ -57,10 +57,12 @@ import 'package:mismetas/features/sync/domain/sync_repository.dart';
 import 'package:mismetas/features/sync/domain/sync_use_cases.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/timer/data/android_timer_alarm.dart';
+import 'package:mismetas/features/timer/data/bundled_sound_player.dart';
 import 'package:mismetas/features/timer/data/timer_repository_impl.dart';
 import 'package:mismetas/features/timer/domain/timer_alarm.dart';
 import 'package:mismetas/features/timer/domain/timer_repository.dart';
 import 'package:mismetas/features/timer/domain/timer_use_cases.dart';
+import 'package:mismetas/features/timer/presentation/focus_sound_cubit.dart';
 import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
 import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
@@ -236,6 +238,10 @@ abstract class AppModule {
   @lazySingleton
   TimerAlarm timerAlarm(PhoneNotifications notifications) =>
       AndroidTimerAlarm(notifications, DateTime.now);
+
+  @injectable
+  FocusSoundCubit focusSoundCubit(TimerRepository repository) =>
+      FocusSoundCubit(repository, BundledSoundPlayer());
 
   @injectable
   TimerBloc timerBloc(

@@ -78,7 +78,7 @@ class GoalTile extends StatelessWidget {
         target != null &&
         (amount >= target || goal.statusOn(date) != CheckInStatus.done);
     final details = [
-      if (clock ?? _minutes(texts) case final time?) time,
+      ?(clock ?? _minutes(texts)),
       if (counts) texts.amountText(amount, target, goal.goal.details.measure),
       if (rescue) minimal == null ? texts.rescue : texts.rescueWithMinimal,
       ?goal.goal.details.cue,

@@ -96,6 +96,8 @@ void main() {
     await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Borrar mi cuenta'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Borrar mi cuenta'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'una clave larga');
@@ -155,6 +157,8 @@ void main() {
       ..google = true;
     await open(tester);
     await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Borrar mi cuenta'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Borrar mi cuenta'));
     await tester.pumpAndSettle();

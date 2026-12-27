@@ -82,7 +82,7 @@
 - [x] **T135** Crear el aviso final y la cuenta atrás de Android
   - 🧪 Pausar y terminar cancelan el aviso; sin «Hora exacta» se explica (S-80)
 - [x] **T136** 👤 Mostrar el diseño; después crear el modo enfoque y «¿Cómo lo contamos?»
-- [ ] **T137** Elegir el paquete de audio, generar los sonidos y agregarlos · P-30
+- [x] **T137** Elegir el paquete de audio, generar los sonidos y agregarlos · P-30
   - Sin un paquete compatible con Flutter 3.50.4: proponer alternativa y esperar respuesta
 - [ ] **T138** Probar dos teléfonos, medir RNF-11 en el teléfono y publicar · 👤 autorizar
 

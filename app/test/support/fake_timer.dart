@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:mismetas/features/timer/domain/focus_sound.dart';
 import 'package:mismetas/features/timer/domain/goal_timer.dart';
 import 'package:mismetas/features/timer/domain/timer_alarm.dart';
 import 'package:mismetas/features/timer/domain/timer_repository.dart';
@@ -14,6 +15,13 @@ class FakeTimerRepository implements TimerRepository {
   Future<void> save(GoalTimer timer) async => saved = timer;
 
   bool explained = false;
+  FocusSound chosen = FocusSound.silence;
+
+  @override
+  Future<FocusSound> sound() async => chosen;
+
+  @override
+  Future<void> saveSound(FocusSound sound) async => chosen = sound;
 
   @override
   Future<bool> delayExplained() async => explained;
@@ -53,4 +61,21 @@ class FakeTimerAlarm implements TimerAlarm {
 
   @override
   Stream<void> get opened => taps.stream;
+}
+
+class FakeSoundPlayer implements SoundPlayer {
+  FocusSound playing = FocusSound.silence;
+  bool disposed = false;
+
+  @override
+  Future<void> play(FocusSound sound) async => playing = sound;
+
+  @override
+  Future<void> stop() async => playing = FocusSound.silence;
+
+  @override
+  Future<void> dispose() async {
+    disposed = true;
+    playing = FocusSound.silence;
+  }
 }

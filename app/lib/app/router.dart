@@ -27,6 +27,7 @@ import 'package:mismetas/features/progress/presentation/plant_page.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
 import 'package:mismetas/features/timer/presentation/focus_page.dart';
+import 'package:mismetas/features/timer/presentation/focus_sound_cubit.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/today_page.dart';
 
@@ -134,7 +135,13 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
         ),
       ),
     ),
-    GoRoute(path: Routes.focus, builder: (context, state) => const FocusPage()),
+    GoRoute(
+      path: Routes.focus,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FocusSoundCubit>(),
+        child: const FocusPage(),
+      ),
+    ),
     GoRoute(path: Routes.plant, builder: (context, state) => const PlantPage()),
     GoRoute(
       path: Routes.celebration,
