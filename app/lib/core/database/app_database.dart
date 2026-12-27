@@ -209,6 +209,9 @@ enum StateKey {
 
   /// `false` si la persona apagó la frase del día.
   dailyPhrase,
+
+  /// El temporizador en marcha o en pausa (RF-21.8).
+  timer,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
@@ -330,6 +333,9 @@ class AppDatabase extends _$AppDatabase {
   Future<String?> readState(StateKey key) => _state(key).getSingleOrNull();
 
   Stream<String?> watchState(StateKey key) => _state(key).watchSingleOrNull();
+
+  Future<void> deleteState(StateKey key) =>
+      (delete(appStates)..where((row) => row.key.equals(key.name))).go();
 
   Future<void> writeState(StateKey key, String value) => into(appStates)
       .insertOnConflictUpdate(

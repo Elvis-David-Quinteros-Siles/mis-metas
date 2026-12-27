@@ -241,6 +241,13 @@ class GoalUseCases {
         ),
       );
 
+  /// Deja el día en [status], esté como esté.
+  Future<Result<void, GoalFailure>> mark(
+    String id,
+    LocalDate date,
+    CheckInStatus status,
+  ) => _record(id, date, (current) => _marked(current, date, status));
+
   /// Suma [delta], que puede ser negativo (RF-20.2, RF-20.3).
   Future<Result<void, GoalFailure>> addAmount(
     String id,
