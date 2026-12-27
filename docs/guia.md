@@ -25,6 +25,7 @@ El servidor necesita:
 - PostgreSQL con una base y un usuario propios. Las tablas se crean y se actualizan solas al arrancar.
 - Las variables de `.env.example`, en un `.env` que solo pueda leer quien despliega.
 - Un lugar para las fotos: un almacén S3 privado o un volumen con nombre en `/fotos`. Sin él, las fotos se pierden al cambiar el contenedor.
+- Para recuperar contraseñas, un servicio de correo con SMTP (`MISMETAS_MAIL_*`) y un dominio con SPF, DKIM y DMARC; sin ellos, los correos llegan a «no deseados». Con `off`, la app avisa de que ahora no se pueden enviar correos.
 - Un proxy con HTTPS que **reemplace** `X-Forwarded-For` con la dirección real y acepte archivos de 6 MB. En el contenedor, `SERVER_FORWARD_HEADERS_STRATEGY=native`; sin eso, el límite de intentos trata a todos como una sola persona.
 
 ### Pasar a una versión nueva

@@ -217,7 +217,7 @@ La persona aprobó P-20 a P-30 el 2026-12-27.
 | P-25 | Datos para la IA | El mensaje y, de las metas activas, texto, días y cumplimiento de los últimos 7 días. Nunca correo, fotos ni porqué |
 | P-26 | Límite de la IA | Se mantiene en 20 consultas al día: el nivel gratis de Groq se comparte entre todas las cuentas (P-16) |
 | P-27 | Recuperar la contraseña | Se agrega antes de la parte 2.1 (RF-24) |
-| P-28 | Servicio de correo | Resend por SMTP, que se puede cambiar sin tocar el código |
+| P-28 | Servicio de correo | Servidor de correo propio por SMTP, con un buzón que solo envía. Si los correos llegaran a «no deseados», Resend, sin tocar el código (cambiado el 2026-12-27) |
 | P-29 | Datos para ordenar el día | Además de P-25: momento, duración, si la meta es importante y si tiene versión mínima (sí o no) |
 | P-30 | Sonidos | Los genera un guion propio del repositorio (lluvia, mar y una campana) |
 

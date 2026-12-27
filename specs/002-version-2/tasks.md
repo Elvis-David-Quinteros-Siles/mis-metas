@@ -9,8 +9,8 @@
 ## Parte 2.0: recuperar la contraseña (RF-24)
 
 - [ ] **T100** Comprobar el servicio de correo · P-28
-  - 👤 Crear la cuenta, verificar el dominio y escribir la clave en el servidor
-  - Comprobado el 2026-12-27: el VPS conecta por los puertos 465 y 587. Falta la cuenta de envío
+  - Hecho el 2026-12-27: buzón propio que solo envía, con su clave creada y guardada en el servidor. El dominio ya tenía SPF, DKIM y DMARC, y Gmail aceptó el correo de prueba
+  - 👤 Falta confirmar que llegó a la bandeja de entrada y no a «no deseados»
 - [x] **T101** Probar y crear el código de recuperación en el dominio
   - 🧪 6 cifras, 15 minutos, un solo uso, quinto intento, código nuevo que anula el anterior
 - [x] **T102** Crear `MailPort` con adaptadores `off` y `smtp`

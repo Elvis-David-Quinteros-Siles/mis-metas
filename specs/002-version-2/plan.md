@@ -134,7 +134,7 @@ Se mantienen los tipos de la versión 1. Se agregan:
 
 | Para | Qué |
 | --- | --- |
-| Parte 2.0 | Crear la cuenta del servicio de correo (P-28), verificar el dominio con los registros DNS que indique y escribir su clave en el servidor |
+| Parte 2.0 | Autorizar el buzón en su servidor de correo (P-28, hecho) y confirmar que los correos llegan a la bandeja de entrada |
 | Parte 2.4 | La clave nueva de Groq en el servidor |
 | Cada parte | Aprobar el diseño, probar el APK y autorizar la publicación |
 
@@ -143,7 +143,7 @@ Se mantienen los tipos de la versión 1. Se agregan:
 | Riesgo | Respuesta |
 | --- | --- |
 | Cambiar la regla de la racha altera rachas actuales | Sin descansos ni reinicios el resultado debe ser idéntico; una prueba compara la regla nueva con la anterior en historiales al azar |
-| El VPS no puede conectar con el servicio de correo | Se comprueba en T100, antes de programar |
+| El VPS no puede conectar con el servicio de correo | Comprobado en T100: el contenedor conecta por el puerto 465 |
 | Los correos llegan a la carpeta de no deseados | Registros SPF y DKIM del dominio; se prueba con cuentas reales |
 | El aviso del temporizador llega tarde con ahorro de batería | «Hora exacta» y explicación (S-80); se mide en el teléfono |
 | Hoy se llena de botones | Diseño aprobado antes de programar, y medir que marcar siga siendo un toque |
