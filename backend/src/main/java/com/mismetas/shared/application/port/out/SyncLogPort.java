@@ -12,7 +12,9 @@ public interface SyncLogPort {
     GOAL,
     CHECK_IN,
     REMINDERS,
-    REST_DAY
+    REST_DAY,
+    REWARD,
+    CHALLENGE
   }
 
   /** Un descanso se reconoce por {@code entityDate}; todo lo demás, por {@code entityId}. */
@@ -29,6 +31,9 @@ public interface SyncLogPort {
 
   /** Hace esperar a otras escrituras de la misma persona hasta que termine la transacción. */
   void lock(UUID userId);
+
+  /** La del último cambio de la persona. */
+  int currentRevision(UUID userId);
 
   Optional<AppliedOperation> findApplied(UUID userId, UUID operationId);
 

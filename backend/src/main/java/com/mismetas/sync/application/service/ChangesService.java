@@ -7,10 +7,16 @@ import com.mismetas.goal.application.port.out.RestDayRepositoryPort;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.RestDay;
+import com.mismetas.progress.application.port.out.ChallengeRepositoryPort;
+import com.mismetas.progress.application.port.out.RewardRepositoryPort;
+import com.mismetas.progress.domain.Challenge;
+import com.mismetas.progress.domain.Reward;
 import com.mismetas.reminder.application.port.out.ReminderRepositoryPort;
 import com.mismetas.reminder.domain.ReminderSettings;
+import com.mismetas.shared.application.port.out.SyncLogPort;
 import com.mismetas.sync.application.port.in.ChangeSet;
 import com.mismetas.sync.application.port.in.ChangesUseCase;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -24,17 +30,26 @@ public class ChangesService implements ChangesUseCase {
   private final GoalRepositoryPort goals;
   private final CheckInRepositoryPort checkIns;
   private final RestDayRepositoryPort restDays;
+  private final RewardRepositoryPort rewards;
+  private final ChallengeRepositoryPort challenges;
   private final ReminderRepositoryPort reminders;
+  private final SyncLogPort log;
 
   public ChangesService(
       GoalRepositoryPort goals,
       CheckInRepositoryPort checkIns,
       RestDayRepositoryPort restDays,
-      ReminderRepositoryPort reminders) {
+      RewardRepositoryPort rewards,
+      ChallengeRepositoryPort challenges,
+      ReminderRepositoryPort reminders,
+      SyncLogPort log) {
     this.goals = goals;
     this.checkIns = checkIns;
     this.restDays = restDays;
+    this.rewards = rewards;
+    this.challenges = challenges;
     this.reminders = reminders;
+    this.log = log;
   }
 
   /**
@@ -44,10 +59,25 @@ public class ChangesService implements ChangesUseCase {
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public ChangeSet changes(UUID userId, int sinceRevision, int first) {
+    // Casi siempre no hay nada nuevo: se responde con una sola consulta (RNF-02).
+    if (log.currentRevision(userId) <= sinceRevision) {
+      return new ChangeSet(
+          List.of(),
+          List.of(),
+          List.of(),
+          List.of(),
+          List.of(),
+          null,
+          List.of(),
+          sinceRevision,
+          false);
+    }
     int size = Math.clamp(first, 1, MAX_PAGE);
     var changedGoals = goals.changedSince(userId, sinceRevision, size + 1);
     var changedCheckIns = checkIns.changedSince(userId, sinceRevision, size + 1);
     var changedRestDays = restDays.changedSince(userId, sinceRevision, size + 1);
+    var changedRewards = rewards.changedSince(userId, sinceRevision, size + 1);
+    var changedChallenges = challenges.changedSince(userId, sinceRevision, size + 1);
     var purged = goals.purgedSince(userId, sinceRevision, size + 1);
     var changedReminders = reminders.find(userId).filter(r -> r.revision() > sinceRevision);
     // Cada escritura tiene su propia revisión: la última de la página separa lo que falta.
@@ -56,6 +86,8 @@ public class ChangesService implements ChangesUseCase {
                 changedGoals.stream().map(Goal::revision),
                 changedCheckIns.stream().map(CheckIn::revision),
                 changedRestDays.stream().map(RestDay::revision),
+                changedRewards.stream().map(Reward::revision),
+                changedChallenges.stream().map(Challenge::revision),
                 purged.stream().map(PurgedGoal::revision),
                 changedReminders.stream().map(ReminderSettings::revision))
             .flatMap(Function.identity())
@@ -69,6 +101,8 @@ public class ChangesService implements ChangesUseCase {
         changedGoals.stream().filter(g -> g.revision() <= last).toList(),
         changedCheckIns.stream().filter(c -> c.revision() <= last).toList(),
         changedRestDays.stream().filter(r -> r.revision() <= last).toList(),
+        changedRewards.stream().filter(r -> r.revision() <= last).toList(),
+        changedChallenges.stream().filter(c -> c.revision() <= last).toList(),
         changedReminders.filter(r -> r.revision() <= last).orElse(null),
         purged.stream().filter(p -> p.revision() <= last).map(PurgedGoal::goalId).toList(),
         last,

@@ -3,6 +3,8 @@ package com.mismetas.sync;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.port.out.RestDayRepositoryPort;
+import com.mismetas.progress.application.port.out.ChallengeRepositoryPort;
+import com.mismetas.progress.application.port.out.RewardRepositoryPort;
 import com.mismetas.reminder.application.port.out.ReminderRepositoryPort;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.SyncLogPort;
@@ -19,8 +21,11 @@ class SyncConfiguration {
       GoalRepositoryPort goals,
       CheckInRepositoryPort checkIns,
       RestDayRepositoryPort restDays,
-      ReminderRepositoryPort reminders) {
-    return new ChangesService(goals, checkIns, restDays, reminders);
+      RewardRepositoryPort rewards,
+      ChallengeRepositoryPort challenges,
+      ReminderRepositoryPort reminders,
+      SyncLogPort log) {
+    return new ChangesService(goals, checkIns, restDays, rewards, challenges, reminders, log);
   }
 
   @Bean

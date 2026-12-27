@@ -27,7 +27,7 @@ public class RestDayService implements RestDayUseCase {
   @Transactional
   public RestDay setRestDay(UUID userId, UUID operationId, LocalDate date, boolean resting) {
     log.lock(userId);
-    var restDay = RestDay.of(userId, date, resting, WorldDate.latest(clock));
+    var restDay = RestDay.of(userId, date, resting, clock.latestDate());
     var operation = AppliedOperation.ofRestDay(date);
     var applied = log.findApplied(userId, operationId);
     if (applied.isPresent()) {

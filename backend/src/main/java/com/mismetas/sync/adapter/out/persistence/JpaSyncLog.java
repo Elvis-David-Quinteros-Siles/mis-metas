@@ -3,6 +3,7 @@ package com.mismetas.sync.adapter.out.persistence;
 import com.mismetas.shared.application.port.out.SyncLogPort;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
@@ -22,6 +23,17 @@ class JpaSyncLog implements SyncLogPort {
         .createNativeQuery("select sync_revision from users where id = :id for update")
         .setParameter("id", userId)
         .getSingleResult();
+  }
+
+  @Override
+  public int currentRevision(UUID userId) {
+    List<?> found =
+        entities
+            .createNativeQuery("select sync_revision from users where id = :id")
+            .setParameter("id", userId)
+            .getResultList();
+    // La cuenta pudo borrarse con la sesión todavía abierta.
+    return found.isEmpty() ? 0 : ((Number) found.getFirst()).intValue();
   }
 
   @Override

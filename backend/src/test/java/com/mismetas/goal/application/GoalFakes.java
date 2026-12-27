@@ -90,6 +90,12 @@ class GoalFakes {
         };
     var log =
         new SyncLogPort() {
+
+          @Override
+          public int currentRevision(UUID userId) {
+            return 0;
+          }
+
           @Override
           public void lock(UUID userId) {}
 
