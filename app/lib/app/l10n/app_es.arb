@@ -278,5 +278,77 @@
   "yourGoal": "Tu meta",
   "proposedGoal": "Propuesta",
   "useThis": "Usar esta",
-  "keepMine": "Conservar la mía"
+  "keepMine": "Conservar la mía",
+  "monthTitle": "Tu mes",
+  "monthWithoutGoals": "Aquí verás tu mes, día por día",
+  "monthStart": "Tu mes empieza aquí",
+  "previousMonth": "Mes anterior",
+  "nextMonth": "Mes siguiente",
+  "fulfilledGoals": "{count, plural, =1{1 meta cumplida} other{{count} metas cumplidas}}",
+  "@fulfilledGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sunnyDays": "{count, plural, =1{1 día de sol: cumpliste todo} other{{count} días de sol: cumpliste todo}}",
+  "@sunnyDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sunnyDayMeaning": "Un día de sol es cumplir todo lo del día",
+  "sunnyDayDetail": "Día de sol: cumpliste todo",
+  "monthWheel": "Rueda del mes: un anillo por meta y un trazo por los días cumplidos. Todo lo que muestra está escrito debajo.",
+  "fulfilledCaption": "cumplidas",
+  "thatDayCaption": "ese día",
+  "byDay": "Por día",
+  "byGoal": "Por meta",
+  "allYourGoals": "Todas tus metas",
+  "tapAGoal": "Toca una para ver su recorrido",
+  "bestStreak": "{days, plural, =1{Mejor racha del mes: 1 día} other{Mejor racha del mes: {days} días}}",
+  "@bestStreak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "goalMonthStart": "Su recorrido empieza aquí",
+  "previousDay": "Día anterior",
+  "nextDay": "Día siguiente",
+  "previousGoal": "Meta anterior",
+  "nextGoal": "Meta siguiente",
+  "freeDay": "Día libre",
+  "quietDay": "Un día tranquilo",
+  "fulfilledOf": "Cumpliste {done} de {due}",
+  "@fulfilledOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      }
+    }
+  },
+  "doneOfDays": "{done} de {total, plural, =1{1 día} other{{total} días}}",
+  "@doneOfDays": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "markDone": "Hecha",
+  "markOpen": "Sin marcar",
+  "markFree": "Día libre",
+  "markBefore": "Aún no empezaba",
+  "markFuture": "Por venir"
 }

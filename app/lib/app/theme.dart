@@ -201,8 +201,11 @@ abstract final class AppTheme {
         focusElevation: 0,
         hoverElevation: 0,
         highlightElevation: 0,
-        shape: const CircleBorder(),
-        sizeConstraints: const BoxConstraints.tightFor(width: 60, height: 60),
+        // El borde la separa de la barra y de cualquier fondo.
+        shape: CircleBorder(
+          side: BorderSide(color: colors.surfaceContainerLow, width: 5),
+        ),
+        sizeConstraints: const BoxConstraints.tightFor(width: 68, height: 68),
         iconSize: 28,
       ),
       chipTheme: ChipThemeData(

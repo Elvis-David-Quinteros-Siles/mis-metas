@@ -305,6 +305,10 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-49** «Mínimo» aparece en la meta solo si tiene una versión mínima escrita (S-02). Mantener presionado sigue funcionando.
 - **S-50** La barra inferior llega con «Tu mes». Hasta entonces se mantiene el botón «+».
 - **S-51** Donde este diseño difiere de S-38, manda este.
+- **S-52** En «Tu mes», hoy sin marcar no cuenta en el total de una meta ni rompe su racha del mes. Un «día de sol» necesita al menos una meta programada.
+- **S-53** Las metas en «Borradas» no aparecen en «Tu mes»; al recuperarlas vuelven con su historial. No se puede ir a un mes anterior al de la primera meta.
+- **S-54** En la rueda se elige un día tocándola o arrastrando hacia los lados; hacia arriba y abajo se desliza la pantalla. Las flechas hacen lo mismo sin gestos finos.
+- **S-55** Los nombres dentro de la rueda no crecen con la letra del teléfono: están completos en la lista de abajo.
 
 ### Decisiones ya propuestas en el origen
 

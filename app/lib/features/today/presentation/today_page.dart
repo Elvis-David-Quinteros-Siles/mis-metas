@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/bottom_bar.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
@@ -47,11 +48,9 @@ class _TodayPageState extends State<TodayPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    floatingActionButton: FloatingActionButton(
-      tooltip: AppLocalizations.of(context).newGoal,
-      onPressed: () => context.push(Routes.newGoal),
-      child: const Icon(Icons.add),
-    ),
+    floatingActionButton: const NewGoalButton(),
+    floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    bottomNavigationBar: const BottomBar(MainTab.today),
     body: MultiBlocListener(
       listeners: [
         // Si la persona ya está en otra pantalla, no se la interrumpe.
@@ -405,7 +404,7 @@ class _NoGoals extends StatelessWidget {
               ),
             ),
             // Para que «+» no tape el botón con letra grande.
-            const SizedBox(height: 88),
+            const SizedBox(height: 48),
           ],
         ),
       ),
@@ -491,7 +490,7 @@ class _Day extends StatelessWidget {
               ),
             ],
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: 96)),
+        const SliverToBoxAdapter(child: SizedBox(height: 56)),
       ],
     );
   }
@@ -582,7 +581,7 @@ class _WelcomeBack extends StatelessWidget {
                 context.read<TodayBloc>().add(const AllGoalsRequested()),
             child: Text(texts.seeAll),
           ),
-          const SizedBox(height: 96),
+          const SizedBox(height: 56),
         ],
       ),
     );

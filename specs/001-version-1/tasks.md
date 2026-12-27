@@ -150,7 +150,7 @@ Va antes de la Fase 8.
 
 **Segunda parte: Tu mes**
 
-- [ ] ➕ **T093** Calcular el mes en el dominio y mostrar «Tu mes» con la barra inferior · S-50
+- [x] ➕ **T093** Calcular el mes en el dominio y mostrar «Tu mes» con la barra inferior · S-50
   - 🧪 Meses de 28 a 31 días, cambio de días, borradas, versión mínima y más de 8 metas
 
 **Tercera parte: las demás pantallas**

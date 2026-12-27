@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
+import 'package:mismetas/features/today/presentation/today_page.dart';
 
 import '../../support/fake_goals_repository.dart';
 import '../../support/fake_local_data.dart';
@@ -71,7 +72,7 @@ void main() {
     );
     await tester.tap(find.text('Borrar y continuar'));
     await tester.pumpAndSettle();
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
     expect(local.currentOwner, 'ana');
   });
 }

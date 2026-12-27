@@ -4,6 +4,7 @@ import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/today/presentation/today_page.dart';
 
 import '../../support/fake_coach.dart';
 import '../../support/fake_goals_repository.dart';
@@ -52,7 +53,7 @@ void main() {
     await abrir(tester);
     expect(pregunta, findsOneWidget);
     await tocar(tester, 'Saltar');
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
     expect(nuevo.guide, isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -71,7 +72,7 @@ void main() {
       }
       expect(find.text('${paso + 1} de 3'), findsOneWidget);
       await tocar(tester, 'Saltar');
-      expect(find.text('Hoy'), findsOneWidget);
+      expect(find.byType(TodayPage), findsOneWidget);
       expect(ia.wishes, isEmpty);
       expect(metas.goals, isEmpty);
     });
@@ -92,7 +93,7 @@ void main() {
 
     await tocar(tester, 'Agregar');
     await tocar(tester, 'Listo');
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
     final meta = metas.goals.single.goal;
     expect(meta.details.dayPart, DayPart.night);
     expect(meta.details.cue, 'Después de cenar');

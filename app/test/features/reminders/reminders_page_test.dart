@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/reminders/domain/reminder_plan.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
+import 'package:mismetas/features/today/presentation/today_page.dart';
 
 import '../../support/fake_goals_repository.dart';
 import '../../support/fake_reminders.dart';
@@ -184,7 +185,7 @@ void main() {
     await abrirAjustes(tester);
     telefono.taps.add(null);
     await tester.pumpAndSettle();
-    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.byType(TodayPage), findsOneWidget);
   });
 
   testWidgets('rf01.5 al cerrar sesión no queda ningún aviso', (tester) async {
