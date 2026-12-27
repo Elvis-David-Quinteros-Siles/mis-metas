@@ -64,7 +64,7 @@ Como persona nueva, quiero empezar rápido sin aprender a usar la app.
 
 - **RF-03.1** El texto es obligatorio y admite hasta 120 caracteres.
 - **RF-03.2** Se elige al menos un día de la semana. Por defecto están los siete.
-- **RF-03.3** Momento, rutina, porqué, versión mínima y foto son opcionales y aparecen en «Más detalles».
+- **RF-03.3** El momento es opcional y se elige debajo de los días. Rutina, porqué, versión mínima y foto son opcionales y aparecen en «Más detalles» (S-56).
 - **RF-03.4** Si un día llega a 6 metas o más, la app sugiere empezar con menos, pero permite guardar.
 - **RF-03.5** Cambiar los días de una meta no modifica los registros anteriores.
 
@@ -309,6 +309,11 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-53** Las metas en «Borradas» no aparecen en «Tu mes»; al recuperarlas vuelven con su historial. No se puede ir a un mes anterior al de la primera meta.
 - **S-54** En la rueda se elige un día tocándola o arrastrando hacia los lados; hacia arriba y abajo se desliza la pantalla. Las flechas hacen lo mismo sin gestos finos.
 - **S-55** Los nombres dentro de la rueda no crecen con la letra del teléfono: están completos en la lista de abajo.
+- **S-56** En el formulario, el cielo y Sol muestran el momento elegido; de noche sale una luna dormida. Por eso el momento deja de estar en «Más detalles».
+- **S-57** En el detalle, los últimos 30 días son un sendero que sube hacia Sol: punto lleno si se cumplió, con borde si fue la versión mínima, hueco si no se marcó y pequeño si no tocaba. Ningún día se señala como fallo (S-07).
+- **S-58** La primera pregunta de la guía ofrece ejemplos que se tocan para no empezar en blanco. Lo escrito se puede cambiar igual.
+- **S-59** «Agregar» y «Editar» se mantienen en cada idea, aunque el diseño muestre solo un «+»: RF-02.2 pide poder editarla. «Mejorar con IA» sigue siendo una hoja sobre el formulario, para no perder de vista lo escrito.
+- **S-60** Un aviso apagado dice «Apagado» y su hora no se puede tocar: el color no es la única señal.
 
 ### Decisiones ya propuestas en el origen
 

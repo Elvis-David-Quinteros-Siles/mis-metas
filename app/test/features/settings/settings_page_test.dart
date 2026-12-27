@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
 import 'package:mismetas/features/today/presentation/today_page.dart';
 
@@ -24,6 +25,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(brillo(tester), Brightness.dark);
     expect(preferencias.choice, ThemeChoice.dark);
+  });
+
+  testWidgets('rf13.1 dice cuál está elegido y el paisaje lo muestra', (
+    tester,
+  ) async {
+    await pumpApp(tester, FakeGoalsRepository());
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    SolMood animo() => tester.widget<SolScene>(find.byType(SolScene)).mood;
+    expect(animo(), isNot(SolMood.moon));
+    await tester.tap(find.text('Oscuro'));
+    await tester.pumpAndSettle();
+    expect(animo(), SolMood.moon);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Oscuro')),
+      isSemantics(isButton: true, isSelected: true, hasTapAction: true),
+    );
+  });
+
+  testWidgets('rf06.1 Ajustes muestra las horas de los avisos', (tester) async {
+    await pumpApp(tester, FakeGoalsRepository());
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    expect(find.text('7:40 y 20:40'), findsOneWidget);
   });
 
   testWidgets('rf13.2 abre con el tema guardado', (tester) async {

@@ -5,11 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
+import 'package:mismetas/app/sol/sol_header.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/coach/presentation/improve_sheet.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
+import 'package:mismetas/features/goals/presentation/day_part_picker.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
@@ -21,14 +24,12 @@ class GoalFormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = AppLocalizations.of(context);
     return BlocConsumer<GoalFormBloc, GoalFormState>(
       listener: (context, state) {
         if (state is GoalFormSaved) context.pop(true);
         if (state is GoalFormGone) context.pop();
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(title: Text(isNew ? texts.newGoal : texts.editGoal)),
         body: switch (state) {
           GoalFormEditing() => _Form(state: state, isNew: isNew),
           GoalFormLoading() ||
@@ -98,14 +99,24 @@ class _FormState extends State<_Form> {
     String? errorFor(Set<GoalFailure> own) =>
         own.contains(failure) ? message : null;
 
+    final isNight = draft.dayPart == DayPart.night;
+    final header = SolHeader(
+      title: widget.isNew ? texts.newGoal : texts.editGoal,
+      stage: skyOf(draft.dayPart),
+      mood: isNight
+          ? SolMood.moon
+          : draft.text.trim().isEmpty
+          ? SolMood.greeting
+          : SolMood.writing,
+    );
     return SafeArea(
+      top: false,
       child: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: _Body(
+                header: header,
                 children: [
                   _Field(
                     controller: _text,
@@ -144,6 +155,14 @@ class _FormState extends State<_Form> {
                   if (errorFor({GoalFailure.noDays}) case final error?)
                     _Notice(error, isError: true),
                   if (crowded) _Notice(texts.startWithFewer),
+                  const SizedBox(height: 16),
+                  Text(texts.whichMoment, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 8),
+                  DayPartPicker(
+                    selected: draft.dayPart,
+                    onSelected: (part) =>
+                        _change((d) => d.copyWith(dayPart: part)),
+                  ),
                   const SizedBox(height: 8),
                   ExpansionTile(
                     controller: _details,
@@ -155,25 +174,6 @@ class _FormState extends State<_Form> {
                     maintainState: true,
                     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        texts.whichMoment,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          for (final part in DayPart.values)
-                            ChoiceChip(
-                              label: Text(texts.dayPart(part)),
-                              selected: draft.dayPart == part,
-                              onSelected: (_) =>
-                                  _change((d) => d.copyWith(dayPart: part)),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
                       _Field(
                         controller: _cue,
                         label: texts.goalCue,
@@ -240,6 +240,29 @@ class _FormState extends State<_Form> {
       ),
     );
   }
+}
+
+/// El paisaje llega a los bordes y el resto deja margen.
+class _Body extends StatelessWidget {
+  const _Body({required this.header, required this.children});
+
+  final Widget header;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      header,
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Ayuda opcional bajo el texto de la meta.

@@ -155,7 +155,7 @@ Va antes de la Fase 8.
 
 **Tercera parte: las demás pantallas**
 
-- [ ] ➕ **T094** Llevar el diseño a la guía, ideas, metas, avisos, Ajustes y «Borradas»
+- [x] ➕ **T094** Llevar el diseño a la guía, ideas, metas, avisos, Ajustes y «Borradas»
   - 🧪 Imágenes de referencia en claro, oscuro y texto al 200 %
 
 **Revisión:** la persona prueba cada parte en su teléfono antes de seguir con la siguiente.

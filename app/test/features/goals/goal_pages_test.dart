@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
@@ -23,7 +24,11 @@ void main() {
     expect(find.text('Escribe tu meta.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Leer');
+    await tester.ensureVisible(find.text('Más detalles'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Más detalles'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Noche'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Noche'));
     await tester.enterText(
@@ -39,6 +44,25 @@ void main() {
     expect(find.text('Leer'), findsOneWidget);
     expect(find.text('La cena'), findsOneWidget);
     expect(repositorio.goals.single.goal.details.dayPart, DayPart.night);
+  });
+
+  testWidgets('s56 el cielo y Sol muestran el momento elegido', (tester) async {
+    await pumpApp(tester, FakeGoalsRepository());
+    await tester.tap(find.byTooltip('Nueva meta'));
+    await tester.pumpAndSettle();
+    SolScene escena() => tester.widget<SolScene>(find.byType(SolScene));
+    final siempre = escena().stage;
+    // Se ve sin abrir «Más detalles».
+    await tester.ensureVisible(find.text('Noche'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Noche'));
+    await tester.pumpAndSettle();
+    expect(escena().stage, isNot(siempre));
+    expect(escena().mood, SolMood.moon);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Noche')),
+      isSemantics(isButton: true, isSelected: true, hasTapAction: true),
+    );
   });
 
   testWidgets('rf03.2 pide al menos un día', (tester) async {
@@ -136,8 +160,10 @@ void main() {
     Future<void> borrar() async {
       await tester.tap(find.byTooltip('Ver «Leer»'));
       await tester.pumpAndSettle();
-      expect(find.text('Me relaja'), findsOneWidget);
-      await tester.tap(find.byTooltip('Borrar'));
+      expect(find.text('«Me relaja»'), findsOneWidget);
+      await tester.ensureVisible(find.text('Borrar esta meta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Borrar esta meta'));
       await tester.pumpAndSettle();
       expect(find.text('Meta borrada'), findsOneWidget);
       expect(repositorio.goals.single.goal.deletedAt, isNotNull);
@@ -170,7 +196,7 @@ void main() {
     await tester.tap(find.text('Borradas'));
     await tester.pumpAndSettle();
     expect(find.text('Vencida'), findsNothing);
-    expect(find.text('Quedan 20 días para recuperarla'), findsOneWidget);
+    expect(find.text('Quedan 20 días'), findsOneWidget);
 
     await tester.tap(find.text('Recuperar'));
     await tester.pumpAndSettle();
@@ -195,6 +221,9 @@ void main() {
     expect(find.text('2 días seguidos'), findsOneWidget);
     expect(find.text('1 página'), findsOneWidget);
     expect(find.text('Últimos 30 días'), findsOneWidget);
+    // S-57: el sendero se lee con una frase, no punto por punto.
+    expect(find.bySemanticsLabel('Cumplida 2 días'), findsOneWidget);
+    expect(find.text('Todos los días · Cualquier momento'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Editar'));
     await tester.pumpAndSettle();

@@ -4,9 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/option_switch.dart';
 import 'package:mismetas/app/router.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/auth_texts.dart';
+import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 
@@ -72,59 +75,125 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(texts.settingsTitle)),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
               const _ThemeSelector(),
               const SizedBox(height: 16),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.notifications_outlined),
-                      title: Text(texts.reminders),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push(Routes.reminders),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.restore),
-                      title: Text(texts.trash),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push(Routes.trash),
-                    ),
-                  ],
+              _Group([
+                _Row(
+                  icon: Icons.notifications_outlined,
+                  title: texts.reminders,
+                  subtitle: _reminderTimes(context),
+                  onTap: () => context.push(Routes.reminders),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.logout),
-                      title: Text(texts.signOut),
-                      enabled: !busy,
-                      onTap: () => context.read<AuthBloc>().add(
-                        const SignOutRequested(),
-                      ),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.delete_outline),
-                      title: Text(texts.deleteAccount),
-                      enabled: !busy,
-                      iconColor: Theme.of(context).colorScheme.error,
-                      textColor: Theme.of(context).colorScheme.error,
-                      onTap: () => _deleteAccount(context),
-                    ),
-                  ],
+                _Row(
+                  icon: Icons.restore,
+                  title: texts.trash,
+                  subtitle: texts.trashHelp,
+                  onTap: () => context.push(Routes.trash),
                 ),
-              ),
+              ]),
+              const SizedBox(height: 14),
+              _Group([
+                _Row(
+                  icon: Icons.logout,
+                  title: texts.signOut,
+                  onTap: busy
+                      ? null
+                      : () => context.read<AuthBloc>().add(
+                          const SignOutRequested(),
+                        ),
+                ),
+                _Row(
+                  icon: Icons.delete_outline,
+                  title: texts.deleteAccount,
+                  subtitle: texts.deleteAccountHelp,
+                  onTap: busy ? null : () => _deleteAccount(context),
+                ),
+              ]),
             ],
           ),
         );
       },
     );
   }
+
+  /// «7:40 y 20:40», solo con los avisos encendidos.
+  static String _reminderTimes(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final settings = context.watch<RemindersCubit>().state.settings;
+    final times = [
+      for (final (time, isOn) in [
+        (settings.morningTime, settings.morningEnabled),
+        (settings.eveningTime, settings.eveningEnabled),
+      ])
+        if (isOn)
+          TimeOfDay(hour: time.hour, minute: time.minute).format(context),
+    ];
+    return switch (times) {
+      [final morning, final evening] => texts.bothTimes(morning, evening),
+      [final only] => only,
+      _ => texts.remindersOff,
+    };
+  }
 }
 
+class _Group extends StatelessWidget {
+  const _Group(this.rows);
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Theme.of(context).colorScheme.primaryContainer,
+    borderRadius: BorderRadius.circular(26),
+    clipBehavior: Clip.antiAlias,
+    child: Column(children: rows),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      minTileHeight: 64,
+      leading: Icon(icon),
+      iconColor: theme.colorScheme.primary,
+      title: Text(title),
+      titleTextStyle: theme.textTheme.bodyMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        fontVariations: const [FontVariation.weight(800)],
+      ),
+      subtitle: switch (subtitle) {
+        final text? => Text(text),
+        null => null,
+      },
+      subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+        fontSize: 14,
+        height: 20 / 14,
+      ),
+      trailing: Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
+      enabled: onTap != null,
+      onTap: onTap,
+    );
+  }
+}
+
+/// El paisaje muestra cómo se verá la app.
 class _ThemeSelector extends StatelessWidget {
   const _ThemeSelector();
 
@@ -132,43 +201,44 @@ class _ThemeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return RadioGroup<ThemeChoice>(
-      groupValue: context.watch<ThemeCubit>().state,
-      onChanged: (choice) =>
-          unawaited(context.read<ThemeCubit>().choose(choice!)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-            child: Semantics(
-              header: true,
-              child: Text(
-                texts.theme,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
+    final isDark = theme.brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+          child: Semantics(
+            header: true,
+            child: Text(
+              texts.theme,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                fontVariations: const [FontVariation.weight(800)],
               ),
             ),
           ),
-          Card(
-            child: Column(
-              children: [
-                for (final choice in ThemeChoice.values)
-                  RadioListTile(
-                    value: choice,
-                    title: Text(switch (choice) {
-                      ThemeChoice.system => texts.themeSystem,
-                      ThemeChoice.light => texts.themeLight,
-                      ThemeChoice.dark => texts.themeDark,
-                    }),
-                  ),
-              ],
-            ),
+        ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: SolScene(
+            stage: isDark ? 0 : 5,
+            mood: isDark ? SolMood.moon : SolMood.greeting,
+            sheet: false,
+            child: const SizedBox(height: 180),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 12),
+        OptionSwitch(
+          options: {
+            ThemeChoice.light: texts.themeLight,
+            ThemeChoice.system: texts.themeSystem,
+            ThemeChoice.dark: texts.themeDark,
+          },
+          selected: context.watch<ThemeCubit>().state,
+          onSelected: (choice) =>
+              unawaited(context.read<ThemeCubit>().choose(choice)),
+        ),
+      ],
     );
   }
 }

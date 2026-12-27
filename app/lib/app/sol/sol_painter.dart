@@ -7,6 +7,7 @@ const _ink = Color(0xFF4A1538);
 const _skin = Color(0xFFFFE07A);
 const _edge = Color(0xFFE8842B);
 const _cream = Color(0xFFFFF1D0);
+const _coral = Color(0xFFFF6F61);
 
 /// Un vaivén de 0 a 1 que empieza en 0.
 double _wave(double seconds, double period) =>
@@ -45,13 +46,21 @@ void paintSol(
       ..scale(1 + 0.035 * beat, 1 - 0.035 * beat);
   }
   final sway = life * sin(2 * pi * seconds / 4.6);
-  _petals(canvas, 14, 10, const Color(0xFFFFB52E), pi / 12 - 0.1 * sway);
-  _petals(canvas, 23, 11, const Color(0xFFFF8F3A), 0.12 * sway);
-  _body(canvas);
+  if (pose.moon < 1) {
+    // Para ser luna, los rayos se esconden detrás del cuerpo.
+    canvas
+      ..save()
+      ..scale(1 - 0.35 * pose.moon);
+    _petals(canvas, 14, 10, const Color(0xFFFFB52E), pi / 12 - 0.1 * sway);
+    _petals(canvas, 23, 11, const Color(0xFFFF8F3A), 0.12 * sway);
+    canvas.restore();
+  }
+  _body(canvas, pose.moon);
   _face(canvas, pose, seconds, life);
   if (pose.cap > 0) _cap(canvas, pose.cap, life * sin(2 * pi * seconds / 3.6));
+  if (pose.prop == SolProp.book) _book(canvas);
   _hand(canvas, pose.left, -1, seconds, life);
-  _hand(canvas, pose.right, 1, seconds, life);
+  _hand(canvas, pose.right, 1, seconds, life, prop: pose.prop);
   canvas.restore();
   if (pose.cap == 1 && life > 0) {
     _snores(canvas, center, radius / 50, seconds, life);
@@ -91,18 +100,26 @@ void _petals(
   canvas.restore();
 }
 
-void _body(Canvas canvas) {
+void _body(Canvas canvas, double moon) {
+  Paint shade(int sun, int night) =>
+      _fill(Color.lerp(Color(sun), Color(night), moon)!);
   final cheek = _fill(const Color(0xBFFF8A73));
   canvas
-    ..drawCircle(Offset.zero, 50, _fill(const Color(0xFFFFB52E)))
-    ..drawCircle(const Offset(-2.5, -3), 46.5, _fill(const Color(0xFFFFD43B)))
+    ..drawCircle(Offset.zero, 50, shade(0xFFFFB52E, 0xFFF0D79A))
+    ..drawCircle(const Offset(-2.5, -3), 46.5, shade(0xFFFFD43B, 0xFFFFF1C9))
     ..drawOval(_oval(-32, 9, 8, 5.5), cheek)
     ..drawOval(_oval(32, 9, 8, 5.5), cheek)
     ..save()
     ..translate(-23, -31)
     ..rotate(-0.66)
-    ..drawOval(_oval(0, 0, 11, 6), _fill(const Color(0xFFFFE98F)))
+    ..drawOval(_oval(0, 0, 11, 6), shade(0xFFFFE98F, 0xFFFFFBEA))
     ..restore();
+  if (moon == 0) return;
+  final crater = _fill(const Color(0xFFE9CD8C).withValues(alpha: moon));
+  canvas
+    ..drawCircle(const Offset(-34, 20), 5, crater)
+    ..drawCircle(const Offset(34, -20), 4, crater)
+    ..drawCircle(const Offset(24, 34), 6, crater);
 }
 
 Rect _oval(double x, double y, double rx, double ry) =>
@@ -204,8 +221,9 @@ void _hand(
   SolHand hand,
   double side,
   double seconds,
-  double life,
-) {
+  double life, {
+  SolProp prop = SolProp.none,
+}) {
   // Saluda un rato y descansa otro.
   final moment = seconds % 3.2 / 3.2;
   final waving = hand.waves && moment < 0.55
@@ -216,7 +234,17 @@ void _hand(
   canvas
     ..save()
     ..translate(hand.position.dx, hand.position.dy)
-    ..rotate(hand.angle + waving)
+    ..rotate(hand.angle + waving);
+  if (prop == SolProp.bell) _bell(canvas);
+  if (prop == SolProp.pencil) _pencil(canvas);
+  if (hand.closed) {
+    canvas
+      ..drawCircle(Offset.zero, 11.5, skin)
+      ..drawCircle(Offset.zero, 11.5, edge)
+      ..restore();
+    return;
+  }
+  canvas
     ..scale(side, 1)
     ..save()
     ..translate(-14, 2)
@@ -246,6 +274,67 @@ void _hand(
     ..drawPath(palm, skin)
     ..drawPath(palm, edge)
     ..restore();
+}
+
+void _bell(Canvas canvas) {
+  final bell = Path()
+    ..moveTo(-14, -10)
+    ..quadraticBezierTo(-12, -36, 0, -36)
+    ..quadraticBezierTo(12, -36, 14, -10)
+    ..close();
+  canvas
+    ..drawCircle(const Offset(0, -8), 4.5, _fill(_ink))
+    ..drawPath(bell, _fill(_coral))
+    ..drawPath(bell, _stroke(_ink, 2.6));
+}
+
+void _pencil(Canvas canvas) {
+  final wood = Path()
+    ..moveTo(-5, -36)
+    ..lineTo(5, -36)
+    ..lineTo(5, 12)
+    ..lineTo(0, 24)
+    ..lineTo(-5, 12)
+    ..close();
+  canvas
+    ..save()
+    ..rotate(-0.66)
+    ..drawPath(wood, _fill(_coral))
+    ..drawPath(
+      Path()
+        ..moveTo(-5, 12)
+        ..lineTo(5, 12)
+        ..lineTo(0, 24)
+        ..close(),
+      _fill(_cream),
+    )
+    ..drawPath(wood, _stroke(_ink, 2.4))
+    ..restore();
+}
+
+void _book(Canvas canvas) {
+  final pages = Path()
+    ..moveTo(-34, 32)
+    ..quadraticBezierTo(-16, 24, 0, 34)
+    ..quadraticBezierTo(16, 24, 34, 32)
+    ..lineTo(34, 60)
+    ..quadraticBezierTo(16, 52, 0, 62)
+    ..quadraticBezierTo(-16, 52, -34, 60)
+    ..close();
+  final lines = Path()
+    ..moveTo(0, 34)
+    ..lineTo(0, 62);
+  for (final y in [40.0, 48.0]) {
+    lines
+      ..moveTo(-25, y)
+      ..relativeQuadraticBezierTo(9, -3, 17, 1)
+      ..moveTo(25, y)
+      ..relativeQuadraticBezierTo(-9, -3, -17, 1);
+  }
+  canvas
+    ..drawPath(pages, _fill(const Color(0xFFFFFFFF)))
+    ..drawPath(lines, _stroke(const Color(0xFFC8A6C8), 2.6))
+    ..drawPath(pages, _stroke(_ink, 3));
 }
 
 void _cap(Canvas canvas, double shown, double sway) {

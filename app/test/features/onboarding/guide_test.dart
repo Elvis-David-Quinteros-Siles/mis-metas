@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
@@ -61,6 +62,22 @@ void main() {
     expect(pregunta, findsNothing);
   });
 
+  testWidgets('s58 un ejemplo responde la primera pregunta y Sol sube', (
+    tester,
+  ) async {
+    await abrir(tester);
+    int cielo() => tester.widget<SolScene>(find.byType(SolScene)).stage;
+    final antes = cielo();
+    await tocar(tester, 'Dormir mejor');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Dormir mejor',
+    );
+    await tocar(tester, 'Siguiente');
+    expect(find.text('2 de 3'), findsOneWidget);
+    expect(cielo(), greaterThan(antes));
+  });
+
   for (var paso = 0; paso < 3; paso++) {
     testWidgets('rf02.4 se puede saltar en la pregunta ${paso + 1}', (
       tester,
@@ -106,7 +123,7 @@ void main() {
     tester,
   ) async {
     ia.answer = const Err(CoachFailure.unavailable);
-    for (final momento in ['Mañana', 'Tarde', 'Noche', 'Cualquier momento']) {
+    for (final momento in ['Mañana', 'Tarde', 'Noche', 'Siempre']) {
       metas = FakeGoalsRepository();
       nuevo.guide = false;
       await abrir(tester);

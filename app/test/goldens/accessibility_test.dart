@@ -289,12 +289,47 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('ajustes_$nombre.png'),
       );
+      await tester.scrollUntilVisible(find.text('Avisos'), 200);
+      await tester.ensureVisible(find.text('Avisos'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Avisos'));
       await tester.pumpAndSettle();
       await cumpleLasGuias(tester);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('avisos_$nombre.png'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 «Borradas» es accesible: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          for (final (i, (nombre, dia)) in [
+            ('Caminar 15 minutos', 19),
+            ('Practicar guitarra', 6),
+          ].indexed)
+            TrackedGoal(
+              goalOf(id: 'b-$i', text: nombre).deleted(DateTime(2026, 12, dia)),
+              const {},
+            ),
+        ]),
+        preferences: FakePreferences()..choice = tema,
+      );
+      await tester.tap(find.byTooltip('Ajustes'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Borradas'), 200);
+      await tester.ensureVisible(find.text('Borradas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Borradas'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('borradas_$nombre.png'),
       );
       handle.dispose();
     });

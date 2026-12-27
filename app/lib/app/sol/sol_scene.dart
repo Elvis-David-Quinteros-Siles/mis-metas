@@ -5,7 +5,8 @@ import 'package:mismetas/app/sol/sol_painter.dart';
 import 'package:mismetas/app/sol/sol_pose.dart';
 import 'package:mismetas/app/theme.dart';
 
-export 'package:mismetas/app/sol/sol_pose.dart' show SolMood, solMood, solStage;
+export 'package:mismetas/app/sol/sol_pose.dart'
+    show SolMood, SolPose, SolProp, solMood, solStage;
 
 enum SolPlace {
   /// Grande y en el centro.
@@ -13,6 +14,9 @@ enum SolPlace {
 
   /// A la derecha, para dejar sitio al texto.
   corner,
+
+  /// Sobre una ladera, al final del sendero de una meta.
+  summit,
 
   /// Solo Sol, sin paisaje.
   alone,
@@ -29,6 +33,9 @@ class SolScene extends StatefulWidget {
     this.sheet = true,
     super.key,
   });
+
+  /// El alto de la ladera con [SolPlace.summit].
+  static const slope = 170.0;
 
   /// Cuánto se mueve antes de descansar, para no gastar batería (S-46).
   @visibleForTesting
@@ -106,7 +113,11 @@ class _SolSceneState extends State<SolScene> with TickerProviderStateMixin {
     final sky = Theme.of(context).extension<SkyColors>()!;
     return _Look(
       sky: sky.stages[widget.stage],
-      lift: widget.stage / 5,
+      // La luna sale de noche, y el libro tiene que verse.
+      lift: switch (widget.mood) {
+        SolMood.moon || SolMood.reading => 1,
+        _ => widget.stage / 5,
+      },
       night: sky.alwaysNight || widget.stage < 2 ? 1 : 0,
       pose: SolPose.of(widget.mood, look: widget.look),
     );
@@ -274,9 +285,20 @@ class ScenePainter extends CustomPainter {
     );
     if (isAlone) return canvas.restore();
     _confetti(canvas, size);
+    final climbs = place == SolPlace.summit;
     for (final (color, ridge) in [
-      (sky.far, const [(0.0, 0.35), (0.3, 0.02), (0.7, 0.42), (1.0, 0.1)]),
-      (sky.near, const [(0.0, 0.42), (0.45, 0.64), (1.0, 0.38)]),
+      (
+        sky.far,
+        climbs
+            ? const [(0.0, 0.62), (0.5, 0.4), (1.0, 0.08)]
+            : const [(0.0, 0.35), (0.3, 0.02), (0.7, 0.42), (1.0, 0.1)],
+      ),
+      (
+        sky.near,
+        climbs
+            ? const [(0.0, 0.6), (0.5, 0.64), (1.0, 0.54)]
+            : const [(0.0, 0.42), (0.45, 0.64), (1.0, 0.38)],
+      ),
     ]) {
       canvas.drawPath(_hills(size, hills, ridge), Paint()..color = color);
     }
@@ -307,6 +329,11 @@ class ScenePainter extends CustomPainter {
       36,
       82,
     ),
+    SolPlace.summit => (
+      Offset(size.width - 58, size.height - SolScene.slope - 10),
+      32,
+      SolScene.slope,
+    ),
     SolPlace.alone => (size.center(Offset.zero), size.shortestSide * 0.28, 0),
     SolPlace.center => () {
       final radius = min(size.width * 0.2, size.height * 0.2);
@@ -332,6 +359,8 @@ class ScenePainter extends CustomPainter {
       (0.91, 0.48, 1.6), (0.49, 0.52, 1.4),
     ];
     for (final (i, (x, y, radius)) in places.indexed) {
+      // A la izquierda va el texto.
+      if (place != SolPlace.center && x < 0.5) continue;
       final twinkle = 1 - life * 0.35 * (1 + sin(seconds * 1.7 + i * 1.3));
       canvas.drawCircle(
         Offset(size.width * x, size.height * y),
@@ -349,8 +378,8 @@ class ScenePainter extends CustomPainter {
     double seconds,
     double life,
   ) {
-    // En Hoy taparían el texto.
-    if (shown <= 0 || place == SolPlace.corner) return;
+    // Con texto encima lo taparían.
+    if (shown <= 0 || place != SolPlace.center) return;
     final paint = Paint()..color = Colors.white.withValues(alpha: 0.45 * shown);
     const places = [(0.06, 0.42, 1.0, 15.0), (0.76, 0.3, 0.9, 19.0)];
     for (final (x, y, scale, period) in places) {
