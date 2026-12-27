@@ -13,6 +13,8 @@ Goal goalOf({
   String? cue,
   String? why,
   LocalDate? restartedOn,
+  GoalMeasure? measure,
+  bool important = false,
 }) => Goal(
   id: id,
   details: GoalDetails(
@@ -21,6 +23,8 @@ Goal goalOf({
     cue: cue,
     why: why,
     minimalVersion: minimalVersion,
+    measure: measure,
+    important: important,
   ),
   schedules: [Schedule(d(createdOn), days)],
   createdOn: d(createdOn),

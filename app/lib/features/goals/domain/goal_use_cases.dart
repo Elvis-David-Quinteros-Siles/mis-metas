@@ -17,6 +17,8 @@ final class GoalDraft extends Equatable {
     this.why = '',
     this.minimalVersion = '',
     this.photoId,
+    this.measure,
+    this.important = false,
   });
 
   factory GoalDraft.of(Goal goal, LocalDate today) {
@@ -29,6 +31,8 @@ final class GoalDraft extends Equatable {
       why: details.why ?? '',
       minimalVersion: details.minimalVersion ?? '',
       photoId: details.photoId,
+      measure: details.measure,
+      important: details.important,
     );
   }
 
@@ -39,6 +43,8 @@ final class GoalDraft extends Equatable {
   final String why;
   final String minimalVersion;
   final String? photoId;
+  final GoalMeasure? measure;
+  final bool important;
 
   GoalFailure? get failure {
     if (text.trim().isEmpty) return GoalFailure.textRequired;
@@ -49,7 +55,15 @@ final class GoalDraft extends Equatable {
     if (_length(minimalVersion) > shortText) {
       return GoalFailure.minimalVersionTooLong;
     }
-    return null;
+    return switch (measure) {
+      Quantity(:final target) when target < 2 || target > DayRecord.maxAmount =>
+        GoalFailure.targetNotAllowed,
+      Quantity(:final unit) when _length(unit ?? '') > unitText =>
+        GoalFailure.unitTooLong,
+      Minutes(:final minutes) when minutes < 1 || minutes > maxMinutes =>
+        GoalFailure.minutesNotAllowed,
+      _ => null,
+    };
   }
 
   GoalDetails get details => GoalDetails(
@@ -59,6 +73,14 @@ final class GoalDraft extends Equatable {
     why: _optional(why),
     minimalVersion: _optional(minimalVersion),
     photoId: photoId,
+    measure: switch (measure) {
+      Quantity(:final target, :final unit) => Quantity(
+        target,
+        _optional(unit ?? ''),
+      ),
+      final other => other,
+    },
+    important: important,
   );
 
   /// Si hay algo escrito en «Más detalles».
@@ -67,7 +89,9 @@ final class GoalDraft extends Equatable {
       cue.isNotEmpty ||
       why.isNotEmpty ||
       minimalVersion.isNotEmpty ||
-      photoId != null;
+      photoId != null ||
+      measure != null ||
+      important;
 
   GoalDraft copyWith({
     String? text,
@@ -77,6 +101,8 @@ final class GoalDraft extends Equatable {
     String? why,
     String? minimalVersion,
     String? Function()? photoId,
+    GoalMeasure? Function()? measure,
+    bool? important,
   }) => GoalDraft(
     text: text ?? this.text,
     days: days ?? this.days,
@@ -85,6 +111,8 @@ final class GoalDraft extends Equatable {
     why: why ?? this.why,
     minimalVersion: minimalVersion ?? this.minimalVersion,
     photoId: photoId == null ? this.photoId : photoId(),
+    measure: measure == null ? this.measure : measure(),
+    important: important ?? this.important,
   );
 
   @override
@@ -96,6 +124,8 @@ final class GoalDraft extends Equatable {
     why,
     minimalVersion,
     photoId,
+    measure,
+    important,
   ];
 
   @override
@@ -103,6 +133,8 @@ final class GoalDraft extends Equatable {
 
   static const shortText = 120;
   static const longText = 300;
+  static const unitText = 20;
+  static const maxMinutes = 180;
 
   // El servidor cuenta igual: un emoji simple es un carácter.
   static int _length(String value) => value.trim().runes.length;
@@ -119,6 +151,9 @@ class GoalUseCases {
 
   /// Desde esta cantidad en un día se sugiere empezar con menos (RF-03.4).
   static const manyGoals = 6;
+
+  /// Metas importantes a la vez (RF-22.1).
+  static const maxImportant = 3;
 
   final GoalsRepository _repository;
   final String Function() _newId;
@@ -144,6 +179,11 @@ class GoalUseCases {
         others.where((g) => g.goal.daysOn(today).contains(day)).length + 1 >=
         manyGoals,
   );
+
+  /// Si se puede señalar una más. Otro teléfono puede haber dejado más de
+  /// [maxImportant] (S-78).
+  static bool canBeImportant(Iterable<TrackedGoal> others) =>
+      others.where((g) => g.goal.details.important).length < maxImportant;
 
   Future<Result<Goal, GoalFailure>> create(GoalDraft draft) async {
     if (draft.failure case final failure?) return Err(failure);
@@ -194,11 +234,10 @@ class GoalUseCases {
       _record(
         id,
         date,
-        (current) => (
-          status: current.isFulfilledOn(date)
-              ? CheckInStatus.none
-              : CheckInStatus.done,
-          skipped: false,
+        (current) => _marked(
+          current,
+          date,
+          current.isFulfilledOn(date) ? CheckInStatus.none : CheckInStatus.done,
         ),
       );
 
@@ -209,7 +248,7 @@ class GoalUseCases {
         date,
         (current) => current.goal.details.minimalVersion == null
             ? null
-            : (status: CheckInStatus.minimal, skipped: false),
+            : _marked(current, date, CheckInStatus.minimal),
       );
 
   /// «Hoy no puedo» y su «Deshacer» (RF-16.2). Lo cumplido no se toca.
@@ -223,7 +262,7 @@ class GoalUseCases {
     (current) =>
         current.isFulfilledOn(date) || current.skipped.contains(date) == skipped
         ? null
-        : (status: CheckInStatus.none, skipped: skipped),
+        : _marked(current, date, CheckInStatus.none, skipped: skipped),
   );
 
   /// Un descanso para mañana, hoy o los días que se pueden corregir (RF-16.1).
@@ -239,6 +278,17 @@ class GoalUseCases {
     id,
     GoalOperation.update,
     (current) => current.goal.restarted(today),
+  );
+
+  DayRecord _marked(
+    TrackedGoal current,
+    LocalDate date,
+    CheckInStatus status, {
+    bool skipped = false,
+  }) => (current.recordOn(date) ?? const DayRecord()).mark(
+    status,
+    skipped: skipped,
+    target: current.targetOn(date, today),
   );
 
   bool _isTooOld(LocalDate date) => date < today.addDays(-correctableDays);

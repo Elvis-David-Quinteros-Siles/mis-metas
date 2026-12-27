@@ -69,7 +69,7 @@
 
 ## Parte 2.3: cantidades, temporizador e inicio del día (RF-20 a RF-22)
 
-- [ ] **T130** Probar y crear cantidad, duración e importante en el dominio de la app y del servidor · V12
+- [x] **T130** Probar y crear cantidad, duración e importante en el dominio de la app y del servidor · V12
   - 🧪 Límites, cantidad o duración pero no ambas, cambio de cantidad sin tocar días anteriores
 - [ ] **T131** Crear `addAmount` y lo que hace la app 8 con metas con cantidad
   - 🧪 Suma repetida, negativa y simultánea; `DONE` y `NONE` de la app 8

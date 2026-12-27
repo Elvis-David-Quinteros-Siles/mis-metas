@@ -243,6 +243,10 @@ class GoalServiceTest {
         Change.keep(),
         Change.keep(),
         Change.keep(),
+        Change.keep(),
+        Change.keep(),
+        Change.keep(),
+        Change.keep(),
         dias,
         null,
         Change.keep());

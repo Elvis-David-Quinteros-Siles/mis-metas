@@ -4,6 +4,7 @@ import com.mismetas.goal.application.port.in.PurgeGoalsUseCase.ExpiredGoal;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
+import com.mismetas.goal.domain.Measure;
 import com.mismetas.goal.domain.Schedule;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -50,6 +51,17 @@ class GoalEntity {
   @Column(name = "photo_id")
   private UUID photoId;
 
+  @JdbcTypeCode(SqlTypes.SMALLINT)
+  private Integer target;
+
+  private String unit;
+
+  @JdbcTypeCode(SqlTypes.SMALLINT)
+  @Column(name = "duration_minutes")
+  private Integer durationMinutes;
+
+  private boolean important;
+
   @Column(name = "created_on")
   private LocalDate createdOn;
 
@@ -78,6 +90,10 @@ class GoalEntity {
     why = details.why();
     minimalVersion = details.minimalVersion();
     photoId = details.photoId();
+    target = details.measure().target();
+    unit = details.measure().unit();
+    durationMinutes = details.measure().durationMinutes();
+    important = details.important();
     createdOn = goal.createdOn();
     deletedAt = goal.deletedAt();
     restartedOn = goal.restartedOn();
@@ -90,7 +106,9 @@ class GoalEntity {
   }
 
   Goal toDomain() {
-    var details = new GoalDetails(text, dayPart, cue, why, minimalVersion, photoId);
+    var measure = new Measure(target, unit, durationMinutes);
+    var details =
+        new GoalDetails(text, dayPart, cue, why, minimalVersion, photoId, measure, important);
     var ordered =
         schedules.stream()
             .map(ScheduleRow::toDomain)

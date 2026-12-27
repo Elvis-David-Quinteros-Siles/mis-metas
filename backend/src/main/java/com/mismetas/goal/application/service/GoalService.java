@@ -11,12 +11,14 @@ import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Measure;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.PhotoExistsPort;
 import com.mismetas.shared.application.port.out.SyncLogPort;
 import com.mismetas.shared.application.port.out.SyncLogPort.AppliedOperation;
 import com.mismetas.shared.application.port.out.SyncLogPort.EntityType;
 import com.mismetas.shared.application.port.out.UserTimeZonePort;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -97,7 +99,12 @@ public class GoalService implements GoalUseCase {
             command.cue().or(old.cue()),
             command.why().or(old.why()),
             command.minimalVersion().or(old.minimalVersion()),
-            command.photoId().or(old.photoId()));
+            command.photoId().or(old.photoId()),
+            new Measure(
+                command.target().or(old.measure().target()),
+                command.unit().or(old.measure().unit()),
+                command.durationMinutes().or(old.measure().durationMinutes())),
+            important(command.important().or(old.important())));
     requireExistingPhoto(userId, old.photoId(), details.photoId());
     var updated = goal.withDetails(details);
     if (command.days().present()) {
@@ -145,22 +152,25 @@ public class GoalService implements GoalUseCase {
   }
 
   private CheckIn checkInFor(Goal goal, RecordCheckInCommand command) {
-    var checkIn =
-        CheckIn.record(
-            command.id(),
-            goal,
-            command.localDate(),
-            command.status(),
-            command.skipped(),
-            clock.latestDate());
-    var existing = checkIns.find(goal.userId(), goal.id(), command.localDate());
-    if (existing.isPresent()) {
-      return existing.get().withStatus(command.status(), command.skipped());
-    }
-    if (checkIns.idExists(command.id())) {
+    var day = dayFor(goal, command.id(), command.localDate());
+    return day.marked(command.status(), command.skipped(), dayTarget(goal, day));
+  }
+
+  /** El registro de ese día, que conserva su id (S-13), o uno vacío. */
+  private CheckIn dayFor(Goal goal, UUID id, LocalDate date) {
+    var empty = CheckIn.empty(id, goal, date, clock.latestDate());
+    var existing = checkIns.find(goal.userId(), goal.id(), date);
+    if (existing.isEmpty() && checkIns.idExists(id)) {
       throw new InvalidGoalException("id");
     }
-    return checkIn;
+    return existing.orElse(empty);
+  }
+
+  /** Un día anterior conserva la cantidad que tenía (RF-20.6). */
+  private Integer dayTarget(Goal goal, CheckIn day) {
+    var zone = timeZones.timeZone(goal.userId());
+    var isPast = day.localDate().isBefore(clock.now().atZone(zone).toLocalDate());
+    return isPast && day.target() != null ? day.target() : goal.details().measure().target();
   }
 
   private GoalResult change(
@@ -212,6 +222,13 @@ public class GoalService implements GoalUseCase {
 
   private Optional<Goal> findAvailable(UUID userId, UUID goalId) {
     return goals.find(userId, goalId).filter(goal -> !goal.isExpired(clock.now()));
+  }
+
+  private static boolean important(Boolean value) {
+    if (value == null) {
+      throw new InvalidGoalException("important");
+    }
+    return value;
   }
 
   private void requireExistingPhoto(UUID userId, UUID current, UUID wanted) {

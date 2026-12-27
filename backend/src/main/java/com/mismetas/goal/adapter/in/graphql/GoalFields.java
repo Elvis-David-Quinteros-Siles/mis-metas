@@ -40,6 +40,26 @@ class GoalFields {
   }
 
   @SchemaMapping
+  Integer target(Goal goal) {
+    return goal.details().measure().target();
+  }
+
+  @SchemaMapping
+  String unit(Goal goal) {
+    return goal.details().measure().unit();
+  }
+
+  @SchemaMapping
+  Integer durationMinutes(Goal goal) {
+    return goal.details().measure().durationMinutes();
+  }
+
+  @SchemaMapping
+  boolean important(Goal goal) {
+    return goal.details().important();
+  }
+
+  @SchemaMapping
   OffsetDateTime deletedAt(Goal goal) {
     return goal.deletedAt() == null ? null : goal.deletedAt().atOffset(ZoneOffset.UTC);
   }

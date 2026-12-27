@@ -26,6 +26,36 @@ final class Schedule extends Equatable {
   List<Object?> get props => [effectiveFrom, days];
 }
 
+/// Cómo se cuenta una meta que no se marca de una vez. Nunca tiene cantidad y
+/// duración juntas (S-67).
+sealed class GoalMeasure extends Equatable {
+  const GoalMeasure();
+
+  @override
+  bool get stringify => false;
+}
+
+/// «8 vasos» (RF-20.1).
+final class Quantity extends GoalMeasure {
+  const Quantity(this.target, [this.unit]);
+
+  final int target;
+  final String? unit;
+
+  @override
+  List<Object?> get props => [target, unit];
+}
+
+/// Minutos de temporizador (RF-21.1).
+final class Minutes extends GoalMeasure {
+  const Minutes(this.minutes);
+
+  final int minutes;
+
+  @override
+  List<Object?> get props => [minutes];
+}
+
 /// Lo que la persona escribe de una meta.
 final class GoalDetails extends Equatable {
   const GoalDetails({
@@ -35,6 +65,8 @@ final class GoalDetails extends Equatable {
     this.why,
     this.minimalVersion,
     this.photoId,
+    this.measure,
+    this.important = false,
   });
 
   final String text;
@@ -43,6 +75,16 @@ final class GoalDetails extends Equatable {
   final String? why;
   final String? minimalVersion;
   final String? photoId;
+  final GoalMeasure? measure;
+
+  /// Aparece primero dentro de su momento (RF-22.1).
+  final bool important;
+
+  /// La cantidad por alcanzar en el día, si tiene.
+  int? get target => switch (measure) {
+    Quantity(:final target) => target,
+    _ => null,
+  };
 
   GoalDetails withPhoto(String? photoId) => GoalDetails(
     text: text,
@@ -51,10 +93,21 @@ final class GoalDetails extends Equatable {
     why: why,
     minimalVersion: minimalVersion,
     photoId: photoId,
+    measure: measure,
+    important: important,
   );
 
   @override
-  List<Object?> get props => [text, dayPart, cue, why, minimalVersion, photoId];
+  List<Object?> get props => [
+    text,
+    dayPart,
+    cue,
+    why,
+    minimalVersion,
+    photoId,
+    measure,
+    important,
+  ];
 
   @override
   bool get stringify => false;

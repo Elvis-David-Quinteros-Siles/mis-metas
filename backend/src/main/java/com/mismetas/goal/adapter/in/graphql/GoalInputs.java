@@ -7,6 +7,7 @@ import com.mismetas.goal.application.port.in.UpdateGoalCommand;
 import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
+import com.mismetas.goal.domain.Measure;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -24,10 +25,23 @@ final class GoalInputs {
       String cue,
       String why,
       String minimalVersion,
-      UUID photoId) {
+      UUID photoId,
+      Integer target,
+      String unit,
+      Integer durationMinutes,
+      Boolean important) {
 
     CreateGoalCommand toCommand() {
-      var details = new GoalDetails(text, dayPart, cue, why, minimalVersion, photoId);
+      var details =
+          new GoalDetails(
+              text,
+              dayPart,
+              cue,
+              why,
+              minimalVersion,
+              photoId,
+              new Measure(target, unit, durationMinutes),
+              Boolean.TRUE.equals(important));
       return new CreateGoalCommand(id, details, Weekday.toDomain(days), effectiveFrom);
     }
 
@@ -48,6 +62,10 @@ final class GoalInputs {
       ArgumentValue<String> why,
       ArgumentValue<String> minimalVersion,
       ArgumentValue<UUID> photoId,
+      ArgumentValue<Integer> target,
+      ArgumentValue<String> unit,
+      ArgumentValue<Integer> durationMinutes,
+      ArgumentValue<Boolean> important,
       ArgumentValue<LocalDate> restartedOn) {
 
     UpdateGoalCommand toCommand() {
@@ -60,6 +78,10 @@ final class GoalInputs {
           change(why),
           change(minimalVersion),
           change(photoId),
+          change(target),
+          change(unit),
+          change(durationMinutes),
+          change(important),
           days.isOmitted() ? Change.keep() : Change.to(Weekday.toDomain(days.value())),
           effectiveFrom,
           change(restartedOn));

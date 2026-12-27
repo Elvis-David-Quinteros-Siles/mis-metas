@@ -53,6 +53,13 @@ type Goal {
   deletedAt: DateTime
   "La racha cuenta desde esta fecha. Nulo: nunca se empezó de nuevo (RF-16.6)."
   restartedOn: Date
+  "De 2 a 999. Nunca junto con durationMinutes (S-67)."
+  target: Int
+  "Hasta 20 caracteres. Solo con target."
+  unit: String
+  "De 1 a 180."
+  durationMinutes: Int
+  important: Boolean!
   revision: Int!
 }
 
@@ -66,6 +73,10 @@ type CheckIn {
   status: CheckInStatus!
   "«Hoy no puedo». Si es verdadero, status es NONE: así lo entiende la app 8 (S-73)."
   skipped: Boolean!
+  "Cuánto se sumó ese día. 0 en metas sin cantidad."
+  amount: Int!
+  "La cantidad que tenía la meta ese día (RF-20.6)."
+  target: Int
   revision: Int!
 }
 
@@ -168,11 +179,15 @@ input CreateGoalInput {
   why: String
   minimalVersion: String
   photoId: ID
+  target: Int
+  unit: String
+  durationMinutes: Int
+  important: Boolean = false
 }
 
 """
 Un campo ausente no cambia; un campo null se borra.
-Solo cue, why, minimalVersion y photoId admiten null; en los demás es VALIDATION.
+Solo cue, why, minimalVersion, photoId, target, unit y durationMinutes admiten null; en los demás es VALIDATION.
 restartedOn no puede ser una fecha futura.
 Si se envía days, effectiveFrom es obligatorio.
 """
@@ -188,6 +203,10 @@ input UpdateGoalInput {
   minimalVersion: String
   photoId: ID
   restartedOn: Date
+  target: Int
+  unit: String
+  durationMinutes: Int
+  important: Boolean
 }
 
 input CheckInInput {

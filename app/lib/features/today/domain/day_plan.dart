@@ -40,9 +40,13 @@ final class DayPlan extends Equatable {
       rescue: rescue,
       sections: [
         for (final part in DayPart.values)
-          if (others.where((g) => g.goal.details.dayPart == part).toList()
+          if (others.where((g) => g.goal.details.dayPart == part)
               case final group when group.isNotEmpty)
-            DaySection(part, group),
+            // Las importantes primero, y cada grupo en su orden (RF-22.1).
+            DaySection(part, [
+              ...group.where((g) => g.goal.details.important),
+              ...group.where((g) => !g.goal.details.important),
+            ]),
       ],
       done: due.where((g) => g.isFulfilledOn(date)).length,
       total: due.length,

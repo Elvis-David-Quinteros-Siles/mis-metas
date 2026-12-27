@@ -5,6 +5,7 @@ import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
@@ -74,7 +75,7 @@ class GoalsRepositoryImpl implements GoalsRepository {
     if (date < current.goal.createdOn) return GoalFailure.dateNotAllowed;
     final record = change(current);
     if (record == null || record == current.recordOn(date)) return null;
-    final (:status, :skipped) = record;
+    final DayRecord(:status, :skipped) = record;
     final id = checkInIds[date] ?? _newId();
     await _db
         .into(_db.checkIns)

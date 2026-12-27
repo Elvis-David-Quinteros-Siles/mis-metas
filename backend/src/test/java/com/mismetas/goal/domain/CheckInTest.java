@@ -41,7 +41,7 @@ class CheckInTest {
 
   @Test
   void s13_otroRegistroDelMismoDiaConservaElPrimerId() {
-    var cambiado = registrar(CREADA).withStatus(CheckInStatus.NONE, false);
+    var cambiado = registrar(CREADA).marked(CheckInStatus.NONE, false, null);
     assertThat(cambiado.id()).isEqualTo(new UUID(0, 9));
     assertThat(cambiado.status()).isEqualTo(CheckInStatus.NONE);
   }
@@ -52,7 +52,8 @@ class CheckInTest {
   }
 
   private CheckIn registrar(LocalDate fecha) {
-    return CheckIn.record(new UUID(0, 9), meta, fecha, CheckInStatus.DONE, false, LIMITE);
+    return CheckIn.empty(new UUID(0, 9), meta, fecha, LIMITE)
+        .marked(CheckInStatus.DONE, false, null);
   }
 
   private void esInvalida(LocalDate fecha) {
