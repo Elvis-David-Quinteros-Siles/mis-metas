@@ -12,6 +12,7 @@ import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_history.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/progress/presentation/challenge_card.dart';
 
 /// Al tocar «Borrar» se cierra con `true`: Hoy borra y ofrece «Deshacer».
 class GoalDetailPage extends StatelessWidget {
@@ -33,7 +34,13 @@ class GoalDetailPage extends StatelessWidget {
               _Header(state),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                child: GoalHistory(state),
+                child: GoalHistory(
+                  state,
+                  challenge: GoalChallenge(
+                    goal: state.goal,
+                    order: state.history.order,
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),

@@ -18,6 +18,7 @@ class GoalTile extends StatelessWidget {
     required this.onToggle,
     required this.onMinimal,
     required this.onOpen,
+    this.challenge,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class GoalTile extends StatelessWidget {
   final int order;
   final LocalDate date;
   final LocalDate today;
+
+  /// Días cumplidos y total de su reto (RF-19.3).
+  final (int, int)? challenge;
   final VoidCallback onToggle;
   final VoidCallback onMinimal;
   final VoidCallback onOpen;
@@ -47,6 +51,8 @@ class GoalTile extends StatelessWidget {
       if (rescue) minimal == null ? texts.rescue : texts.rescueWithMinimal,
       ?goal.goal.details.cue,
       if (isMinimal) texts.minimalVersion,
+      if (challenge case (final done, final total))
+        texts.challengeShort(done, total),
     ];
     final secondary = theme.textTheme.bodySmall?.copyWith(
       color: colors.onSurfaceVariant,

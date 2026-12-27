@@ -7,17 +7,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/app.dart';
 import 'package:mismetas/app/injection.dart';
+import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/progress/domain/challenge.dart';
+import 'package:mismetas/features/progress/domain/plant.dart';
+import 'package:mismetas/features/progress/domain/reward.dart';
+import 'package:mismetas/features/progress/presentation/progress_widgets.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
 
 import '../support/fake_auth_repository.dart';
 import '../support/fake_coach.dart';
 import '../support/fake_goals_repository.dart';
 import '../support/fake_preferences.dart';
+import '../support/fake_progress_repository.dart';
 import '../support/goals.dart';
 import '../support/pump_app.dart';
 
@@ -361,6 +367,126 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('rnf03 la planta, los premios y los retos: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final hoy = d('2026-12-25');
+      final metas = FakeGoalsRepository([
+        TrackedGoal(
+          goalOf(id: 'agua', text: 'Tomar un vaso de agua al despertar'),
+          {
+            for (var atras = 1; atras <= 132; atras++)
+              hoy.addDays(-atras): CheckInStatus.done,
+          },
+        ),
+        TrackedGoal(goalOf(id: 'leer', text: 'Leer antes de dormir'), {
+          for (var atras = 1; atras <= 29; atras++)
+            hoy.addDays(-atras): CheckInStatus.done,
+        }),
+      ]);
+      await pumpApp(
+        tester,
+        metas,
+        preferences: FakePreferences()..choice = tema,
+        progress: FakeProgressRepository(
+          metas,
+          challenges: [
+            Challenge(
+              id: 'reto-1',
+              goalId: 'leer',
+              days: 21,
+              startedOn: hoy.addDays(-12),
+            ),
+          ],
+          rewards: [
+            const Reward(
+              id: 'p-1',
+              goalId: 'agua',
+              milestone: 100,
+              text: 'Una tarde de cine',
+            ),
+            const Reward(
+              id: 'p-2',
+              goalId: 'leer',
+              milestone: 30,
+              text: 'Un libro nuevo',
+            ),
+            const Reward(
+              id: 'p-3',
+              goalId: 'leer',
+              challengeId: 'reto-1',
+              text: 'Desayuno especial',
+            ),
+          ],
+        ),
+      );
+      Future<void> tocar(Finder destino) async {
+        if (destino.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            destino,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        // Lejos del botón «+».
+        await Scrollable.ensureVisible(tester.element(destino), alignment: 0.3);
+        await tester.pumpAndSettle();
+        await tester.tap(destino);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> imagen(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> atras() async {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+
+      await tocar(find.byTooltip('Ver «Tomar un vaso de agua al despertar»'));
+      await tocar(find.text('Empezar un reto'));
+      await imagen('reto_nuevo');
+      await atras();
+      await atras();
+
+      await tocar(find.byTooltip('Ver «Leer antes de dormir»'));
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Reto de 21 días')),
+      );
+      await tester.pumpAndSettle();
+      await imagen('reto');
+      await tocar(find.byTooltip('Opciones del reto'));
+      await cumpleLasGuias(tester);
+      await tester.tap(find.text('Cambiar el premio'));
+      await tester.pumpAndSettle();
+      await imagen('premio');
+      await atras();
+      await atras();
+
+      await tester.tap(find.text('Tu mes'));
+      await tester.pumpAndSettle();
+      await tocar(find.textContaining('Tu planta'));
+      await imagen('planta');
+      await Scrollable.ensureVisible(tester.element(find.text('Tus logros')));
+      await tester.pumpAndSettle();
+      await imagen('logros');
+      await atras();
+
+      await tester.tap(find.text('Hoy'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Leer antes de dormir'));
+      expect(find.text('¡30 días!'), findsOneWidget);
+      await imagen('celebracion');
+      handle.dispose();
+    });
+
     testWidgets('rnf03 vacío, regreso y Ajustes son accesibles: $nombre', (
       tester,
     ) async {
@@ -568,4 +694,67 @@ void main() {
       handle.dispose();
     });
   }
+
+  for (final (nombre, tema) in [
+    ('claro', AppTheme.light),
+    ('oscuro', AppTheme.dark),
+  ]) {
+    testWidgets('rf18.2 las 8 etapas de la planta: $nombre', (tester) async {
+      tester.view
+        ..physicalSize = const Size(720, 1440)
+        ..devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: tema,
+          home: Scaffold(
+            body: Center(
+              child: Wrap(
+                spacing: 16,
+                runSpacing: 12,
+                children: [
+                  for (final etapa in PlantStage.values)
+                    PlantPicture(etapa, height: 160),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('etapas_$nombre.png'),
+      );
+    });
+  }
+
+  testWidgets(
+    'rf18.7 sin movimiento, la celebración se ve entera al instante',
+    (tester) async {
+      pantallaPequena(tester, 1);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final hoy = d('2026-12-25');
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          TrackedGoal(goalOf(), {
+            for (var atras = 1; atras <= 6; atras++)
+              hoy.addDays(-atras): CheckInStatus.done,
+          }),
+        ]),
+      );
+      await tester.tap(find.text('Leer'));
+      await tester.pumpAndSettle();
+      expect(find.text('¡7 días!'), findsOneWidget);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('celebracion_sin_movimiento.png'),
+      );
+    },
+  );
 }

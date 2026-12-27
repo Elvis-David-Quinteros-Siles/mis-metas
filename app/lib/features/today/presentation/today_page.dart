@@ -15,6 +15,8 @@ import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
+import 'package:mismetas/features/progress/presentation/plant_cards.dart';
+import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
@@ -497,6 +499,7 @@ class _Day extends StatelessWidget {
             ),
           ),
         ),
+        const SliverToBoxAdapter(child: PreviousAchievements()),
         const SliverToBoxAdapter(child: ReminderOffer()),
         if (plan.total == 0 && plan.off.isEmpty) _Message(texts.noGoalsThatDay),
         SliverList.builder(
@@ -646,11 +649,19 @@ class _GoalRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<TodayBloc>();
     final id = goal.goal.id;
+    final challenge = date == today
+        ? context.select(
+            (ProgressCubit c) => c.state.progress.activeChallenge(id),
+          )
+        : null;
     return GoalTile(
       goal: goal,
       order: order,
       date: date,
       today: today,
+      challenge: challenge == null
+          ? null
+          : (challenge.progress(goal), challenge.days),
       onToggle: () => bloc.add(GoalToggled(id)),
       onMinimal: () => bloc.add(MinimalRecorded(id)),
       onOpen: () => _open(context, id),

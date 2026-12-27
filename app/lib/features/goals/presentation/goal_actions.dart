@@ -1,8 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/confirm_sheet.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
-import 'package:mismetas/app/sol/sol_header.dart';
-import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
@@ -67,7 +66,13 @@ class GoalActions extends StatelessWidget {
         OutlinedButton(
           style: OutlinedButton.styleFrom(padding: padding),
           onPressed: () async {
-            if (await _confirm(context) != true || !context.mounted) return;
+            final sure = await showConfirmSheet(
+              context,
+              title: texts.startOverTitle,
+              help: texts.startOverHelp,
+              confirm: texts.startOverConfirm,
+            );
+            if (!sure || !context.mounted) return;
             await _do(context, cubit.restart(), texts.startOverDone);
           },
           child: Text(texts.startOver, textAlign: TextAlign.center),
@@ -85,59 +90,4 @@ class GoalActions extends StatelessWidget {
             children: [for (final button in buttons) Expanded(child: button)],
           );
   }
-
-  static Future<bool?> _confirm(BuildContext context) =>
-      showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        clipBehavior: Clip.antiAlias,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        builder: (context) {
-          final texts = AppLocalizations.of(context);
-          final theme = Theme.of(context);
-          return SafeArea(
-            top: false,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Center(
-                    child: SolScene(
-                      stage: 5,
-                      mood: SolMood.greeting,
-                      place: SolPlace.alone,
-                      child: SizedBox.square(dimension: 130),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  DefaultTextStyle.merge(
-                    textAlign: TextAlign.center,
-                    child: SceneTitle(texts.startOverTitle, size: 24),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    texts.startOverHelp,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(texts.startOverConfirm),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(texts.notNow),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
 }

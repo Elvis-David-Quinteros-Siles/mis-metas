@@ -22,6 +22,8 @@ import 'package:mismetas/features/goals/presentation/trash_page.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_page.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
+import 'package:mismetas/features/progress/presentation/celebration_page.dart';
+import 'package:mismetas/features/progress/presentation/plant_page.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
@@ -36,6 +38,8 @@ abstract final class Routes {
   static const otherOwner = '/otra-cuenta';
   static const today = '/';
   static const month = '/mes';
+  static const plant = '/planta';
+  static const celebration = '/celebracion';
   static const settings = '/ajustes';
   static const reminders = '/ajustes/avisos';
   static const trash = '/ajustes/borradas';
@@ -127,6 +131,11 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
           child: const MonthPage(),
         ),
       ),
+    ),
+    GoRoute(path: Routes.plant, builder: (context, state) => const PlantPage()),
+    GoRoute(
+      path: Routes.celebration,
+      builder: (context, state) => const CelebrationPage(),
     ),
     GoRoute(
       path: Routes.ideas,

@@ -11,6 +11,7 @@ import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_texts.dart';
 import 'package:mismetas/features/month/presentation/month_wheel.dart';
+import 'package:mismetas/features/progress/presentation/plant_cards.dart';
 
 class MonthPage extends StatefulWidget {
   const MonthPage({super.key});
@@ -105,6 +106,10 @@ class _Month extends StatelessWidget {
       children: [
         _MonthBar(state),
         _Result(summary),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: PlantEntry(),
+        ),
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),

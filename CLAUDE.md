@@ -45,10 +45,10 @@ mis-metas/
 ├── specs/001-version-1/
 ├── backend/                    Spring Boot, paquete com.mismetas (Fase 0)
 │   └── <módulo>/{domain, application/{port/in, port/out, service}, adapter/{in, out}}
-│                               módulos: goal auth media ai reminder sync shared
+│                               módulos: goal progress auth media ai reminder sync shared
 └── app/                        Flutter (Fase 0)
     └── lib/{app, core, features/<función>/{domain, data, presentation}}
-                                funciones: auth onboarding today goals reminders coach settings sync
+                                funciones: auth onboarding today month goals progress reminders coach settings sync
 ```
 
 ## Comandos

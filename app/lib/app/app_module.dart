@@ -34,6 +34,10 @@ import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/onboarding/domain/guide.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
+import 'package:mismetas/features/progress/data/progress_repository_impl.dart';
+import 'package:mismetas/features/progress/domain/progress_repository.dart';
+import 'package:mismetas/features/progress/domain/progress_use_cases.dart';
+import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
 import 'package:mismetas/features/reminders/data/android_reminders.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/reminders/domain/phone_reminders.dart';
@@ -163,6 +167,18 @@ abstract class AppModule {
   @lazySingleton
   GoalUseCases goalUseCases(GoalsRepository repository) =>
       GoalUseCases(repository, newUuidV7, DateTime.now);
+
+  @lazySingleton
+  ProgressRepository progressRepository(AppDatabase database) =>
+      ProgressRepositoryImpl(database, newUuidV7);
+
+  @lazySingleton
+  ProgressUseCases progressUseCases(ProgressRepository repository) =>
+      ProgressUseCases(repository, newUuidV7, DateTime.now);
+
+  @injectable
+  ProgressCubit progressCubit(ProgressUseCases useCases) =>
+      ProgressCubit(useCases);
 
   @lazySingleton
   CoachRepository coachRepository(Dio secured) => CoachRepositoryImpl(secured);
