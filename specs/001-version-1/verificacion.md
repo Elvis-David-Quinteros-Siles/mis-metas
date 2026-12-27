@@ -8,9 +8,9 @@ El nombre de cada prueba lleva el número de su criterio. Para ver las de RF-05.
 
 | Requisito | Resultado | Cómo se comprobó |
 | --- | --- | --- |
-| RNF-01 Hoy abre en menos de 2 s | **Pendiente** | Hace falta un teléfono real de gama media |
+| RNF-01 Hoy abre en menos de 2 s | Cumple | Comprobado a simple vista por la persona en su teléfono (2026-12-27); sin medición exacta |
 | RNF-02 Consultas en menos de 300 ms | Cumple | 50 personas a la vez, ver «Medida del servidor» |
-| RNF-03 Accesibilidad | Cumple en pruebas; **pendiente** TalkBack | Pruebas `rnf03` de contraste, tamaño táctil y etiquetas; imágenes con texto al 200 % |
+| RNF-03 Accesibilidad | Cumple, también con TalkBack | Pruebas `rnf03` de contraste, tamaño táctil y etiquetas; imágenes con texto al 200 % |
 | RNF-04 Dominio con 90 % de cobertura | Cumple | La CI falla por debajo de 90 %. En la app es 98,8 % |
 | RNF-05 Registros sin datos privados | Cumple | Pruebas `rnf05`. En el servidor real, ninguna línea con correos ni tokens |
 | RNF-06 Android 8 o superior | Cumple | `minSdk = 26`, compilado en la CI |
@@ -55,7 +55,7 @@ Los 75 criterios tienen al menos una prueba automática. Algunos dependen ademá
 | RF-03.4 | 4 | `goal_form_bloc_test.dart` | — |
 | RF-03.5 | 4 | `goals_repository_test.dart`, `GoalApiTest.java`, `GoalServiceTest.java`, `GoalTest.java` | — |
 | RF-04.1 | 3 | `day_plan_test.dart`, `today_page_test.dart` | — |
-| RF-04.2 | 6 | `goals_repository_test.dart`, `today_bloc_test.dart`, `today_page_test.dart`, `GoalApiTest.java`, `GoalServiceTest.java` | **Pendiente:** el toque responde al instante en el teléfono |
+| RF-04.2 | 6 | `goals_repository_test.dart`, `today_bloc_test.dart`, `today_page_test.dart`, `GoalApiTest.java`, `GoalServiceTest.java` | Hecha (2026-12-27): el toque responde al instante en el teléfono |
 | RF-04.3 | 4 | `goals_repository_test.dart`, `today_bloc_test.dart`, `today_page_test.dart` | — |
 | RF-04.4 | 2 | `day_plan_test.dart`, `today_page_test.dart` | — |
 | RF-04.5 | 6 | `goals_repository_test.dart`, `day_plan_test.dart`, `today_bloc_test.dart`, `today_page_test.dart`, `CheckInTest.java` | — |
@@ -68,14 +68,14 @@ Los 75 criterios tienen al menos una prueba automática. Algunos dependen ademá
 | RF-05.6 | 4 | `goal_test.dart`, `goals_repository_test.dart`, `receive_test.dart`, `GoalTest.java` | — |
 | RF-06.1 | 8 | `reminder_plan_test.dart`, `reminders_page_test.dart`, `reminders_sync_test.dart`, `settings_page_test.dart`, `dos_telefonos_test.dart`, `ReminderTest.java` | — |
 | RF-06.2 | 1 | `reminders_page_test.dart` | — |
-| RF-06.3 | 3 | `reminder_plan_test.dart`, `reminders_page_test.dart` | **Pendiente:** con todo cumplido, esa noche no hay aviso |
-| RF-06.4 | 1 | `reminders_page_test.dart` | **Pendiente:** el aviso llega sin internet y después de reiniciar |
+| RF-06.3 | 3 | `reminder_plan_test.dart`, `reminders_page_test.dart` | Hecha (2026-12-27): con todo cumplido, esa noche no hay aviso |
+| RF-06.4 | 1 | `reminders_page_test.dart` | Hecha (2026-12-27): el aviso llega sin internet y después de reiniciar |
 | RF-06.5 | 1 | `reminders_page_test.dart` | — |
 | RF-06.6 | 2 | `reminders_page_test.dart` | — |
 | RF-06.7 | 2 | `reminders_page_test.dart` | — |
 | RF-06.8 | 4 | `android_reminders_test.dart`, `reminder_plan_test.dart`, `reminders_page_test.dart` | — |
 | RF-06.9 | 2 | `android_reminders_test.dart`, `reminder_plan_test.dart` | — |
-| RF-07.1 | 3 | `goal_form_bloc_test.dart`, `goal_pages_test.dart` | **Pendiente:** tomar una foto con la cámara |
+| RF-07.1 | 3 | `goal_form_bloc_test.dart`, `goal_pages_test.dart` | Hecha (2026-12-27): tomar una foto con la cámara |
 | RF-07.2 | 3 | `phone_photo_picker_test.dart`, `PhotoTest.java` | — |
 | RF-07.3 | 5 | `goal_form_bloc_test.dart`, `PhotoTest.java` | — |
 | RF-07.4 | 3 | `goal_pages_test.dart`, `photos_test.dart` | — |
@@ -93,7 +93,7 @@ Los 75 criterios tienen al menos una prueba automática. Algunos dependen ademá
 | RF-10.3 | 7 | `coach_bloc_test.dart`, `coach_pages_test.dart`, `CoachApiTest.java`, `CoachServiceTest.java` | — |
 | RF-11.1 | 5 | `preferences_repository_test.dart`, `today_bloc_test.dart` | — |
 | RF-11.2 | 1 | `today_page_test.dart` | — |
-| RF-12.1 | 14 | `goals_repository_test.dart`, `send_test.dart`, `sync_cubit_test.dart`, `dos_telefonos_test.dart`, `GoalServiceTest.java`, `SyncTest.java` | **Pendiente:** marcar en modo avión y ver el cambio al reconectar |
+| RF-12.1 | 14 | `goals_repository_test.dart`, `send_test.dart`, `sync_cubit_test.dart`, `dos_telefonos_test.dart`, `GoalServiceTest.java`, `SyncTest.java` | Hecha (2026-12-27): marcar en modo avión y ver el cambio al reconectar |
 | RF-12.2 | 11 | `receive_test.dart`, `sync_cubit_test.dart`, `sync_indicator_test.dart`, `dos_telefonos_test.dart`, `ReminderTest.java`, `SyncTest.java` | — |
 | RF-12.3 | 4 | `sync_cubit_test.dart`, `sync_indicator_test.dart` | — |
 | RF-13.1 | 2 | `settings_page_test.dart` | — |
@@ -109,17 +109,17 @@ Los 75 criterios tienen al menos una prueba automática. Algunos dependen ademá
 | RF-15.4 | 1 | `credentials_page_test.dart` | — |
 | RF-15.5 | 1 | `credentials_page_test.dart` | — |
 | RF-15.6 | 1 | `sol_scene_test.dart` | — |
-| RF-15.7 | 2 | `icon_test.dart` | **Pendiente:** el icono se ve bien en la pantalla de inicio |
+| RF-15.7 | 2 | `icon_test.dart` | Hecha (2026-12-27): el icono se ve bien en la pantalla de inicio |
 
 ## Lista para el teléfono
 
-Se marca cuando la persona lo comprueba.
+La persona la dio por buena con el APK 8 en su teléfono (2026-12-27).
 
-- [ ] RNF-01: con la app cerrada, Hoy aparece en menos de 2 s
-- [ ] RNF-03: con TalkBack se puede marcar una meta y crear otra
-- [ ] RF-04.2: el toque responde al instante
-- [ ] RF-06.3: con todo cumplido, esa noche no hay aviso
-- [ ] RF-06.4: el aviso llega en modo avión, y también después de reiniciar el teléfono
-- [ ] RF-07.1: tomar una foto con la cámara y verla en la meta
-- [ ] RF-12.1: marcar en modo avión y ver el cambio enviado al reconectar
-- [ ] RF-15.7: el icono se ve bien en la pantalla de inicio
+- [x] RNF-01: con la app cerrada, Hoy aparece en menos de 2 s
+- [x] RNF-03: con TalkBack se puede marcar una meta y crear otra
+- [x] RF-04.2: el toque responde al instante
+- [x] RF-06.3: con todo cumplido, esa noche no hay aviso
+- [x] RF-06.4: el aviso llega en modo avión, y también después de reiniciar el teléfono
+- [x] RF-07.1: tomar una foto con la cámara y verla en la meta
+- [x] RF-12.1: marcar en modo avión y ver el cambio enviado al reconectar
+- [x] RF-15.7: el icono se ve bien en la pantalla de inicio

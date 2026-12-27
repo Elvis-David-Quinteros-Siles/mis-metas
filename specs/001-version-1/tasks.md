@@ -92,7 +92,7 @@
   - 🧪 Permiso rechazado; un horario cambiado llega al otro teléfono
 - [x] **T052** Probar reinicio, cambio de zona horaria y metas completas
 
-**Revisión:** los avisos llegan en un teléfono Android real, también con ahorro de batería. Comprobado en un emulador con Android 16; falta el teléfono real.
+**Revisión:** los avisos llegan en un teléfono Android real, también con ahorro de batería. Comprobado en un emulador con Android 16 y en el teléfono de la persona, sin una prueba específica con ahorro de batería.
 
 ## Fase 6: fotos (RF-07)
 
@@ -167,8 +167,8 @@ Va antes de la Fase 8.
 
 ## Fase 8: cierre
 
-- [ ] **T080** Medir los requisitos no funcionales y corregir fallas
-  - Falta RNF-01 y TalkBack en un teléfono real; el resto está en `verificacion.md`
+- [x] **T080** Medir los requisitos no funcionales y corregir fallas
+  - Resultados en `verificacion.md`; la persona comprobó la lista del teléfono con el APK 8
 - [x] **T081** Recorrer todos los criterios `RF` y anotar la prueba que cubre cada uno
 - [x] **T082** Escribir la guía para ejecutar, desplegar y restaurar una copia de la base
 
