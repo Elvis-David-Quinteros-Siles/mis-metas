@@ -51,15 +51,14 @@ class _Day extends StatelessWidget {
     final color = selected ? colors.onPrimary : colors.onSurface;
     final accent = selected ? colors.onPrimary : colors.primary;
     final date = day.date.midnight;
+    final name = DateFormat.MMMMEEEEd(texts.localeName).format(date);
     final radius = BorderRadius.circular(20);
     return Semantics(
       button: true,
       selected: selected,
-      label: texts.dayProgress(
-        DateFormat.MMMMEEEEd(texts.localeName).format(date),
-        day.done,
-        day.total,
-      ),
+      label: day.isRest
+          ? texts.restDayProgress(name)
+          : texts.dayProgress(name, day.done, day.total),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -122,7 +121,9 @@ class _Day extends StatelessWidget {
                 ),
                 SizedBox(
                   height: 14,
-                  child: day.isComplete
+                  child: day.isRest
+                      ? Icon(Icons.nightlight_round, size: 12, color: accent)
+                      : day.isComplete
                       ? Icon(Icons.check_rounded, size: 14, color: accent)
                       : null,
                 ),

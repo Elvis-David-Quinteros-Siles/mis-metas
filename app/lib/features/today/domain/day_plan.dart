@@ -65,6 +65,12 @@ final class DayPlan extends Equatable {
   /// Si la persona tomó un descanso ese día (RF-16.1).
   final bool isRest;
 
+  /// Las que tocan y faltan, en el orden en que se ven.
+  List<TrackedGoal> get pending => [
+    for (final goal in [...rescue, for (final s in sections) ...s.goals])
+      if (!goal.isFulfilledOn(date)) goal,
+  ];
+
   double get progress => total == 0 ? 0 : done / total;
 
   bool get isComplete => total > 0 && done == total;

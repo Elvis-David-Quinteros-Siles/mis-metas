@@ -39,7 +39,7 @@
   - 🧪 Actualizar desde el esquema 4 con cambios pendientes; descarga completa después; cola con operaciones sin meta
 - [x] **T114** Ajustar los avisos
   - 🧪 Sin avisos en un descanso, también si se toma para mañana; «hoy no puedo» no cuenta como pendiente (RF-16.4)
-- [ ] **T115** 👤 Mostrar el diseño; después crear descanso, «hoy no puedo» y «empezar de nuevo» en Hoy y en el detalle
+- [x] **T115** 👤 Mostrar el diseño; después crear descanso, «hoy no puedo» y «empezar de nuevo» en Hoy y en el detalle
   - 🧪 6 días anteriores, deshacer, lector de pantalla, imágenes de referencia
 - [ ] **T116** Crear mejor racha, porcentaje e historial por meses
   - 🧪 «18 de 22» junto al porcentaje; descansos en la rueda; «día de sol» según el cambio de RF-14

@@ -118,6 +118,40 @@
       }
     }
   },
+  "restDayProgress": "{date}, descanso",
+  "@restDayProgress": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hardDay": "¿Un día difícil?",
+  "hardDayHelp": "Descansar también es cuidarte. Tu racha no se rompe.",
+  "restToday": "Descansar hoy",
+  "restTodayHelp": "Ninguna meta te espera",
+  "restTomorrow": "Descansar mañana",
+  "restTomorrowHelp": "Tampoco habrá avisos",
+  "cancelRestTomorrow": "Quitar el descanso de mañana",
+  "restThatDay": "Fue un día de descanso",
+  "restThatDayHelp": "Ese día no cuenta para tu racha",
+  "orOneGoal": "O solo una meta",
+  "cannotToday": "Hoy no puedo",
+  "canToday": "Hoy sí puedo",
+  "couldNotThatDay": "Ese día no pude",
+  "restTitle": "Día de descanso",
+  "restCheer": "Hoy descansas. Tu racha te espera.",
+  "restTomorrowDone": "Mañana descansas. Tampoco habrá avisos.",
+  "restingGoals": "Tus metas descansan contigo",
+  "removeRest": "Quitar el descanso",
+  "notToday": "Hoy no",
+  "notThatDay": "Ese día no",
+  "skippedGoal": "Está bien. La vemos la próxima vez.",
+  "startOver": "Empezar de nuevo",
+  "startOverTitle": "¿Empezamos de nuevo?",
+  "startOverHelp": "Tu racha contará desde hoy. Tu historial y tu mejor racha se quedan contigo.",
+  "startOverConfirm": "Empezar desde hoy",
+  "startOverDone": "Empezamos desde hoy. Tu historial sigue aquí.",
   "writeFirstGoal": "Escribir mi primera meta",
   "newGoal": "Nueva meta",
   "editGoal": "Editar meta",

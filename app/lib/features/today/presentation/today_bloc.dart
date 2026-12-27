@@ -43,6 +43,20 @@ final class MinimalRecorded extends TodayEvent {
   final String goalId;
 }
 
+/// Toma o quita el descanso de una fecha (RF-16.1).
+final class RestChanged extends TodayEvent {
+  const RestChanged(this.date, {required this.resting});
+  final LocalDate date;
+  final bool resting;
+}
+
+/// «Hoy no puedo» en el día elegido, y su «Deshacer» (RF-16.2).
+final class SkipChanged extends TodayEvent {
+  const SkipChanged(this.goalId, {required this.skipped});
+  final String goalId;
+  final bool skipped;
+}
+
 /// «Ver todas», en el mensaje de regreso.
 final class AllGoalsRequested extends TodayEvent {
   const AllGoalsRequested();
@@ -94,6 +108,7 @@ final class TodayReady extends TodayState {
     required this.plan,
     required this.week,
     this.order = const [],
+    this.restsTomorrow = false,
     this.suggestion,
     this.failure,
   });
@@ -108,6 +123,8 @@ final class TodayReady extends TodayState {
   /// decide su color (S-48).
   final List<String> order;
 
+  final bool restsTomorrow;
+
   /// La única meta que se muestra al volver después de faltar (RF-11.1).
   final TrackedGoal? suggestion;
 
@@ -117,7 +134,15 @@ final class TodayReady extends TodayState {
   bool get isToday => plan.date == today;
 
   @override
-  List<Object?> get props => [today, plan, week, order, suggestion, failure];
+  List<Object?> get props => [
+    today,
+    plan,
+    week,
+    order,
+    restsTomorrow,
+    suggestion,
+    failure,
+  ];
 }
 
 class TodayBloc extends Bloc<TodayEvent, TodayState> {
@@ -155,6 +180,16 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
       _returning = false;
       return _write(emit, _goals.recordMinimal(event.goalId, _selected));
     });
+    on<RestChanged>(
+      (event, emit) =>
+          _write(emit, _goals.setRest(event.date, resting: event.resting)),
+    );
+    on<SkipChanged>(
+      (event, emit) => _write(
+        emit,
+        _goals.setSkipped(event.goalId, _selected, skipped: event.skipped),
+      ),
+    );
     on<AllGoalsRequested>((event, emit) {
       _returning = false;
       _show(emit);
@@ -218,6 +253,9 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
               plan: DayPlan.of(goals, _selected, today: _today),
               week: weekOf(goals, _today),
               order: [for (final g in goals) g.goal.id],
+              restsTomorrow: goals.any(
+                (g) => g.restDays.contains(_today.addDays(1)),
+              ),
               suggestion: _returning
                   ? WelcomeBack.suggestion(goals, _today)
                   : null,
