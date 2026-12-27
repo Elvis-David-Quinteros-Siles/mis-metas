@@ -92,7 +92,7 @@
   - 🧪 Permiso rechazado; un horario cambiado llega al otro teléfono
 - [x] **T052** Probar reinicio, cambio de zona horaria y metas completas
 
-**Revisión:** los avisos llegan en un teléfono Android real, también con ahorro de batería. Comprobado en un emulador con Android 16; falta el teléfono real.
+**Revisión:** los avisos llegan en un teléfono Android real, también con ahorro de batería. Comprobado en un emulador con Android 16 y en el teléfono de la persona, sin una prueba específica con ahorro de batería.
 
 ## Fase 6: fotos (RF-07)
 
@@ -158,12 +158,18 @@ Va antes de la Fase 8.
 - [x] ➕ **T094** Llevar el diseño a la guía, ideas, metas, avisos, Ajustes y «Borradas»
   - 🧪 Imágenes de referencia en claro, oscuro y texto al 200 %
 
+**Añadido a pedido de la persona**
+
+- [x] ➕ **T095** Crear el icono de la app con Sol · RF-15.7, S-61
+  - 🧪 Los archivos de Android coinciden con el dibujo de Sol
+
 **Revisión:** la persona prueba cada parte en su teléfono antes de seguir con la siguiente.
 
 ## Fase 8: cierre
 
-- [ ] **T080** Medir los requisitos no funcionales y corregir fallas
-- [ ] **T081** Recorrer todos los criterios `RF` y anotar la prueba que cubre cada uno
-- [ ] **T082** Escribir la guía para ejecutar, desplegar y restaurar una copia de la base
+- [x] **T080** Medir los requisitos no funcionales y corregir fallas
+  - Resultados en `verificacion.md`; la persona comprobó la lista del teléfono con el APK 8
+- [x] **T081** Recorrer todos los criterios `RF` y anotar la prueba que cubre cada uno
+- [x] **T082** Escribir la guía para ejecutar, desplegar y restaurar una copia de la base
 
 **Revisión:** cada criterio de aceptación tiene una prueba o una comprobación manual registrada.

@@ -147,7 +147,7 @@ void main() {
     );
   });
 
-  testWidgets('rf08 borra, deshace durante 8 segundos y luego ya no', (
+  testWidgets('rf08.1 borra, deshace durante 8 segundos y luego ya no', (
     tester,
   ) async {
     final repositorio = FakeGoalsRepository([

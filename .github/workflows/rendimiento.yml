@@ -1,0 +1,27 @@
+# RNF-02. Se repite a mano, o al cambiar el programa de medición.
+name: Rendimiento
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - backend/carga/**
+      - .github/workflows/rendimiento.yml
+
+permissions:
+  contents: read
+
+jobs:
+  consultas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: docker build -t mis-metas-backend:carga backend
+      - name: 50 personas a la vez
+        shell: bash
+        run: backend/carga/medir.sh mis-metas-backend:carga | tee -a "$GITHUB_STEP_SUMMARY"
