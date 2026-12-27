@@ -56,7 +56,7 @@
   - 🧪 Un solo reto activo, reto terminado que no cambia, un premio por logro, recurso ajeno
 - [x] **T122** Sumar los días de una meta al eliminarla
   - 🧪 La planta no se encoge; eliminación y suma ocurren juntas o ninguna (S-65)
-- [ ] **T123** Crear el esquema 6 de Drift y la sincronización
+- [x] **T123** Crear el esquema 6 de Drift y la sincronización
   - 🧪 Dos teléfonos empiezan un reto sin internet (S-77); eliminar una meta limpia todo lo suyo
 - [ ] **T124** 👤 Mostrar el diseño de la planta y las celebraciones; después dibujarlas
   - 🧪 Todas las etapas en claro, oscuro y sin movimiento; nunca triste (RF-18.2)

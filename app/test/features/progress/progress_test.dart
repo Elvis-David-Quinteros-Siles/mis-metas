@@ -38,7 +38,7 @@ void main() {
           expect(Plant(etapa.from - 1).stage.index, etapa.index - 1);
         }
       }
-      expect(const Plant(5000).stage, PlantStage.tree);
+      expect(const Plant(5000).stage, PlantStage.greatTree);
       expect(const Plant(5000).daysToNext, isNull);
     });
 

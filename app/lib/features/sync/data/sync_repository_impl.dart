@@ -7,7 +7,9 @@ import 'package:mismetas/core/network.dart';
 import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
+import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/sync/data/pending_operation.dart';
 import 'package:mismetas/features/sync/data/server_mapper.dart';
@@ -170,8 +172,16 @@ class SyncRepositoryImpl implements SyncRepository {
         return false;
       }
       await _saveGoals((page['goals'] as List).cast<Json>());
-      await _saveCheckIns((page['checkIns'] as List).cast<Json>());
+      final checkIns = (page['checkIns'] as List).cast<Json>();
+      await _saveCheckIns(checkIns);
       await _saveRestDays((page['restDays'] as List).cast<Json>());
+      await _saveChallenges((page['challenges'] as List).cast<Json>());
+      await _saveRewards((page['rewards'] as List).cast<Json>());
+      // Se celebra al marcar en este teléfono, no lo que llega de otro (S-92).
+      if (checkIns.isNotEmpty) await _db.markReachedCelebrated();
+      if (page['garden'] case {'purgedDays': final int days}) {
+        await _db.writeState(StateKey.purgedDays, '$days');
+      }
       if (page['reminders'] case final Json json) await _saveReminders(json);
       await _remove((page['purgedGoalIds'] as List).cast<String>());
       await _db.writeState(StateKey.revision, '${page['nextRevision']}');
@@ -212,6 +222,17 @@ class SyncRepositoryImpl implements SyncRepository {
           (r) => r.localDate.equals(o.row.entityId),
         );
       }
+      for (final o in rejected.where((o) => o.isReward)) {
+        batch.deleteWhere(_db.rewards, (r) => r.id.equals(o.row.entityId));
+      }
+      for (final o in rejected.where((o) => o.isChallengeStart)) {
+        batch
+          ..deleteWhere(_db.challenges, (c) => c.id.equals(o.row.entityId))
+          ..deleteWhere(
+            _db.rewards,
+            (r) => r.challengeId.equals(o.row.entityId),
+          );
+      }
     });
     await (_db.delete(_db.pendingPhotos)..where((p) => p.rejected)).go();
     await _db.forgetRevision();
@@ -229,6 +250,13 @@ class SyncRepositoryImpl implements SyncRepository {
       _db.pendingPhotos,
     )..where((p) => p.goalId.isIn(goalIds))).go();
     await (_db.delete(_db.checkIns)..where((c) => c.goalId.isIn(goalIds))).go();
+    await (_db.delete(
+      _db.challenges,
+    )..where((c) => c.goalId.isIn(goalIds))).go();
+    await (_db.delete(_db.rewards)..where((r) => r.goalId.isIn(goalIds))).go();
+    await (_db.delete(
+      _db.celebrations,
+    )..where((c) => c.goalId.isIn(goalIds))).go();
     await (_db.delete(_db.goals)..where((g) => g.id.isIn(goalIds))).go();
   }
 
@@ -298,6 +326,13 @@ class SyncRepositoryImpl implements SyncRepository {
         if (answer.goal case final goal?) await _saveGoals([goal]);
         if (answer.checkIn case final checkIn?) await _saveCheckIns([checkIn]);
         if (answer.restDay case final restDay?) await _saveRestDays([restDay]);
+        if (answer.challenge case final challenge?) {
+          if (operation.isChallengeStart) {
+            await _adoptChallenge(operation.row.entityId, challenge);
+          }
+          await _saveChallenges([challenge]);
+        }
+        if (answer.reward case final reward?) await _saveRewards([reward]);
         if (answer.reminders case final json?) await _saveReminders(json);
       default:
         await _reject(operation);
@@ -324,7 +359,7 @@ class SyncRepositoryImpl implements SyncRepository {
         server = server.withDetails(server.details.withPhoto(photo));
       }
       final own = pending
-          .where((o) => o.goalId == server.id && !o.isCheckIn)
+          .where((o) => o.goalId == server.id && o.isGoal)
           .toList();
       if (own.isEmpty) {
         await _goals.save(server);
@@ -393,6 +428,97 @@ class SyncRepositoryImpl implements SyncRepository {
           ),
       ]),
     );
+  }
+
+  /// Otro teléfono ya había empezado un reto en esa meta: el de aquí pasa a ser
+  /// ese, con su premio y lo que falte enviar (S-77).
+  Future<void> _adoptChallenge(String sentId, Json server) async {
+    final id = server['id'] as String;
+    if (id == sentId) return;
+    await (_db.delete(_db.challenges)..where((c) => c.id.equals(sentId))).go();
+    await (_db.update(_db.rewards)..where((r) => r.challengeId.equals(sentId)))
+        .write(RewardsCompanion(challengeId: Value(id)));
+    for (final o in await _pending()) {
+      final field = o.isChallengeEnd
+          ? 'id'
+          : o.isReward
+          ? 'challengeId'
+          : null;
+      if (field == null || o.payload[field] != sentId) continue;
+      if (o.payload['end'] == ChallengeEnding.finished.wireName) {
+        // Terminó el de aquí, no el otro: la app lo volverá a comprobar.
+        await _db.delete(_db.pendingOperations).delete(o.row);
+        continue;
+      }
+      await _change(
+        o,
+        PendingOperationsCompanion(
+          payload: Value(jsonEncode({...o.payload, field: id})),
+        ),
+      );
+    }
+  }
+
+  /// Si falta enviar que terminó, sigue terminado.
+  Future<void> _saveChallenges(List<Json> challenges) async {
+    final pending = {
+      for (final o in await _pending())
+        if (o.isChallengeEnd) o.payload['id']: o.payload,
+    };
+    await _db.batch(
+      (batch) => batch.insertAllOnConflictUpdate(_db.challenges, [
+        for (final json in challenges)
+          ChallengesCompanion.insert(
+            id: json['id'] as String,
+            goalId: json['goalId'] as String,
+            days: json['days'] as int,
+            startedOn: json['startedOn'] as String,
+            endedOn: Value(_ended(json, pending)['endedOn'] as String?),
+            ending: Value(_ended(json, pending)['end'] as String?),
+            revision: Value(json['revision'] as int),
+          ),
+      ]),
+    );
+  }
+
+  static Json _ended(Json server, Map<Object?, Json> pending) =>
+      server['end'] == null ? pending[server['id']] ?? server : server;
+
+  /// Un premio por logro o reto: adopta el id del servidor. Si falta enviar un
+  /// cambio de ese premio, vale el de este teléfono.
+  Future<void> _saveRewards(List<Json> rewards) async {
+    Object keyOf(Json json) =>
+        json['challengeId'] ?? (json['goalId'], json['milestone']);
+    final pending = {
+      for (final o in await _pending())
+        if (o.isReward) keyOf(o.payload): o.payload,
+    };
+    await _db.batch((batch) {
+      for (final json in rewards) {
+        final goalId = json['goalId'] as String;
+        final milestone = json['milestone'] as int?;
+        final challengeId = json['challengeId'] as String?;
+        final current = pending[keyOf(json)] ?? json;
+        batch
+          ..deleteWhere(
+            _db.rewards,
+            (r) => _db.isSameReward(r, goalId, milestone, challengeId),
+          )
+          ..insert(
+            _db.rewards,
+            RewardsCompanion.insert(
+              id: json['id'] as String,
+              goalId: goalId,
+              milestone: Value(milestone),
+              challengeId: Value(challengeId),
+              content: current['text'] as String,
+              enjoyedOn: Value(current['enjoyedOn'] as String?),
+              removed: Value(current['removed'] as bool),
+              revision: Value(json['revision'] as int),
+            ),
+          );
+      }
+    });
   }
 
   /// Si falta enviar un cambio de horario, vale el de este teléfono.

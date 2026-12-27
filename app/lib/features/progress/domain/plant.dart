@@ -7,10 +7,10 @@ enum PlantStage {
   sprout(1),
   leaves(10),
   young(30),
-  buds(75),
-  bloom(150),
-  bush(300),
-  tree(600);
+  sapling(75),
+  youngTree(150),
+  fruitTree(300),
+  greatTree(600);
 
   const PlantStage(this.from);
 

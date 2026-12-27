@@ -15,6 +15,9 @@ class FakeServer {
   final checkIns = <String, Map<String, dynamic>>{};
   final restDays = <String, Map<String, dynamic>>{};
   final purged = <String, int>{};
+  final challenges = <String, Map<String, dynamic>>{};
+  final rewards = <String, Map<String, dynamic>>{};
+  Map<String, dynamic>? garden;
   final timeZones = <String>[];
 
   /// Operaciones recibidas, también las repetidas.
@@ -70,8 +73,18 @@ class FakeServer {
 
   void purge(String goalId) {
     goals.remove(goalId);
+    challenges.removeWhere((_, c) => c['goalId'] == goalId);
+    rewards.removeWhere((_, r) => r['goalId'] == goalId);
+    final days = checkIns.values
+        .where((c) => c['goalId'] == goalId && c['status'] != 'NONE')
+        .length;
     checkIns.removeWhere((_, c) => c['goalId'] == goalId);
     purged[goalId] = ++revision;
+    if (days == 0) return;
+    garden = {
+      'purgedDays': (garden?['purgedDays'] as int? ?? 0) + days,
+      'revision': revision,
+    };
   }
 
   Future<(int, Object?)> _answer(RequestOptions request) async {
@@ -130,6 +143,24 @@ class FakeServer {
       return {
         'data': {
           type: {'restDay': restDays[date], 'errors': <Object>[]},
+        },
+      };
+    }
+    if (const {'saveReward', 'startChallenge', 'endChallenge'}.contains(type)) {
+      final isReward = type == 'saveReward';
+      final entity = _progress(
+        type,
+        input,
+        repeats: !_applied.add(operationId),
+      );
+      return {
+        'data': {
+          type: {
+            isReward ? 'reward' : 'challenge': entity,
+            'errors': [
+              if (entity == null) {'code': 'NOT_FOUND'},
+            ],
+          },
         },
       };
     }
@@ -219,11 +250,54 @@ class FakeServer {
     return payload(goal);
   }
 
+  Map<String, dynamic>? _progress(
+    String type,
+    Map<String, dynamic> input, {
+    required bool repeats,
+  }) {
+    if (type == 'endChallenge') {
+      final challenge = challenges[input['id']];
+      if (challenge != null && challenge['end'] == null && !repeats) {
+        challenge
+          ..['end'] = input['end']
+          ..['endedOn'] = input['endedOn']
+          ..['revision'] = ++revision;
+      }
+      return challenge;
+    }
+    if (!goals.containsKey(input['goalId'])) return null;
+    if (type == 'startChallenge') {
+      final active = challenges.values
+          .where((c) => c['goalId'] == input['goalId'] && c['end'] == null)
+          .firstOrNull;
+      if (active != null) return active..['revision'] = ++revision;
+      return challenges[input['id'] as String] = {
+        ...input,
+        'endedOn': null,
+        'end': null,
+        'revision': ++revision,
+      };
+    }
+    final challengeId = input['challengeId'];
+    if (challengeId != null && !challenges.containsKey(challengeId)) {
+      return null;
+    }
+    final key = '${challengeId ?? '${input['goalId']} ${input['milestone']}'}';
+    if (repeats) return rewards[key];
+    return rewards[key] = {
+      ...input,
+      'id': rewards[key]?['id'] ?? input['id'],
+      'revision': ++revision,
+    };
+  }
+
   Map<String, dynamic> _changes(int since) {
     final revisions = [
       ...goals.values.map((g) => g['revision'] as int),
       ...checkIns.values.map((c) => c['revision'] as int),
       ...restDays.values.map((r) => r['revision'] as int),
+      ...challenges.values.map((c) => c['revision'] as int),
+      ...rewards.values.map((r) => r['revision'] as int),
       ...purged.values,
       ?reminders?['revision'] as int?,
     ].where((r) => r > since).toList()..sort();
@@ -234,6 +308,11 @@ class FakeServer {
       'goals': [...goals.values.where((g) => isIn(g['revision'] as int))],
       'checkIns': [...checkIns.values.where((c) => isIn(c['revision'] as int))],
       'restDays': [...restDays.values.where((r) => isIn(r['revision'] as int))],
+      'challenges': [
+        ...challenges.values.where((c) => isIn(c['revision'] as int)),
+      ],
+      'rewards': [...rewards.values.where((r) => isIn(r['revision'] as int))],
+      'garden': isIn(garden?['revision'] as int? ?? 0) ? garden : null,
       'reminders': isIn(reminders?['revision'] as int? ?? 0) ? reminders : null,
       'purgedGoalIds': [
         for (final MapEntry(:key, :value) in purged.entries)

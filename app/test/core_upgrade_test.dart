@@ -1,7 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/core/ids.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/progress/data/progress_repository_impl.dart';
 
 import 'support/goals.dart';
 
@@ -32,7 +34,15 @@ void main() {
           insert into goals (id, "text", day_part, created_on, revision)
             values ('m', 'Leer', 'ANYTIME', '2026-12-25', 4);
           insert into goal_schedules values ('m', '2026-12-25', 127);
-          insert into check_ins values ('c', 'm', '2026-12-25', 'DONE', 5);
+          insert into check_ins values ('c', 'm', '2026-12-25', 'DONE', 5),
+            ('c1', 'm', '2026-12-26', 'DONE', 6),
+            ('c2', 'm', '2026-12-27', 'MINIMAL', 7),
+            ('c3', 'm', '2026-12-28', 'DONE', 8),
+            ('c4', 'm', '2026-12-29', 'DONE', 9),
+            ('c5', 'm', '2026-12-30', 'DONE', 10),
+            ('c6', 'm', '2026-12-31', 'DONE', 11),
+            ('c7', 'n', '2026-12-25', 'DONE', 12),
+            ('c8', 'n', '2026-12-26', 'NONE', 13);
           insert into pending_operations (operation_id, type, entity_id, payload)
             values ('o', 'recordCheckIn', 'c', '{"id":"c"}');
           insert into app_state values ('revision', '5'), ('owner', 'ana');
@@ -48,6 +58,14 @@ void main() {
     expect(meta.skipped, isEmpty);
     expect(meta.restDays, isEmpty);
     expect(await base.select(base.pendingOperations).get(), hasLength(1));
+    // S-64: los logros que ya tenía no se celebran, y se cuentan una sola vez.
+    final progreso = ProgressRepositoryImpl(base, newUuidV7);
+    final antes = await progreso.watch().first;
+    expect(antes.celebrated, {(goalId: 'm', milestone: 7)});
+    expect(antes.toCelebrate, isEmpty);
+    expect(antes.previousAchievements, isTrue);
+    await progreso.forgetPreviousAchievements();
+    expect((await progreso.watch().first).previousAchievements, isFalse);
     // Vuelve a descargarlo todo, sin cambiar de cuenta.
     expect(await base.readState(StateKey.revision), isNull);
     expect(await base.readState(StateKey.owner), 'ana');

@@ -20,6 +20,15 @@ class PendingOperation {
 
   bool get isRestDay => row.type == 'setRestDay';
 
+  bool get isReward => row.type == 'saveReward';
+
+  bool get isChallengeStart => row.type == 'startChallenge';
+
+  bool get isChallengeEnd => row.type == 'endChallenge';
+
+  /// Si cambia la meta misma, y no algo suyo.
+  bool get isGoal => row.type.endsWith('Goal');
+
   /// La foto, ya subida, que esta operación pone en la meta.
   String? get photoId => payload['photoId'] as String?;
 
@@ -28,5 +37,11 @@ class PendingOperation {
   String get subject => goalId ?? row.entityId;
 
   /// Nulo en los horarios de los avisos y en los descansos.
-  String? get goalId => payload[isCheckIn ? 'goalId' : 'id'] as String?;
+  String? get goalId => switch (row.type) {
+    'recordCheckIn' ||
+    'saveReward' ||
+    'startChallenge' => payload['goalId'] as String,
+    'endChallenge' => row.entityId,
+    _ => payload['id'] as String?,
+  };
 }
