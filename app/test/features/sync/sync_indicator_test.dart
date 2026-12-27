@@ -104,7 +104,10 @@ void main() {
     expect(find.text('Escribir mi primera meta'), findsOneWidget);
     sincronizacion.release();
     await tester.pumpAndSettle();
-    expect(find.textContaining('Todavía no tienes metas'), findsOneWidget);
+    expect(
+      find.textContaining('El sol espera tu primera meta'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('rf01.5 al cerrar sesión deja de sincronizar', (tester) async {

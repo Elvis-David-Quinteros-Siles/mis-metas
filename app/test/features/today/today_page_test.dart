@@ -2,26 +2,24 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
-import 'package:mismetas/features/today/presentation/sunrise.dart';
 import 'package:mismetas/features/today/presentation/week_strip.dart';
 
 import '../../support/fake_goals_repository.dart';
 import '../../support/fake_preferences.dart';
 import '../../support/goals.dart';
 import '../../support/pump_app.dart';
+import '../../support/sol.dart';
 
 void main() {
   final hoy = d('2026-12-25');
 
   testWidgets('rf04 sin metas invita a escribir la primera', (tester) async {
     await pumpApp(tester, FakeGoalsRepository());
-    expect(
-      find.text('Todavía no tienes metas. Escribe la primera.'),
-      findsOneWidget,
-    );
+    expect(find.text('El sol espera tu primera meta'), findsOneWidget);
   });
 
   testWidgets('rf04.1 y rf04.2 muestra los grupos y marca con un toque', (
@@ -61,7 +59,7 @@ void main() {
     await tester.tap(find.text('Leer'));
     await tester.pumpAndSettle();
     expect(repositorio.goals.first.statuses[hoy], CheckInStatus.done);
-    expect(find.text('¡Cumpliste todo!'), findsOneWidget);
+    expect(find.text('¡Día de sol!'), findsOneWidget);
     expect(vibraciones, ['HapticFeedbackType.mediumImpact']);
 
     await tester.tap(find.text('Leer'));
@@ -154,12 +152,7 @@ void main() {
     await tester.tap(find.text('Leer'));
     await tester.pump();
     await tester.pump();
-    final sol = tester.widget<CustomPaint>(
-      find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter is SunrisePainter,
-      ),
-    );
-    expect((sol.painter! as SunrisePainter).progress, 1);
+    expect(solPainter(tester).lift, 1);
   });
 
   testWidgets('rf04.3 al mantener presionada registra la versión mínima', (
@@ -241,5 +234,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Caminar'), findsOneWidget);
     expect(find.byType(WeekStrip), findsOneWidget);
+  });
+
+  testWidgets('rf15.1 y rf15.3 Sol y su frase acompañan el avance', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      FakeGoalsRepository([
+        for (final texto in ['Leer', 'Caminar', 'Meditar'])
+          TrackedGoal(
+            goalOf(id: texto, text: texto, createdOn: '2026-12-25'),
+            const {},
+          ),
+      ]),
+    );
+    SolMood animo() => tester.widget<SolScene>(find.byType(SolScene)).mood;
+    Future<void> marcar(String texto) async {
+      await tester.ensureVisible(find.text(texto));
+      await tester.tap(find.text(texto));
+      await tester.pumpAndSettle();
+    }
+
+    expect(animo(), SolMood.asleep);
+    expect(find.text('¿Empezamos por la más fácil?'), findsOneWidget);
+    await marcar('Leer');
+    expect(animo(), SolMood.awake);
+    expect(find.text('¡Buen comienzo!'), findsOneWidget);
+    await marcar('Caminar');
+    expect(animo(), SolMood.happy);
+    expect(find.text('Ya hiciste más de la mitad'), findsOneWidget);
+    await marcar('Meditar');
+    expect(animo(), SolMood.party);
+    expect(find.text('¡Lo lograste! Disfruta tu día'), findsOneWidget);
+  });
+
+  testWidgets('rf15.3 un día anterior no lleva frases de hoy', (tester) async {
+    await pumpApp(
+      tester,
+      FakeGoalsRepository([TrackedGoal(goalOf(), const {})]),
+    );
+    await tester.tap(find.text('20'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Empezamos por la más fácil?'), findsNothing);
+  });
+
+  testWidgets('s49 «Mínimo» solo aparece si hay una versión escrita', (
+    tester,
+  ) async {
+    final repositorio = FakeGoalsRepository([
+      TrackedGoal(
+        goalOf(minimalVersion: '1 página', createdOn: '2026-12-25'),
+        const {},
+      ),
+      TrackedGoal(
+        goalOf(id: 'meta-2', text: 'Caminar', createdOn: '2026-12-25'),
+        const {},
+      ),
+    ]);
+    await pumpApp(tester, repositorio);
+    await tester.tap(find.text('Mínimo'));
+    await tester.pumpAndSettle();
+    expect(repositorio.goals.first.statuses[hoy], CheckInStatus.minimal);
+    expect(find.text('Mínimo'), findsNothing);
   });
 }

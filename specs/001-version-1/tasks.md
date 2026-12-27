@@ -141,11 +141,11 @@ Va antes de la Fase 8.
 
 **Primera parte: acceso y Hoy**
 
-- [ ] ➕ **T090** Crear a Sol y su paisaje animado · S-46, S-47
+- [x] ➕ **T090** Crear a Sol y su paisaje animado · S-46, S-47
   - 🧪 Cada ánimo, el descanso, el movimiento reducido y el contraste en los 6 cielos
-- [ ] ➕ **T091** Rehacer bienvenida, iniciar sesión y crear cuenta
+- [x] ➕ **T091** Rehacer bienvenida, iniciar sesión y crear cuenta
   - 🧪 Mirada, ojos tapados, espiar, error sin tristeza y caracteres que faltan
-- [ ] ➕ **T092** Rehacer la pantalla Hoy · S-48, S-49
+- [x] ➕ **T092** Rehacer la pantalla Hoy · S-48, S-49
   - 🧪 Ánimo y frase según el avance, «Mínimo», sin metas e imágenes de referencia
 
 **Segunda parte: Tu mes**
