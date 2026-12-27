@@ -62,8 +62,8 @@
   - 🧪 Todas las etapas en claro, oscuro y sin movimiento; nunca triste (RF-18.2)
 - [x] **T125** Crear «Tu planta», premios y retos
   - 🧪 Una sola celebración por logro, dejar un reto, texto al 200 % y lector de pantalla
-- [ ] **T126** Probar dos teléfonos, medir y publicar · 👤 autorizar
-  - Hecho el 2026-12-27: dos teléfonos contra el servidor real, con premios y retos. Medida con el flujo «Rendimiento» (RNF-02, percentil 95 más lento de cada ejecución): `main`, 340, 471 y 523 ms; esta parte, 238, 296, 349 y 365 ms. No es más lenta que la publicada, pero en las máquinas lentas de GitHub sigue pasando de 300 ms. Falta publicar.
+- [x] **T126** Probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2026-12-27: dos teléfonos contra el servidor real, con premios y retos. Medida con el flujo «Rendimiento» (RNF-02, percentil 95 más lento de cada ejecución): `main`, 340, 471 y 523 ms; esta parte, 238, 296, 349 y 365 ms. No es más lenta que la publicada, pero en las máquinas lentas de GitHub sigue pasando de 300 ms. Publicada como versión 11 el 2026-12-27.
 
 **Revisión:** la persona ve crecer la planta y un día sin cumplir no le quita nada.
 
