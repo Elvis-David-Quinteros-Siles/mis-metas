@@ -35,7 +35,7 @@
 - [x] **T112** Crear descansos, `skipped` y reinicio en el servidor · V10
   - 🧪 Fechas permitidas, operación repetida, recurso ajeno, páginas de `changes`
   - 🧪 La imagen publicada arranca con la base nueva
-- [ ] **T113** Crear el esquema 5 de Drift y la sincronización de lo nuevo · RNF-09
+- [x] **T113** Crear el esquema 5 de Drift y la sincronización de lo nuevo · RNF-09
   - 🧪 Actualizar desde el esquema 4 con cambios pendientes; descarga completa después; cola con operaciones sin meta
 - [ ] **T114** Ajustar los avisos
   - 🧪 Sin avisos en un descanso, también si se toma para mañana; «hoy no puedo» no cuenta como pendiente (RF-16.4)

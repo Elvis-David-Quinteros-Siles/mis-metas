@@ -3,6 +3,9 @@ import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 
+/// Lo que se guarda de una meta en un día.
+typedef DayRecord = ({CheckInStatus status, bool skipped});
+
 /// Una meta con sus registros. Aquí viven la racha y el rescate (P-06), y la
 /// única regla de si a la meta le toca un día.
 final class TrackedGoal extends Equatable {
@@ -24,6 +27,12 @@ final class TrackedGoal extends Equatable {
 
   CheckInStatus statusOn(LocalDate date) =>
       statuses[date] ?? CheckInStatus.none;
+
+  /// Nulo si ese día no tiene registro.
+  DayRecord? recordOn(LocalDate date) => switch (statuses[date]) {
+    null => null,
+    final status => (status: status, skipped: skipped.contains(date)),
+  };
 
   bool isFulfilledOn(LocalDate date) => statusOn(date).isFulfilled;
 

@@ -38,6 +38,7 @@ class LocalDataImpl implements LocalData {
     await _database.delete(_database.pendingOperations).go();
     await _database.delete(_database.reminderRows).go();
     await _database.delete(_database.checkIns).go();
+    await _database.delete(_database.restDays).go();
     await _database.delete(_database.goalSchedules).go();
     await _database.delete(_database.goals).go();
     await (_database.delete(

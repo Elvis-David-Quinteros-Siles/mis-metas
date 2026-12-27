@@ -13,6 +13,7 @@ class FakeServer {
   final DateTime Function() now;
   final goals = <String, Map<String, dynamic>>{};
   final checkIns = <String, Map<String, dynamic>>{};
+  final restDays = <String, Map<String, dynamic>>{};
   final purged = <String, int>{};
   final timeZones = <String>[];
 
@@ -121,6 +122,17 @@ class FakeServer {
         },
       };
     }
+    if (type == 'setRestDay') {
+      final date = input['localDate'] as String;
+      if (_applied.add(operationId)) {
+        restDays[date] = {...input, 'revision': ++revision};
+      }
+      return {
+        'data': {
+          type: {'restDay': restDays[date], 'errors': <Object>[]},
+        },
+      };
+    }
     final isCheckIn = type == 'recordCheckIn';
     final goal = goals[isCheckIn ? input['goalId'] : input['id']];
     final repeated = _applied.contains(operationId);
@@ -151,6 +163,7 @@ class FakeServer {
           ],
           'createdOn': input['effectiveFrom'],
           'deletedAt': null,
+          'restartedOn': null,
           'revision': ++revision,
         },
       );
@@ -160,6 +173,7 @@ class FakeServer {
       final key = '${input['goalId']} ${input['localDate']}';
       if (!repeated) {
         checkIns[key] = {
+          'skipped': false,
           ...input,
           'id': checkIns[key]?['id'] ?? input['id'],
           'revision': ++revision,
@@ -191,6 +205,7 @@ class FakeServer {
           'why',
           'minimalVersion',
           'photoId',
+          'restartedOn',
         ]) {
           if (input.containsKey(field)) goal[field] = input[field];
         }
@@ -208,6 +223,7 @@ class FakeServer {
     final revisions = [
       ...goals.values.map((g) => g['revision'] as int),
       ...checkIns.values.map((c) => c['revision'] as int),
+      ...restDays.values.map((r) => r['revision'] as int),
       ...purged.values,
       ?reminders?['revision'] as int?,
     ].where((r) => r > since).toList()..sort();
@@ -217,6 +233,7 @@ class FakeServer {
     return {
       'goals': [...goals.values.where((g) => isIn(g['revision'] as int))],
       'checkIns': [...checkIns.values.where((c) => isIn(c['revision'] as int))],
+      'restDays': [...restDays.values.where((r) => isIn(r['revision'] as int))],
       'reminders': isIn(reminders?['revision'] as int? ?? 0) ? reminders : null,
       'purgedGoalIds': [
         for (final MapEntry(:key, :value) in purged.entries)

@@ -194,9 +194,12 @@ class GoalUseCases {
       _record(
         id,
         date,
-        (current) => current.isFulfilledOn(date)
-            ? CheckInStatus.none
-            : CheckInStatus.done,
+        (current) => (
+          status: current.isFulfilledOn(date)
+              ? CheckInStatus.none
+              : CheckInStatus.done,
+          skipped: false,
+        ),
       );
 
   /// No hace nada si la meta no tiene una versión mínima escrita (S-02).
@@ -206,15 +209,46 @@ class GoalUseCases {
         date,
         (current) => current.goal.details.minimalVersion == null
             ? null
-            : CheckInStatus.minimal,
+            : (status: CheckInStatus.minimal, skipped: false),
       );
+
+  /// «Hoy no puedo» y su «Deshacer» (RF-16.2). Lo cumplido no se toca.
+  Future<Result<void, GoalFailure>> setSkipped(
+    String id,
+    LocalDate date, {
+    required bool skipped,
+  }) => _record(
+    id,
+    date,
+    (current) =>
+        current.isFulfilledOn(date) || current.skipped.contains(date) == skipped
+        ? null
+        : (status: CheckInStatus.none, skipped: skipped),
+  );
+
+  /// Un descanso para mañana, hoy o los días que se pueden corregir (RF-16.1).
+  Future<Result<void, GoalFailure>> setRest(
+    LocalDate date, {
+    required bool resting,
+  }) async => date > today.addDays(1) || _isTooOld(date)
+      ? const Err(GoalFailure.dateNotAllowed)
+      : _repository.setRest(date, resting: resting);
+
+  /// La racha cuenta desde hoy; el historial se conserva (RF-16.6).
+  Future<Result<void, GoalFailure>> restart(String id) => _repository.update(
+    id,
+    GoalOperation.update,
+    (current) => current.goal.restarted(today),
+  );
+
+  bool _isTooOld(LocalDate date) => date < today.addDays(-correctableDays);
 
   Future<Result<void, GoalFailure>> _record(
     String id,
     LocalDate date,
-    CheckInStatus? Function(TrackedGoal current) change,
+    DayRecord? Function(TrackedGoal current) change,
   ) async {
-    if (date > today || date < today.addDays(-correctableDays)) {
+    if (date > today || _isTooOld(date)) {
       return const Err(GoalFailure.dateNotAllowed);
     }
     return _repository.record(id, date, change);

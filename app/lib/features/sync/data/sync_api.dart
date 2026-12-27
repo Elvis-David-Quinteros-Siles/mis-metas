@@ -9,6 +9,7 @@ typedef OperationAnswer = ({
   String? error,
   Json? goal,
   Json? checkIn,
+  Json? restDay,
   Json? reminders,
 });
 
@@ -17,8 +18,9 @@ class SyncApi {
 
   static const _goal =
       'id text dayPart cue why minimalVersion photoId '
-      'schedules { effectiveFrom days } createdOn deletedAt revision';
-  static const _checkIn = 'id goalId localDate status revision';
+      'schedules { effectiveFrom days } createdOn deletedAt restartedOn revision';
+  static const _checkIn = 'id goalId localDate status skipped revision';
+  static const _restDay = 'localDate resting revision';
 
   static const _reminders =
       'morningTime morningEnabled eveningTime eveningEnabled';
@@ -27,6 +29,7 @@ class SyncApi {
     'createGoal': 'CreateGoalInput',
     'updateGoal': 'UpdateGoalInput',
     'recordCheckIn': 'CheckInInput',
+    'setRestDay': 'RestDayInput',
     'updateReminders': 'ReminderInput',
   };
 
@@ -41,6 +44,8 @@ class SyncApi {
         : ('input', input, operation.payload);
     final entity = operation.isCheckIn
         ? 'checkIn { $_checkIn }'
+        : operation.isRestDay
+        ? 'restDay { $_restDay }'
         : operation.isReminders
         ? 'reminders { $_reminders }'
         : 'goal { $_goal }';
@@ -56,6 +61,7 @@ class SyncApi {
       error: errors.firstOrNull?['code'] as String?,
       goal: payload['goal'] as Json?,
       checkIn: payload['checkIn'] as Json?,
+      restDay: payload['restDay'] as Json?,
       reminders: payload['reminders'] as Json?,
     );
   }
@@ -81,6 +87,7 @@ class SyncApi {
     final data = await _dio.graphQl(
       'query(\$since: Int!) { changes(sinceRevision: \$since) { '
       'goals { $_goal } checkIns { $_checkIn } '
+      'restDays { $_restDay } '
       'reminders { $_reminders } '
       'purgedGoalIds nextRevision hasMore } }',
       {'since': sinceRevision},

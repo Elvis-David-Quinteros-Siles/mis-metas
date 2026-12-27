@@ -177,6 +177,7 @@ void main() {
       'goalId': creada.id,
       'localDate': '2026-12-25',
       'status': 'NONE',
+      'skipped': false,
     });
   });
 

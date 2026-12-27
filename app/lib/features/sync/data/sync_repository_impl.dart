@@ -114,7 +114,7 @@ class SyncRepositoryImpl implements SyncRepository {
       // El archivo ya no está: vale lo que tenga la cuenta.
       await _db.transaction(() async {
         await _db.delete(_db.pendingPhotos).delete(photo);
-        await _forgetRevision();
+        await _db.forgetRevision();
       });
       return SendOutcome.sent;
     }
@@ -171,6 +171,7 @@ class SyncRepositoryImpl implements SyncRepository {
       }
       await _saveGoals((page['goals'] as List).cast<Json>());
       await _saveCheckIns((page['checkIns'] as List).cast<Json>());
+      await _saveRestDays((page['restDays'] as List).cast<Json>());
       if (page['reminders'] case final Json json) await _saveReminders(json);
       await _remove((page['purgedGoalIds'] as List).cast<String>());
       await _db.writeState(StateKey.revision, '${page['nextRevision']}');
@@ -197,7 +198,7 @@ class SyncRepositoryImpl implements SyncRepository {
     if (rejected.any((o) => o.isReminders)) {
       await _db.delete(_db.reminderRows).go();
     }
-    // Los registros que sí estén en la cuenta volverán a llegar.
+    // Los registros y descansos que sí estén en la cuenta volverán a llegar.
     await _db.batch((batch) {
       for (final o in rejected.where((o) => o.isCheckIn)) {
         batch.deleteWhere(
@@ -205,15 +206,16 @@ class SyncRepositoryImpl implements SyncRepository {
           (c) => _isDay(c, o.goalId!, o.payload['localDate'] as String),
         );
       }
+      for (final o in rejected.where((o) => o.isRestDay)) {
+        batch.deleteWhere(
+          _db.restDays,
+          (r) => r.localDate.equals(o.row.entityId),
+        );
+      }
     });
     await (_db.delete(_db.pendingPhotos)..where((p) => p.rejected)).go();
-    await _forgetRevision();
+    await _db.forgetRevision();
   });
-
-  /// Hace que la próxima vez se reciba todo de nuevo.
-  Future<void> _forgetRevision() => (_db.delete(
-    _db.appStates,
-  )..where((s) => s.key.equals(StateKey.revision.name))).go();
 
   /// Quita metas con todo lo suyo, también lo que faltaba enviar.
   Future<void> _remove(List<String> goalIds) async {
@@ -255,14 +257,14 @@ class SyncRepositoryImpl implements SyncRepository {
         .write(const PendingPhotosCompanion(rejected: Value(false)));
   });
 
-  /// La más antigua que no espera detrás de un cambio rechazado de su meta.
+  /// La más antigua que no espera detrás de un cambio rechazado de lo mismo.
   Future<PendingOperation?> _next() async {
     final operations = await _pending();
     final blocked = {
       for (final o in operations)
-        if (o.row.rejected) o.goalId,
+        if (o.row.rejected) o.subject,
     };
-    return operations.where((o) => !blocked.contains(o.goalId)).firstOrNull;
+    return operations.where((o) => !blocked.contains(o.subject)).firstOrNull;
   }
 
   Future<List<PendingOperation>> _pending() =>
@@ -295,6 +297,7 @@ class SyncRepositoryImpl implements SyncRepository {
         await _db.delete(_db.pendingOperations).delete(operation.row);
         if (answer.goal case final goal?) await _saveGoals([goal]);
         if (answer.checkIn case final checkIn?) await _saveCheckIns([checkIn]);
+        if (answer.restDay case final restDay?) await _saveRestDays([restDay]);
         if (answer.reminders case final json?) await _saveReminders(json);
       default:
         await _reject(operation);
@@ -365,11 +368,31 @@ class SyncRepositoryImpl implements SyncRepository {
               goalId: goalId,
               localDate: date,
               status: current['status'] as String,
+              // Un cambio guardado por la versión anterior no lo lleva.
+              skipped: Value(current['skipped'] as bool? ?? false),
               revision: Value(json['revision'] as int),
             ),
           );
       }
     });
+  }
+
+  /// Si falta enviar un cambio de ese día, vale el de este teléfono.
+  Future<void> _saveRestDays(List<Json> restDays) async {
+    final pending = {
+      for (final o in await _pending())
+        if (o.isRestDay) o.row.entityId: o.payload,
+    };
+    await _db.batch(
+      (batch) => batch.insertAllOnConflictUpdate(_db.restDays, [
+        for (final json in restDays)
+          RestDaysCompanion.insert(
+            localDate: json['localDate'] as String,
+            resting: (pending[json['localDate']] ?? json)['resting'] as bool,
+            revision: Value(json['revision'] as int),
+          ),
+      ]),
+    );
   }
 
   /// Si falta enviar un cambio de horario, vale el de este teléfono.
