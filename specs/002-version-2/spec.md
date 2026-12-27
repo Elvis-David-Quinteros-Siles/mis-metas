@@ -248,6 +248,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-82** La aceptación para usar el chat, el resumen y el orden se guarda en cada teléfono. «Crear» y «Mejorar» con IA siguen como en la versión 1, porque solo envían lo que la persona escribe ahí.
 - **S-83** Recuperar la contraseña no reabre el registro con correo, que sigue cerrado en el servidor publicado.
 - **S-84** Al cambiar la contraseña, otro teléfono puede seguir conectado hasta 15 minutos: lo que le queda a su token de acceso.
+- **S-85** Después de «Empezar de nuevo», los días anteriores no ponen la meta en rescate: sería recordar justo lo que se quiso dejar atrás.
 
 ## Siguiente paso
 

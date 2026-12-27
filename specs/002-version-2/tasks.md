@@ -27,9 +27,9 @@
 
 ## Parte 2.1: días difíciles y progreso (RF-16, RF-17)
 
-- [ ] **T110** Guardar las consultas y operaciones de la app 8, y probarlas en CI contra el servidor · RNF-10
+- [x] **T110** Guardar las consultas y operaciones de la app 8, y probarlas en CI contra el servidor · RNF-10
   - 🧪 Falla si se agrega un valor a un tipo enumerado que esa app conoce
-- [ ] **T111** Probar y cambiar la regla «le toca» en la app: racha, rescate, mejor racha y porcentaje
+- [x] **T111** Probar y cambiar la regla «le toca» en la app: racha, rescate, mejor racha y porcentaje
   - 🧪 Ejemplo de RF-16; sin descansos ni reinicios, igual que la regla anterior en historiales al azar
   - 🧪 10 metas con 3 años de registros
 - [ ] **T112** Crear descansos, `skipped` y reinicio en el servidor · V10

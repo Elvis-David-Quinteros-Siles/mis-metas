@@ -494,6 +494,7 @@ class _Goal extends StatelessWidget {
                           DayMark.minimal => texts.minimalVersion,
                           DayMark.open => texts.markOpen,
                           DayMark.free => texts.markFree,
+                          DayMark.rest => texts.markRest,
                           DayMark.before => texts.markBefore,
                           DayMark.future => texts.markFuture,
                         },

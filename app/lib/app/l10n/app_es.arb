@@ -391,6 +391,7 @@
   "markDone": "Hecha",
   "markOpen": "Sin marcar",
   "markFree": "Día libre",
+  "markRest": "Descanso",
   "markBefore": "Aún no empezaba",
   "markFuture": "Por venir"
 }

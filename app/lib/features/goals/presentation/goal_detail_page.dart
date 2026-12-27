@@ -138,8 +138,7 @@ class _Climb extends StatelessWidget {
                       child: CustomPaint(
                         painter: _TrailPainter([
                           for (final date in dates)
-                            goal.goal.isScheduledOn(date) ||
-                                    goal.isFulfilledOn(date)
+                            goal.isDueOn(date) || goal.isFulfilledOn(date)
                                 ? goal.statusOn(date)
                                 : null,
                         ], sky: sky),
