@@ -8,6 +8,7 @@ import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.RestDay;
 import com.mismetas.progress.application.port.out.ChallengeRepositoryPort;
+import com.mismetas.progress.application.port.out.GardenRepositoryPort;
 import com.mismetas.progress.application.port.out.RewardRepositoryPort;
 import com.mismetas.progress.domain.Challenge;
 import com.mismetas.progress.domain.Reward;
@@ -32,6 +33,7 @@ public class ChangesService implements ChangesUseCase {
   private final RestDayRepositoryPort restDays;
   private final RewardRepositoryPort rewards;
   private final ChallengeRepositoryPort challenges;
+  private final GardenRepositoryPort gardens;
   private final ReminderRepositoryPort reminders;
   private final SyncLogPort log;
 
@@ -41,6 +43,7 @@ public class ChangesService implements ChangesUseCase {
       RestDayRepositoryPort restDays,
       RewardRepositoryPort rewards,
       ChallengeRepositoryPort challenges,
+      GardenRepositoryPort gardens,
       ReminderRepositoryPort reminders,
       SyncLogPort log) {
     this.goals = goals;
@@ -48,6 +51,7 @@ public class ChangesService implements ChangesUseCase {
     this.restDays = restDays;
     this.rewards = rewards;
     this.challenges = challenges;
+    this.gardens = gardens;
     this.reminders = reminders;
     this.log = log;
   }
@@ -68,6 +72,7 @@ public class ChangesService implements ChangesUseCase {
           List.of(),
           List.of(),
           null,
+          null,
           List.of(),
           sinceRevision,
           false);
@@ -80,6 +85,8 @@ public class ChangesService implements ChangesUseCase {
     var changedChallenges = challenges.changedSince(userId, sinceRevision, size + 1);
     var purged = goals.purgedSince(userId, sinceRevision, size + 1);
     var changedReminders = reminders.find(userId).filter(r -> r.revision() > sinceRevision);
+    // Lleva la misma revisión que la última meta eliminada: no se cuenta aparte.
+    var garden = gardens.find(userId).filter(g -> g.revision() > sinceRevision);
     // Cada escritura tiene su propia revisión: la última de la página separa lo que falta.
     var revisions =
         Stream.of(
@@ -103,6 +110,7 @@ public class ChangesService implements ChangesUseCase {
         changedRestDays.stream().filter(r -> r.revision() <= last).toList(),
         changedRewards.stream().filter(r -> r.revision() <= last).toList(),
         changedChallenges.stream().filter(c -> c.revision() <= last).toList(),
+        garden.filter(g -> g.revision() <= last).orElse(null),
         changedReminders.filter(r -> r.revision() <= last).orElse(null),
         purged.stream().filter(p -> p.revision() <= last).map(PurgedGoal::goalId).toList(),
         last,

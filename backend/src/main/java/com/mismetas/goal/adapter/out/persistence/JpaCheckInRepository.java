@@ -2,6 +2,7 @@ package com.mismetas.goal.adapter.out.persistence;
 
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.domain.CheckIn;
+import com.mismetas.goal.domain.CheckInStatus;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.List;
@@ -55,6 +56,18 @@ class JpaCheckInRepository implements CheckInRepositoryPort {
         .stream()
         .map(CheckInEntity::toDomain)
         .toList();
+  }
+
+  @Override
+  public int countFulfilled(UUID goalId) {
+    return entities
+        .createQuery(
+            "select count(*) from CheckInEntity where goalId = :goal and status <> :none",
+            Long.class)
+        .setParameter("goal", goalId)
+        .setParameter("none", CheckInStatus.NONE)
+        .getSingleResult()
+        .intValue();
   }
 
   @Override

@@ -72,6 +72,9 @@ type CheckIn {
 "Una fecha sin metas. resting falso: se quitó el descanso; la fila no se borra."
 type RestDay { localDate: Date! resting: Boolean! revision: Int! }
 
+"Días cumplidos de metas ya eliminadas, para que la planta no se encoja (S-65)."
+type Garden { purgedDays: Int! revision: Int! }
+
 "Un premio es de un logro (milestone) o de un reto (challengeId), nunca de los dos."
 type Reward {
   id: ID!
@@ -115,6 +118,8 @@ type ChangeSet {
   restDays: [RestDay!]!
   rewards: [Reward!]!
   challenges: [Challenge!]!
+  "Nulo si no cambió."
+  garden: Garden
   "Nulo si no cambió."
   reminders: Reminders
   purgedGoalIds: [ID!]!

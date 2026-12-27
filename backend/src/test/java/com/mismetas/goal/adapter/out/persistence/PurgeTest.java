@@ -14,6 +14,8 @@ import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.progress.application.port.in.ProgressUseCase;
+import com.mismetas.progress.application.port.in.ProgressUseCase.StartChallengeCommand;
 import com.mismetas.sync.application.port.in.ChangesUseCase;
 import com.mismetas.sync.application.port.in.OperationCleanupUseCase;
 import java.time.DayOfWeek;
@@ -36,6 +38,7 @@ class PurgeTest {
   @Autowired SessionCleanupUseCase sesiones;
   @Autowired ChangesUseCase cambios;
   @Autowired RegisterUseCase registro;
+  @Autowired ProgressUseCase progreso;
   @Autowired JdbcClient jdbc;
 
   private UUID ana;
@@ -93,6 +96,66 @@ class PurgeTest {
             .query(String.class)
             .list();
     assertThat(columnas).containsExactlyInAnyOrder("goal_id", "user_id", "revision");
+  }
+
+  @Test
+  void s65_laPlantaConservaLosDiasDeLasMetasEliminadas() {
+    borradaHace("31 days");
+    borradaHace("31 days");
+    limpiar();
+    var pagina = cambios.changes(ana, 0, 200);
+    assertThat(pagina.garden().purgedDays()).isEqualTo(2);
+    // Llega junto con la eliminación, y solo si hubo otra.
+    assertThat(pagina.garden().revision()).isEqualTo(pagina.nextRevision());
+    assertThat(cambios.changes(ana, pagina.nextRevision(), 200).garden()).isNull();
+  }
+
+  @Test
+  void s65_soloCuentanLosDiasCumplidos() {
+    var meta = borradaHace("31 days");
+    jdbc.sql("update check_ins set status = 'NONE' where goal_id = ?").param(meta).update();
+    limpiar();
+    assertThat(cambios.changes(ana, 0, 200).garden()).isNull();
+  }
+
+  @Test
+  void s65_eliminarYSumarOcurrenJuntosONinguno() {
+    var meta = borradaHace("31 days");
+    jdbc.sql("insert into account_gardens values (?, 2147483647, 0)").param(ana).update();
+    assertThatThrownBy(this::limpiar).isInstanceOf(RuntimeException.class);
+    assertThat(contar("goals", "id", meta)).isEqualTo(1);
+    assertThat(contar("purged_goals", "goal_id", meta)).isZero();
+    // Las demás pruebas limpian todas las cuentas.
+    jdbc.sql("delete from account_gardens where user_id = ?").param(ana).update();
+    limpiar();
+    assertThat(cambios.changes(ana, 0, 200).garden().purgedDays()).isEqualTo(1);
+  }
+
+  @Test
+  void rf08_3_eliminarUnaMetaEliminaSusPremiosYRetos() {
+    var meta = borradaHace("31 days");
+    var reto = UUID.randomUUID();
+    progreso.startChallenge(
+        ana, UUID.randomUUID(), new StartChallengeCommand(reto, meta, 21, CREADA));
+    // Vencida, ya no admite cambios.
+    assertThat(contar("challenges", "goal_id", meta)).isZero();
+    jdbc.sql(
+            """
+            insert into challenges (id, goal_id, user_id, days, started_on, revision)
+            values (?, ?, ?, 21, '2026-01-05', 9)
+            """)
+        .params(reto, meta, ana)
+        .update();
+    jdbc.sql(
+            """
+            insert into rewards (id, goal_id, user_id, challenge_id, text, revision)
+            values (?, ?, ?, ?, 'Un libro', 9)
+            """)
+        .params(UUID.randomUUID(), meta, ana, reto)
+        .update();
+    limpiar();
+    assertThat(contar("challenges", "goal_id", meta)).isZero();
+    assertThat(contar("rewards", "goal_id", meta)).isZero();
   }
 
   @Test

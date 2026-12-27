@@ -54,7 +54,7 @@
   - 🧪 Días no seguidos, día corregido, metas en «Borradas» y logros previos (S-64)
 - [x] **T121** Crear el módulo `progress` en el servidor · V11
   - 🧪 Un solo reto activo, reto terminado que no cambia, un premio por logro, recurso ajeno
-- [ ] **T122** Sumar los días de una meta al eliminarla
+- [x] **T122** Sumar los días de una meta al eliminarla
   - 🧪 La planta no se encoge; eliminación y suma ocurren juntas o ninguna (S-65)
 - [ ] **T123** Crear el esquema 6 de Drift y la sincronización
   - 🧪 Dos teléfonos empiezan un reto sin internet (S-77); eliminar una meta limpia todo lo suyo

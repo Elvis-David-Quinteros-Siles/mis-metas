@@ -84,6 +84,11 @@ class GoalFakes {
           }
 
           @Override
+          public int countFulfilled(UUID goalId) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
           public void save(CheckIn checkIn) {
             checkIns.put(checkIn.id(), checkIn);
           }
