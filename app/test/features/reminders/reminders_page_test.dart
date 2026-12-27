@@ -100,7 +100,7 @@ void main() {
     expect(find.textContaining('¿Te recordamos tus metas?'), findsNothing);
     await tester.tap(find.text('Leer'));
     await tester.pumpAndSettle();
-    expect(find.text('¡Cumpliste todo!'), findsOneWidget);
+    expect(find.text('¡Día de sol!'), findsOneWidget);
   });
 
   testWidgets('rf06.6 con el permiso rechazado, Ajustes explica qué hacer', (

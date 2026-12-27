@@ -29,10 +29,31 @@ void main() {
         contraste(c.onSecondaryContainer, c.secondaryContainer),
         greaterThanOrEqualTo(4.5),
       );
-      final cielo = tema.extension<SunriseColors>()!.sky;
-      expect(contraste(c.onSurface, cielo), greaterThanOrEqualTo(4.5));
       expect(contraste(c.onError, c.error), greaterThanOrEqualTo(4.5));
       expect(contraste(c.error, c.surface), greaterThanOrEqualTo(4.5));
+    });
+
+    test('s47 el texto cumple el contraste en los 6 cielos: $nombre', () {
+      final skies = tema.extension<SkyColors>()!.stages;
+      expect(skies, hasLength(6));
+      for (final sky in skies) {
+        expect(contraste(sky.text, sky.sky), greaterThanOrEqualTo(4.5));
+      }
+      final empty = skies.first;
+      expect(contraste(Colors.white, empty.near), greaterThanOrEqualTo(4.5));
+    });
+
+    test('s48 los colores de las metas se distinguen: $nombre', () {
+      final goals = tema.extension<GoalColors>()!;
+      for (final color in goals.accents) {
+        expect(
+          contraste(color, c.surfaceContainerLow),
+          greaterThanOrEqualTo(3),
+        );
+        expect(contraste(goals.onAccent, color), greaterThanOrEqualTo(3));
+        final tint = goals.tint(color, c.surfaceContainerLow);
+        expect(contraste(c.onSurfaceVariant, tint), greaterThanOrEqualTo(4.5));
+      }
     });
 
     test('rnf03 lo elegido en el tema $nombre usa el color de acción', () {

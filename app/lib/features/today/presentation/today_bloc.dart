@@ -93,6 +93,7 @@ final class TodayReady extends TodayState {
     required this.today,
     required this.plan,
     required this.week,
+    this.order = const [],
     this.suggestion,
     this.failure,
   });
@@ -103,6 +104,10 @@ final class TodayReady extends TodayState {
   final DayPlan plan;
   final List<DayPlan> week;
 
+  /// Los id de todas las metas, de la más antigua a la más nueva. El lugar
+  /// decide su color (S-48).
+  final List<String> order;
+
   /// La única meta que se muestra al volver después de faltar (RF-11.1).
   final TrackedGoal? suggestion;
 
@@ -112,7 +117,7 @@ final class TodayReady extends TodayState {
   bool get isToday => plan.date == today;
 
   @override
-  List<Object?> get props => [today, plan, week, suggestion, failure];
+  List<Object?> get props => [today, plan, week, order, suggestion, failure];
 }
 
 class TodayBloc extends Bloc<TodayEvent, TodayState> {
@@ -212,6 +217,7 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
               today: _today,
               plan: DayPlan.of(goals, _selected, today: _today),
               week: weekOf(goals, _today),
+              order: [for (final g in goals) g.goal.id],
               suggestion: _returning
                   ? WelcomeBack.suggestion(goals, _today)
                   : null,

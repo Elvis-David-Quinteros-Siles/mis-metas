@@ -7,12 +7,14 @@ import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 
 /// Aparece solo si hay cambios sin enviar (RF-12.3).
 class SyncIndicator extends StatelessWidget {
-  const SyncIndicator({super.key});
+  const SyncIndicator({this.color, super.key});
+
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final color = Theme.of(context).colorScheme.onSurface;
+    final color = this.color ?? Theme.of(context).colorScheme.onSurface;
     return switch (context.watch<SyncCubit>().state) {
       SyncUpToDate() || SyncDownloading() => const SizedBox.shrink(),
       SyncPending(:final offline) => IconButton(

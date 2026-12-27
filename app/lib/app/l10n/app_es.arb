@@ -3,7 +3,7 @@
   "appTitle": "Mis metas",
   "todayTitle": "Hoy",
   "settingsTitle": "Ajustes",
-  "welcomeMessage": "Un paso pequeño cada día.",
+  "welcomeMessage": "Cada meta que cumples hace subir el sol",
   "signUp": "Crear cuenta",
   "signIn": "Iniciar sesión",
   "continueWithGoogle": "Continuar con Google",
@@ -13,7 +13,20 @@
   "signOut": "Cerrar sesión",
   "email": "Correo",
   "password": "Contraseña",
-  "passwordHelp": "Usa de 10 a 128 caracteres",
+  "newAccountTitle": "Empecemos juntos",
+  "signInTitle": "¡Qué bueno verte!",
+  "haveAccount": "¿Ya tienes cuenta?",
+  "firstTime": "¿Primera vez aquí?",
+  "passwordHelp": "Usa 10 caracteres o más",
+  "passwordMissing": "{count, plural, =1{Vas bien, falta 1} other{Vas bien, faltan {count}}}",
+  "@passwordMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordReady": "¡Perfecta!",
   "showPassword": "Mostrar la contraseña",
   "hidePassword": "Ocultar la contraseña",
   "oneMoment": "Un momento…",
@@ -37,11 +50,25 @@
   "afternoon": "Tarde",
   "night": "Noche",
   "anytime": "Cualquier momento",
-  "noGoals": "Todavía no tienes metas. Escribe la primera.",
+  "noGoals": "El sol espera tu primera meta",
   "noGoalsThatDay": "No hay metas para este día.",
   "loadFailed": "No pudimos abrir tus metas. Cierra la app y vuelve a entrar.",
   "notSaved": "No pudimos guardarlo. Inténtalo otra vez.",
-  "allDone": "¡Cumpliste todo!",
+  "sunnyDay": "¡Día de sol!",
+  "cheerStart": "¿Empezamos por la más fácil?",
+  "cheerFirst": "¡Buen comienzo!",
+  "cheerSome": "¡Qué bien vas!",
+  "cheerMost": "Ya hiciste más de la mitad",
+  "cheerAll": "¡Lo lograste! Disfruta tu día",
+  "minimalShort": "Mínimo",
+  "ofTotal": "de {total}",
+  "@ofTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "progress": "{done} de {total}",
   "@progress": {
     "placeholders": {

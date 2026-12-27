@@ -188,6 +188,9 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      // Lejos del botón «+».
+      await tester.ensureVisible(find.byTooltip('Ver «Leer»'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Ver «Leer»'));
       await tester.pumpAndSettle();
       await cumpleLasGuias(tester);
@@ -323,6 +326,7 @@ void main() {
         matchesGoldenFile('bienvenida_$nombre.png'),
       );
       await tester.ensureVisible(find.text('Crear cuenta'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Crear cuenta'));
       await tester.pumpAndSettle();
       await cumpleLasGuias(tester);

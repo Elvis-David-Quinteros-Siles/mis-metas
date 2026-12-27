@@ -84,6 +84,17 @@ class _Day extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
+                      // Un día de sol.
+                      if (day.isComplete && !selected)
+                        const Padding(
+                          padding: EdgeInsets.all(1),
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: Color(0xFFFFC83D),
+                              shape: CircleBorder(),
+                            ),
+                          ),
+                        ),
                       CircularProgressIndicator(
                         value: day.total == 0 ? 0 : day.done / day.total,
                         strokeWidth: 3,
@@ -98,7 +109,9 @@ class _Day extends StatelessWidget {
                           child: Text(
                             '${day.date.day}',
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: color,
+                              color: day.isComplete && !selected
+                                  ? const Color(0xFF3A1440)
+                                  : color,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

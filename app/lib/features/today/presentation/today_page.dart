@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
+import 'package:mismetas/app/sol/sol_scene.dart';
+import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
@@ -15,9 +17,7 @@ import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
-import 'package:mismetas/features/today/domain/day_plan.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
-import 'package:mismetas/features/today/presentation/sunrise.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/week_strip.dart';
 
@@ -79,10 +79,12 @@ class _TodayPageState extends State<TodayPage> {
       child: BlocBuilder<TodayBloc, TodayState>(
         builder: (context, state) => CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(child: _Header(state: state)),
+            if (state is TodayEmpty)
+              const _NoGoals()
+            else
+              SliverToBoxAdapter(child: _Header(state: state)),
             switch (state) {
-              TodayLoading() => const SliverToBoxAdapter(),
-              TodayEmpty() => const _NoGoals(),
+              TodayLoading() || TodayEmpty() => const SliverToBoxAdapter(),
               TodayError() => _Message(AppLocalizations.of(context).loadFailed),
               TodayReady(:final suggestion?) => _WelcomeBack(
                 state: state,
@@ -119,96 +121,175 @@ class _Header extends StatelessWidget {
       TodayReady(:final plan, suggestion: null) => plan,
       _ => null,
     };
-    return Sunrise(
-      progress: plan?.progress ?? 0,
+    final returning = switch (state) {
+      TodayReady(suggestion: _?) => true,
+      _ => false,
+    };
+    final done = plan?.done ?? 0;
+    final total = plan?.total ?? 0;
+    final stage = returning ? 5 : solStage(done, total);
+    final cheer = switch (state) {
+      TodayReady(isToday: true) when total > 0 => _cheer(texts, done, total),
+      _ => null,
+    };
+    final color = theme.extension<SkyColors>()!.stages[stage].text;
+    return SolScene(
+      stage: stage,
+      mood: returning ? SolMood.greeting : solMood(done, total),
+      place: SolPlace.corner,
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          // El texto queda sobre el cielo, nunca sobre las montañas (S-25). El
-          // avance puede acercarse más: lleva su propio fondo.
-          padding: const EdgeInsets.fromLTRB(18, 4, 4, Sunrise.compact - 24),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
+        child: Stack(
+          children: [
+            Padding(
+              // A la derecha va Sol; abajo, las montañas. La frase puede ir
+              // sobre ellas porque lleva su propio fondo (S-25).
+              padding: const EdgeInsets.fromLTRB(20, 4, 140, 44),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: 156,
+                  minWidth: double.infinity,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Semantics(
                       header: true,
                       child: Text(
-                        texts.todayTitle,
-                        style: theme.textTheme.titleLarge,
+                        plan != null && plan.isComplete
+                            ? texts.sunnyDay
+                            : texts.todayTitle,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: color,
+                          height: 1.2,
+                        ),
                       ),
                     ),
                     if (plan != null)
                       Text(
                         DateFormat.MMMMEEEEd(texts.localeName)
                             .format(plan.date.midnight),
-                        style: theme.textTheme.bodyMedium,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    if (plan != null && plan.total > 0) ...[
-                      const SizedBox(height: 8),
-                      _Progress(plan),
-                    ],
+                    if (total > 0) _Count(done, total, color),
+                    if (cheer != null) _Bubble(cheer),
                   ],
                 ),
               ),
-              const SyncIndicator(),
-              IconButton(
-                tooltip: texts.settingsTitle,
-                icon: const Icon(Icons.settings_outlined),
-                color: theme.colorScheme.onSurface,
-                onPressed: () => context.push(Routes.settings),
+            ),
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SyncIndicator(color: color),
+                    IconButton(
+                      tooltip: texts.settingsTitle,
+                      icon: const Icon(Icons.settings_outlined),
+                      color: color,
+                      onPressed: () => context.push(Routes.settings),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _cheer(AppLocalizations texts, int done, int total) {
+    if (done == 0) return texts.cheerStart;
+    if (done == total) return texts.cheerAll;
+    if (done == 1) return texts.cheerFirst;
+    return done * 2 > total ? texts.cheerMost : texts.cheerSome;
+  }
+}
+
+/// «2 de 5», con lo cumplido en grande.
+class _Count extends StatelessWidget {
+  const _Count(this.done, this.total, this.color);
+
+  final int done;
+  final int total;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '$done',
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: color,
+                fontSize: 48,
+                height: 1.3,
+              ),
+            ),
+            TextSpan(
+              text: ' ${AppLocalizations.of(context).ofTotal(total)}',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
+                fontVariations: const [FontVariation.weight(800)],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// «1 de 3» o «¡Cumpliste todo!», legible sobre cualquier parte del cielo.
-class _Progress extends StatelessWidget {
-  const _Progress(this.plan);
+/// Lo que dice Sol.
+class _Bubble extends StatelessWidget {
+  const _Bubble(this.text);
 
-  final DayPlan plan;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final texts = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        shape: const StadiumBorder(),
+    final colors = theme.colorScheme;
+    return AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 350),
+      // La frase anterior se va sin ocupar sitio.
+      layoutBuilder: (current, _) => current!,
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+        alignment: Alignment.bottomRight,
+        child: child,
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 6, 16, 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              plan.isComplete ? Icons.check_circle : Icons.wb_twilight,
-              size: 22,
-              color: theme.colorScheme.primary,
+      child: DecoratedBox(
+        key: ValueKey(text),
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerLow,
+          borderRadius: const BorderRadius.all(Radius.circular(18))
+              .copyWith(bottomRight: const Radius.circular(4)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Text(
+            text,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 16,
+              height: 1.25,
+              fontWeight: FontWeight.w700,
+              fontVariations: const [FontVariation.weight(700)],
             ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  plan.isComplete
-                      ? texts.allDone
-                      : texts.progress(plan.done, plan.total),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -233,62 +314,99 @@ class _Message extends StatelessWidget {
   );
 }
 
+/// De noche y con Sol dormido, hasta que haya una meta.
 class _NoGoals extends StatelessWidget {
   const _NoGoals();
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    return SliverMainAxisGroup(
-      slivers: [
-        const SliverToBoxAdapter(child: _NoGoalsIcon()),
-        BlocBuilder<SyncCubit, SyncState>(
-          builder: (context, sync) => _Message(
-            sync is SyncDownloading ? texts.searchingGoals : texts.noGoals,
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Column(
-              children: [
-                FilledButton(
-                  onPressed: () => context.push(Routes.newGoal),
-                  child: Text(
-                    texts.writeFirstGoal,
-                    textAlign: TextAlign.center,
+    final theme = Theme.of(context);
+    final night = theme.extension<SkyColors>()!.stages.first;
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: ColoredBox(
+        color: night.near,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SolScene(
+                stage: 0,
+                mood: SolMood.asleep,
+                sheet: false,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 340),
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 4, 0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                texts.todayTitle,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: night.text,
+                                  height: 1.2,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SyncIndicator(color: night.text),
+                          IconButton(
+                            tooltip: texts.settingsTitle,
+                            icon: const Icon(Icons.settings_outlined),
+                            color: night.text,
+                            onPressed: () => context.push(Routes.settings),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  icon: const Icon(Icons.auto_awesome),
-                  label: Text(texts.helpMeChoose),
-                  onPressed: () => context.push(Routes.ideas),
-                ),
-                // Para que «+» no tape el botón con letra grande.
-                const SizedBox(height: 96),
-              ],
+              ),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _NoGoalsIcon extends StatelessWidget {
-  const _NoGoalsIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 40),
-      child: Center(
-        child: CircleAvatar(
-          radius: 44,
-          backgroundColor: colors.primaryContainer,
-          child: Icon(Icons.flag_outlined, size: 44, color: colors.primary),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: BlocBuilder<SyncCubit, SyncState>(
+                builder: (context, sync) => Text(
+                  sync is SyncDownloading
+                      ? texts.searchingGoals
+                      : texts.noGoals,
+                  textAlign: TextAlign.center,
+                  style: theme.appBarTheme.titleTextStyle?.copyWith(
+                    color: night.text,
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFC83D),
+                  foregroundColor: const Color(0xFF3A1440),
+                ),
+                onPressed: () => context.push(Routes.newGoal),
+                child: Text(texts.writeFirstGoal, textAlign: TextAlign.center),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: night.text),
+                icon: const Icon(Icons.auto_awesome),
+                label: Text(texts.helpMeChoose),
+                onPressed: () => context.push(Routes.ideas),
+              ),
+            ),
+            // Para que «+» no tape el botón con letra grande.
+            const SizedBox(height: 88),
+          ],
         ),
       ),
     );
@@ -300,8 +418,12 @@ class _Day extends StatelessWidget {
 
   final TodayReady state;
 
-  Widget _tile(BuildContext context, TrackedGoal goal) =>
-      _GoalRow(goal: goal, date: state.plan.date, today: state.today);
+  Widget _tile(BuildContext context, TrackedGoal goal) => _GoalRow(
+    goal: goal,
+    order: state.order.indexOf(goal.goal.id),
+    date: state.plan.date,
+    today: state.today,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -376,10 +498,15 @@ class _Day extends StatelessWidget {
 }
 
 class _GoalRow extends StatelessWidget {
-  _GoalRow({required this.goal, required this.date, required this.today})
-    : super(key: ValueKey(goal.goal.id));
+  _GoalRow({
+    required this.goal,
+    required this.order,
+    required this.date,
+    required this.today,
+  }) : super(key: ValueKey(goal.goal.id));
 
   final TrackedGoal goal;
+  final int order;
   final LocalDate date;
   final LocalDate today;
 
@@ -412,6 +539,7 @@ class _GoalRow extends StatelessWidget {
     final id = goal.goal.id;
     return GoalTile(
       goal: goal,
+      order: order,
       date: date,
       today: today,
       onToggle: () => bloc.add(GoalToggled(id)),
@@ -442,7 +570,12 @@ class _WelcomeBack extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          _GoalRow(goal: suggestion, date: state.today, today: state.today),
+          _GoalRow(
+            goal: suggestion,
+            order: state.order.indexOf(suggestion.goal.id),
+            date: state.today,
+            today: state.today,
+          ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () =>

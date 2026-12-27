@@ -144,6 +144,27 @@ Como persona nueva, quiero empezar rápido sin aprender a usar la app.
 - **RF-13.1** En Ajustes se elige tema claro, oscuro o el del teléfono. Por defecto se usa el del teléfono.
 - **RF-13.2** La elección se guarda solo en ese teléfono.
 
+### RF-14 Tu mes
+
+Como persona, quiero ver el mes completo para saber cómo me fue. · P-17
+
+- **RF-14.1** Una rueda muestra un anillo por meta y un sector por día del mes. Lo cumplido se ve pintado y la versión mínima, distinta. Un día sin cumplir se ve neutro.
+- **RF-14.2** Muestra cuántas metas se cumplieron y los «días de sol»: los días en que se cumplió todo lo programado.
+- **RF-14.3** Se puede ver por día o por meta, y pasar a los meses anteriores. No se muestran meses futuros.
+- **RF-14.4** La rueda muestra hasta 8 metas; el resto aparece en la lista.
+- **RF-14.5** Funciona sin internet, y todo lo que muestra la rueda está también en texto.
+
+### RF-15 Sol, el personaje
+
+Como persona, quiero que la app me acompañe con alegría. · P-18
+
+- **RF-15.1** Sol aparece en las pantallas con paisaje y su ánimo depende de lo que pasa: duerme sin metas cumplidas, despierta con la primera y celebra al cumplir todas.
+- **RF-15.2** Sol nunca se muestra triste ni enojado, tampoco cuando hay un error.
+- **RF-15.3** En Hoy, Sol sube con cada meta cumplida, el cielo aclara y una frase breve acompaña el avance del día.
+- **RF-15.4** Al escribir el correo, Sol lo sigue con la mirada. Al escribir la contraseña se tapa los ojos, y espía si la persona la muestra.
+- **RF-15.5** Al crear la cuenta se ve cuántos caracteres le faltan a la contraseña.
+- **RF-15.6** Ninguna animación obliga a esperar, y todas se apagan si el teléfono pide reducir el movimiento.
+
 ## Requisitos no funcionales
 
 | ID | Requisito | Cómo se comprueba |
@@ -172,8 +193,8 @@ Como persona nueva, quiero empezar rápido sin aprender a usar la app.
 
 | Situación | Texto |
 | --- | --- |
-| Sin metas | «Todavía no tienes metas. Escribe la primera.» |
-| Todo cumplido | «¡Cumpliste todo!» |
+| Sin metas | «El sol espera tu primera meta» |
+| Todo cumplido | «¡Día de sol!» y «¡Lo lograste! Disfruta tu día» |
 | Rescate | «Retomémosla hoy. ¿Probamos la versión corta?» |
 | Sin internet | «Sin conexión. Tus cambios están guardados aquí.» |
 | IA no disponible | «No pude ayudarte ahora. Puedes escribir la meta tú mismo.» |
@@ -201,6 +222,8 @@ La persona aprobó las 13 propuestas el 2026-12-25. Donde difieren de `docs/espe
 | P-13 | Deseos peligrosos | `supportMessage` en `SuggestionPayload` |
 | P-14 | Entrega continua | GitHub, Docker Hub, CI y CD, a pedido de la persona (RNF-08). Repositorio e imagen (`elvisdavid10/mis-metas-backend`) públicos por el momento: ningún secreto ni dato personal puede llegar a ellos. El despliegue en un servidor espera a que se elija dónde, antes de la Fase 5 |
 | P-15 | Entrar con Google | Pedido por la persona el 2026-12-26 y abierto a cualquiera (RF-01.8 a RF-01.10). GitHub y Facebook quedan fuera |
+| P-17 | Vista del mes | «Tu mes» (RF-14) pasa de la versión 2 a la 1, pedida por la persona el 2026-12-26 a partir de un calendario circular de papel |
+| P-18 | Diseño con Sol | Diseño animado con el personaje Sol en todas las pantallas (RF-15), aprobado el 2026-12-26. Se hace en tres partes: acceso y Hoy; «Tu mes»; las demás pantallas |
 | P-16 | Proveedor de la IA | Groq, elegido por la persona el 2026-12-26, en lugar de la API de Claude. Modelo `openai/gpt-oss-120b`. El nivel gratis de Groq se comparte entre todas las cuentas: al agotarse, la app ofrece las plantillas |
 
 ### Supuestos
@@ -273,6 +296,15 @@ Se aplicarán si la persona no dice lo contrario.
   - Cada uno de los 7 días muestra su avance con un anillo; completo lleva además una marca. Un día sin cumplir se ve neutro (S-07).
   - Los 7 días del formulario caben en una fila en una pantalla de 360.
   - Los últimos 30 días se ordenan por día de la semana.
+
+**Diseño con Sol (P-18)**
+
+- **S-46** Sol y el paisaje se mueven hasta 30 s después de abrir la pantalla o de un cambio, y luego descansan para no gastar batería.
+- **S-47** El cielo de Hoy tiene 6 colores fijos según el avance, para que el texto cumpla el contraste AA en todos. En el tema oscuro siempre es de noche y va aclarando.
+- **S-48** Cada meta tiene un color según su orden de creación. El color nunca es la única señal: siempre hay un ícono o un texto.
+- **S-49** «Mínimo» aparece en la meta solo si tiene una versión mínima escrita (S-02). Mantener presionado sigue funcionando.
+- **S-50** La barra inferior llega con «Tu mes». Hasta entonces se mantiene el botón «+».
+- **S-51** Donde este diseño difiere de S-38, manda este.
 
 ### Decisiones ya propuestas en el origen
 
