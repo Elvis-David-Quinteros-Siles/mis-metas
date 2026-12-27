@@ -28,6 +28,19 @@ class AuthApi {
     'password': ?password,
   });
 
+  Future<void> sendCode(String email) =>
+      _dio.post<void>('/auth/password/forgot', data: {'email': email});
+
+  Future<AuthTokens> resetPassword(
+    String email,
+    String code,
+    String password,
+  ) => _tokens('/auth/password/reset', {
+    'email': email,
+    'code': code,
+    'password': password,
+  });
+
   Future<AuthTokens> refresh(String refreshToken) =>
       _tokens('/auth/refresh', {'refreshToken': refreshToken});
 

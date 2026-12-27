@@ -86,6 +86,7 @@ void main() {
   ) async {
     await abrir(tester, 'Crear cuenta');
     await tester.ensureVisible(find.text('Continuar con Google'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Continuar con Google'));
     await tester.pumpAndSettle();
     expect(find.byType(TodayPage), findsOneWidget);
@@ -101,6 +102,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(mensaje), findsOneWidget);
     await tester.ensureVisible(find.text('Continuar con Google'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Continuar con Google'));
     await tester.pumpAndSettle();
     expect(find.text(mensaje), findsOneWidget);

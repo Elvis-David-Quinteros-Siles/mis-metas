@@ -8,6 +8,8 @@ class AuthUseCases {
 
   static final _email = RegExp(r'^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$');
 
+  static final _code = RegExp(r'^[0-9]{6}$');
+
   final AuthRepository _repository;
   final LocalData _local;
 
@@ -20,17 +22,37 @@ class AuthUseCases {
     String password,
   ) async {
     final cleanEmail = email.trim();
-    if (cleanEmail.length > 254 || !_email.hasMatch(cleanEmail)) {
-      return const Err(AuthFailure.invalidEmail);
-    }
-    if (password.length < 10 || password.length > 128) {
-      return const Err(AuthFailure.invalidPassword);
-    }
+    if (!_isEmail(cleanEmail)) return const Err(AuthFailure.invalidEmail);
+    if (!_isPassword(password)) return const Err(AuthFailure.invalidPassword);
     return _repository.signUp(cleanEmail, password);
   }
 
   Future<Result<void, AuthFailure>> signIn(String email, String password) =>
       _repository.signIn(email.trim(), password);
+
+  Future<Result<void, AuthFailure>> sendCode(String email) async {
+    final cleanEmail = email.trim();
+    if (!_isEmail(cleanEmail)) return const Err(AuthFailure.invalidEmail);
+    return _repository.sendCode(cleanEmail);
+  }
+
+  Future<Result<void, AuthFailure>> resetPassword(
+    String email,
+    String code,
+    String newPassword,
+  ) async {
+    if (!_code.hasMatch(code)) return const Err(AuthFailure.codeInvalid);
+    if (!_isPassword(newPassword)) {
+      return const Err(AuthFailure.invalidPassword);
+    }
+    return _repository.resetPassword(email.trim(), code, newPassword);
+  }
+
+  static bool _isEmail(String value) =>
+      value.length <= 254 && _email.hasMatch(value);
+
+  static bool _isPassword(String value) =>
+      value.length >= 10 && value.length <= 128;
 
   bool get googleAvailable => _repository.googleAvailable;
 

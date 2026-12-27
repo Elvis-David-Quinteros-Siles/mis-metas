@@ -10,6 +10,8 @@ class FakeAuthRepository implements AuthRepository {
   int signOuts = 0;
   bool google = false;
   String? linkedWith;
+  final codesFor = <String>[];
+  (String, String, String)? resetWith;
   final rejected = StreamController<void>.broadcast();
 
   @override
@@ -36,6 +38,23 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Result<void, AuthFailure>> signUp(String email, String password) =>
       _answer(sessionAfter: true);
+
+  @override
+  Future<Result<void, AuthFailure>> sendCode(String email) async {
+    if (nextFailure case final failure?) return Err(failure);
+    codesFor.add(email);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, AuthFailure>> resetPassword(
+    String email,
+    String code,
+    String newPassword,
+  ) {
+    resetWith = (email, code, newPassword);
+    return _answer(sessionAfter: true);
+  }
 
   @override
   bool googleAvailable = true;

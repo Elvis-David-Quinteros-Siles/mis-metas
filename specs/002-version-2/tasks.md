@@ -17,7 +17,7 @@
   - 🧪 Ni el correo ni el código aparecen en los registros del sistema (RNF-12)
 - [x] **T103** Crear las rutas y su límite de intentos
   - 🧪 Misma respuesta exista o no la cuenta; cuenta solo de Google; cierre de todas las sesiones; dos intentos a la vez
-- [ ] **T104** 👤 Mostrar el diseño; después crear las pantallas y `RecoverBloc`
+- [x] **T104** 👤 Mostrar el diseño; después crear las pantallas y `RecoverCubit`
   - 🧪 Mismo mensaje para todo código inválido; los cambios pendientes se conservan (RF-24.7)
 - [ ] **T105** Actualizar la política de privacidad y la guía, y publicar
   - Copia de la base, servidor, comprobación con la app 8 y APK · 👤 autorizar

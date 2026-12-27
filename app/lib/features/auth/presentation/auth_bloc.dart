@@ -26,6 +26,14 @@ final class SignInRequested extends AuthEvent {
   final String password;
 }
 
+/// Elige una contraseña nueva con el código del correo, y entra (RF-24.3).
+final class PasswordResetRequested extends AuthEvent {
+  const PasswordResetRequested(this.email, this.code, this.password);
+  final String email;
+  final String code;
+  final String password;
+}
+
 final class GoogleRequested extends AuthEvent {
   const GoogleRequested({this.password});
 
@@ -119,6 +127,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
     on<SignInRequested>(
       (event, emit) => _enter(emit, _auth.signIn(event.email, event.password)),
+    );
+    on<PasswordResetRequested>(
+      (event, emit) => _enter(
+        emit,
+        _auth.resetPassword(event.email, event.code, event.password),
+      ),
     );
     on<GoogleRequested>(
       (event, emit) =>

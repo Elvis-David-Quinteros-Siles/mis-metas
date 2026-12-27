@@ -1,7 +1,7 @@
 name: mismetas
 description: Mis metas, una app para recordar y cumplir metas diarias.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+1
 
 environment:
   sdk: ^3.14.4
