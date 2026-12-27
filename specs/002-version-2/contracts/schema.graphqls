@@ -1,0 +1,197 @@
+# Mis metas: lo que la versión 2 agrega al contrato de la versión 1
+# (../../001-version-1/contracts/schema.graphqls). Todo lo anterior sigue igual.
+#
+# Regla de compatibilidad (RNF-10): solo se agregan tipos, campos y entradas opcionales.
+# No se agregan valores a DayPart, CheckInStatus ni ErrorCode: la app 8 dejaría de
+# sincronizar al recibir uno que no conoce.
+#
+# Parte 2.0 no usa GraphQL: sus rutas REST están en ../plan.md.
+
+# ---------- Parte 2.1: días difíciles y progreso ----------
+
+extend type Goal {
+  "La racha cuenta desde esta fecha. Nulo: nunca se empezó de nuevo (RF-16.6)."
+  restartedOn: Date
+}
+
+extend input UpdateGoalInput {
+  "No admite null ni una fecha futura."
+  restartedOn: Date
+}
+
+extend type CheckIn {
+  "«Hoy no puedo». Si es verdadero, status es NONE: así lo entiende la app 8 (S-73)."
+  skipped: Boolean!
+}
+
+extend input CheckInInput {
+  "Solo con status NONE; con otro es VALIDATION."
+  skipped: Boolean = false
+}
+
+"Una fecha sin metas. resting falso: se quitó el descanso; la fila no se borra."
+type RestDay { localDate: Date! resting: Boolean! revision: Int! }
+
+input RestDayInput { localDate: Date! resting: Boolean! }
+type RestDayPayload { restDay: RestDay errors: [UserError!]! }
+
+extend type Mutation {
+  "Gana la última recibida."
+  setRestDay(operationId: ID!, input: RestDayInput!): RestDayPayload!
+}
+
+extend type ChangeSet { restDays: [RestDay!]! }
+
+# ---------- Parte 2.2: planta, premios y retos ----------
+
+"Días cumplidos de metas ya eliminadas, para que la planta no se encoja (S-65)."
+type Garden { purgedDays: Int! revision: Int! }
+
+"Un premio es de un logro (milestone) o de un reto (challengeId), nunca de los dos."
+type Reward {
+  id: ID!
+  goalId: ID!
+  "7, 30 o 100."
+  milestone: Int
+  challengeId: ID
+  "Vacío si removed es verdadero."
+  text: String!
+  enjoyedOn: Date
+  removed: Boolean!
+  revision: Int!
+}
+
+enum ChallengeEnd { FINISHED LEFT }
+
+type Challenge {
+  id: ID!
+  goalId: ID!
+  "21 o 30 días cumplidos."
+  days: Int!
+  startedOn: Date!
+  endedOn: Date
+  "Nulo mientras está activo."
+  end: ChallengeEnd
+  revision: Int!
+}
+
+"Estado completo del premio: gana el último recibido."
+input RewardInput {
+  id: ID!
+  goalId: ID!
+  milestone: Int
+  challengeId: ID
+  text: String!
+  enjoyedOn: Date
+  removed: Boolean = false
+}
+input StartChallengeInput { id: ID! goalId: ID! days: Int! startedOn: Date! }
+input EndChallengeInput { id: ID! end: ChallengeEnd! endedOn: Date! }
+
+"reward.id puede ser distinto del enviado si ese logro o reto ya tenía premio."
+type RewardPayload { reward: Reward errors: [UserError!]! }
+"challenge.id puede ser distinto del enviado si la meta ya tenía un reto activo (S-77)."
+type ChallengePayload { challenge: Challenge errors: [UserError!]! }
+
+extend type Mutation {
+  saveReward(operationId: ID!, input: RewardInput!): RewardPayload!
+  startChallenge(operationId: ID!, input: StartChallengeInput!): ChallengePayload!
+  "Un reto ya terminado no cambia (S-76)."
+  endChallenge(operationId: ID!, input: EndChallengeInput!): ChallengePayload!
+}
+
+extend type ChangeSet {
+  "Nulo si no cambió."
+  garden: Garden
+  rewards: [Reward!]!
+  challenges: [Challenge!]!
+}
+
+# ---------- Parte 2.3: cantidades, temporizador e inicio del día ----------
+
+extend type Goal {
+  "De 2 a 999. Nunca junto con durationMinutes (S-67)."
+  target: Int
+  unit: String
+  "De 1 a 180."
+  durationMinutes: Int
+  important: Boolean!
+}
+
+extend input CreateGoalInput {
+  target: Int
+  unit: String
+  durationMinutes: Int
+  important: Boolean = false
+}
+
+# target, unit y durationMinutes admiten null; important no.
+extend input UpdateGoalInput {
+  target: Int
+  unit: String
+  durationMinutes: Int
+  important: Boolean
+}
+
+extend type CheckIn {
+  "Cuánto se sumó ese día. 0 en metas sin cantidad."
+  amount: Int!
+  "La cantidad que tenía la meta ese día (RF-20.6)."
+  target: Int
+}
+
+"""
+Suma delta, que puede ser negativo. El resultado queda entre 0 y 999, y al llegar a la
+cantidad el registro pasa a DONE. Enviar la suma y no el total junta dos teléfonos (RF-20.5).
+"""
+input AmountInput { id: ID! goalId: ID! localDate: Date! delta: Int! }
+
+extend type Mutation {
+  addAmount(operationId: ID!, input: AmountInput!): CheckInPayload!
+}
+
+# ---------- Parte 2.4: IA que acompaña ----------
+# El servidor lee las metas con el userId del token y no guarda nada de esto (P-24).
+
+enum ChatAuthor { PERSON COACH }
+input ChatMessageInput { author: ChatAuthor! text: String! }
+
+"goalId nulo: una meta nueva. Con goalId: un cambio de texto, rutina o versión mínima."
+type ChatProposal { goalId: ID suggestion: GoalSuggestion! }
+
+type ChatPayload {
+  reply: String
+  "Hasta 3. Nada se guarda hasta que la persona lo acepta (RF-23.3)."
+  proposals: [ChatProposal!]!
+  remainingToday: Int!
+  "Si viene, reply es nulo y proposals está vacía."
+  supportMessage: String
+  errors: [UserError!]!
+}
+
+type WeekSummaryPayload {
+  text: String
+  nextStep: String
+  remainingToday: Int!
+  errors: [UserError!]!
+}
+
+type DayStep { goalId: ID! useMinimal: Boolean! }
+type DayPlanPayload {
+  "Solo metas programadas hoy y sin cumplir. Las que no caben van al final."
+  steps: [DayStep!]!
+  remainingToday: Int!
+  errors: [UserError!]!
+}
+
+extend type Mutation {
+  "history: hasta 10 mensajes anteriores, del más antiguo al más nuevo. message: hasta 500 caracteres."
+  chat(message: String!, history: [ChatMessageInput!]! = []): ChatPayload!
+  summarizeWeek: WeekSummaryPayload!
+  planDay(minutes: Int!): DayPlanPayload!
+}
+
+extend type Query {
+  "Consultas de IA que quedan hoy (RF-23.7)."
+  coachRemaining: Int!
+}

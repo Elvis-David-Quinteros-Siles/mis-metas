@@ -7,7 +7,7 @@ App Android para recordar y cumplir metas diarias en unos 10 segundos: abrir, ma
 - Si difieren, `spec.md` manda sobre el documento de origen: recoge las decisiones aprobadas (`P-xx`)
 - Versión publicada: `specs/001-version-1/` (`spec.md`, `plan.md`, `data-model.md`, `contracts/schema.graphqls`, `tasks.md`)
 - **Solo Android.** No se crea carpeta `ios/`, `web/` ni de escritorio.
-- **Versión 2 en especificación:** `specs/002-version-2/spec.md` es una propuesta. No se programa nada de ella hasta que la persona apruebe su especificación y sus tareas.
+- **Versión 2 en preparación:** `specs/002-version-2/`. La especificación está aprobada. No se programa nada hasta que la persona apruebe el plan y las tareas.
 - Las versiones 3 y 4 no están autorizadas, ni siquiera como preparación.
 
 ## Constitución

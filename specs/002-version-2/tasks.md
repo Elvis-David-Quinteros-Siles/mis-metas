@@ -1,0 +1,109 @@
+# Tareas: versión 2
+
+**Estado:** propuesta, en espera de aprobación. Los números siguen después de los de la versión 1.
+
+**Reglas:** una parte a la vez y con aprobación · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la parte: todas las pruebas, tareas marcadas, APK, resumen y espera de aprobación.
+
+👤 marca lo que necesita a la persona.
+
+## Parte 2.0: recuperar la contraseña (RF-24)
+
+- [ ] **T100** Comprobar el servicio de correo · P-28
+  - 👤 Crear la cuenta, verificar el dominio y escribir la clave en el servidor
+  - Comprobar desde el VPS que se puede conectar; si no, proponer otra vía y esperar respuesta
+- [ ] **T101** Probar y crear el código de recuperación en el dominio
+  - 🧪 6 cifras, 15 minutos, un solo uso, quinto intento, código nuevo que anula el anterior
+- [ ] **T102** Crear `MailPort` con adaptadores `off`, `fake` y `smtp`
+  - 🧪 Ni el correo ni el código aparecen en los registros del sistema (RNF-12)
+- [ ] **T103** Crear las rutas y su límite de intentos
+  - 🧪 Misma respuesta exista o no la cuenta; cuenta solo de Google; cierre de todas las sesiones; dos intentos a la vez
+- [ ] **T104** 👤 Mostrar el diseño; después crear las pantallas y `RecoverBloc`
+  - 🧪 Mismo mensaje para todo código inválido; los cambios pendientes se conservan (RF-24.7)
+- [ ] **T105** Actualizar la política de privacidad y la guía, y publicar
+  - Copia de la base, servidor, comprobación con la app 8 y APK · 👤 autorizar
+
+**Revisión:** la persona recupera una contraseña de verdad y el correo no llega a «no deseados».
+
+## Parte 2.1: días difíciles y progreso (RF-16, RF-17)
+
+- [ ] **T110** Guardar las consultas y operaciones de la app 8, y probarlas en CI contra el servidor · RNF-10
+  - 🧪 Falla si se agrega un valor a un tipo enumerado que esa app conoce
+- [ ] **T111** Probar y cambiar la regla «le toca» en la app: racha, rescate, mejor racha y porcentaje
+  - 🧪 Ejemplo de RF-16; sin descansos ni reinicios, igual que la regla anterior en historiales al azar
+  - 🧪 10 metas con 3 años de registros
+- [ ] **T112** Crear descansos, `skipped` y reinicio en el servidor · V10
+  - 🧪 Fechas permitidas, operación repetida, recurso ajeno, páginas de `changes`
+  - 🧪 La imagen publicada arranca con la base nueva
+- [ ] **T113** Crear el esquema 5 de Drift y la sincronización de lo nuevo · RNF-09
+  - 🧪 Actualizar desde el esquema 4 con cambios pendientes; descarga completa después; cola con operaciones sin meta
+- [ ] **T114** Ajustar los avisos
+  - 🧪 Sin avisos en un descanso, también si se toma para mañana; «hoy no puedo» no cuenta como pendiente (RF-16.4)
+- [ ] **T115** 👤 Mostrar el diseño; después crear descanso, «hoy no puedo» y «empezar de nuevo» en Hoy y en el detalle
+  - 🧪 6 días anteriores, deshacer, lector de pantalla, imágenes de referencia
+- [ ] **T116** Crear mejor racha, porcentaje e historial por meses
+  - 🧪 «18 de 22» junto al porcentaje; descansos en la rueda; «día de sol» según el cambio de RF-14
+- [ ] **T117** Probar dos teléfonos, medir y publicar · 👤 autorizar
+
+**Revisión:** la persona actualiza desde la app anterior, conserva todo y un descanso no rompe su racha.
+
+## Parte 2.2: planta, logros, premios y retos (RF-18, RF-19)
+
+- [ ] **T120** Probar y crear en la app los cálculos de planta, logros y retos
+  - 🧪 Días no seguidos, día corregido, metas en «Borradas» y logros previos (S-64)
+- [ ] **T121** Crear el módulo `progress` en el servidor · V11
+  - 🧪 Un solo reto activo, reto terminado que no cambia, un premio por logro, recurso ajeno
+- [ ] **T122** Sumar los días de una meta al eliminarla
+  - 🧪 La planta no se encoge; eliminación y suma ocurren juntas o ninguna (S-65)
+- [ ] **T123** Crear el esquema 6 de Drift y la sincronización
+  - 🧪 Dos teléfonos empiezan un reto sin internet (S-77); eliminar una meta limpia todo lo suyo
+- [ ] **T124** 👤 Mostrar el diseño de la planta y las celebraciones; después dibujarlas
+  - 🧪 Todas las etapas en claro, oscuro y sin movimiento; nunca triste (RF-18.2)
+- [ ] **T125** Crear «Tu planta», premios y retos
+  - 🧪 Una sola celebración por logro, dejar un reto, texto al 200 % y lector de pantalla
+- [ ] **T126** Probar dos teléfonos, medir y publicar · 👤 autorizar
+
+**Revisión:** la persona ve crecer la planta y un día sin cumplir no le quita nada.
+
+## Parte 2.3: cantidades, temporizador e inicio del día (RF-20 a RF-22)
+
+- [ ] **T130** Probar y crear cantidad, duración e importante en el dominio de la app y del servidor · V12
+  - 🧪 Límites, cantidad o duración pero no ambas, cambio de cantidad sin tocar días anteriores
+- [ ] **T131** Crear `addAmount` y lo que hace la app 8 con metas con cantidad
+  - 🧪 Suma repetida, negativa y simultánea; `DONE` y `NONE` de la app 8
+- [ ] **T132** Crear el esquema 7 de Drift y sumar los cambios pendientes a lo recibido
+  - 🧪 3 en un teléfono y 2 en otro son 5, con cortes al azar
+- [ ] **T133** 👤 Mostrar el diseño; después llevar cantidades, importantes y frase a Hoy y al formulario
+  - 🧪 Rescate antes que importantes; como máximo 3; sumar, restar y completar con lector de pantalla
+- [ ] **T134** Probar y crear el temporizador sin pantallas
+  - 🧪 Pausa, cierre de la app, reinicio del teléfono, medianoche y uno a la vez
+- [ ] **T135** Crear el aviso final y la cuenta atrás de Android
+  - 🧪 Pausar y terminar cancelan el aviso; sin «Hora exacta» se explica (S-80)
+- [ ] **T136** 👤 Mostrar el diseño; después crear el modo enfoque y «¿Cómo lo contamos?»
+- [ ] **T137** Elegir el paquete de audio, generar los sonidos y agregarlos · P-30
+  - Sin un paquete compatible con Flutter 3.50.4: proponer alternativa y esperar respuesta
+- [ ] **T138** Probar dos teléfonos, medir RNF-11 en el teléfono y publicar · 👤 autorizar
+
+**Revisión:** marcar una meta simple sigue siendo un solo toque.
+
+## Parte 2.4: IA que acompaña (RF-23)
+
+- [ ] **T150** Crear `CompanionPort`, `CompanionContext` y el adaptador falso · P-25, P-29
+  - 🧪 El cuerpo enviado no contiene correo, foto, porqué ni ids
+- [ ] **T151** Crear chat, resumen y orden en el servidor
+  - 🧪 Límite compartido y devolución si falla, meta ajena o inventada, historial demasiado largo, mensaje de peligro
+- [ ] **T152** Conectar Groq
+  - 🧪 Respuesta inválida, tiempo agotado e instrucciones escondidas en el texto de una meta
+- [ ] **T153** Crear el esquema 8 de Drift, la aceptación y las alternativas sin IA
+  - 🧪 Cerrar sesión borra la conversación; resumen y orden sin internet (RF-23.8)
+- [ ] **T154** 👤 Mostrar el diseño; después crear «Conversar», resumen y orden del día
+  - 🧪 Nada se guarda sin aceptar; el orden termina a medianoche
+- [ ] **T155** Actualizar la política de privacidad y comprobar con el modelo real · 👤 clave de Groq en el servidor
+- [ ] **T156** Medir y publicar · 👤 autorizar
+
+**Revisión:** la persona conversa, acepta una propuesta y rechaza otra; solo se guarda la aceptada.
+
+## Cierre
+
+- [ ] **T160** Recorrer los criterios RF-16 a RF-24 y anotar en `verificacion.md` la prueba de cada uno
+- [ ] **T161** Comprobar RNF-01 a RNF-12 y la lista del teléfono · 👤
+- [ ] **T162** Actualizar `CLAUDE.md`, la guía y la restauración de copias con las tablas nuevas
