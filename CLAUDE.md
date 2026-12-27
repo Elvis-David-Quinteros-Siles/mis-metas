@@ -5,9 +5,10 @@ App Android para recordar y cumplir metas diarias en unos 10 segundos: abrir, ma
 - Desplegar, publicar y restaurar copias: `docs/guia.md`
 - Especificación de origen: `docs/especificacion.md`
 - Si difieren, `spec.md` manda sobre el documento de origen: recoge las decisiones aprobadas (`P-xx`)
-- Versión en curso: `specs/001-version-1/` (`spec.md`, `plan.md`, `data-model.md`, `contracts/schema.graphqls`, `tasks.md`)
+- Versión publicada: `specs/001-version-1/` (`spec.md`, `plan.md`, `data-model.md`, `contracts/schema.graphqls`, `tasks.md`)
 - **Solo Android.** No se crea carpeta `ios/`, `web/` ni de escritorio.
-- **Solo versión 1.** Las versiones 2, 3 y 4 no están autorizadas, ni siquiera como preparación.
+- **Versión 2 en especificación:** `specs/002-version-2/spec.md` es una propuesta. No se programa nada de ella hasta que la persona apruebe su especificación y sus tareas.
+- Las versiones 3 y 4 no están autorizadas, ni siquiera como preparación.
 
 ## Constitución
 
