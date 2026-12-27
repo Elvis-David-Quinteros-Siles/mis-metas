@@ -1,30 +1,67 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colores del amanecer de la pantalla Hoy.
-class SunriseColors extends ThemeExtension<SunriseColors> {
-  const SunriseColors({
-    required this.sky,
-    required this.horizon,
-    required this.sun,
-    required this.farMountain,
-    required this.nearMountain,
-  });
+/// Un momento del cielo: de noche a pleno día.
+@immutable
+class SkyStage {
+  const SkyStage(this.sky, this.far, this.near, this.text);
 
   final Color sky;
+  final Color far;
+  final Color near;
 
-  /// El cielo junto a las montañas.
-  final Color horizon;
-  final Color sun;
-  final Color farMountain;
-  final Color nearMountain;
+  /// El color del texto que va sobre [sky].
+  final Color text;
+
+  static SkyStage lerp(SkyStage a, SkyStage b, double t) => SkyStage(
+    Color.lerp(a.sky, b.sky, t)!,
+    Color.lerp(a.far, b.far, t)!,
+    Color.lerp(a.near, b.near, t)!,
+    Color.lerp(a.text, b.text, t)!,
+  );
+}
+
+/// Los 6 cielos, según el avance del día (S-47).
+class SkyColors extends ThemeExtension<SkyColors> {
+  const SkyColors(this.stages, {this.alwaysNight = false});
+
+  final List<SkyStage> stages;
+  final bool alwaysNight;
 
   @override
-  SunriseColors copyWith() => this;
+  SkyColors copyWith() => this;
 
   @override
-  SunriseColors lerp(SunriseColors? other, double t) =>
+  SkyColors lerp(SkyColors? other, double t) =>
       other == null || t < 0.5 ? this : other;
 }
+
+/// El color de cada meta, según su orden de creación (S-48).
+class GoalColors extends ThemeExtension<GoalColors> {
+  const GoalColors(this.accents, {required this.onAccent});
+
+  final List<Color> accents;
+  final Color onAccent;
+
+  Color accent(int order) => accents[order % accents.length];
+
+  /// El fondo de una meta cumplida, sobre [card].
+  Color tint(Color accent, Color card) =>
+      Color.alphaBlend(accent.withValues(alpha: 0.16), card);
+
+  @override
+  GoalColors copyWith() => this;
+
+  @override
+  GoalColors lerp(GoalColors? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
+const _ink = Color(0xFF3A1440);
+const _cream = Color(0xFFFFEEDD);
+const _orange = Color(0xFFF58A4B);
+const _rose = Color(0xFFD93A5E);
+const _plum = Color(0xFF8F2F68);
+const _wine = Color(0xFFC4365C);
 
 abstract final class AppTheme {
   static final light = _build(
@@ -49,13 +86,19 @@ abstract final class AppTheme {
       secondaryContainer: Color(0xFFB8234A),
       onSecondaryContainer: Color(0xFFFFFFFF),
     ),
-    const SunriseColors(
-      sky: Color(0xFFFFC83D),
-      horizon: Color(0xFFFFE3A0),
-      sun: Color(0xFFFFFFFF),
-      farMountain: Color(0xFFF58A4B),
-      nearMountain: Color(0xFFD93A5E),
-    ),
+    const SkyColors([
+      SkyStage(Color(0xFF5B2263), _plum, _wine, Colors.white),
+      SkyStage(Color(0xFF8F2F68), Color(0xFFB23C6A), _wine, Colors.white),
+      SkyStage(_orange, Color(0xFFD9531E), _rose, _ink),
+      SkyStage(Color(0xFFFBA63F), _orange, _rose, _ink),
+      SkyStage(Color(0xFFFFB93D), _orange, _rose, _ink),
+      SkyStage(Color(0xFFFFC83D), _orange, _rose, _ink),
+    ]),
+    const GoalColors([
+      Color(0xFFD9531E), Color(0xFF93358D), Color(0xFFB86E00), //
+      Color(0xFFB8234A), Color(0xFF5B2263), Color(0xFFE2506F),
+      Color(0xFF946000), Color(0xFF6B4A2A),
+    ], onAccent: Colors.white),
   );
 
   // Sobre la acción oscura el texto blanco no alcanza el contraste AA (S-25).
@@ -81,16 +124,22 @@ abstract final class AppTheme {
       secondaryContainer: Color(0xFFFF8FA6),
       onSecondaryContainer: Color(0xFF2A1230),
     ),
-    const SunriseColors(
-      sky: Color(0xFF5B2263),
-      horizon: Color(0xFF7A2C6B),
-      sun: Color(0xFFFFC83D),
-      farMountain: Color(0xFF8F2F68),
-      nearMountain: Color(0xFFC4365C),
-    ),
+    const SkyColors([
+      SkyStage(Color(0xFF3F1C55), Color(0xFF6E2F76), _plum, _cream),
+      SkyStage(Color(0xFF4A1F5C), Color(0xFF7A2C6B), _plum, _cream),
+      SkyStage(Color(0xFF5B2263), _plum, _wine, _cream),
+      SkyStage(Color(0xFF652667), _plum, _wine, _cream),
+      SkyStage(Color(0xFF702969), Color(0xFFA53F72), _wine, _cream),
+      SkyStage(Color(0xFF7A2C6B), Color(0xFFA53F72), _wine, _cream),
+    ], alwaysNight: true),
+    const GoalColors([
+      Color(0xFFFF8A5B), Color(0xFFF08BE0), Color(0xFFFFB04A), //
+      Color(0xFFFF8FA6), Color(0xFFC9A2FF), Color(0xFFFFB9A8),
+      Color(0xFFFFD75E), Color(0xFFF3E9B5),
+    ], onAccent: Color(0xFF2A1230)),
   );
 
-  static ThemeData _build(ColorScheme colors, SunriseColors sunrise) {
+  static ThemeData _build(ColorScheme colors, SkyColors sky, GoalColors goals) {
     final title = _style('Baloo 2', 34, 700, line: 48);
     final page = _style('Baloo 2', 24, 700, line: 32);
     final goal = _style('Nunito', 19, 600, line: 28);
@@ -106,7 +155,7 @@ abstract final class AppTheme {
     );
     return ThemeData(
       colorScheme: colors,
-      extensions: [sunrise],
+      extensions: [sky, goals],
       scaffoldBackgroundColor: colors.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
@@ -172,8 +221,12 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: colors.surfaceContainerLow,
-        border: UnderlineInputBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: colors.outline),
         ),
       ),
