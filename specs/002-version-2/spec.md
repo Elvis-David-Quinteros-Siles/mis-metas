@@ -253,6 +253,11 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-87** Una meta en descanso o con «Hoy no puedo» se puede marcar igual con un toque, y entonces cuenta (RF-16.7).
 - **S-88** En el detalle, el calendario de cada mes reemplaza al sendero de los últimos 30 días (S-57): dice lo mismo y llega hasta la creación de la meta. «Hoy no puedo» y «Empezar de nuevo» van debajo.
 - **S-89** Una racha, una mejor racha o un porcentaje en cero no se muestran: no aportan y suenan a regaño.
+- **S-90** La planta tiene 8 etapas, según el total de días cumplidos: semilla (0), brote (1), hojas (10), planta joven (30), arbolito (75), árbol joven (150), árbol con frutos (300) y gran árbol (600). Con tres metas diarias llega a árbol joven en unos dos meses. Desmarcar un día marcado por error puede bajar una etapa; un día sin cumplir, nunca.
+- **S-91** El día en que empieza un reto ya cuenta, si la meta se cumple ese día. El avance no pasa del total del reto.
+- **S-92** Un logro se celebra en el teléfono donde se marcó el día. Los que llegan de otro teléfono, o al entrar en uno nuevo, aparecen en «Tu planta» sin celebración.
+- **S-93** Diseño aprobado de la parte 2.2. La planta crece hasta ser un árbol con frutos, en una maceta que siempre sonríe, y conserva los colores de la app. A «Tu planta» se llega desde Tu mes y desde una celebración. El reto se empieza y se sigue en el detalle de la meta; Hoy solo muestra «Reto: 12 de 21».
+- **S-94** El premio de un logro se escribe y se cambia en «Tu planta», y el de un reto, al empezarlo o en su menú. Dejar un reto pide confirmación, porque no se puede reanudar. El mensaje único por los logros que ya había (S-64) es una tarjeta en Hoy, que se queda hasta que la persona la cierra.
 
 ## Siguiente paso
 

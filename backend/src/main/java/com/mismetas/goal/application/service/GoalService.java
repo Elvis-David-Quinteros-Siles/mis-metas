@@ -70,7 +70,7 @@ public class GoalService implements GoalUseCase {
             command.details(),
             command.days(),
             command.effectiveFrom(),
-            WorldDate.latest(clock)));
+            clock.latestDate()));
   }
 
   @Override
@@ -102,11 +102,10 @@ public class GoalService implements GoalUseCase {
     var updated = goal.withDetails(details);
     if (command.days().present()) {
       updated =
-          updated.reschedule(
-              command.days().value(), command.effectiveFrom(), WorldDate.latest(clock));
+          updated.reschedule(command.days().value(), command.effectiveFrom(), clock.latestDate());
     }
     if (command.restartedOn().present()) {
-      updated = updated.restarted(command.restartedOn().value(), WorldDate.latest(clock));
+      updated = updated.restarted(command.restartedOn().value(), clock.latestDate());
     }
     return save(operationId, updated);
   }
@@ -153,7 +152,7 @@ public class GoalService implements GoalUseCase {
             command.localDate(),
             command.status(),
             command.skipped(),
-            WorldDate.latest(clock));
+            clock.latestDate());
     var existing = checkIns.find(goal.userId(), goal.id(), command.localDate());
     if (existing.isPresent()) {
       return existing.get().withStatus(command.status(), command.skipped());

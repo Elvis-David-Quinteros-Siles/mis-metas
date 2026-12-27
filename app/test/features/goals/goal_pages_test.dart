@@ -119,7 +119,18 @@ void main() {
       expect(tester.getSize(zona).height, greaterThanOrEqualTo(48));
     }
     await tocar(find.text('Guardar'));
+    // Va debajo del calendario.
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('Foto de «Leer»'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.bySemanticsLabel('Foto de «Leer»'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byTooltip('Editar'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     await tocar(find.byTooltip('Editar'));
     await tocar(find.text('Quitar foto'));
@@ -141,6 +152,11 @@ void main() {
     );
     await tester.tap(find.byTooltip('Ver «Leer»'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('La foto se verá cuando vuelva internet.'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       find.text('La foto se verá cuando vuelva internet.'),
       findsOneWidget,

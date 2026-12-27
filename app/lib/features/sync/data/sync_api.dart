@@ -11,6 +11,8 @@ typedef OperationAnswer = ({
   Json? checkIn,
   Json? restDay,
   Json? reminders,
+  Json? reward,
+  Json? challenge,
 });
 
 class SyncApi {
@@ -22,33 +24,36 @@ class SyncApi {
   static const _checkIn = 'id goalId localDate status skipped revision';
   static const _restDay = 'localDate resting revision';
 
+  static const _reward =
+      'id goalId milestone challengeId text enjoyedOn removed revision';
+  static const _challenge = 'id goalId days startedOn endedOn end revision';
+
   static const _reminders =
       'morningTime morningEnabled eveningTime eveningEnabled';
 
-  static const _inputs = {
-    'createGoal': 'CreateGoalInput',
-    'updateGoal': 'UpdateGoalInput',
-    'recordCheckIn': 'CheckInInput',
-    'setRestDay': 'RestDayInput',
-    'updateReminders': 'ReminderInput',
+  /// Lo que se envía y lo que se pide de cada operación.
+  static const _operations = {
+    'createGoal': ('CreateGoalInput', 'goal { $_goal }'),
+    'updateGoal': ('UpdateGoalInput', 'goal { $_goal }'),
+    // Borrar y recuperar solo llevan el id.
+    'deleteGoal': (null, 'goal { $_goal }'),
+    'restoreGoal': (null, 'goal { $_goal }'),
+    'recordCheckIn': ('CheckInInput', 'checkIn { $_checkIn }'),
+    'setRestDay': ('RestDayInput', 'restDay { $_restDay }'),
+    'updateReminders': ('ReminderInput', 'reminders { $_reminders }'),
+    'saveReward': ('RewardInput', 'reward { $_reward }'),
+    'startChallenge': ('StartChallengeInput', 'challenge { $_challenge }'),
+    'endChallenge': ('EndChallengeInput', 'challenge { $_challenge }'),
   };
 
   final Dio _dio;
 
   Future<OperationAnswer> send(PendingOperation operation) async {
     final type = operation.row.type;
-    final input = _inputs[type];
-    // Borrar y recuperar solo llevan el id.
+    final (input, entity) = _operations[type]!;
     final (name, kind, value) = input == null
         ? ('id', 'ID', operation.goalId)
         : ('input', input, operation.payload);
-    final entity = operation.isCheckIn
-        ? 'checkIn { $_checkIn }'
-        : operation.isRestDay
-        ? 'restDay { $_restDay }'
-        : operation.isReminders
-        ? 'reminders { $_reminders }'
-        : 'goal { $_goal }';
     final data = await _dio.graphQl(
       'mutation(\$operationId: ID!, \$$name: $kind!) { '
       '$type(operationId: \$operationId, $name: \$$name) '
@@ -63,6 +68,8 @@ class SyncApi {
       checkIn: payload['checkIn'] as Json?,
       restDay: payload['restDay'] as Json?,
       reminders: payload['reminders'] as Json?,
+      reward: payload['reward'] as Json?,
+      challenge: payload['challenge'] as Json?,
     );
   }
 
@@ -88,6 +95,8 @@ class SyncApi {
       'query(\$since: Int!) { changes(sinceRevision: \$since) { '
       'goals { $_goal } checkIns { $_checkIn } '
       'restDays { $_restDay } '
+      'challenges { $_challenge } rewards { $_reward } '
+      'garden { purgedDays } '
       'reminders { $_reminders } '
       'purgedGoalIds nextRevision hasMore } }',
       {'since': sinceRevision},

@@ -15,6 +15,8 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/progress/data/progress_repository_impl.dart';
+import 'package:mismetas/features/progress/domain/progress_use_cases.dart';
 import 'package:mismetas/features/sync/data/sync_api.dart';
 import 'package:mismetas/features/sync/data/sync_repository_impl.dart';
 import 'package:mismetas/features/sync/domain/sync_use_cases.dart';
@@ -27,6 +29,11 @@ class Phone {
   Phone(Dio dio, this.now) {
     goals = GoalUseCases(
       GoalsRepositoryImpl(db, newUuidV7, now),
+      newUuidV7,
+      now,
+    );
+    progress = ProgressUseCases(
+      ProgressRepositoryImpl(db, newUuidV7),
       newUuidV7,
       now,
     );
@@ -64,6 +71,7 @@ class Phone {
   final _folder = Directory.systemTemp.createTempSync('mismetas');
   late final files = PhotoFiles(() async => _folder);
   late final GoalUseCases goals;
+  late final ProgressUseCases progress;
   late final PhotosRepositoryImpl photos;
 
   /// Lo que devuelve la cámara.

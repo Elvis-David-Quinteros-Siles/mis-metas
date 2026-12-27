@@ -16,5 +16,7 @@ public interface CheckInRepositoryPort {
   /** En orden de revisión. */
   List<CheckIn> changedSince(UUID userId, int revision, int limit);
 
+  int countFulfilled(UUID goalId);
+
   void save(CheckIn checkIn);
 }

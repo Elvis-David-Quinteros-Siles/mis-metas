@@ -7,6 +7,7 @@ import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
+import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
@@ -24,8 +25,10 @@ class _MisMetasAppState extends State<MisMetasApp> {
   late final _theme = getIt<ThemeCubit>();
   late final _sync = getIt<SyncCubit>();
   late final _reminders = getIt<RemindersCubit>();
+  late final _progress = getIt<ProgressCubit>();
   late final StreamSubscription<void> _openedReminders;
   late final StreamSubscription<AuthState> _sessions;
+  late final StreamSubscription<ProgressState> _celebrations;
   late final _lifecycle = AppLifecycleListener(
     onResume: () {
       _sync.synchronize();
@@ -44,9 +47,20 @@ class _MisMetasAppState extends State<MisMetasApp> {
       if (state is SignedIn) {
         _sync.start();
         _reminders.start();
+        _progress.start();
       } else {
         _sync.stop();
         _reminders.stop();
+        _progress.stop();
+      }
+    });
+    // La pantalla muestra todas las que haya: se abre solo con la primera.
+    var celebrating = false;
+    _celebrations = _progress.stream.listen((state) {
+      final wasCelebrating = celebrating;
+      celebrating = state.celebrations.isNotEmpty;
+      if (celebrating && !wasCelebrating) {
+        unawaited(_router.push(Routes.celebration));
       }
     });
     // Tocar un aviso abre Hoy, aunque la app estuviera en otra pantalla.
@@ -60,12 +74,14 @@ class _MisMetasAppState extends State<MisMetasApp> {
     _lifecycle.dispose();
     unawaited(_sessions.cancel());
     unawaited(_openedReminders.cancel());
+    unawaited(_celebrations.cancel());
     _router.dispose();
     _routing.dispose();
     unawaited(_auth.close());
     unawaited(_theme.close());
     unawaited(_sync.close());
     unawaited(_reminders.close());
+    unawaited(_progress.close());
     super.dispose();
   }
 
@@ -76,6 +92,7 @@ class _MisMetasAppState extends State<MisMetasApp> {
       BlocProvider.value(value: _theme),
       BlocProvider.value(value: _sync),
       BlocProvider.value(value: _reminders),
+      BlocProvider.value(value: _progress),
     ],
     child: BlocBuilder<ThemeCubit, ThemeChoice>(
       builder: (context, theme) => MaterialApp.router(

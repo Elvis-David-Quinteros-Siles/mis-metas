@@ -70,6 +70,48 @@ class RestDays extends Table {
   Set<Column<Object>> get primaryKey => {localDate};
 }
 
+/// Sin referencia a la meta, como los registros. Nulos mientras está activo:
+/// `endedOn` y `ending`.
+@DataClassName('ChallengeRow')
+class Challenges extends Table {
+  TextColumn get id => text()();
+  TextColumn get goalId => text()();
+  IntColumn get days => integer()();
+  TextColumn get startedOn => text()();
+  TextColumn get endedOn => text().nullable()();
+  TextColumn get ending => text().nullable()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Quitar un premio borra su texto y guarda `removed`.
+@DataClassName('RewardRow')
+class Rewards extends Table {
+  TextColumn get id => text()();
+  TextColumn get goalId => text()();
+  IntColumn get milestone => integer().nullable()();
+  TextColumn get challengeId => text().nullable()();
+  TextColumn get content => text().named('text')();
+  TextColumn get enjoyedOn => text().nullable()();
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Logros que este teléfono ya celebró. No se sincroniza (S-63).
+@DataClassName('CelebrationRow')
+class Celebrations extends Table {
+  TextColumn get goalId => text()();
+  IntColumn get milestone => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {goalId, milestone};
+}
+
 /// Cambios que todavía no recibió el servidor, en orden.
 @DataClassName('PendingOperationRow')
 class PendingOperations extends Table {
@@ -77,7 +119,7 @@ class PendingOperations extends Table {
   TextColumn get operationId => text().unique()();
   TextColumn get type => text()();
 
-  /// En un descanso, su fecha.
+  /// En un descanso, su fecha. Al terminar un reto, el id de la meta.
   TextColumn get entityId => text()();
 
   /// Datos de la operación, con los nombres del esquema GraphQL.
@@ -148,6 +190,12 @@ enum StateKey {
   reminderGoals,
   reminderExact,
   reminderOffered,
+
+  /// Días cumplidos de metas ya eliminadas (S-65).
+  purgedDays,
+
+  /// Falta contar que ya había logros al actualizar la app (S-64).
+  previousAchievements,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
@@ -157,6 +205,9 @@ enum StateKey {
     GoalSchedules,
     CheckIns,
     RestDays,
+    Challenges,
+    Rewards,
+    Celebrations,
     PendingOperations,
     PendingPhotos,
     ReminderRows,
@@ -167,7 +218,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -187,6 +238,14 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(goals, goals.restartedOn);
         if (from >= 2) await migrator.addColumn(checkIns, checkIns.skipped);
         await migrator.createTable(restDays);
+      }
+      if (from < 6) {
+        await migrator.createTable(challenges);
+        await migrator.createTable(rewards);
+        await migrator.createTable(celebrations);
+        if (await markReachedCelebrated() > 0) {
+          await writeState(StateKey.previousAchievements, 'true');
+        }
         // La versión anterior descartó lo que no conocía: se recibe de nuevo.
         await forgetRevision();
       }
@@ -198,6 +257,45 @@ class AppDatabase extends _$AppDatabase {
   Future<void> forgetRevision() => (delete(
     appStates,
   )..where((s) => s.key.equals(StateKey.revision.name))).go();
+
+  /// Da por celebrados los logros ya alcanzados: los que había al actualizar y
+  /// los que llegan de otro teléfono. Devuelve cuántos anotó.
+  Future<int> markReachedCelebrated() => customUpdate(
+    'insert or ignore into celebrations (goal_id, milestone) '
+    'select goal_id, milestone from '
+    '(select goal_id, count(*) as days from check_ins '
+    "where status in ('DONE', 'MINIMAL') group by goal_id) "
+    'join (select 7 as milestone union select 30 union select 100) '
+    'on days >= milestone',
+    updates: {celebrations},
+  );
+
+  Future<void> markCelebrated(Iterable<(String, int)> achievements) => batch(
+    (batch) => batch.insertAll(celebrations, [
+      for (final (goalId, milestone) in achievements)
+        CelebrationsCompanion.insert(goalId: goalId, milestone: milestone),
+    ], mode: InsertMode.insertOrIgnore),
+  );
+
+  /// El premio de ese logro o reto, aunque se haya quitado.
+  Future<RewardRow?> sameReward(
+    String goalId,
+    int? milestone,
+    String? challengeId,
+  ) async =>
+      (await (select(rewards)
+                ..where((r) => isSameReward(r, goalId, milestone, challengeId)))
+              .get())
+          .firstOrNull;
+
+  Expression<bool> isSameReward(
+    $RewardsTable r,
+    String goalId,
+    int? milestone,
+    String? challengeId,
+  ) => challengeId == null
+      ? r.goalId.equals(goalId) & r.milestone.equals(milestone!)
+      : r.challengeId.equals(challengeId);
 
   SingleOrNullSelectable<String> _state(StateKey key) => (select(
     appStates,

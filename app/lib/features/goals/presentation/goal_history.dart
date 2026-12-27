@@ -12,9 +12,12 @@ import 'package:mismetas/features/month/presentation/month_texts.dart';
 
 /// Rachas, porcentaje y calendario de una meta (RF-17, S-88).
 class GoalHistory extends StatelessWidget {
-  const GoalHistory(this.state, {super.key});
+  const GoalHistory(this.state, {required this.challenge, super.key});
 
   final GoalDetailReady state;
+
+  /// Va entre las cifras y el calendario (S-93).
+  final Widget challenge;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +50,8 @@ class GoalHistory extends StatelessWidget {
               children: [for (final f in figures) Expanded(child: f)],
             ),
           ),
+        const SizedBox(height: 12),
+        challenge,
         const SizedBox(height: 8),
         Row(
           children: [

@@ -84,12 +84,23 @@ class GoalFakes {
           }
 
           @Override
+          public int countFulfilled(UUID goalId) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
           public void save(CheckIn checkIn) {
             checkIns.put(checkIn.id(), checkIn);
           }
         };
     var log =
         new SyncLogPort() {
+
+          @Override
+          public int currentRevision(UUID userId) {
+            return 0;
+          }
+
           @Override
           public void lock(UUID userId) {}
 

@@ -466,5 +466,191 @@
   "markFree": "Día libre",
   "markRest": "Descanso",
   "markBefore": "Aún no empezaba",
-  "markFuture": "Por venir"
+  "markFuture": "Por venir",
+  "plantTitle": "Tu planta",
+  "plantStage": "{stage, select, seed{Semilla} sprout{Brote} leaves{Hojas} young{Planta joven} sapling{Arbolito} youngTree{Árbol joven} fruitTree{Árbol con frutos} other{Gran árbol}}",
+  "@plantStage": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "plantEntry": "{stage, select, seed{Tu planta es una semilla} sprout{Tu planta ya brotó} leaves{Tu planta ya tiene hojas} young{Tu planta crece fuerte} sapling{Tu planta ya es un arbolito} youngTree{Tu planta ya es un árbol} fruitTree{Tu planta ya da frutos} other{Tu planta ya es un gran árbol}}",
+  "@plantEntry": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "plantDays": "{days, plural, =0{Crecerá con tu primer día cumplido} =1{1 día cumplido entre todas tus metas} other{{days} días cumplidos entre todas tus metas}}",
+  "@plantDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "plantNext": "{days, plural, =1{En 1 día más} other{En {days} días más}} {stage, select, sprout{brotará} leaves{tendrá más hojas} young{será una planta joven} sapling{será un arbolito} youngTree{será un árbol joven} fruitTree{dará sus primeros frutos} other{será un gran árbol}}",
+  "@plantNext": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "plantFull": "Llegó a lo más alto, y lo hiciste tú",
+  "totalFulfilledDays": "{days, plural, =1{1 día cumplido} other{{days} días cumplidos}}",
+  "@totalFulfilledDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementCount": "{count, plural, =1{1 logro} other{{count} logros}}",
+  "@achievementCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementsTitle": "Tus logros",
+  "noAchievements": "Aquí verás los logros de cada meta.",
+  "daysCaption": "días",
+  "daysMissing": "{days, plural, =1{Falta 1} other{Faltan {days}}}",
+  "@daysMissing": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementReached": "Logro de {days} días, conseguido",
+  "@achievementReached": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementAhead": "Logro de {milestone} días, {days, plural, =1{falta 1 día} other{faltan {days} días}}",
+  "@achievementAhead": {
+    "placeholders": {
+      "milestone": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementCelebration": "¡{days} días!",
+  "@achievementCelebration": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "plantGrows": "Mira cómo crece tu planta.",
+  "keepGoing": "Seguir",
+  "seePlant": "Ver mi planta",
+  "previousAchievements": "{count, plural, =1{Con lo que ya cumpliste tienes 1 logro} other{Con lo que ya cumpliste tienes {count} logros}} y una planta que crece contigo.",
+  "@previousAchievements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourReward": "Tu premio",
+  "rewardAt": "A los {days} días: {reward}",
+  "@rewardAt": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardAfterChallenge": "Al terminar el reto: {reward}",
+  "@rewardAfterChallenge": {
+    "placeholders": {
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "enjoyReward": "Ya lo disfruté",
+  "rewardEnjoyed": "Disfrutado",
+  "addReward": "Agregar un premio",
+  "changeReward": "Cambiar el premio",
+  "changeRewardOf": "Cambiar el premio: {reward}",
+  "@changeRewardOf": {
+    "placeholders": {
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "removeReward": "Quitar el premio",
+  "rewardTitle": "Un premio para ti",
+  "rewardHelp": "Elige algo que te guste para celebrar cuando llegues.",
+  "rewardRequired": "Escribe tu premio.",
+  "fulfilledDaysCaption": "días cumplidos",
+  "startChallenge": "Empezar un reto",
+  "challengeHelp": "Cuentan los días que cumplas, aunque no sean seguidos.",
+  "challengeRewardHelp": "Opcional, para cuando llegues",
+  "start": "Empezar",
+  "challengeTitle": "Reto de {days} días",
+  "@challengeTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeShort": "Reto: {done} de {total}",
+  "@challengeShort": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeReward": "Premio: {reward}",
+  "@challengeReward": {
+    "placeholders": {
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "challengeOptions": "Opciones del reto",
+  "leaveChallenge": "Dejar el reto",
+  "leaveChallengeQuestion": "¿Dejar el reto?",
+  "leaveChallengeHelp": "Los días que cumpliste siguen contando para tu planta y tus logros.",
+  "challengeLeft": "Listo. Puedes volver a intentarlo cuando quieras.",
+  "challengeDone": "¡Reto cumplido!",
+  "challengeDoneHelp": "Cumpliste {days} días. ¿Quieres otro reto?",
+  "@challengeDoneHelp": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "anotherChallenge": "Empezar otro reto",
+  "withoutChallenge": "Seguir sin reto"
 }

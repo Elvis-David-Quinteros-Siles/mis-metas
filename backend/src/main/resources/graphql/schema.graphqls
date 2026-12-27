@@ -26,6 +26,10 @@ type Mutation {
   recordCheckIn(operationId: ID!, input: CheckInInput!): CheckInPayload!
   "Gana la última recibida."
   setRestDay(operationId: ID!, input: RestDayInput!): RestDayPayload!
+  saveReward(operationId: ID!, input: RewardInput!): RewardPayload!
+  startChallenge(operationId: ID!, input: StartChallengeInput!): ChallengePayload!
+  "Un reto ya terminado no cambia (S-76)."
+  endChallenge(operationId: ID!, input: EndChallengeInput!): ChallengePayload!
   updateReminders(operationId: ID!, input: ReminderInput!): ReminderPayload!
   suggestGoals(input: SuggestGoalsInput!): SuggestionPayload!
   improveGoal(input: ImproveGoalInput!): SuggestionPayload!
@@ -68,6 +72,37 @@ type CheckIn {
 "Una fecha sin metas. resting falso: se quitó el descanso; la fila no se borra."
 type RestDay { localDate: Date! resting: Boolean! revision: Int! }
 
+"Días cumplidos de metas ya eliminadas, para que la planta no se encoja (S-65)."
+type Garden { purgedDays: Int! revision: Int! }
+
+"Un premio es de un logro (milestone) o de un reto (challengeId), nunca de los dos."
+type Reward {
+  id: ID!
+  goalId: ID!
+  "7, 30 o 100."
+  milestone: Int
+  challengeId: ID
+  "Vacío si removed es verdadero."
+  text: String!
+  enjoyedOn: Date
+  removed: Boolean!
+  revision: Int!
+}
+
+enum ChallengeEnd { FINISHED LEFT }
+
+type Challenge {
+  id: ID!
+  goalId: ID!
+  "21 o 30 días cumplidos."
+  days: Int!
+  startedOn: Date!
+  endedOn: Date
+  "Nulo mientras está activo."
+  end: ChallengeEnd
+  revision: Int!
+}
+
 # P-12: la privacidad del aviso y «Hora exacta» se guardan solo en el teléfono.
 type Reminders {
   morningTime: LocalTime!
@@ -81,6 +116,10 @@ type ChangeSet {
   goals: [Goal!]!
   checkIns: [CheckIn!]!
   restDays: [RestDay!]!
+  rewards: [Reward!]!
+  challenges: [Challenge!]!
+  "Nulo si no cambió."
+  garden: Garden
   "Nulo si no cambió."
   reminders: Reminders
   purgedGoalIds: [ID!]!
@@ -104,6 +143,10 @@ type GoalPayload { goal: Goal errors: [UserError!]! }
 "checkIn.id puede ser distinto del enviado si ya había un registro de esa meta y fecha (S-13)."
 type CheckInPayload { checkIn: CheckIn errors: [UserError!]! }
 type RestDayPayload { restDay: RestDay errors: [UserError!]! }
+"reward.id puede ser distinto del enviado si ese logro o reto ya tenía premio."
+type RewardPayload { reward: Reward errors: [UserError!]! }
+"challenge.id puede ser distinto del enviado si la meta ya tenía un reto activo (S-77)."
+type ChallengePayload { challenge: Challenge errors: [UserError!]! }
 type ReminderPayload { reminders: Reminders errors: [UserError!]! }
 type SuggestionPayload {
   "De 1 a 3 en suggestGoals; una en improveGoal. Vacía si hay errores o supportMessage."
@@ -156,6 +199,18 @@ input CheckInInput {
   skipped: Boolean = false
 }
 input RestDayInput { localDate: Date! resting: Boolean! }
+"Estado completo del premio: gana el último recibido."
+input RewardInput {
+  id: ID!
+  goalId: ID!
+  milestone: Int
+  challengeId: ID
+  text: String!
+  enjoyedOn: Date
+  removed: Boolean = false
+}
+input StartChallengeInput { id: ID! goalId: ID! days: Int! startedOn: Date! }
+input EndChallengeInput { id: ID! end: ChallengeEnd! endedOn: Date! }
 input ReminderInput {
   morningTime: LocalTime!
   morningEnabled: Boolean!

@@ -43,26 +43,27 @@
   - 🧪 6 días anteriores, deshacer, lector de pantalla, imágenes de referencia
 - [x] **T116** Crear mejor racha, porcentaje e historial por meses
   - 🧪 «18 de 22» junto al porcentaje; descansos en la rueda; «día de sol» según el cambio de RF-14
-- [ ] **T117** Probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T117** Probar dos teléfonos, medir y publicar · 👤 autorizar
   - Medida del 2026-12-27 con el flujo «Rendimiento» (RNF-02, percentil 95 más lento de cada ejecución). `main`: 191, 218 y 440 ms. Esta parte: 242, 294, 461 y 474 ms. El resultado depende de la máquina que asigna GitHub, y las dos versiones pasan de 300 ms en las lentas. Esta parte es algo más lenta en las rápidas, porque `changes` hace una consulta más. Revisar en T126, antes de añadir otra consulta.
 
 **Revisión:** la persona actualiza desde la app anterior, conserva todo y un descanso no rompe su racha.
 
 ## Parte 2.2: planta, logros, premios y retos (RF-18, RF-19)
 
-- [ ] **T120** Probar y crear en la app los cálculos de planta, logros y retos
+- [x] **T120** Probar y crear en la app los cálculos de planta, logros y retos
   - 🧪 Días no seguidos, día corregido, metas en «Borradas» y logros previos (S-64)
-- [ ] **T121** Crear el módulo `progress` en el servidor · V11
+- [x] **T121** Crear el módulo `progress` en el servidor · V11
   - 🧪 Un solo reto activo, reto terminado que no cambia, un premio por logro, recurso ajeno
-- [ ] **T122** Sumar los días de una meta al eliminarla
+- [x] **T122** Sumar los días de una meta al eliminarla
   - 🧪 La planta no se encoge; eliminación y suma ocurren juntas o ninguna (S-65)
-- [ ] **T123** Crear el esquema 6 de Drift y la sincronización
+- [x] **T123** Crear el esquema 6 de Drift y la sincronización
   - 🧪 Dos teléfonos empiezan un reto sin internet (S-77); eliminar una meta limpia todo lo suyo
-- [ ] **T124** 👤 Mostrar el diseño de la planta y las celebraciones; después dibujarlas
+- [x] **T124** 👤 Mostrar el diseño de la planta y las celebraciones; después dibujarlas
   - 🧪 Todas las etapas en claro, oscuro y sin movimiento; nunca triste (RF-18.2)
-- [ ] **T125** Crear «Tu planta», premios y retos
+- [x] **T125** Crear «Tu planta», premios y retos
   - 🧪 Una sola celebración por logro, dejar un reto, texto al 200 % y lector de pantalla
 - [ ] **T126** Probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2026-12-27: dos teléfonos contra el servidor real, con premios y retos. Medida con el flujo «Rendimiento» (RNF-02, percentil 95 más lento de cada ejecución): `main`, 340, 471 y 523 ms; esta parte, 238, 296, 349 y 365 ms. No es más lenta que la publicada, pero en las máquinas lentas de GitHub sigue pasando de 300 ms. Falta publicar.
 
 **Revisión:** la persona ve crecer la planta y un día sin cumplir no le quita nada.
 
