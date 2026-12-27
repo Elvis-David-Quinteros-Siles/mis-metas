@@ -1,0 +1,13 @@
+{
+  "createGoal": "mutation($operationId: ID!, $input: CreateGoalInput!) { createGoal(operationId: $operationId, input: $input) { goal { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt revision } errors { code } } }",
+  "updateGoal": "mutation($operationId: ID!, $input: UpdateGoalInput!) { updateGoal(operationId: $operationId, input: $input) { goal { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt revision } errors { code } } }",
+  "deleteGoal": "mutation($operationId: ID!, $id: ID!) { deleteGoal(operationId: $operationId, id: $id) { goal { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt revision } errors { code } } }",
+  "restoreGoal": "mutation($operationId: ID!, $id: ID!) { restoreGoal(operationId: $operationId, id: $id) { goal { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt revision } errors { code } } }",
+  "recordCheckIn": "mutation($operationId: ID!, $input: CheckInInput!) { recordCheckIn(operationId: $operationId, input: $input) { checkIn { id goalId localDate status revision } errors { code } } }",
+  "updateReminders": "mutation($operationId: ID!, $input: ReminderInput!) { updateReminders(operationId: $operationId, input: $input) { reminders { morningTime morningEnabled eveningTime eveningEnabled } errors { code } } }",
+  "changes": "query($since: Int!) { changes(sinceRevision: $since) { goals { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt revision } checkIns { id goalId localDate status revision } reminders { morningTime morningEnabled eveningTime eveningEnabled } purgedGoalIds nextRevision hasMore } }",
+  "updateTimeZone": "mutation($timeZone: String!) { updateTimeZone(timeZone: $timeZone) { timeZone } }",
+  "suggestGoals": "mutation($input: SuggestGoalsInput!) { suggestGoals(input: $input) { suggestions { text days dayPart cue minimalVersion } errors { code } supportMessage } }",
+  "improveGoal": "mutation($input: ImproveGoalInput!) { improveGoal(input: $input) { suggestions { text days dayPart cue minimalVersion } errors { code } supportMessage } }",
+  "deleteAccount": "mutation($password: String!) { deleteAccount(password: $password) }"
+}

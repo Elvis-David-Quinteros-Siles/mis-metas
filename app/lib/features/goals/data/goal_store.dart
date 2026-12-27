@@ -58,6 +58,13 @@ class GoalStore {
       _db.checkIns,
     )..where((c) => c.goalId.isInQuery(ids))).get();
 
+    final restDays = {
+      for (final day in await (_db.select(
+        _db.restDays,
+      )..where((r) => r.resting)).get())
+        LocalDate.parse(day.localDate),
+    };
+
     final schedulesOf = <String, List<ScheduleRow>>{};
     for (final s in schedules) {
       (schedulesOf[s.goalId] ??= []).add(s);
@@ -69,10 +76,18 @@ class GoalStore {
     return [
       for (final goal in goals)
         (
-          TrackedGoal(goal.toDomain(schedulesOf[goal.id] ?? const []), {
-            for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
-              LocalDate.parse(c.localDate): c.domainStatus,
-          }),
+          TrackedGoal(
+            goal.toDomain(schedulesOf[goal.id] ?? const []),
+            {
+              for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
+                LocalDate.parse(c.localDate): c.domainStatus,
+            },
+            skipped: {
+              for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
+                if (c.skipped) LocalDate.parse(c.localDate),
+            },
+            restDays: restDays,
+          ),
           {
             for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
               LocalDate.parse(c.localDate): c.id,

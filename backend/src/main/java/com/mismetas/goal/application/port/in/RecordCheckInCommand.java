@@ -5,4 +5,4 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public record RecordCheckInCommand(
-    UUID id, UUID goalId, LocalDate localDate, CheckInStatus status) {}
+    UUID id, UUID goalId, LocalDate localDate, CheckInStatus status, boolean skipped) {}

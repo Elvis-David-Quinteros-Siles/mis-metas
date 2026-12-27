@@ -49,19 +49,54 @@ class FakeGoalsRepository implements GoalsRepository {
     String id,
     GoalOperation operation,
     Goal Function(TrackedGoal current) change,
-  ) => _replace(id, (g) => TrackedGoal(change(g), g.statuses));
+  ) => _replace(id, (g) => _with(g, goal: change(g)));
 
   @override
   Future<Result<void, GoalFailure>> record(
     String goalId,
     LocalDate date,
-    CheckInStatus? Function(TrackedGoal current) change,
+    DayRecord? Function(TrackedGoal current) change,
   ) => _replace(goalId, (g) {
-    final status = change(g);
-    return status == null
-        ? g
-        : TrackedGoal(g.goal, {...g.statuses, date: status});
+    final record = change(g);
+    if (record == null) return g;
+    return _with(
+      g,
+      statuses: {...g.statuses, date: record.status},
+      skipped: _toggled(g.skipped, date, on: record.skipped),
+    );
   });
+
+  @override
+  Future<Result<void, GoalFailure>> setRest(
+    LocalDate date, {
+    required bool resting,
+  }) async {
+    if (nextFailure case final failure?) return Err(failure);
+    for (final (i, g) in goals.indexed) {
+      goals[i] = _with(g, restDays: _toggled(g.restDays, date, on: resting));
+    }
+    _changes.add(null);
+    return const Ok(null);
+  }
+
+  static Set<LocalDate> _toggled(
+    Set<LocalDate> dates,
+    LocalDate date, {
+    required bool on,
+  }) => on ? {...dates, date} : ({...dates}..remove(date));
+
+  static TrackedGoal _with(
+    TrackedGoal g, {
+    Goal? goal,
+    Map<LocalDate, CheckInStatus>? statuses,
+    Set<LocalDate>? skipped,
+    Set<LocalDate>? restDays,
+  }) => TrackedGoal(
+    goal ?? g.goal,
+    statuses ?? g.statuses,
+    skipped: skipped ?? g.skipped,
+    restDays: restDays ?? g.restDays,
+  );
 
   Future<Result<void, GoalFailure>> _replace(
     String id,

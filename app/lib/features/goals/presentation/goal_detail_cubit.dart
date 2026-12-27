@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/month/domain/month.dart';
 
 sealed class GoalDetailState extends Equatable {
   const GoalDetailState();
@@ -18,13 +21,33 @@ final class GoalDetailLoading extends GoalDetailState {
 }
 
 final class GoalDetailReady extends GoalDetailState {
-  const GoalDetailReady(this.goal, this.today);
+  const GoalDetailReady(
+    this.goal,
+    this.today, {
+    required this.history,
+    required this.month,
+    required this.canGoBack,
+    required this.canGoForward,
+  });
 
   final TrackedGoal goal;
   final LocalDate today;
 
+  /// El mes que se mira (RF-17.4).
+  final Month month;
+  final GoalMonth history;
+  final bool canGoBack;
+  final bool canGoForward;
+
   @override
-  List<Object?> get props => [goal, today];
+  List<Object?> get props => [
+    goal,
+    today,
+    month,
+    history,
+    canGoBack,
+    canGoForward,
+  ];
 }
 
 final class GoalDetailGone extends GoalDetailState {
@@ -32,19 +55,51 @@ final class GoalDetailGone extends GoalDetailState {
 }
 
 class GoalDetailCubit extends Cubit<GoalDetailState> {
-  GoalDetailCubit(GoalUseCases goals, String id)
-    : super(const GoalDetailLoading()) {
-    _changes = goals.watchGoals().listen((all) {
-      final goal = all.where((g) => g.goal.id == id).firstOrNull;
-      emit(
-        goal == null
-            ? const GoalDetailGone()
-            : GoalDetailReady(goal, goals.today),
-      );
+  GoalDetailCubit(this._goals, this._id) : super(const GoalDetailLoading()) {
+    _month = Month.of(_goals.today);
+    _changes = _goals.watchGoals().listen((all) {
+      _order = all.indexWhere((g) => g.goal.id == _id);
+      _goal = _order < 0 ? null : all[_order];
+      _show();
     }, onError: (Object _) => emit(const GoalDetailGone()));
   }
 
+  final GoalUseCases _goals;
+  final String _id;
   late final StreamSubscription<List<TrackedGoal>> _changes;
+  late Month _month;
+  TrackedGoal? _goal;
+  int _order = 0;
+
+  void showPreviousMonth() => _goTo(_month.previous);
+
+  void showNextMonth() => _goTo(_month.next);
+
+  void _goTo(Month month) {
+    _month = month;
+    _show();
+  }
+
+  void _show() {
+    final goal = _goal;
+    if (goal == null) return emit(const GoalDetailGone());
+    final today = _goals.today;
+    emit(
+      GoalDetailReady(
+        goal,
+        today,
+        month: _month,
+        history: GoalMonth.of(goal, _order, _month, today),
+        canGoBack: Month.of(goal.goal.createdOn) < _month,
+        canGoForward: _month < Month.of(today),
+      ),
+    );
+  }
+
+  Future<Result<void, GoalFailure>> setSkipped({required bool skipped}) =>
+      _goals.setSkipped(_id, _goals.today, skipped: skipped);
+
+  Future<Result<void, GoalFailure>> restart() => _goals.restart(_id);
 
   @override
   Future<void> close() async {

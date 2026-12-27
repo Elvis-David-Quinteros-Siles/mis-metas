@@ -20,6 +20,8 @@ void main() {
             sequence integer not null primary key autoincrement,
             operation_id text not null unique, type text not null,
             entity_id text not null, payload text not null);
+          create table app_state (key text not null primary key,
+            value text not null);
           insert into goals (id, "text", day_part, created_on)
             values ('m', 'Leer', 'ANYTIME', '2026-12-25');
           insert into check_ins (id, goal_id, local_date, status)

@@ -17,4 +17,5 @@ public record UpdateGoalCommand(
     Change<String> minimalVersion,
     Change<UUID> photoId,
     Change<Set<DayOfWeek>> days,
-    LocalDate effectiveFrom) {}
+    LocalDate effectiveFrom,
+    Change<LocalDate> restartedOn) {}

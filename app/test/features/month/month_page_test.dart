@@ -53,7 +53,8 @@ void main() {
 
   testWidgets('rf14.2 muestra lo cumplido y los días de sol', (tester) async {
     await abrir(tester);
-    expect(find.text('3 metas cumplidas'), findsOneWidget);
+    expect(find.text('3 de 48'), findsOneWidget);
+    expect(find.text('6 % de tus metas'), findsOneWidget);
     expect(find.text('1 día de sol: cumpliste todo'), findsOneWidget);
     expect(find.byType(MonthWheel), findsOneWidget);
     expect(tester.widget<SolScene>(find.byType(SolScene)).mood, SolMood.happy);
@@ -62,7 +63,7 @@ void main() {
   testWidgets('rf14.3 por meta: el recorrido de una', (tester) async {
     await abrir(tester);
     expect(find.text('Todas tus metas'), findsOneWidget);
-    expect(find.text('2 de 24 días'), findsOneWidget);
+    expect(find.text('2 de 24 días · 8 %'), findsOneWidget);
     await tester.tap(find.text('Leer'));
     await tester.pumpAndSettle();
     expect(find.text('Leer'), findsNWidgets(2));
@@ -139,7 +140,7 @@ void main() {
     await tester.tap(find.byTooltip('Mes anterior'));
     await tester.pumpAndSettle();
     expect(find.text('Noviembre 2026'), findsOneWidget);
-    expect(find.text('1 meta cumplida'), findsOneWidget);
+    expect(find.text('1 de 11'), findsNWidgets(1));
     expect(find.text('Tomar agua'), findsNothing);
     // La primera meta es de noviembre.
     expect(boton('Mes anterior').onPressed, isNull);
@@ -200,5 +201,34 @@ void main() {
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(find.text('Enero 2027'), findsOneWidget);
+  });
+
+  testWidgets('rf14.1 rf17.2 los descansos se distinguen y no cuentan', (
+    tester,
+  ) async {
+    final descanso = d('2026-12-24');
+    await abrir(
+      tester,
+      FakeGoalsRepository([
+        TrackedGoal(
+          goalOf(createdOn: '2026-12-22'),
+          {d('2026-12-22'): _done, d('2026-12-23'): _done},
+          restDays: {descanso},
+        ),
+      ]),
+    );
+    expect(find.text('2 de 2'), findsOneWidget);
+    expect(
+      find.text('100 % de tus metas, sin contar los descansos'),
+      findsOneWidget,
+    );
+    // La leyenda de la rueda.
+    expect(find.text('Descanso'), findsOneWidget);
+    await tester.tap(find.text('Por día'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Día anterior'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jueves 24'), findsOneWidget);
+    expect(find.text('Descanso'), findsNWidgets(3));
   });
 }

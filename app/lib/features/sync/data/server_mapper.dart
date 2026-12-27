@@ -17,8 +17,12 @@ Goal goalOfJson(Json json) => Goal(
     final String at => DateTime.parse(at).toLocal(),
     _ => null,
   },
+  restartedOn: _date(json['restartedOn']),
   revision: json['revision'] as int,
 );
+
+LocalDate? _date(Object? json) =>
+    json == null ? null : LocalDate.parse(json as String);
 
 GoalDetails _details(Json json) => GoalDetails(
   text: json['text'] as String,
@@ -48,7 +52,9 @@ extension Reapply on PendingOperation {
 
   Goal _update(Goal server) {
     final before = server.details;
-    final goal = server.withDetails(
+    final restartedOn = _date(payload['restartedOn']);
+    final base = restartedOn == null ? server : server.restarted(restartedOn);
+    final goal = base.withDetails(
       _details({
         'text': before.text,
         'dayPart': before.dayPart.wireName,

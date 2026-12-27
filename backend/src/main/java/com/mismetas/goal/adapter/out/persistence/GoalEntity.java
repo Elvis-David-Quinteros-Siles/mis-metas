@@ -56,6 +56,9 @@ class GoalEntity {
   @Column(name = "deleted_at")
   private Instant deletedAt;
 
+  @Column(name = "restarted_on")
+  private LocalDate restartedOn;
+
   private int revision;
 
   @ElementCollection
@@ -77,6 +80,7 @@ class GoalEntity {
     photoId = details.photoId();
     createdOn = goal.createdOn();
     deletedAt = goal.deletedAt();
+    restartedOn = goal.restartedOn();
     revision = goal.revision();
     schedules = goal.schedules().stream().map(ScheduleRow::of).collect(Collectors.toSet());
   }
@@ -92,6 +96,6 @@ class GoalEntity {
             .map(ScheduleRow::toDomain)
             .sorted(Comparator.comparing(Schedule::effectiveFrom))
             .toList();
-    return new Goal(id, userId, details, ordered, createdOn, deletedAt, revision);
+    return new Goal(id, userId, details, ordered, createdOn, deletedAt, restartedOn, revision);
   }
 }

@@ -35,7 +35,11 @@ void main() {
     await preferencias.saveTheme(ThemeChoice.dark);
     await preferencias.saveOpening(d('2026-12-25'));
     await metas.create(goalOf());
-    await metas.record('meta-1', d('2026-12-25'), (_) => CheckInStatus.done);
+    await metas.record(
+      'meta-1',
+      d('2026-12-25'),
+      (_) => (status: CheckInStatus.done, skipped: false),
+    );
     expect(await local.owner(), 'ana');
     expect(await local.hasGoals(), isTrue);
     expect(await local.hasPendingChanges(), isTrue);

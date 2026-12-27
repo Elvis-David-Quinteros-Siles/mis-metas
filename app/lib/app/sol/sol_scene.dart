@@ -15,9 +15,6 @@ enum SolPlace {
   /// A la derecha, para dejar sitio al texto.
   corner,
 
-  /// Sobre una ladera, al final del sendero de una meta.
-  summit,
-
   /// Solo Sol, sin paisaje.
   alone,
 }
@@ -33,9 +30,6 @@ class SolScene extends StatefulWidget {
     this.sheet = true,
     super.key,
   });
-
-  /// El alto de la ladera con [SolPlace.summit].
-  static const slope = 170.0;
 
   /// Cuánto se mueve antes de descansar, para no gastar batería (S-46).
   @visibleForTesting
@@ -285,20 +279,9 @@ class ScenePainter extends CustomPainter {
     );
     if (isAlone) return canvas.restore();
     _confetti(canvas, size);
-    final climbs = place == SolPlace.summit;
     for (final (color, ridge) in [
-      (
-        sky.far,
-        climbs
-            ? const [(0.0, 0.62), (0.5, 0.4), (1.0, 0.08)]
-            : const [(0.0, 0.35), (0.3, 0.02), (0.7, 0.42), (1.0, 0.1)],
-      ),
-      (
-        sky.near,
-        climbs
-            ? const [(0.0, 0.6), (0.5, 0.64), (1.0, 0.54)]
-            : const [(0.0, 0.42), (0.45, 0.64), (1.0, 0.38)],
-      ),
+      (sky.far, const [(0.0, 0.35), (0.3, 0.02), (0.7, 0.42), (1.0, 0.1)]),
+      (sky.near, const [(0.0, 0.42), (0.45, 0.64), (1.0, 0.38)]),
     ]) {
       canvas.drawPath(_hills(size, hills, ridge), Paint()..color = color);
     }
@@ -328,11 +311,6 @@ class ScenePainter extends CustomPainter {
       ),
       36,
       82,
-    ),
-    SolPlace.summit => (
-      Offset(size.width - 58, size.height - SolScene.slope - 10),
-      32,
-      SolScene.slope,
     ),
     SolPlace.alone => (size.center(Offset.zero), size.shortestSide * 0.28, 0),
     SolPlace.center => () {

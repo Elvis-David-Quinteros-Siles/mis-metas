@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/reminders/domain/reminder_plan.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
@@ -132,5 +133,37 @@ void main() {
   test('las horas se leen y se escriben como en el servidor', () {
     expect('${const ReminderTime(7, 5)}', '07:05');
     expect(ReminderTime.parse('20:40:00'), const ReminderTime(20, 40));
+  });
+
+  test('rf16.4 no hay avisos en un descanso, tampoco si es mañana', () {
+    final maniana = hoy.addDays(1);
+    for (final libre in [hoy, maniana]) {
+      final plan = planReminders(
+        [
+          TrackedGoal(goalOf(text: 'a'), const {}, restDays: {libre}),
+        ],
+        horarios,
+        temprano,
+      );
+      final fechas = {for (final r in plan) LocalDate.of(r.at)};
+      expect(fechas, isNot(contains(libre)));
+      expect(fechas, contains(libre == hoy ? maniana : hoy));
+    }
+  });
+
+  test('rf16.4 «hoy no puedo» no cuenta como pendiente', () {
+    final plan = planReminders(
+      [
+        meta(),
+        TrackedGoal(
+          goalOf(id: 'b', text: 'b'),
+          const {},
+          skipped: {hoy},
+        ),
+      ],
+      horarios,
+      temprano,
+    );
+    expect(deHoy(plan).map((r) => r.goals), everyElement(['a']));
   });
 }

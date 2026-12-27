@@ -5,7 +5,6 @@ import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
-import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
@@ -67,14 +66,15 @@ class GoalsRepositoryImpl implements GoalsRepository {
   Future<Result<void, GoalFailure>> record(
     String goalId,
     LocalDate date,
-    CheckInStatus? Function(TrackedGoal current) change,
+    DayRecord? Function(TrackedGoal current) change,
   ) => _write(() async {
     final found = await _find(goalId);
     if (found == null) return GoalFailure.notFound;
     final (current, checkInIds) = found;
     if (date < current.goal.createdOn) return GoalFailure.dateNotAllowed;
-    final status = change(current);
-    if (status == null || status == current.statuses[date]) return null;
+    final record = change(current);
+    if (record == null || record == current.recordOn(date)) return null;
+    final (:status, :skipped) = record;
     final id = checkInIds[date] ?? _newId();
     await _db
         .into(_db.checkIns)
@@ -84,6 +84,7 @@ class GoalsRepositoryImpl implements GoalsRepository {
             goalId: goalId,
             localDate: '$date',
             status: status.wireName,
+            skipped: Value(skipped),
           ),
         );
     await _enqueue('recordCheckIn', id, {
@@ -91,6 +92,28 @@ class GoalsRepositoryImpl implements GoalsRepository {
       'goalId': goalId,
       'localDate': '$date',
       'status': status.wireName,
+      'skipped': skipped,
+    });
+    return null;
+  });
+
+  @override
+  Future<Result<void, GoalFailure>> setRest(
+    LocalDate date, {
+    required bool resting,
+  }) => _write(() async {
+    final current = await (_db.select(
+      _db.restDays,
+    )..where((r) => r.localDate.equals('$date'))).getSingleOrNull();
+    if ((current?.resting ?? false) == resting) return null;
+    await _db
+        .into(_db.restDays)
+        .insertOnConflictUpdate(
+          RestDaysCompanion.insert(localDate: '$date', resting: resting),
+        );
+    await _enqueue('setRestDay', '$date', {
+      'localDate': '$date',
+      'resting': resting,
     });
     return null;
   });
@@ -142,7 +165,7 @@ class GoalsRepositoryImpl implements GoalsRepository {
   Stream<void> _onChange() => _db
       .customSelect(
         'select 1',
-        readsFrom: {_db.goals, _db.goalSchedules, _db.checkIns},
+        readsFrom: {_db.goals, _db.goalSchedules, _db.checkIns, _db.restDays},
       )
       .watch();
 

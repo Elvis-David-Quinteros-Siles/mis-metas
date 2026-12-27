@@ -1,0 +1,55 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/features/goals/data/goal_store.dart';
+
+import 'support/goals.dart';
+
+void main() {
+  test('rnf09 actualizar desde la app 9 no pierde nada', () async {
+    final base = AppDatabase(
+      NativeDatabase.memory(
+        setup: (sqlite) => sqlite.execute('''
+          create table goals (id text not null primary key, "text" text not null,
+            day_part text not null, cue text, why text, minimal_version text,
+            photo_id text, created_on text not null, deleted_at integer,
+            revision integer not null default 0);
+          create table goal_schedules (
+            goal_id text not null references goals (id) on delete cascade,
+            effective_from text not null, days_mask integer not null,
+            primary key (goal_id, effective_from));
+          create table check_ins (id text not null primary key,
+            goal_id text not null, local_date text not null,
+            status text not null, revision integer not null default 0,
+            unique (goal_id, local_date));
+          create table pending_operations (
+            sequence integer not null primary key autoincrement,
+            operation_id text not null unique, type text not null,
+            entity_id text not null, payload text not null,
+            rejected integer not null default 0);
+          create table app_state (key text not null primary key,
+            value text not null);
+          insert into goals (id, "text", day_part, created_on, revision)
+            values ('m', 'Leer', 'ANYTIME', '2026-12-25', 4);
+          insert into goal_schedules values ('m', '2026-12-25', 127);
+          insert into check_ins values ('c', 'm', '2026-12-25', 'DONE', 5);
+          insert into pending_operations (operation_id, type, entity_id, payload)
+            values ('o', 'recordCheckIn', 'c', '{"id":"c"}');
+          insert into app_state values ('revision', '5'), ('owner', 'ana');
+          pragma user_version = 4;
+        '''),
+      ),
+    );
+    addTearDown(base.close);
+    final meta = (await GoalStore(base).find('m'))!.$1;
+    expect(meta.goal.details.text, 'Leer');
+    expect(meta.goal.restartedOn, isNull);
+    expect(meta.isFulfilledOn(d('2026-12-25')), isTrue);
+    expect(meta.skipped, isEmpty);
+    expect(meta.restDays, isEmpty);
+    expect(await base.select(base.pendingOperations).get(), hasLength(1));
+    // Vuelve a descargarlo todo, sin cambiar de cuenta.
+    expect(await base.readState(StateKey.revision), isNull);
+    expect(await base.readState(StateKey.owner), 'ana');
+  });
+}

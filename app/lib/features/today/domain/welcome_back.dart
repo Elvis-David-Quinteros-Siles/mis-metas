@@ -21,7 +21,7 @@ class WelcomeBack {
   /// (S-06).
   static TrackedGoal? suggestion(List<TrackedGoal> goals, LocalDate today) {
     final pending = goals
-        .where((g) => g.goal.isScheduledOn(today) && !g.isFulfilledOn(today))
+        .where((g) => g.isDueOn(today) && !g.isFulfilledOn(today))
         .toList();
     return pending.where((g) => g.needsRescue(today)).firstOrNull ??
         pending.firstOrNull;

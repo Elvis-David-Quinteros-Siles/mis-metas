@@ -59,8 +59,7 @@ List<PlannedReminder> planReminders(
 
   List<String> missing(LocalDate date) => [
     for (final g in goals)
-      if (g.goal.isScheduledOn(date) && !g.isFulfilledOn(date))
-        g.goal.details.text,
+      if (g.isDueOn(date) && !g.isFulfilledOn(date)) g.goal.details.text,
   ];
 
   return [

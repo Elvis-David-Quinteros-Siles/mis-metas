@@ -27,23 +27,24 @@
 
 ## Parte 2.1: días difíciles y progreso (RF-16, RF-17)
 
-- [ ] **T110** Guardar las consultas y operaciones de la app 8, y probarlas en CI contra el servidor · RNF-10
+- [x] **T110** Guardar las consultas y operaciones de la app 8, y probarlas en CI contra el servidor · RNF-10
   - 🧪 Falla si se agrega un valor a un tipo enumerado que esa app conoce
-- [ ] **T111** Probar y cambiar la regla «le toca» en la app: racha, rescate, mejor racha y porcentaje
+- [x] **T111** Probar y cambiar la regla «le toca» en la app: racha, rescate, mejor racha y porcentaje
   - 🧪 Ejemplo de RF-16; sin descansos ni reinicios, igual que la regla anterior en historiales al azar
   - 🧪 10 metas con 3 años de registros
-- [ ] **T112** Crear descansos, `skipped` y reinicio en el servidor · V10
+- [x] **T112** Crear descansos, `skipped` y reinicio en el servidor · V10
   - 🧪 Fechas permitidas, operación repetida, recurso ajeno, páginas de `changes`
   - 🧪 La imagen publicada arranca con la base nueva
-- [ ] **T113** Crear el esquema 5 de Drift y la sincronización de lo nuevo · RNF-09
+- [x] **T113** Crear el esquema 5 de Drift y la sincronización de lo nuevo · RNF-09
   - 🧪 Actualizar desde el esquema 4 con cambios pendientes; descarga completa después; cola con operaciones sin meta
-- [ ] **T114** Ajustar los avisos
+- [x] **T114** Ajustar los avisos
   - 🧪 Sin avisos en un descanso, también si se toma para mañana; «hoy no puedo» no cuenta como pendiente (RF-16.4)
-- [ ] **T115** 👤 Mostrar el diseño; después crear descanso, «hoy no puedo» y «empezar de nuevo» en Hoy y en el detalle
+- [x] **T115** 👤 Mostrar el diseño; después crear descanso, «hoy no puedo» y «empezar de nuevo» en Hoy y en el detalle
   - 🧪 6 días anteriores, deshacer, lector de pantalla, imágenes de referencia
-- [ ] **T116** Crear mejor racha, porcentaje e historial por meses
+- [x] **T116** Crear mejor racha, porcentaje e historial por meses
   - 🧪 «18 de 22» junto al porcentaje; descansos en la rueda; «día de sol» según el cambio de RF-14
 - [ ] **T117** Probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Medida del 2026-12-27 con el flujo «Rendimiento» (RNF-02, percentil 95 más lento de cada ejecución). `main`: 191, 218 y 440 ms. Esta parte: 242, 294, 461 y 474 ms. El resultado depende de la máquina que asigna GitHub, y las dos versiones pasan de 300 ms en las lentas. Esta parte es algo más lenta en las rápidas, porque `changes` hace una consulta más. Revisar en T126, antes de añadir otra consulta.
 
 **Revisión:** la persona actualiza desde la app anterior, conserva todo y un descanso no rompe su racha.
 

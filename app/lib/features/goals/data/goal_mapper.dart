@@ -26,6 +26,7 @@ extension GoalToData on Goal {
     photoId: Value(details.photoId),
     createdOn: '$createdOn',
     deletedAt: Value(deletedAt?.millisecondsSinceEpoch),
+    restartedOn: Value(restartedOn?.toString()),
     revision: Value(revision),
   );
 
@@ -58,6 +59,7 @@ extension GoalToData on Goal {
       if (details.minimalVersion != before.minimalVersion)
         'minimalVersion': details.minimalVersion,
       if (details.photoId == null && before.photoId != null) 'photoId': null,
+      if (restartedOn != old.restartedOn) 'restartedOn': '$restartedOn',
     };
   }
 
@@ -89,6 +91,7 @@ extension GoalFromData on GoalRow {
     deletedAt: deletedAt == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(deletedAt!),
+    restartedOn: restartedOn == null ? null : LocalDate.parse(restartedOn!),
     revision: revision,
   );
 }

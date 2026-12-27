@@ -67,6 +67,7 @@ final class Goal extends Equatable {
     required this.schedules,
     required this.createdOn,
     this.deletedAt,
+    this.restartedOn,
     this.revision = 0,
   });
 
@@ -79,6 +80,9 @@ final class Goal extends Equatable {
   final List<Schedule> schedules;
   final LocalDate createdOn;
   final DateTime? deletedAt;
+
+  /// «Empezar de nuevo»: la racha cuenta desde aquí (RF-16.6).
+  final LocalDate? restartedOn;
 
   /// Última revisión conocida del servidor; 0 si todavía no se envió.
   final int revision;
@@ -93,6 +97,8 @@ final class Goal extends Equatable {
       deletedAt != null && !now.isBefore(deletedAt!.add(trashTime));
 
   Goal withDetails(GoalDetails details) => _copy(details: details);
+
+  Goal restarted(LocalDate today) => _copy(restartedOn: today);
 
   Goal reschedule(Set<int> days, LocalDate from) => _copy(
     schedules: [
@@ -131,12 +137,14 @@ final class Goal extends Equatable {
     GoalDetails? details,
     List<Schedule>? schedules,
     DateTime? Function()? deletedAt,
+    LocalDate? restartedOn,
   }) => Goal(
     id: id,
     details: details ?? this.details,
     schedules: schedules ?? this.schedules,
     createdOn: createdOn,
     deletedAt: deletedAt == null ? this.deletedAt : deletedAt(),
+    restartedOn: restartedOn ?? this.restartedOn,
     revision: revision,
   );
 
@@ -147,6 +155,7 @@ final class Goal extends Equatable {
     schedules,
     createdOn,
     deletedAt,
+    restartedOn,
     revision,
   ];
 

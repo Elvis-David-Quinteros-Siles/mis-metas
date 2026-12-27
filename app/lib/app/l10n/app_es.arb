@@ -118,6 +118,40 @@
       }
     }
   },
+  "restDayProgress": "{date}, descanso",
+  "@restDayProgress": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hardDay": "¿Un día difícil?",
+  "hardDayHelp": "Descansar también es cuidarte. Tu racha no se rompe.",
+  "restToday": "Descansar hoy",
+  "restTodayHelp": "Ninguna meta te espera",
+  "restTomorrow": "Descansar mañana",
+  "restTomorrowHelp": "Tampoco habrá avisos",
+  "cancelRestTomorrow": "Quitar el descanso de mañana",
+  "restThatDay": "Fue un día de descanso",
+  "restThatDayHelp": "Ese día no cuenta para tu racha",
+  "orOneGoal": "O solo una meta",
+  "cannotToday": "Hoy no puedo",
+  "canToday": "Hoy sí puedo",
+  "couldNotThatDay": "Ese día no pude",
+  "restTitle": "Día de descanso",
+  "restCheer": "Hoy descansas. Tu racha te espera.",
+  "restTomorrowDone": "Mañana descansas. Tampoco habrá avisos.",
+  "restingGoals": "Tus metas descansan contigo",
+  "removeRest": "Quitar el descanso",
+  "notToday": "Hoy no",
+  "notThatDay": "Ese día no",
+  "skippedGoal": "Está bien. La vemos la próxima vez.",
+  "startOver": "Empezar de nuevo",
+  "startOverTitle": "¿Empezamos de nuevo?",
+  "startOverHelp": "Tu racha contará desde hoy. Tu historial y tu mejor racha se quedan contigo.",
+  "startOverConfirm": "Empezar desde hoy",
+  "startOverDone": "Empezamos desde hoy. Tu historial sigue aquí.",
   "writeFirstGoal": "Escribir mi primera meta",
   "newGoal": "Nueva meta",
   "editGoal": "Editar meta",
@@ -147,7 +181,6 @@
   },
   "goalDeleted": "Meta borrada",
   "goalRestored": "Meta recuperada",
-  "last30Days": "Últimos 30 días",
   "goalRoutine": "Tu rutina",
   "onHardDays": "En un día difícil",
   "yourDays": "Tus días",
@@ -326,19 +359,59 @@
   "monthStart": "Tu mes empieza aquí",
   "previousMonth": "Mes anterior",
   "nextMonth": "Mes siguiente",
-  "fulfilledGoals": "{count, plural, =1{1 meta cumplida} other{{count} metas cumplidas}}",
-  "@fulfilledGoals": {
+  "sunnyDays": "{count, plural, =1{1 día de sol: cumpliste todo} other{{count} días de sol: cumpliste todo}}",
+  "@sunnyDays": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "sunnyDays": "{count, plural, =1{1 día de sol: cumpliste todo} other{{count} días de sol: cumpliste todo}}",
-  "@sunnyDays": {
+  "percentOfGoals": "{percent} % de tus metas",
+  "@percentOfGoals": {
     "placeholders": {
-      "count": {
+      "percent": {
         "type": "int"
+      }
+    }
+  },
+  "percentWithoutRests": "{percent} % de tus metas, sin contar los descansos",
+  "@percentWithoutRests": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "percentOfMonth": "{percent} % del mes",
+  "@percentOfMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "withPercent": "{text} · {percent} %",
+  "@withPercent": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "currentStreak": "Racha",
+  "longestStreak": "Mejor racha",
+  "dayAndMark": "{date}: {mark}",
+  "@dayAndMark": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "mark": {
+        "type": "String"
       }
     }
   },
@@ -391,6 +464,7 @@
   "markDone": "Hecha",
   "markOpen": "Sin marcar",
   "markFree": "Día libre",
+  "markRest": "Descanso",
   "markBefore": "Aún no empezaba",
   "markFuture": "Por venir"
 }

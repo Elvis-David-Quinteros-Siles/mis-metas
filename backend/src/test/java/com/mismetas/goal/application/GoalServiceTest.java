@@ -244,11 +244,12 @@ class GoalServiceTest {
         Change.keep(),
         Change.keep(),
         dias,
-        null);
+        null,
+        Change.keep());
   }
 
   private static RecordCheckInCommand marcar(long id, LocalDate fecha, CheckInStatus estado) {
-    return new RecordCheckInCommand(new UUID(0, id), META, fecha, estado);
+    return new RecordCheckInCommand(new UUID(0, id), META, fecha, estado, false);
   }
 
   private static Goal guardada(GoalResult resultado) {

@@ -12,6 +12,7 @@ Goal goalOf({
   String? minimalVersion,
   String? cue,
   String? why,
+  LocalDate? restartedOn,
 }) => Goal(
   id: id,
   details: GoalDetails(
@@ -23,4 +24,5 @@ Goal goalOf({
   ),
   schedules: [Schedule(d(createdOn), days)],
   createdOn: d(createdOn),
+  restartedOn: restartedOn,
 );

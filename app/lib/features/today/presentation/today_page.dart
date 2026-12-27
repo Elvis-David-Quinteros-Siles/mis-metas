@@ -19,6 +19,8 @@ import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
+import 'package:mismetas/features/today/presentation/hard_day_sheet.dart';
+import 'package:mismetas/features/today/presentation/off_goal_tile.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/week_strip.dart';
 
@@ -66,6 +68,19 @@ class _TodayPageState extends State<TodayPage> {
               state is TodayReady && state.failure != null,
           listener: (context, _) => ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(AppLocalizations.of(context).notSaved)),
+          ),
+        ),
+        BlocListener<TodayBloc, TodayState>(
+          listenWhen: (before, after) =>
+              before is TodayReady &&
+              after is TodayReady &&
+              before.today == after.today &&
+              !before.restsTomorrow &&
+              after.restsTomorrow,
+          listener: (context, _) => ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).restTomorrowDone),
+            ),
           ),
         ),
         BlocListener<TodayBloc, TodayState>(
@@ -126,15 +141,25 @@ class _Header extends StatelessWidget {
     };
     final done = plan?.done ?? 0;
     final total = plan?.total ?? 0;
-    final stage = returning ? 5 : solStage(done, total);
+    final resting = plan?.isRest ?? false;
+    final stage = returning
+        ? 5
+        : resting
+        ? 0
+        : solStage(done, total);
     final cheer = switch (state) {
+      TodayReady(isToday: true) when resting => texts.restCheer,
       TodayReady(isToday: true) when total > 0 => _cheer(texts, done, total),
       _ => null,
     };
     final color = theme.extension<SkyColors>()!.stages[stage].text;
     return SolScene(
       stage: stage,
-      mood: returning ? SolMood.greeting : solMood(done, total),
+      mood: returning
+          ? SolMood.greeting
+          : resting
+          ? SolMood.asleep
+          : solMood(done, total),
       place: SolPlace.corner,
       child: SafeArea(
         bottom: false,
@@ -155,9 +180,16 @@ class _Header extends StatelessWidget {
                     Semantics(
                       header: true,
                       child: Text(
-                        plan != null && plan.isComplete
+                        resting
+                            ? texts.restTitle
+                            : plan != null && plan.isComplete
                             ? texts.sunnyDay
                             : texts.todayTitle,
+                        // Ya es muy grande: más, partiría «descanso».
+                        textScaler: resting
+                            ? MediaQuery.textScalerOf(context)
+                                  .clamp(maxScaleFactor: 1.3)
+                            : null,
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: color,
                           height: 1.2,
@@ -173,7 +205,10 @@ class _Header extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                    if (total > 0) _Count(done, total, color),
+                    if (total > 0 && !resting)
+                      _Count(done, total, color)
+                    else if (resting)
+                      const SizedBox(height: 12),
                     if (cheer != null) _Bubble(cheer),
                   ],
                 ),
@@ -424,10 +459,30 @@ class _Day extends StatelessWidget {
     today: state.today,
   );
 
+  Widget _off(BuildContext context, TrackedGoal goal) {
+    final texts = AppLocalizations.of(context);
+    final bloc = context.read<TodayBloc>();
+    final id = goal.goal.id;
+    final streak = goal.streak(state.today);
+    return OffGoalTile(
+      key: ValueKey(id),
+      text: goal.goal.details.text,
+      detail: !state.plan.isRest
+          ? texts.skippedGoal
+          : streak > 1
+          ? texts.streak(streak)
+          : null,
+      onFulfill: () => bloc.add(GoalToggled(id)),
+      onOpen: () => _GoalRow._open(context, id),
+      onUndo: state.plan.isRest
+          ? null
+          : () => bloc.add(SkipChanged(id, skipped: false)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final bloc = context.read<TodayBloc>();
     final plan = state.plan;
     return SliverMainAxisGroup(
@@ -443,7 +498,7 @@ class _Day extends StatelessWidget {
           ),
         ),
         const SliverToBoxAdapter(child: ReminderOffer()),
-        if (plan.total == 0) _Message(texts.noGoalsThatDay),
+        if (plan.total == 0 && plan.off.isEmpty) _Message(texts.noGoalsThatDay),
         SliverList.builder(
           itemCount: plan.rescue.length,
           itemBuilder: (context, index) => _tile(context, plan.rescue[index]),
@@ -451,38 +506,12 @@ class _Day extends StatelessWidget {
         for (final section in plan.sections)
           SliverMainAxisGroup(
             slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-                  child: Semantics(
-                    header: true,
-                    child: Row(
-                      children: [
-                        Icon(
-                          switch (section.part) {
-                            DayPart.morning => Icons.wb_twilight,
-                            DayPart.afternoon => Icons.wb_sunny_outlined,
-                            DayPart.night => Icons.nightlight_outlined,
-                            DayPart.anytime => Icons.schedule,
-                          },
-                          size: 20,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            texts.dayPart(section.part),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              _SectionTitle(switch (section.part) {
+                DayPart.morning => Icons.wb_twilight,
+                DayPart.afternoon => Icons.wb_sunny_outlined,
+                DayPart.night => Icons.nightlight_outlined,
+                DayPart.anytime => Icons.schedule,
+              }, texts.dayPart(section.part)),
               SliverList.builder(
                 itemCount: section.goals.length,
                 itemBuilder: (context, index) =>
@@ -490,8 +519,89 @@ class _Day extends StatelessWidget {
               ),
             ],
           ),
+        if (plan.off.isNotEmpty) ...[
+          _SectionTitle(
+            Icons.spa_outlined,
+            plan.isRest
+                ? texts.restingGoals
+                : state.isToday
+                ? texts.notToday
+                : texts.notThatDay,
+          ),
+          SliverList.builder(
+            itemCount: plan.off.length,
+            itemBuilder: (context, index) => _off(context, plan.off[index]),
+          ),
+        ],
+        SliverToBoxAdapter(child: Center(child: _HardDay(state))),
         const SliverToBoxAdapter(child: SizedBox(height: 56)),
       ],
+    );
+  }
+}
+
+/// «¿Un día difícil?», o quitar el descanso si ya se tomó (S-86).
+class _HardDay extends StatelessWidget {
+  const _HardDay(this.state);
+
+  final TodayReady state;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final plan = state.plan;
+    final bloc = context.read<TodayBloc>();
+    if (plan.isRest) {
+      return TextButton(
+        onPressed: () => bloc.add(RestChanged(plan.date, resting: false)),
+        child: Text(texts.removeRest),
+      );
+    }
+    // Un día anterior sin nada pendiente no lo necesita.
+    if (!state.isToday && plan.pending.isEmpty) return const SizedBox.shrink();
+    return TextButton.icon(
+      icon: const Icon(Icons.nightlight_outlined),
+      label: Text(texts.hardDay),
+      onPressed: () async {
+        final choice = await showHardDaySheet(context, state);
+        if (choice != null && !bloc.isClosed) bloc.add(choice);
+      },
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.icon, this.text);
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+        child: Semantics(
+          header: true,
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: color),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  text,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

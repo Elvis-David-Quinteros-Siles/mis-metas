@@ -9,6 +9,7 @@ import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
+import 'package:mismetas/features/month/presentation/month_texts.dart';
 import 'package:mismetas/features/month/presentation/month_wheel.dart';
 
 class MonthPage extends StatefulWidget {
@@ -117,6 +118,7 @@ class _Month extends StatelessWidget {
             ),
           ),
         ),
+        if (summary.hasRests) const _RestLegend(),
         const SizedBox(height: 8),
         _Switch(focus),
         const SizedBox(height: 8),
@@ -144,9 +146,7 @@ class _MonthBar extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              toBeginningOfSentenceCase(
-                '${DateFormat.MMMM(texts.localeName).format(month.dayAt(1).midnight)} ${month.year}',
-              ),
+              texts.monthName(month),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w800,
                 fontVariations: const [FontVariation.weight(800)],
@@ -180,6 +180,11 @@ class _Result extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final sunny = summary.sunnyDays.length;
+    final soft = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: 15,
+      height: 20 / 15,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final result = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -188,7 +193,7 @@ class _Result extends StatelessWidget {
           child: Text(
             summary.done == 0
                 ? texts.monthStart
-                : texts.fulfilledGoals(summary.done),
+                : texts.progress(summary.done, summary.total),
             style: theme.appBarTheme.titleTextStyle?.copyWith(
               fontSize: 26,
               // Altos de línea enteros: medio píxel se redondea distinto en cada
@@ -197,6 +202,13 @@ class _Result extends StatelessWidget {
             ),
           ),
         ),
+        if (summary.percent case final percent? when summary.done > 0)
+          Text(
+            summary.hasRests
+                ? texts.percentWithoutRests(percent)
+                : texts.percentOfGoals(percent),
+            style: soft,
+          ),
         const SizedBox(height: 2),
         Row(
           children: [
@@ -205,11 +217,7 @@ class _Result extends StatelessWidget {
             Expanded(
               child: Text(
                 sunny == 0 ? texts.sunnyDayMeaning : texts.sunnyDays(sunny),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontSize: 15,
-                  height: 20 / 15,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                style: soft,
               ),
             ),
           ],
@@ -236,6 +244,33 @@ class _Result extends StatelessWidget {
                 sol,
               ],
             ),
+    );
+  }
+}
+
+/// Qué son los puntos huecos de la rueda.
+class _RestLegend extends StatelessWidget {
+  const _RestLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: theme.colorScheme.primary, width: 2),
+          ),
+          child: const SizedBox.square(dimension: 12),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          AppLocalizations.of(context).markRest,
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }
@@ -290,6 +325,7 @@ class _Focus extends StatelessWidget {
       DayFocus(:final day) => (
         '${_weekday(texts, day)} $day',
         switch ((summary.doneOn(day), summary.dueOn(day))) {
+          (_, 0) when summary.restingOn(day) > 0 => texts.markRest,
           (_, 0) => texts.freeDay,
           (final done, final due) when done == due => texts.sunnyDayDetail,
           (0, _) => texts.quietDay,
@@ -467,6 +503,11 @@ class _Goal extends StatelessWidget {
                         size: 20,
                         color: goalColors.onAccent,
                       ),
+                      DayMark.rest => Icon(
+                        Icons.nightlight_round,
+                        size: 14,
+                        color: colors.primary,
+                      ),
                       _ => null,
                     },
                   ),
@@ -489,13 +530,11 @@ class _Goal extends StatelessWidget {
                       Text(
                         switch (mark) {
                           null when goal.done == 0 => texts.goalMonthStart,
-                          null => texts.doneOfDays(goal.done, goal.total),
-                          DayMark.done => texts.markDone,
-                          DayMark.minimal => texts.minimalVersion,
-                          DayMark.open => texts.markOpen,
-                          DayMark.free => texts.markFree,
-                          DayMark.before => texts.markBefore,
-                          DayMark.future => texts.markFuture,
+                          null => texts.withPercent(
+                            texts.doneOfDays(goal.done, goal.total),
+                            goal.percent!,
+                          ),
+                          final mark => texts.dayMark(mark),
                         },
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,

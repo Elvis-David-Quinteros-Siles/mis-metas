@@ -128,7 +128,7 @@ class PurgeTest {
     metas.recordCheckIn(
         ana,
         UUID.randomUUID(),
-        new RecordCheckInCommand(UUID.randomUUID(), id, CREADA, CheckInStatus.DONE));
+        new RecordCheckInCommand(UUID.randomUUID(), id, CREADA, CheckInStatus.DONE, false));
     metas.delete(ana, UUID.randomUUID(), id);
     jdbc.sql("update goals set deleted_at = now() - cast(? as interval) where id = ?")
         .param(tiempo)

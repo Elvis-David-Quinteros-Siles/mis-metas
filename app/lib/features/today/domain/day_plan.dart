@@ -13,7 +13,7 @@ final class DaySection extends Equatable {
   List<Object?> get props => [part, goals];
 }
 
-/// Las metas programadas para una fecha, agrupadas por momento (RF-04.1).
+/// Las metas que tocan en una fecha, agrupadas por momento (RF-04.1).
 final class DayPlan extends Equatable {
   const DayPlan({
     required this.date,
@@ -21,6 +21,8 @@ final class DayPlan extends Equatable {
     required this.sections,
     required this.done,
     required this.total,
+    this.off = const [],
+    this.isRest = false,
   });
 
   factory DayPlan.of(
@@ -28,22 +30,24 @@ final class DayPlan extends Equatable {
     LocalDate date, {
     required LocalDate today,
   }) {
-    final scheduled = goals.where((g) => g.goal.isScheduledOn(date)).toList();
+    final due = goals.where((g) => g.isDueOn(date)).toList();
     final rescue = [
-      if (date == today) ...scheduled.where((g) => g.needsRescue(today)),
+      if (date == today) ...due.where((g) => g.needsRescue(today)),
     ];
-    final rest = scheduled.where((g) => !rescue.contains(g));
+    final others = due.where((g) => !rescue.contains(g));
     return DayPlan(
       date: date,
       rescue: rescue,
       sections: [
         for (final part in DayPart.values)
-          if (rest.where((g) => g.goal.details.dayPart == part).toList()
+          if (others.where((g) => g.goal.details.dayPart == part).toList()
               case final group when group.isNotEmpty)
             DaySection(part, group),
       ],
-      done: scheduled.where((g) => g.isFulfilledOn(date)).length,
-      total: scheduled.length,
+      done: due.where((g) => g.isFulfilledOn(date)).length,
+      total: due.length,
+      off: goals.where((g) => g.isOffOn(date)).toList(),
+      isRest: goals.any((g) => g.restDays.contains(date)),
     );
   }
 
@@ -55,12 +59,24 @@ final class DayPlan extends Equatable {
   final int done;
   final int total;
 
+  /// Las que no tocan por descanso o «Hoy no puedo» (RF-16.2).
+  final List<TrackedGoal> off;
+
+  /// Si la persona tomó un descanso ese día (RF-16.1).
+  final bool isRest;
+
+  /// Las que tocan y faltan, en el orden en que se ven.
+  List<TrackedGoal> get pending => [
+    for (final goal in [...rescue, for (final s in sections) ...s.goals])
+      if (!goal.isFulfilledOn(date)) goal,
+  ];
+
   double get progress => total == 0 ? 0 : done / total;
 
   bool get isComplete => total > 0 && done == total;
 
   @override
-  List<Object?> get props => [date, rescue, sections, done, total];
+  List<Object?> get props => [date, rescue, sections, done, total, off, isRest];
 }
 
 /// Hoy y los 6 días anteriores, del más antiguo al más reciente.

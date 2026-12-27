@@ -208,6 +208,46 @@ void main() {
     await esperarIguales();
   });
 
+  test(
+    'rf16 los días difíciles llegan al otro teléfono y se deshacen',
+    () async {
+      // Creada hace dos días, para tener racha antes del descanso.
+      desfase = const Duration(days: 2);
+      final meta = await uno.create(const GoalDraft(text: 'Caminar'));
+      await uno.goals.toggle(meta.id, uno.goals.today);
+      desfase = Duration.zero;
+      final hoy = uno.goals.today;
+      final ayer = hoy.addDays(-1);
+      final manana = hoy.addDays(1);
+      await uno.goals.setRest(ayer, resting: true);
+      await uno.goals.setRest(manana, resting: true);
+      await uno.goals.setSkipped(meta.id, hoy, skipped: true);
+      await sincronizar([uno, dos]);
+      final recibida = await dos.only;
+      expect(recibida.restDays, {ayer, manana});
+      expect(recibida.skipped, {hoy});
+      expect(recibida.streak(hoy), 1);
+
+      // El otro teléfono deshace una parte y empieza de nuevo.
+      await dos.goals.setRest(manana, resting: false);
+      await dos.goals.setSkipped(meta.id, hoy, skipped: false);
+      await dos.goals.restart(meta.id);
+      await sincronizar([dos, uno]);
+      final devuelta = await uno.only;
+      expect(devuelta.restDays, {ayer});
+      expect(devuelta.skipped, isEmpty);
+      expect(devuelta.goal.restartedOn, hoy);
+      expect(devuelta.streak(hoy), 0);
+      expect(devuelta.bestStreak(hoy), 1);
+      expect(devuelta.fulfilledDays, 1);
+
+      await uno.goals.setRest(ayer, resting: false);
+      await uno.goals.delete(meta.id);
+      await sincronizar([uno, dos]);
+      await esperarIguales();
+    },
+  );
+
   test('rf07 una foto se ve en el otro teléfono y se puede quitar', () async {
     final foto = await File('test/goldens/ajustes_claro.png').readAsBytes();
     uno.camera = foto;

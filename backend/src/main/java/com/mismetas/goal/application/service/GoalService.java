@@ -17,16 +17,12 @@ import com.mismetas.shared.application.port.out.SyncLogPort;
 import com.mismetas.shared.application.port.out.SyncLogPort.AppliedOperation;
 import com.mismetas.shared.application.port.out.SyncLogPort.EntityType;
 import com.mismetas.shared.application.port.out.UserTimeZonePort;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 import org.springframework.transaction.annotation.Transactional;
 
 public class GoalService implements GoalUseCase {
-
-  private static final ZoneOffset EARLIEST_MIDNIGHT = ZoneOffset.ofHours(14);
 
   private final GoalRepositoryPort goals;
   private final CheckInRepositoryPort checkIns;
@@ -74,7 +70,7 @@ public class GoalService implements GoalUseCase {
             command.details(),
             command.days(),
             command.effectiveFrom(),
-            latestDate()));
+            WorldDate.latest(clock)));
   }
 
   @Override
@@ -105,7 +101,12 @@ public class GoalService implements GoalUseCase {
     requireExistingPhoto(userId, old.photoId(), details.photoId());
     var updated = goal.withDetails(details);
     if (command.days().present()) {
-      updated = updated.reschedule(command.days().value(), command.effectiveFrom(), latestDate());
+      updated =
+          updated.reschedule(
+              command.days().value(), command.effectiveFrom(), WorldDate.latest(clock));
+    }
+    if (command.restartedOn().present()) {
+      updated = updated.restarted(command.restartedOn().value(), WorldDate.latest(clock));
     }
     return save(operationId, updated);
   }
@@ -146,10 +147,16 @@ public class GoalService implements GoalUseCase {
 
   private CheckIn checkInFor(Goal goal, RecordCheckInCommand command) {
     var checkIn =
-        CheckIn.record(command.id(), goal, command.localDate(), command.status(), latestDate());
+        CheckIn.record(
+            command.id(),
+            goal,
+            command.localDate(),
+            command.status(),
+            command.skipped(),
+            WorldDate.latest(clock));
     var existing = checkIns.find(goal.userId(), goal.id(), command.localDate());
     if (existing.isPresent()) {
-      return existing.get().withStatus(command.status());
+      return existing.get().withStatus(command.status(), command.skipped());
     }
     if (checkIns.idExists(command.id())) {
       throw new InvalidGoalException("id");
@@ -212,9 +219,5 @@ public class GoalService implements GoalUseCase {
     if (wanted != null && !wanted.equals(current) && !photos.photoExists(userId, wanted)) {
       throw new InvalidGoalException("photoId");
     }
-  }
-
-  private LocalDate latestDate() {
-    return clock.now().atOffset(EARLIEST_MIDNIGHT).toLocalDate();
   }
 }

@@ -17,6 +17,9 @@ class Goals extends Table {
 
   /// Milisegundos desde 1970.
   IntColumn get deletedAt => integer().nullable()();
+
+  /// «Empezar de nuevo».
+  TextColumn get restartedOn => text().nullable()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   @override
@@ -42,6 +45,9 @@ class CheckIns extends Table {
   TextColumn get goalId => text()();
   TextColumn get localDate => text()();
   TextColumn get status => text()();
+
+  /// «Hoy no puedo». Solo con el estado `NONE`.
+  BoolColumn get skipped => boolean().withDefault(const Constant(false))();
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   @override
@@ -53,12 +59,25 @@ class CheckIns extends Table {
   ];
 }
 
+/// Fechas de descanso. Quitar uno guarda `resting` falso.
+@DataClassName('RestDayRow')
+class RestDays extends Table {
+  TextColumn get localDate => text()();
+  BoolColumn get resting => boolean()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {localDate};
+}
+
 /// Cambios que todavía no recibió el servidor, en orden.
 @DataClassName('PendingOperationRow')
 class PendingOperations extends Table {
   IntColumn get sequence => integer().autoIncrement()();
   TextColumn get operationId => text().unique()();
   TextColumn get type => text()();
+
+  /// En un descanso, su fecha.
   TextColumn get entityId => text()();
 
   /// Datos de la operación, con los nombres del esquema GraphQL.
@@ -137,6 +156,7 @@ enum StateKey {
     Goals,
     GoalSchedules,
     CheckIns,
+    RestDays,
     PendingOperations,
     PendingPhotos,
     ReminderRows,
@@ -147,23 +167,37 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
         await migrator.addColumn(pendingOperations, pendingOperations.rejected);
-        await migrator.alterTable(TableMigration(checkIns));
+        await migrator.alterTable(
+          TableMigration(checkIns, newColumns: [checkIns.skipped]),
+        );
       }
       if (from < 3) await migrator.createTable(reminderRows);
       if (from < 4) {
         await migrator.addColumn(goals, goals.photoId);
         await migrator.createTable(pendingPhotos);
       }
+      if (from < 5) {
+        await migrator.addColumn(goals, goals.restartedOn);
+        if (from >= 2) await migrator.addColumn(checkIns, checkIns.skipped);
+        await migrator.createTable(restDays);
+        // La versión anterior descartó lo que no conocía: se recibe de nuevo.
+        await forgetRevision();
+      }
     },
     beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
   );
+
+  /// Hace que la próxima vez se reciba todo de nuevo.
+  Future<void> forgetRevision() => (delete(
+    appStates,
+  )..where((s) => s.key.equals(StateKey.revision.name))).go();
 
   SingleOrNullSelectable<String> _state(StateKey key) => (select(
     appStates,

@@ -132,7 +132,13 @@ class SyncTest {
             .list();
     assertThat(columnas)
         .containsExactlyInAnyOrder(
-            "operation_id", "user_id", "entity_type", "entity_id", "revision", "applied_at");
+            "operation_id",
+            "user_id",
+            "entity_type",
+            "entity_id",
+            "entity_date",
+            "revision",
+            "applied_at");
   }
 
   @Test
@@ -266,11 +272,12 @@ class SyncTest {
         Change.keep(),
         Change.keep(),
         Change.keep(),
-        null);
+        null,
+        Change.keep());
   }
 
   private static RecordCheckInCommand marcar(Goal meta, UUID id, LocalDate fecha) {
-    return new RecordCheckInCommand(id, meta.id(), fecha, CheckInStatus.DONE);
+    return new RecordCheckInCommand(id, meta.id(), fecha, CheckInStatus.DONE, false);
   }
 
   private static Goal guardada(GoalResult resultado) {

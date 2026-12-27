@@ -42,6 +42,9 @@ enum DayMark {
   /// No le tocaba.
   free,
 
+  /// Descanso o «Hoy no puedo».
+  rest,
+
   /// La meta todavía no existía.
   before,
   future;
@@ -64,7 +67,8 @@ final class GoalMonth extends Equatable {
     DayMark markOn(LocalDate date) {
       if (date > today) return DayMark.future;
       if (date < tracked.goal.createdOn) return DayMark.before;
-      if (!tracked.goal.isScheduledOn(date)) return DayMark.free;
+      if (tracked.isOffOn(date)) return DayMark.rest;
+      if (!tracked.isDueOn(date)) return DayMark.free;
       return switch (tracked.statusOn(date)) {
         CheckInStatus.done => DayMark.done,
         CheckInStatus.minimal => DayMark.minimal,
@@ -91,6 +95,8 @@ final class GoalMonth extends Equatable {
   /// Los días que le tocaba. Hoy cuenta cuando se marca (S-52).
   int get total => marks.where((m) => m.isDue).length - (_isWaiting ? 1 : 0);
 
+  int? get percent => _percentOf(done, total);
+
   int get bestStreak {
     var best = 0;
     var streak = 0;
@@ -110,6 +116,9 @@ final class GoalMonth extends Equatable {
   @override
   List<Object?> get props => [goal, order, marks, _today];
 }
+
+/// Hacia abajo, para no decir 100 si falta algo. Nulo si no tocaba nada.
+int? _percentOf(int done, int total) => total == 0 ? null : 100 * done ~/ total;
 
 /// Cómo fue un mes (RF-14).
 final class MonthSummary extends Equatable {
@@ -151,14 +160,23 @@ final class MonthSummary extends Equatable {
 
   int get done => goals.fold(0, (sum, g) => sum + g.done);
 
+  int get total => goals.fold(0, (sum, g) => sum + g.total);
+
+  int? get percent => _percentOf(done, total);
+
   int dueOn(int day) => goals.where((g) => g.marks[day - 1].isDue).length;
+
+  int restingOn(int day) =>
+      goals.where((g) => g.marks[day - 1] == DayMark.rest).length;
+
+  bool get hasRests => goals.any((g) => g.marks.contains(DayMark.rest));
 
   int doneOn(int day) =>
       goals.where((g) => g.marks[day - 1].isFulfilled).length;
 
   bool isSunny(int day) => dueOn(day) > 0 && doneOn(day) == dueOn(day);
 
-  /// Los días en que se cumplió todo lo programado.
+  /// Los días con algo cumplido y nada pendiente.
   List<int> get sunnyDays => [
     for (var day = 1; day <= lastDay; day++)
       if (isSunny(day)) day,
