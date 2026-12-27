@@ -1,4 +1,4 @@
-# Copia de specs/001-version-1/contracts/schema.graphqls, sin su encabezado: allí se cambia primero.
+# Los contratos de specs/001-version-1 y specs/002-version-2 juntos: allí se cambian primero.
 
 "Fecha local sin hora: 2026-12-25"
 scalar Date
@@ -24,6 +24,8 @@ type Mutation {
   deleteGoal(operationId: ID!, id: ID!): GoalPayload!
   restoreGoal(operationId: ID!, id: ID!): GoalPayload!
   recordCheckIn(operationId: ID!, input: CheckInInput!): CheckInPayload!
+  "Gana la última recibida."
+  setRestDay(operationId: ID!, input: RestDayInput!): RestDayPayload!
   updateReminders(operationId: ID!, input: ReminderInput!): ReminderPayload!
   suggestGoals(input: SuggestGoalsInput!): SuggestionPayload!
   improveGoal(input: ImproveGoalInput!): SuggestionPayload!
@@ -45,6 +47,8 @@ type Goal {
   schedules: [Schedule!]!
   createdOn: Date!
   deletedAt: DateTime
+  "La racha cuenta desde esta fecha. Nulo: nunca se empezó de nuevo (RF-16.6)."
+  restartedOn: Date
   revision: Int!
 }
 
@@ -56,8 +60,13 @@ type CheckIn {
   goalId: ID!
   localDate: Date!
   status: CheckInStatus!
+  "«Hoy no puedo». Si es verdadero, status es NONE: así lo entiende la app 8 (S-73)."
+  skipped: Boolean!
   revision: Int!
 }
+
+"Una fecha sin metas. resting falso: se quitó el descanso; la fila no se borra."
+type RestDay { localDate: Date! resting: Boolean! revision: Int! }
 
 # P-12: la privacidad del aviso y «Hora exacta» se guardan solo en el teléfono.
 type Reminders {
@@ -71,6 +80,7 @@ type Reminders {
 type ChangeSet {
   goals: [Goal!]!
   checkIns: [CheckIn!]!
+  restDays: [RestDay!]!
   "Nulo si no cambió."
   reminders: Reminders
   purgedGoalIds: [ID!]!
@@ -93,6 +103,7 @@ type UserError { code: ErrorCode! message: String! field: String }
 type GoalPayload { goal: Goal errors: [UserError!]! }
 "checkIn.id puede ser distinto del enviado si ya había un registro de esa meta y fecha (S-13)."
 type CheckInPayload { checkIn: CheckIn errors: [UserError!]! }
+type RestDayPayload { restDay: RestDay errors: [UserError!]! }
 type ReminderPayload { reminders: Reminders errors: [UserError!]! }
 type SuggestionPayload {
   "De 1 a 3 en suggestGoals; una en improveGoal. Vacía si hay errores o supportMessage."
@@ -119,6 +130,7 @@ input CreateGoalInput {
 """
 Un campo ausente no cambia; un campo null se borra.
 Solo cue, why, minimalVersion y photoId admiten null; en los demás es VALIDATION.
+restartedOn no puede ser una fecha futura.
 Si se envía days, effectiveFrom es obligatorio.
 """
 input UpdateGoalInput {
@@ -132,9 +144,18 @@ input UpdateGoalInput {
   why: String
   minimalVersion: String
   photoId: ID
+  restartedOn: Date
 }
 
-input CheckInInput { id: ID! goalId: ID! localDate: Date! status: CheckInStatus! }
+input CheckInInput {
+  id: ID!
+  goalId: ID!
+  localDate: Date!
+  status: CheckInStatus!
+  "Solo con status NONE; con otro es VALIDATION."
+  skipped: Boolean = false
+}
+input RestDayInput { localDate: Date! resting: Boolean! }
 input ReminderInput {
   morningTime: LocalTime!
   morningEnabled: Boolean!

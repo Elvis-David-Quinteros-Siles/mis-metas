@@ -47,7 +47,8 @@ final class GoalInputs {
       ArgumentValue<String> cue,
       ArgumentValue<String> why,
       ArgumentValue<String> minimalVersion,
-      ArgumentValue<UUID> photoId) {
+      ArgumentValue<UUID> photoId,
+      ArgumentValue<LocalDate> restartedOn) {
 
     UpdateGoalCommand toCommand() {
       return new UpdateGoalCommand(
@@ -60,7 +61,8 @@ final class GoalInputs {
           change(minimalVersion),
           change(photoId),
           days.isOmitted() ? Change.keep() : Change.to(Weekday.toDomain(days.value())),
-          effectiveFrom);
+          effectiveFrom,
+          change(restartedOn));
     }
 
     private static <T> Change<T> change(ArgumentValue<T> argument) {
@@ -73,10 +75,11 @@ final class GoalInputs {
     }
   }
 
-  record CheckInInput(UUID id, UUID goalId, LocalDate localDate, CheckInStatus status) {
+  record CheckInInput(
+      UUID id, UUID goalId, LocalDate localDate, CheckInStatus status, Boolean skipped) {
 
     RecordCheckInCommand toCommand() {
-      return new RecordCheckInCommand(id, goalId, localDate, status);
+      return new RecordCheckInCommand(id, goalId, localDate, status, Boolean.TRUE.equals(skipped));
     }
   }
 

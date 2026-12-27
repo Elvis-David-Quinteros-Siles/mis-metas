@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -38,6 +39,9 @@ class AppliedOperationEntity {
   @Column(name = "entity_id")
   private UUID entityId;
 
+  @Column(name = "entity_date")
+  private LocalDate entityDate;
+
   private int revision;
 
   @Column(name = "applied_at")
@@ -51,11 +55,12 @@ class AppliedOperationEntity {
     this.userId = userId;
     this.entityType = operation.type();
     this.entityId = operation.entityId();
+    this.entityDate = operation.entityDate();
     this.revision = revision;
     this.appliedAt = appliedAt;
   }
 
   AppliedOperation toOperation() {
-    return new AppliedOperation(entityType, entityId);
+    return new AppliedOperation(entityType, entityId, entityDate);
   }
 }

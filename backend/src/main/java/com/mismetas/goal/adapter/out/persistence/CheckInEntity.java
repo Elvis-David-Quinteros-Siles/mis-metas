@@ -32,6 +32,7 @@ class CheckInEntity {
   @JdbcTypeCode(SqlTypes.VARCHAR)
   private CheckInStatus status;
 
+  private boolean skipped;
   private int revision;
 
   protected CheckInEntity() {}
@@ -42,10 +43,11 @@ class CheckInEntity {
     userId = checkIn.userId();
     localDate = checkIn.localDate();
     status = checkIn.status();
+    skipped = checkIn.skipped();
     revision = checkIn.revision();
   }
 
   CheckIn toDomain() {
-    return new CheckIn(id, goalId, userId, localDate, status, revision);
+    return new CheckIn(id, goalId, userId, localDate, status, skipped, revision);
   }
 }

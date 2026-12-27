@@ -2,6 +2,7 @@ package com.mismetas.sync.application.port.in;
 
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
+import com.mismetas.goal.domain.RestDay;
 import com.mismetas.reminder.domain.ReminderSettings;
 import java.util.List;
 import java.util.UUID;
@@ -13,6 +14,7 @@ import java.util.UUID;
 public record ChangeSet(
     List<Goal> goals,
     List<CheckIn> checkIns,
+    List<RestDay> restDays,
     ReminderSettings reminders,
     List<UUID> purgedGoalIds,
     int nextRevision,

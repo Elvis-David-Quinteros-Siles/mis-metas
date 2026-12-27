@@ -17,6 +17,7 @@ public record Goal(
     List<Schedule> schedules,
     LocalDate createdOn,
     Instant deletedAt,
+    LocalDate restartedOn,
     int revision) {
 
   public static final Duration TRASH_TIME = Duration.ofDays(30);
@@ -35,9 +36,9 @@ public record Goal(
       LocalDate createdOn,
       LocalDate latest) {
     requireDays(days);
-    requireDate(createdOn, EARLIEST, latest);
+    requireDate("effectiveFrom", createdOn, EARLIEST, latest);
     var schedules = List.of(new Schedule(createdOn, days));
-    return new Goal(id, userId, details, schedules, createdOn, null, 0);
+    return new Goal(id, userId, details, schedules, createdOn, null, null, 0);
   }
 
   public String text() {
@@ -45,19 +46,25 @@ public record Goal(
   }
 
   public Goal withDetails(GoalDetails newDetails) {
-    return new Goal(id, userId, newDetails, schedules, createdOn, deletedAt, revision);
+    return new Goal(id, userId, newDetails, schedules, createdOn, deletedAt, restartedOn, revision);
   }
 
   public Goal withRevision(int newRevision) {
-    return new Goal(id, userId, details, schedules, createdOn, deletedAt, newRevision);
+    return new Goal(id, userId, details, schedules, createdOn, deletedAt, restartedOn, newRevision);
   }
 
   public Goal reschedule(Set<DayOfWeek> days, LocalDate effectiveFrom, LocalDate latest) {
     requireDays(days);
-    requireDate(effectiveFrom, createdOn, latest);
+    requireDate("effectiveFrom", effectiveFrom, createdOn, latest);
     var byDate = schedulesByDate();
     byDate.put(effectiveFrom, new Schedule(effectiveFrom, days));
     return withSchedules(byDate, deletedAt);
+  }
+
+  /** «Empezar de nuevo»: la racha cuenta desde esa fecha (RF-16.6). */
+  public Goal restarted(LocalDate date, LocalDate latest) {
+    requireDate("restartedOn", date, createdOn, latest);
+    return new Goal(id, userId, details, schedules, createdOn, deletedAt, date, revision);
   }
 
   public boolean isScheduledOn(LocalDate date) {
@@ -68,7 +75,7 @@ public record Goal(
   public Goal deleted(Instant at) {
     return deletedAt != null
         ? this
-        : new Goal(id, userId, details, schedules, createdOn, at, revision);
+        : new Goal(id, userId, details, schedules, createdOn, at, restartedOn, revision);
   }
 
   public boolean isExpired(Instant now) {
@@ -106,7 +113,7 @@ public record Goal(
 
   private Goal withSchedules(TreeMap<LocalDate, Schedule> byDate, Instant newDeletedAt) {
     var ordered = List.copyOf(byDate.values());
-    return new Goal(id, userId, details, ordered, createdOn, newDeletedAt, revision);
+    return new Goal(id, userId, details, ordered, createdOn, newDeletedAt, restartedOn, revision);
   }
 
   private static void requireDays(Set<DayOfWeek> days) {
@@ -115,9 +122,10 @@ public record Goal(
     }
   }
 
-  private static void requireDate(LocalDate date, LocalDate earliest, LocalDate latest) {
+  private static void requireDate(
+      String field, LocalDate date, LocalDate earliest, LocalDate latest) {
     if (date == null || date.isBefore(earliest) || date.isAfter(latest)) {
-      throw new InvalidGoalException("effectiveFrom");
+      throw new InvalidGoalException(field);
     }
   }
 

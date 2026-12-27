@@ -32,7 +32,7 @@
 - [x] **T111** Probar y cambiar la regla «le toca» en la app: racha, rescate, mejor racha y porcentaje
   - 🧪 Ejemplo de RF-16; sin descansos ni reinicios, igual que la regla anterior en historiales al azar
   - 🧪 10 metas con 3 años de registros
-- [ ] **T112** Crear descansos, `skipped` y reinicio en el servidor · V10
+- [x] **T112** Crear descansos, `skipped` y reinicio en el servidor · V10
   - 🧪 Fechas permitidas, operación repetida, recurso ajeno, páginas de `changes`
   - 🧪 La imagen publicada arranca con la base nueva
 - [ ] **T113** Crear el esquema 5 de Drift y la sincronización de lo nuevo · RNF-09

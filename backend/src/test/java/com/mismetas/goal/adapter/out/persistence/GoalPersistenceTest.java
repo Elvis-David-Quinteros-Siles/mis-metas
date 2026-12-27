@@ -59,7 +59,8 @@ class GoalPersistenceTest {
                     Change.keep(),
                     Change.keep(),
                     Change.to(Set.of(DayOfWeek.SUNDAY)),
-                    CREADA.plusDays(10))));
+                    CREADA.plusDays(10),
+                    Change.keep())));
     assertThat(repositorio.find(ana, creada.id())).contains(editada);
     assertThat(editada.schedules()).hasSize(2);
   }
@@ -137,7 +138,7 @@ class GoalPersistenceTest {
   }
 
   private UUID marcar(UUID persona, Goal meta, CheckInStatus estado) {
-    var command = new RecordCheckInCommand(UUID.randomUUID(), meta.id(), CREADA, estado);
+    var command = new RecordCheckInCommand(UUID.randomUUID(), meta.id(), CREADA, estado, false);
     return metas.recordCheckIn(persona, UUID.randomUUID(), command).orElseThrow().id();
   }
 

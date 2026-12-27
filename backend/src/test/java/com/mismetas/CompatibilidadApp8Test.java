@@ -111,6 +111,59 @@ class CompatibilidadApp8Test {
         .isEqualTo(true);
   }
 
+  @Test
+  void rnf10_noBorraLoQueNoConoce() throws Exception {
+    crear();
+    peticion(
+        "/graphql",
+        mutacion(
+            "updateGoal",
+            "UpdateGoalInput",
+            Map.of("id", meta, "baseRevision", 1, "restartedOn", LUNES)));
+    peticion(
+        "/graphql",
+        mutacion("setRestDay", "RestDayInput", Map.of("localDate", LUNES, "resting", true)));
+    var omitir =
+        Map.of(
+            "id",
+            UUID.randomUUID().toString(),
+            "goalId",
+            meta,
+            "localDate",
+            LUNES,
+            "status",
+            "NONE",
+            "skipped",
+            true);
+    peticion("/graphql", mutacion("recordCheckIn", "CheckInInput", omitir));
+
+    // Ve «Hoy no puedo» como un día sin marcar (S-73).
+    assertThat(leer(cambios(), "changes.checkIns[0].status")).isEqualTo("NONE");
+    operar("updateGoal", Map.of("id", meta, "baseRevision", 2, "text", "Leer más"));
+    porId("deleteGoal");
+    porId("restoreGoal");
+    var todo =
+        peticion(
+            "/graphql",
+            Map.of(
+                "query",
+                "{ changes(sinceRevision: 0) { goals { text restartedOn } restDays { resting } } }"));
+    assertThat(leer(todo, "changes.goals[0].text")).isEqualTo("Leer más");
+    assertThat(leer(todo, "changes.goals[0].restartedOn")).isEqualTo(LUNES);
+    assertThat(leer(todo, "changes.restDays[0].resting")).isEqualTo(true);
+  }
+
+  private static Map<String, Object> mutacion(String nombre, String tipo, Map<String, ?> entrada) {
+    var consulta =
+        "mutation($op: ID!, $input: %s!) { %s(operationId: $op, input: $input) { errors { code } } }"
+            .formatted(tipo, nombre);
+    return Map.of(
+        "query",
+        consulta,
+        "variables",
+        Map.of("op", UUID.randomUUID().toString(), "input", entrada));
+  }
+
   private String crear() throws Exception {
     var entrada = new HashMap<String, Object>(Map.of("id", meta, "text", "Leer"));
     entrada.put("days", List.of("MON", "FRI"));

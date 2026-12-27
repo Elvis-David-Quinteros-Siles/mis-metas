@@ -3,8 +3,10 @@ package com.mismetas.sync.application.service;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.port.out.PurgedGoal;
+import com.mismetas.goal.application.port.out.RestDayRepositoryPort;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
+import com.mismetas.goal.domain.RestDay;
 import com.mismetas.reminder.application.port.out.ReminderRepositoryPort;
 import com.mismetas.reminder.domain.ReminderSettings;
 import com.mismetas.sync.application.port.in.ChangeSet;
@@ -21,12 +23,17 @@ public class ChangesService implements ChangesUseCase {
 
   private final GoalRepositoryPort goals;
   private final CheckInRepositoryPort checkIns;
+  private final RestDayRepositoryPort restDays;
   private final ReminderRepositoryPort reminders;
 
   public ChangesService(
-      GoalRepositoryPort goals, CheckInRepositoryPort checkIns, ReminderRepositoryPort reminders) {
+      GoalRepositoryPort goals,
+      CheckInRepositoryPort checkIns,
+      RestDayRepositoryPort restDays,
+      ReminderRepositoryPort reminders) {
     this.goals = goals;
     this.checkIns = checkIns;
+    this.restDays = restDays;
     this.reminders = reminders;
   }
 
@@ -40,6 +47,7 @@ public class ChangesService implements ChangesUseCase {
     int size = Math.clamp(first, 1, MAX_PAGE);
     var changedGoals = goals.changedSince(userId, sinceRevision, size + 1);
     var changedCheckIns = checkIns.changedSince(userId, sinceRevision, size + 1);
+    var changedRestDays = restDays.changedSince(userId, sinceRevision, size + 1);
     var purged = goals.purgedSince(userId, sinceRevision, size + 1);
     var changedReminders = reminders.find(userId).filter(r -> r.revision() > sinceRevision);
     // Cada escritura tiene su propia revisión: la última de la página separa lo que falta.
@@ -47,6 +55,7 @@ public class ChangesService implements ChangesUseCase {
         Stream.of(
                 changedGoals.stream().map(Goal::revision),
                 changedCheckIns.stream().map(CheckIn::revision),
+                changedRestDays.stream().map(RestDay::revision),
                 purged.stream().map(PurgedGoal::revision),
                 changedReminders.stream().map(ReminderSettings::revision))
             .flatMap(Function.identity())
@@ -59,6 +68,7 @@ public class ChangesService implements ChangesUseCase {
     return new ChangeSet(
         changedGoals.stream().filter(g -> g.revision() <= last).toList(),
         changedCheckIns.stream().filter(c -> c.revision() <= last).toList(),
+        changedRestDays.stream().filter(r -> r.revision() <= last).toList(),
         changedReminders.filter(r -> r.revision() <= last).orElse(null),
         purged.stream().filter(p -> p.revision() <= last).map(PurgedGoal::goalId).toList(),
         last,
