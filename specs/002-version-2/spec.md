@@ -253,6 +253,8 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-87** Una meta en descanso o con «Hoy no puedo» se puede marcar igual con un toque, y entonces cuenta (RF-16.7).
 - **S-88** En el detalle, el calendario de cada mes reemplaza al sendero de los últimos 30 días (S-57): dice lo mismo y llega hasta la creación de la meta. «Hoy no puedo» y «Empezar de nuevo» van debajo.
 - **S-89** Una racha, una mejor racha o un porcentaje en cero no se muestran: no aportan y suenan a regaño.
+- **S-90** La planta tiene 8 etapas, según el total de días cumplidos: semilla (0), brote (1), hojas (10), planta joven (30), botones (75), en flor (150), arbusto florido (300) y árbol (600). Con tres metas diarias florece en unos dos meses. Desmarcar un día marcado por error puede bajar una etapa; un día sin cumplir, nunca.
+- **S-91** El día en que empieza un reto ya cuenta, si la meta se cumple ese día. El avance no pasa del total del reto.
 
 ## Siguiente paso
 
