@@ -19,6 +19,7 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/progress/domain/progress.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
 import 'package:mismetas/features/sync/domain/sync_repository.dart';
@@ -247,6 +248,57 @@ void main() {
       await esperarIguales();
     },
   );
+
+  test('rf18.5 rf19 los premios y los retos llegan al otro teléfono', () async {
+    desfase = const Duration(days: 1);
+    final meta = await uno.create(const GoalDraft(text: 'Dibujar'));
+    desfase = Duration.zero;
+    final hoy = uno.goals.today;
+    await sincronizar([uno, dos]);
+
+    // Sin conexión, cada teléfono empieza un reto: queda uno solo (S-77).
+    await uno.progress.startChallenge(meta.id, 21, reward: 'Cine');
+    await dos.progress.startChallenge(meta.id, 30, reward: 'Un libro');
+    await uno.progress.saveAchievementReward((
+      goalId: meta.id,
+      milestone: 7,
+    ), 'Una siesta');
+    await uno.goals.toggle(meta.id, hoy);
+    await sincronizar([uno, dos, uno]);
+    Future<Progress> avance(Phone telefono) => telefono.progress.watch().first;
+    final primero = await avance(uno);
+    final segundo = await avance(dos);
+    final reto = primero.activeChallenge(meta.id)!;
+    expect(segundo.activeChallenge(meta.id), reto);
+    expect(reto.progress(segundo.goal(meta.id)!), 1);
+    expect(segundo.rewards.toSet(), primero.rewards.toSet());
+    expect(
+      segundo.rewardOf((goalId: meta.id, milestone: 7))?.text,
+      'Una siesta',
+    );
+
+    // El otro teléfono lo deja, y cambia y disfruta el premio.
+    await dos.progress.leaveChallenge(reto);
+    final siesta = segundo.rewardOf((goalId: meta.id, milestone: 7))!;
+    await dos.progress.enjoy(siesta);
+    await sincronizar([dos, uno]);
+    final despues = await avance(uno);
+    expect(despues.activeChallenge(meta.id), isNull);
+    expect(despues.rewardOf((goalId: meta.id, milestone: 7))?.enjoyedOn, hoy);
+    expect(despues.challenges.toSet(), (await avance(dos)).challenges.toSet());
+
+    await uno.progress.removeReward(siesta);
+    await uno.goals.delete(meta.id);
+    await sincronizar([uno, dos]);
+    expect(
+      (await avance(dos)).rewardOf((goalId: meta.id, milestone: 7)),
+      isNull,
+    );
+    // En «Borradas», su día sigue contando para la planta (S-65).
+    expect((await avance(dos)).plant, (await avance(uno)).plant);
+    expect((await avance(dos)).plant.days, greaterThan(0));
+    await esperarIguales();
+  });
 
   test('rf07 una foto se ve en el otro teléfono y se puede quitar', () async {
     final foto = await File('test/goldens/ajustes_claro.png').readAsBytes();
