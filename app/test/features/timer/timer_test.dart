@@ -77,7 +77,7 @@ void main() {
     pasa(const Duration(minutes: 15));
     expect(bloc.state, isA<TimerCompleted>());
     expect(estado(), CheckInStatus.done);
-    expect(aviso.rung, ['Meditar']);
+    expect(aviso.rings, 1);
     expect(guardado.saved, isNull);
 
     bloc.add(const TimerUndone());
@@ -154,7 +154,7 @@ void main() {
     expect(estado(), CheckInStatus.done);
     expect(estado('2026-12-26'), isNot(CheckInStatus.done));
     // Android ya avisó: no suena horas después.
-    expect(aviso.rung, isEmpty);
+    expect(aviso.rings, 0);
     bloc.close();
   });
 
@@ -198,7 +198,7 @@ void main() {
       expect(estado(), esperado);
       expect(guardado.saved, isNull);
       expect(aviso.scheduled, isNull);
-      expect(aviso.rung, isEmpty);
+      expect(aviso.rings, 0);
       bloc.close();
     });
   }
@@ -249,6 +249,36 @@ void main() {
     reloj.flushMicrotasks();
     expect(aviso.scheduled, isNull);
     expect(bloc.state, isA<TimerIdle>());
+    bloc.close();
+  });
+
+  prueba('s80 sin «Hora exacta» lo explica solo la primera vez', (reloj, pasa) {
+    aviso.punctual = false;
+    final bloc = abrir()..add(TimerStarted(metas.goals.first));
+    pasa(const Duration(seconds: 3));
+    expect(aviso.requests, 1);
+    expect((bloc.state as TimerActive).explainDelay, isTrue);
+    bloc.add(const TimerDelayAnswered(allow: false));
+    pasa(const Duration(seconds: 1));
+    expect((bloc.state as TimerActive).explainDelay, isFalse);
+    expect(aviso.punctual, isFalse);
+    bloc
+      ..add(const TimerCounted(null))
+      ..add(TimerStarted(metas.goals.first));
+    pasa(const Duration(seconds: 1));
+    expect((bloc.state as TimerActive).explainDelay, isFalse);
+    bloc.close();
+  });
+
+  prueba('s80 si la permite, el aviso se programa otra vez', (reloj, pasa) {
+    aviso.punctual = false;
+    final bloc = abrir()..add(TimerStarted(metas.goals.first));
+    pasa(const Duration(seconds: 1));
+    aviso.scheduled = null;
+    bloc.add(const TimerDelayAnswered(allow: true));
+    reloj.flushMicrotasks();
+    expect(aviso.punctual, isTrue);
+    expect(aviso.scheduled, isNotNull);
     bloc.close();
   });
 

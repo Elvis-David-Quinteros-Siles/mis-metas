@@ -212,6 +212,9 @@ enum StateKey {
 
   /// El temporizador en marcha o en pausa (RF-21.8).
   timer,
+
+  /// Ya se explicó que el aviso final puede llegar tarde (S-80).
+  timerExplained,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.

@@ -7,4 +7,9 @@ abstract interface class TimerRepository {
   Future<void> save(GoalTimer timer);
 
   Future<void> clear();
+
+  /// Si ya se explicó que el aviso puede llegar tarde (S-80).
+  Future<bool> delayExplained();
+
+  Future<void> saveDelayExplained();
 }

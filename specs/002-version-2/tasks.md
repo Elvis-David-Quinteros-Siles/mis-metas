@@ -79,7 +79,7 @@
   - 🧪 Rescate antes que importantes; como máximo 3; sumar, restar y completar con lector de pantalla
 - [x] **T134** Probar y crear el temporizador sin pantallas
   - 🧪 Pausa, cierre de la app, reinicio del teléfono, medianoche y uno a la vez
-- [ ] **T135** Crear el aviso final y la cuenta atrás de Android
+- [x] **T135** Crear el aviso final y la cuenta atrás de Android
   - 🧪 Pausar y terminar cancelan el aviso; sin «Hora exacta» se explica (S-80)
 - [ ] **T136** 👤 Mostrar el diseño; después crear el modo enfoque y «¿Cómo lo contamos?»
 - [ ] **T137** Elegir el paquete de audio, generar los sonidos y agregarlos · P-30

@@ -745,5 +745,75 @@
   "subtractOne": "Restar uno",
   "completeAll": "Completar",
   "amountToday": "Cantidad de hoy",
-  "unmark": "Desmarcar"
+  "unmark": "Desmarcar",
+  "timerChannel": "Temporizador",
+  "timerEndChannel": "Final del temporizador",
+  "timerRunning": "Tiempo en marcha",
+  "timerEnd": "¡Tiempo cumplido!",
+  "timerEndBody": "Lo lograste. Tu meta de hoy ya cuenta.",
+  "pauseTimer": "Pausar",
+  "resumeTimer": "Seguir",
+  "endTimer": "Terminar",
+  "minutesLeft": "{minutes, plural, =1{Queda 1 minuto} other{Quedan {minutes} minutos}}",
+  "@minutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "clockLeft": "Quedan {clock}",
+  "@clockLeft": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "clockPaused": "Pausa: {clock}",
+  "@clockPaused": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "howToCountTimer": "¿Cómo lo contamos?",
+  "countDone": "Cumplida",
+  "doNotCount": "No contar hoy",
+  "timerMayBeLate": "El tiempo se cuenta bien, pero Android puede avisarte un poco tarde. Con «Hora exacta» llega puntual.",
+  "allowExact": "Permitir",
+  "timerDone": "«{goal}» ya cuenta como cumplida.",
+  "@timerDone": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "startMinutes": "Empezar {minutes, plural, =1{1 minuto} other{{minutes} minutos}}",
+  "@startMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "startTimerOf": "Empezar el tiempo de «{goal}»",
+  "@startTimerOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "seeTimerOf": "Ver el tiempo de «{goal}»",
+  "@seeTimerOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "seeTimer": "Ver el tiempo"
 }

@@ -53,6 +53,12 @@ final class TimerSignedOut extends TimerEvent {
   const TimerSignedOut();
 }
 
+/// La persona leyó que el aviso puede llegar tarde (S-80).
+final class TimerDelayAnswered extends TimerEvent {
+  const TimerDelayAnswered({required this.allow});
+  final bool allow;
+}
+
 final class TimerTicked extends TimerEvent {
   const TimerTicked();
 }
@@ -74,6 +80,7 @@ final class TimerActive extends TimerState {
     this.goal, {
     required this.remaining,
     this.asking = false,
+    this.explainDelay = false,
   });
 
   final GoalTimer timer;
@@ -83,8 +90,11 @@ final class TimerActive extends TimerState {
   /// Falta decir cómo contarlo.
   final bool asking;
 
+  /// Falta explicar que el aviso final puede llegar tarde (S-80).
+  final bool explainDelay;
+
   @override
-  List<Object?> get props => [timer, goal, remaining, asking];
+  List<Object?> get props => [timer, goal, remaining, asking, explainDelay];
 }
 
 /// Terminó y la meta quedó marcada (RF-21.4).
@@ -110,6 +120,9 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   final TimerUseCases _timers;
   Timer? _ticker;
 
+  /// La persona tocó un aviso del temporizador.
+  Stream<void> get opened => _timers.opened;
+
   Future<void> _handle(TimerEvent event, Emitter<TimerState> emit) async {
     final current = state;
     switch (event) {
@@ -122,6 +135,11 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
         if (current is TimerActive) return;
         if (await _timers.start(goal) case final timer?) {
           await _show(emit, timer, goal);
+          if (await _timers.prepareAlarm(timer)) {
+            await _show(emit, timer, goal, explainDelay: true);
+          }
+        } else if (await _timers.current() case (final timer, final goal)) {
+          await _show(emit, timer, goal);
         }
       case TimerPaused():
         if (current is! TimerActive || current.timer.isPaused) return;
@@ -131,11 +149,7 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
         await _show(emit, await _timers.pause(current.timer), current.goal);
       case TimerResumed():
         if (current is! TimerActive || !current.timer.isPaused) return;
-        await _show(
-          emit,
-          await _timers.resume(current.timer, current.goal),
-          current.goal,
-        );
+        await _show(emit, await _timers.resume(current.timer), current.goal);
       case TimerEndRequested():
         if (current is! TimerActive) return;
         if (current.timer.isOver(_timers.now)) {
@@ -157,6 +171,10 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
       case TimerTicked():
         if (current is! TimerActive || current.timer.isPaused) return;
         await _show(emit, current.timer, current.goal);
+      case TimerDelayAnswered(:final allow):
+        if (current is! TimerActive) return;
+        await _timers.answerDelay(current.timer, allow: allow);
+        await _show(emit, current.timer, current.goal, explainDelay: false);
       case TimerUndone():
         if (current is! TimerCompleted) return;
         await _timers.undo(
@@ -178,11 +196,13 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     GoalTimer timer,
     TrackedGoal goal, {
     bool asking = false,
+    bool? explainDelay,
   }) async {
+    final before = state;
     final now = _timers.now;
     if (!timer.isPaused && timer.isOver(now)) {
       _stopTicking();
-      if (await _timers.complete(timer, goal)) {
+      if (await _timers.complete(timer)) {
         return emit(TimerCompleted(timer, goal));
       }
       // No se pudo guardar: se intenta otra vez al volver a la app.
@@ -195,7 +215,14 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
       );
     }
     emit(
-      TimerActive(timer, goal, remaining: timer.remaining(now), asking: asking),
+      TimerActive(
+        timer,
+        goal,
+        remaining: timer.remaining(now),
+        asking: asking,
+        explainDelay:
+            explainDelay ?? (before is TimerActive && before.explainDelay),
+      ),
     );
   }
 

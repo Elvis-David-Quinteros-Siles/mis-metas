@@ -41,4 +41,12 @@ class TimerRepositoryImpl implements TimerRepository {
 
   @override
   Future<void> clear() => _database.deleteState(StateKey.timer);
+
+  @override
+  Future<bool> delayExplained() async =>
+      await _database.readState(StateKey.timerExplained) != null;
+
+  @override
+  Future<void> saveDelayExplained() =>
+      _database.writeState(StateKey.timerExplained, 'true');
 }

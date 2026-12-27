@@ -47,9 +47,26 @@ class TimerUseCases {
         duration: Duration(minutes: measure.minutes),
         runningSince: now,
       ),
-      goal,
     );
   }
+
+  /// Pide lo que haga falta para avisar del final. Verdadero si hay que
+  /// explicar que el aviso puede llegar tarde (S-80).
+  Future<bool> prepareAlarm(GoalTimer timer) async {
+    await _alarm.askToNotify();
+    // Lo mostrado antes de dar el permiso no se vio.
+    await _alarm.schedule(timer);
+    return !await _alarm.isPunctual() && !await _repository.delayExplained();
+  }
+
+  Future<void> answerDelay(GoalTimer timer, {required bool allow}) async {
+    await _repository.saveDelayExplained();
+    if (!allow) return;
+    await _alarm.askToBePunctual();
+    if (!timer.isPaused) await _alarm.schedule(timer);
+  }
+
+  Stream<void> get opened => _alarm.opened;
 
   Future<GoalTimer> pause(GoalTimer timer) async {
     final paused = timer.paused(_now());
@@ -58,24 +75,23 @@ class TimerUseCases {
     return paused;
   }
 
-  Future<GoalTimer> resume(GoalTimer timer, TrackedGoal goal) =>
-      _run(timer.resumed(_now()), goal);
+  Future<GoalTimer> resume(GoalTimer timer) => _run(timer.resumed(_now()));
 
-  Future<GoalTimer> _run(GoalTimer timer, TrackedGoal goal) async {
+  Future<GoalTimer> _run(GoalTimer timer) async {
     await _repository.save(timer);
-    await _alarm.schedule(timer, goal.goal.details.text);
+    await _alarm.schedule(timer);
     return timer;
   }
 
   /// Marca la meta en el día en que se inició (RF-21.4, S-70). Falso si no se
   /// pudo guardar: el temporizador se conserva para intentarlo otra vez.
-  Future<bool> complete(GoalTimer timer, TrackedGoal goal) async {
+  Future<bool> complete(GoalTimer timer) async {
     final end = timer.endsAt;
     final onTime = end != null && _now().difference(end) < _justFinished;
     if (!await count(timer, CheckInStatus.done, keepAlarm: onTime)) {
       return false;
     }
-    if (onTime) await _alarm.ring(goal.goal.details.text);
+    if (onTime) await _alarm.ring();
     return true;
   }
 

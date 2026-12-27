@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mismetas/core/phone_notifications.dart';
 import 'package:mismetas/features/reminders/data/android_reminders.dart';
 import 'package:mismetas/features/reminders/domain/reminder_plan.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
@@ -12,7 +13,9 @@ void main() {
 
   setUp(() {
     llamadas.clear();
-    avisos = AndroidReminders(AndroidFlutterLocalNotificationsPlugin());
+    avisos = AndroidReminders(
+      PhoneNotifications(AndroidFlutterLocalNotificationsPlugin()),
+    );
     binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('dexterous.com/flutter/local_notifications'),
       (llamada) async {
@@ -45,7 +48,9 @@ void main() {
 
   test('rf06.8 dice cuántas metas hay, no cuáles', () async {
     await avisos.replace([manana, noche], normal);
-    final textos = llamadas.skip(2).map((l) => datos(l)['body']);
+    final textos = llamadas
+        .where((l) => l.method == 'zonedSchedule')
+        .map((l) => datos(l)['body']);
     expect(textos, ['Hoy tienes 2 metas.', 'Todavía puedes marcar 1 meta.']);
     expect('${llamadas.map((l) => l.arguments)}', isNot(contains('Leer')));
   });
@@ -82,7 +87,8 @@ void main() {
     await avisos.replace([manana, noche], normal);
     expect(metodos(), [
       'initialize',
-      'cancelAll',
+      'pendingNotificationRequests',
+      'getActiveNotifications',
       'zonedSchedule',
       'zonedSchedule',
     ]);

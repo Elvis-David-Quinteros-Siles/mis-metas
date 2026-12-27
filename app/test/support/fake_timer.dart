@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mismetas/features/timer/domain/goal_timer.dart';
 import 'package:mismetas/features/timer/domain/timer_alarm.dart';
 import 'package:mismetas/features/timer/domain/timer_repository.dart';
@@ -11,6 +13,14 @@ class FakeTimerRepository implements TimerRepository {
   @override
   Future<void> save(GoalTimer timer) async => saved = timer;
 
+  bool explained = false;
+
+  @override
+  Future<bool> delayExplained() async => explained;
+
+  @override
+  Future<void> saveDelayExplained() async => explained = true;
+
   @override
   Future<void> clear() async => saved = null;
 }
@@ -18,15 +28,29 @@ class FakeTimerRepository implements TimerRepository {
 class FakeTimerAlarm implements TimerAlarm {
   /// Cuándo avisará Android, o nulo.
   DateTime? scheduled;
-  final rung = <String>[];
+  int rings = 0;
+  int requests = 0;
+  bool punctual = true;
+  final taps = StreamController<void>.broadcast(sync: true);
 
   @override
-  Future<void> schedule(GoalTimer timer, String goal) async =>
-      scheduled = timer.endsAt;
+  Future<void> schedule(GoalTimer timer) async => scheduled = timer.endsAt;
 
   @override
   Future<void> cancel() async => scheduled = null;
 
   @override
-  Future<void> ring(String goal) async => rung.add(goal);
+  Future<void> ring() async => rings++;
+
+  @override
+  Future<void> askToNotify() async => requests++;
+
+  @override
+  Future<bool> isPunctual() async => punctual;
+
+  @override
+  Future<void> askToBePunctual() async => punctual = true;
+
+  @override
+  Stream<void> get opened => taps.stream;
 }
