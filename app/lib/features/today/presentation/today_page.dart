@@ -185,6 +185,11 @@ class _Header extends StatelessWidget {
                             : plan != null && plan.isComplete
                             ? texts.sunnyDay
                             : texts.todayTitle,
+                        // Ya es muy grande: más, partiría «descanso».
+                        textScaler: resting
+                            ? MediaQuery.textScalerOf(context)
+                                  .clamp(maxScaleFactor: 1.3)
+                            : null,
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: color,
                           height: 1.2,

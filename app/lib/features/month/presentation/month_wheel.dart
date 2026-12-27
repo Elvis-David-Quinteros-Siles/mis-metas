@@ -226,6 +226,18 @@ class _WheelPainter extends CustomPainter {
       start = null;
       if (mark == DayMark.open) previous = null;
     }
+    // Un descanso es un punto hueco.
+    for (var day = 1; day <= last; day++) {
+      if (goal.marks[day - 1] != DayMark.rest) continue;
+      canvas.drawCircle(
+        _Geometry.at(radius, _middle(day)),
+        width * 0.24,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = soften(accent),
+      );
+    }
     for (var day = 1; day <= last; day++) {
       if (goal.marks[day - 1] != DayMark.minimal) continue;
       canvas.drawCircle(

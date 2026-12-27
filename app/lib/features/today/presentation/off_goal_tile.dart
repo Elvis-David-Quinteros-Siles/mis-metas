@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
-import 'package:mismetas/app/text_size.dart';
 
 /// Una meta que ese día no toca, por descanso o «Hoy no puedo». Un toque la
 /// cumple igual (S-87).
@@ -27,13 +26,6 @@ class OffGoalTile extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final wide = !isLargeText(context);
-    final undo = onUndo == null
-        ? null
-        : TextButton(
-            onPressed: onUndo,
-            child: Text(texts.undo, semanticsLabel: '${texts.undo}: $text'),
-          );
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
       child: Card(
@@ -97,19 +89,30 @@ class OffGoalTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (undo != null && wide)
-                  undo
-                else
-                  IconButton(
-                    tooltip: texts.seeGoal(text),
-                    icon: const Icon(Icons.chevron_right),
-                    color: colors.onSurfaceVariant,
-                    onPressed: onOpen,
-                  ),
+                IconButton(
+                  tooltip: texts.seeGoal(text),
+                  icon: const Icon(Icons.chevron_right),
+                  color: colors.onSurfaceVariant,
+                  onPressed: onOpen,
+                ),
                 const SizedBox(width: 4),
               ],
             ),
-            if (undo != null && !wide) undo,
+            if (onUndo case final onUndo?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  // Debajo del nombre.
+                  padding: const EdgeInsets.fromLTRB(52, 0, 8, 6),
+                  child: TextButton(
+                    onPressed: onUndo,
+                    child: Text(
+                      texts.undo,
+                      semanticsLabel: '${texts.undo}: $text',
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

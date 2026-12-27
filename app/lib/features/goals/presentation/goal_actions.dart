@@ -113,7 +113,10 @@ class GoalActions extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Center(child: SceneTitle(texts.startOverTitle, size: 24)),
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    child: SceneTitle(texts.startOverTitle, size: 24),
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     texts.startOverHelp,

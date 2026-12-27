@@ -160,7 +160,9 @@ void main() {
     Future<void> borrar() async {
       await tester.tap(find.byTooltip('Ver «Leer»'));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('«Me relaja»'), 100);
       expect(find.text('«Me relaja»'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Borrar esta meta'), 100);
       await tester.ensureVisible(find.text('Borrar esta meta'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Borrar esta meta'));
@@ -218,13 +220,16 @@ void main() {
     );
     await tester.tap(find.byTooltip('Ver «Leer»'));
     await tester.pumpAndSettle();
-    expect(find.text('2 días seguidos'), findsOneWidget);
+    expect(find.text('Racha'), findsOneWidget);
+    expect(find.text('Cumplida 2 días'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('1 página'), 100);
     expect(find.text('1 página'), findsOneWidget);
-    expect(find.text('Últimos 30 días'), findsOneWidget);
-    // S-57: el sendero se lee con una frase, no punto por punto.
-    expect(find.bySemanticsLabel('Cumplida 2 días'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Tus días'), 100);
     expect(find.text('Todos los días · Cualquier momento'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.byTooltip('Editar'), -200);
+    await tester.ensureVisible(find.byTooltip('Editar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Editar'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Leer más');

@@ -181,7 +181,6 @@
   },
   "goalDeleted": "Meta borrada",
   "goalRestored": "Meta recuperada",
-  "last30Days": "Últimos 30 días",
   "goalRoutine": "Tu rutina",
   "onHardDays": "En un día difícil",
   "yourDays": "Tus días",
@@ -360,19 +359,59 @@
   "monthStart": "Tu mes empieza aquí",
   "previousMonth": "Mes anterior",
   "nextMonth": "Mes siguiente",
-  "fulfilledGoals": "{count, plural, =1{1 meta cumplida} other{{count} metas cumplidas}}",
-  "@fulfilledGoals": {
+  "sunnyDays": "{count, plural, =1{1 día de sol: cumpliste todo} other{{count} días de sol: cumpliste todo}}",
+  "@sunnyDays": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "sunnyDays": "{count, plural, =1{1 día de sol: cumpliste todo} other{{count} días de sol: cumpliste todo}}",
-  "@sunnyDays": {
+  "percentOfGoals": "{percent} % de tus metas",
+  "@percentOfGoals": {
     "placeholders": {
-      "count": {
+      "percent": {
         "type": "int"
+      }
+    }
+  },
+  "percentWithoutRests": "{percent} % de tus metas, sin contar los descansos",
+  "@percentWithoutRests": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "percentOfMonth": "{percent} % del mes",
+  "@percentOfMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "withPercent": "{text} · {percent} %",
+  "@withPercent": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "currentStreak": "Racha",
+  "longestStreak": "Mejor racha",
+  "dayAndMark": "{date}: {mark}",
+  "@dayAndMark": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "mark": {
+        "type": "String"
       }
     }
   },

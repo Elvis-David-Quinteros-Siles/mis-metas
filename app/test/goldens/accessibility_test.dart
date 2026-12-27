@@ -133,13 +133,17 @@ FakeGoalsRepository _mes() {
   ];
   return FakeGoalsRepository([
     for (final (i, (texto, dias, cada)) in metas.indexed)
-      TrackedGoal(goalOf(id: 'mes-$i', text: texto, days: dias), {
-        for (var atras = i == 7 ? 1 : 0; atras < 25; atras++)
-          if ((atras + i) % cada != 3)
-            hoy.addDays(-atras): (atras + i) % 10 == 6
-                ? CheckInStatus.minimal
-                : CheckInStatus.done,
-      }),
+      TrackedGoal(
+        goalOf(id: 'mes-$i', text: texto, days: dias),
+        {
+          for (var atras = i == 7 ? 1 : 0; atras < 25; atras++)
+            if ((atras + i) % cada != 3)
+              hoy.addDays(-atras): (atras + i) % 10 == 6
+                  ? CheckInStatus.minimal
+                  : CheckInStatus.done,
+        },
+        restDays: {d('2026-12-10')},
+      ),
   ]);
 }
 
@@ -247,6 +251,79 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('formulario_$nombre.png'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 los días difíciles son accesibles: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        _metas(),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> tocar(String boton) async {
+        if (find.text(boton).evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            find.text(boton),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        await tester.ensureVisible(find.text(boton).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(boton).first);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> arriba() async {
+        await tester.drag(
+          find.byType(CustomScrollView).first,
+          const Offset(0, 5000),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await tocar('¿Un día difícil?');
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('dificil_$nombre.png'),
+      );
+      await tocar('Descansar hoy');
+      await arriba();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('descanso_$nombre.png'),
+      );
+      await tocar('Quitar el descanso');
+      await tocar('¿Un día difícil?');
+      await tocar('Hoy no puedo');
+      await tester.scrollUntilVisible(
+        find.text('Hoy no'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await Scrollable.ensureVisible(tester.element(find.text('Hoy no')));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('hoy_no_$nombre.png'),
+      );
+
+      // Una meta apartada también se puede abrir.
+      await tester.tap(find.byTooltip('Ver «Leer»'));
+      await tester.pumpAndSettle();
+      await tocar('Empezar de nuevo');
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('de_nuevo_$nombre.png'),
       );
       handle.dispose();
     });

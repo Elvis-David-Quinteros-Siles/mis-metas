@@ -166,6 +166,11 @@ final class MonthSummary extends Equatable {
 
   int dueOn(int day) => goals.where((g) => g.marks[day - 1].isDue).length;
 
+  int restingOn(int day) =>
+      goals.where((g) => g.marks[day - 1] == DayMark.rest).length;
+
+  bool get hasRests => goals.any((g) => g.marks.contains(DayMark.rest));
+
   int doneOn(int day) =>
       goals.where((g) => g.marks[day - 1].isFulfilled).length;
 
