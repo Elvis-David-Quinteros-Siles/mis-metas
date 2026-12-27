@@ -423,4 +423,63 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  test(
+    'rf20 y s13 lo que suman los dos teléfonos llega completo, con cortes',
+    () async {
+      final agua = await uno.create(
+        const GoalDraft(
+          text: 'Tomar agua',
+          measure: Quantity(500, 'vasos'),
+          important: true,
+        ),
+      );
+      final meditar = await uno.create(
+        const GoalDraft(text: 'Meditar', measure: Minutes(20)),
+      );
+      await sincronizar([uno, dos]);
+      final hoy = uno.goals.today;
+      for (final red in redes) {
+        red.cuts = true;
+      }
+      var total = 0;
+      for (var paso = 0; paso < 80; paso++) {
+        final telefono = azar.nextBool() ? uno : dos;
+        if (azar.nextInt(3) == 0) {
+          await telefono.sync.run();
+          continue;
+        }
+        // Siempre positivo: restar por debajo de cero depende del orden.
+        final delta = 1 + azar.nextInt(3);
+        expect(
+          await telefono.goals.addAmount(agua.id, hoy, delta),
+          isA<Ok<void, Object?>>(),
+        );
+        total += delta;
+      }
+      for (final red in redes) {
+        red.cuts = false;
+      }
+      await sincronizar([uno, dos, uno, dos]);
+      await esperarIguales();
+      final metas = await dos.active;
+      final sumada = metas.singleWhere((g) => g.goal.id == agua.id);
+      expect(sumada.amountOn(hoy), total);
+      expect(sumada.isFulfilledOn(hoy), isFalse);
+      expect(sumada.goal.details.important, isTrue);
+      expect(
+        metas.singleWhere((g) => g.goal.id == meditar.id).goal.details.measure,
+        const Minutes(20),
+      );
+
+      await dos.goals.toggle(agua.id, hoy);
+      await sincronizar([dos, uno]);
+      final completa = (await uno.active).singleWhere(
+        (g) => g.goal.id == agua.id,
+      );
+      expect(completa.isFulfilledOn(hoy), isTrue);
+      expect(completa.amountOn(hoy), 500);
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 }
