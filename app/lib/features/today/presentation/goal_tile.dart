@@ -3,12 +3,16 @@ import 'dart:math';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 
-/// Una meta del día. Un toque la marca o la desmarca.
+/// Una meta del día. Un toque la marca o la desmarca; si tiene cantidad, suma
+/// uno (RF-20.2).
 class GoalTile extends StatelessWidget {
   const GoalTile({
     required this.goal,
@@ -16,8 +20,12 @@ class GoalTile extends StatelessWidget {
     required this.date,
     required this.today,
     required this.onToggle,
+    required this.onAdd,
+    required this.onAmount,
     required this.onMinimal,
     required this.onOpen,
+    this.onTimer,
+    this.clock,
     this.challenge,
     super.key,
   });
@@ -32,8 +40,24 @@ class GoalTile extends StatelessWidget {
   /// Días cumplidos y total de su reto (RF-19.3).
   final (int, int)? challenge;
   final VoidCallback onToggle;
+  final ValueChanged<int> onAdd;
+
+  /// Abre la hoja de la cantidad.
+  final VoidCallback onAmount;
+
+  /// Empieza el tiempo o abre el que está en marcha. Nulo si no hay.
+  final VoidCallback? onTimer;
+
+  /// «Quedan 12:30», si es el que está en marcha.
+  final String? clock;
   final VoidCallback onMinimal;
   final VoidCallback onOpen;
+
+  String? _minutes(AppLocalizations texts) =>
+      switch (goal.goal.details.measure) {
+        Minutes(:final minutes) => texts.minutesText(minutes),
+        _ => null,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +71,15 @@ class GoalTile extends StatelessWidget {
     final streak = goal.streak(today);
     final minimal = goal.goal.details.minimalVersion;
     final rescue = date == today && goal.needsRescue(today);
+    final target = goal.targetOn(date, today);
+    final amount = goal.amountOn(date);
+    // Un día completado antes de ponerle cantidad no tiene nada que contar.
+    final counts =
+        target != null &&
+        (amount >= target || goal.statusOn(date) != CheckInStatus.done);
     final details = [
+      ?(clock ?? _minutes(texts)),
+      if (counts) texts.amountText(amount, target, goal.goal.details.measure),
       if (rescue) minimal == null ? texts.rescue : texts.rescueWithMinimal,
       ?goal.goal.details.cue,
       if (isMinimal) texts.minimalVersion,
@@ -60,13 +92,23 @@ class GoalTile extends StatelessWidget {
     final toggle = MergeSemantics(
       child: Semantics(
         checked: fulfilled,
+        onTapHint: target == null || fulfilled ? null : texts.addOne,
         // Alternativa a mantener presionado (S-03).
         customSemanticsActions: {
           if (minimal != null)
             CustomSemanticsAction(label: texts.minimalVersion): onMinimal,
+          if (target != null && amount > 0)
+            CustomSemanticsAction(label: texts.subtractOne): () => onAdd(-1),
+          if (target != null && !fulfilled)
+            CustomSemanticsAction(label: texts.completeAll): onToggle,
         },
         child: InkWell(
-          onTap: onToggle,
+          onTap: target == null
+              ? onToggle
+              // Ya cumplida, un toque de más no borra lo sumado.
+              : fulfilled
+              ? onAmount
+              : () => onAdd(1),
           onLongPress: minimal == null ? null : onMinimal,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 12, 4, 12),
@@ -75,6 +117,7 @@ class GoalTile extends StatelessWidget {
                 _Mark(
                   fulfilled: fulfilled,
                   minimal: isMinimal,
+                  progress: target == null ? null : amount / target,
                   color: accent,
                   onColor: palette.onAccent,
                 ),
@@ -83,8 +126,25 @@ class GoalTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        goal.goal.details.text,
+                      Text.rich(
+                        TextSpan(
+                          text: goal.goal.details.text,
+                          children: [
+                            if (goal.goal.details.important)
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 6),
+                                  child: Icon(
+                                    Icons.star_rounded,
+                                    size: 20,
+                                    color: accent,
+                                    semanticLabel: texts.important,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                         style: theme.textTheme.titleMedium,
                       ),
                       for (final detail in details)
@@ -123,7 +183,37 @@ class GoalTile extends StatelessWidget {
     );
     // Con letra grande no cabe al lado del texto.
     final wide = MediaQuery.textScalerOf(context).scale(10) <= 12;
-    final offersMinimal = minimal != null && !fulfilled && !rescue;
+    // Con cantidad, la versión mínima está en su hoja.
+    final offersMinimal =
+        minimal != null && target == null && !fulfilled && !rescue;
+    final actions = [
+      if (onTimer case final onTimer?)
+        IconButton(
+          tooltip: clock == null
+              ? texts.startTimerOf(goal.goal.details.text)
+              : texts.seeTimerOf(goal.goal.details.text),
+          icon: Icon(
+            clock == null
+                ? Icons.play_circle_outline_rounded
+                : Icons.timer_outlined,
+          ),
+          color: colors.primary,
+          onPressed: onTimer,
+        ),
+      if (target != null)
+        IconButton(
+          tooltip: texts.changeAmount(goal.goal.details.text),
+          icon: const Icon(Icons.tune_rounded),
+          color: colors.onSurfaceVariant,
+          onPressed: onAmount,
+        ),
+      IconButton(
+        tooltip: texts.seeGoal(goal.goal.details.text),
+        icon: const Icon(Icons.chevron_right),
+        color: colors.onSurfaceVariant,
+        onPressed: onOpen,
+      ),
+    ];
     final row = Row(
       children: [
         Expanded(child: toggle),
@@ -140,12 +230,8 @@ class GoalTile extends StatelessWidget {
             onPressed: onMinimal,
             child: Text(texts.minimalShort),
           ),
-        IconButton(
-          tooltip: texts.seeGoal(goal.goal.details.text),
-          icon: const Icon(Icons.chevron_right),
-          color: colors.onSurfaceVariant,
-          onPressed: onOpen,
-        ),
+        // Con letra grande van uno sobre otro, para no quitarle sitio al texto.
+        if (isLargeText(context)) Column(children: actions) else ...actions,
         const SizedBox(width: 4),
       ],
     );
@@ -153,7 +239,11 @@ class GoalTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
       child: Card(
         child: _Fill(
-          filled: fulfilled,
+          filled: fulfilled
+              ? 1
+              : target == null
+              ? 0
+              : min(1, amount / target),
           color: palette.tint(accent, colors.surfaceContainerLow),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,13 +281,14 @@ class GoalTile extends StatelessWidget {
 class _Fill extends StatelessWidget {
   const _Fill({required this.filled, required this.color, required this.child});
 
-  final bool filled;
+  /// De 0 a 1.
+  final double filled;
   final Color color;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder(
-    tween: Tween<double>(end: filled ? 1 : 0),
+    tween: Tween<double>(end: filled),
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 400),
@@ -226,17 +317,22 @@ class _FillPainter extends CustomPainter {
       old.value != value || old.color != color;
 }
 
-/// El círculo que se marca. Al cumplir salta y suelta chispas.
+/// El círculo que se marca, o el anillo que se llena. Al cumplir salta y suelta
+/// chispas.
 class _Mark extends StatefulWidget {
   const _Mark({
     required this.fulfilled,
     required this.minimal,
     required this.color,
     required this.onColor,
+    this.progress,
   });
 
   final bool fulfilled;
   final bool minimal;
+
+  /// Parte de la cantidad ya sumada, o nulo si la meta se marca de una vez.
+  final double? progress;
   final Color color;
   final Color onColor;
 
@@ -287,7 +383,12 @@ class _MarkState extends State<_Mark> with SingleTickerProviderStateMixin {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: widget.fulfilled ? widget.color : null,
-              border: Border.all(color: widget.color, width: 3),
+              border: Border.all(
+                color: widget.progress == null || widget.fulfilled
+                    ? widget.color
+                    : widget.color.withValues(alpha: 0.35),
+                width: 3,
+              ),
             ),
             child: widget.fulfilled
                 ? Icon(
@@ -295,12 +396,47 @@ class _MarkState extends State<_Mark> with SingleTickerProviderStateMixin {
                     size: 24,
                     color: widget.onColor,
                   )
-                : null,
+                : switch (widget.progress) {
+                    final progress? => CustomPaint(
+                      painter: _RingPainter(progress, widget.color),
+                      child: Icon(
+                        Icons.add_rounded,
+                        size: 22,
+                        color: widget.color,
+                      ),
+                    ),
+                    null => null,
+                  },
           ),
         ),
       ),
     ),
   );
+}
+
+/// La parte ya sumada, desde arriba y sobre el borde del círculo.
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.progress, this.color);
+
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawArc(
+    (Offset.zero & size).deflate(1.5),
+    -pi / 2,
+    2 * pi * min(1, progress),
+    false,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = progress > 0 ? StrokeCap.round : StrokeCap.butt
+      ..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.progress != progress || old.color != color;
 }
 
 class _SparksPainter extends CustomPainter {

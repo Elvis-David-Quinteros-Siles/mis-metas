@@ -20,6 +20,10 @@ import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
+import 'package:mismetas/features/timer/presentation/timer_actions.dart';
+import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
+import 'package:mismetas/features/today/presentation/amount_sheet.dart';
+import 'package:mismetas/features/today/presentation/daily_phrase.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
 import 'package:mismetas/features/today/presentation/hard_day_sheet.dart';
 import 'package:mismetas/features/today/presentation/off_goal_tile.dart';
@@ -499,6 +503,8 @@ class _Day extends StatelessWidget {
             ),
           ),
         ),
+        if (state.isToday && !plan.isRest)
+          SliverToBoxAdapter(child: DailyPhrase(state.today)),
         const SliverToBoxAdapter(child: PreviousAchievements()),
         const SliverToBoxAdapter(child: ReminderOffer()),
         if (plan.total == 0 && plan.off.isEmpty) _Message(texts.noGoalsThatDay),
@@ -647,6 +653,7 @@ class _GoalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
     final bloc = context.read<TodayBloc>();
     final id = goal.goal.id;
     final challenge = date == today
@@ -654,6 +661,18 @@ class _GoalRow extends StatelessWidget {
             (ProgressCubit c) => c.state.progress.activeChallenge(id),
           )
         : null;
+    final timer = date == today
+        ? context.select(
+            (TimerBloc bloc) => switch (bloc.state) {
+              final TimerActive active when active.goal.goal.id == id => (
+                clockText(active.remaining),
+                isPaused: active.timer.isPaused,
+              ),
+              _ => null,
+            },
+          )
+        : null;
+    final hasTime = goal.goal.details.measure is Minutes;
     return GoalTile(
       goal: goal,
       order: order,
@@ -663,6 +682,18 @@ class _GoalRow extends StatelessWidget {
           ? null
           : (challenge.progress(goal), challenge.days),
       onToggle: () => bloc.add(GoalToggled(id)),
+      onAdd: (delta) => bloc.add(AmountAdded(id, delta)),
+      onAmount: () => unawaited(showAmountSheet(context, id)),
+      clock: switch (timer) {
+        (final clock, isPaused: true) => texts.clockPaused(clock),
+        (final clock, isPaused: false) => texts.clockLeft(clock),
+        null => null,
+      },
+      onTimer:
+          timer != null ||
+              hasTime && date == today && !goal.isFulfilledOn(today)
+          ? () => openTimer(context, goal)
+          : null,
       onMinimal: () => bloc.add(MinimalRecorded(id)),
       onOpen: () => _open(context, id),
     );

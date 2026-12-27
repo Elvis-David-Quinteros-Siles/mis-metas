@@ -20,6 +20,12 @@ class Goals extends Table {
 
   /// «Empezar de nuevo».
   TextColumn get restartedOn => text().nullable()();
+
+  /// Cantidad o duración, nunca las dos (S-67).
+  IntColumn get target => integer().nullable()();
+  TextColumn get unit => text().nullable()();
+  IntColumn get durationMinutes => integer().nullable()();
+  BoolColumn get important => boolean().withDefault(const Constant(false))();
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   @override
@@ -48,6 +54,10 @@ class CheckIns extends Table {
 
   /// «Hoy no puedo». Solo con el estado `NONE`.
   BoolColumn get skipped => boolean().withDefault(const Constant(false))();
+  IntColumn get amount => integer().withDefault(const Constant(0))();
+
+  /// La cantidad que tenía la meta ese día (RF-20.6).
+  IntColumn get target => integer().nullable()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   @override
@@ -196,6 +206,18 @@ enum StateKey {
 
   /// Falta contar que ya había logros al actualizar la app (S-64).
   previousAchievements,
+
+  /// `false` si la persona apagó la frase del día.
+  dailyPhrase,
+
+  /// El temporizador en marcha o en pausa (RF-21.8).
+  timer,
+
+  /// Ya se explicó que el aviso final puede llegar tarde (S-80).
+  timerExplained,
+
+  /// El sonido de fondo elegido.
+  timerSound,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
@@ -218,7 +240,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -226,7 +248,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await migrator.addColumn(pendingOperations, pendingOperations.rejected);
         await migrator.alterTable(
-          TableMigration(checkIns, newColumns: [checkIns.skipped]),
+          TableMigration(
+            checkIns,
+            newColumns: [checkIns.skipped, checkIns.amount, checkIns.target],
+          ),
         );
       }
       if (from < 3) await migrator.createTable(reminderRows);
@@ -246,9 +271,19 @@ class AppDatabase extends _$AppDatabase {
         if (await markReachedCelebrated() > 0) {
           await writeState(StateKey.previousAchievements, 'true');
         }
-        // La versión anterior descartó lo que no conocía: se recibe de nuevo.
-        await forgetRevision();
       }
+      if (from < 7) {
+        await migrator.addColumn(goals, goals.target);
+        await migrator.addColumn(goals, goals.unit);
+        await migrator.addColumn(goals, goals.durationMinutes);
+        await migrator.addColumn(goals, goals.important);
+        if (from >= 2) {
+          await migrator.addColumn(checkIns, checkIns.amount);
+          await migrator.addColumn(checkIns, checkIns.target);
+        }
+      }
+      // La versión anterior descartó lo que no conocía: se recibe de nuevo.
+      await forgetRevision();
     },
     beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
   );
@@ -304,6 +339,9 @@ class AppDatabase extends _$AppDatabase {
   Future<String?> readState(StateKey key) => _state(key).getSingleOrNull();
 
   Stream<String?> watchState(StateKey key) => _state(key).watchSingleOrNull();
+
+  Future<void> deleteState(StateKey key) =>
+      (delete(appStates)..where((row) => row.key.equals(key.name))).go();
 
   Future<void> writeState(StateKey key, String value) => into(appStates)
       .insertOnConflictUpdate(

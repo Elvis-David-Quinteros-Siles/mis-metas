@@ -4,7 +4,14 @@ import java.util.UUID;
 
 /** Lo que la persona escribe de una meta. Los textos se guardan sin espacios en los extremos. */
 public record GoalDetails(
-    String text, DayPart dayPart, String cue, String why, String minimalVersion, UUID photoId) {
+    String text,
+    DayPart dayPart,
+    String cue,
+    String why,
+    String minimalVersion,
+    UUID photoId,
+    Measure measure,
+    boolean important) {
 
   public GoalDetails {
     text = GoalText.required("text", text, GoalText.SHORT);
@@ -14,6 +21,12 @@ public record GoalDetails(
     cue = GoalText.optional("cue", cue, GoalText.SHORT);
     why = GoalText.optional("why", why, GoalText.LONG);
     minimalVersion = GoalText.optional("minimalVersion", minimalVersion, GoalText.SHORT);
+  }
+
+  /** Una meta que se marca de una vez. */
+  public GoalDetails(
+      String text, DayPart dayPart, String cue, String why, String minimalVersion, UUID photoId) {
+    this(text, dayPart, cue, why, minimalVersion, photoId, Measure.NONE, false);
   }
 
   @Override

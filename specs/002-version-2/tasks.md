@@ -62,27 +62,27 @@
   - 🧪 Todas las etapas en claro, oscuro y sin movimiento; nunca triste (RF-18.2)
 - [x] **T125** Crear «Tu planta», premios y retos
   - 🧪 Una sola celebración por logro, dejar un reto, texto al 200 % y lector de pantalla
-- [ ] **T126** Probar dos teléfonos, medir y publicar · 👤 autorizar
-  - Hecho el 2026-12-27: dos teléfonos contra el servidor real, con premios y retos. Medida con el flujo «Rendimiento» (RNF-02, percentil 95 más lento de cada ejecución): `main`, 340, 471 y 523 ms; esta parte, 238, 296, 349 y 365 ms. No es más lenta que la publicada, pero en las máquinas lentas de GitHub sigue pasando de 300 ms. Falta publicar.
+- [x] **T126** Probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2026-12-27: dos teléfonos contra el servidor real, con premios y retos. Medida con el flujo «Rendimiento» (RNF-02, percentil 95 más lento de cada ejecución): `main`, 340, 471 y 523 ms; esta parte, 238, 296, 349 y 365 ms. No es más lenta que la publicada, pero en las máquinas lentas de GitHub sigue pasando de 300 ms. Publicada como versión 11 el 2026-12-27.
 
 **Revisión:** la persona ve crecer la planta y un día sin cumplir no le quita nada.
 
 ## Parte 2.3: cantidades, temporizador e inicio del día (RF-20 a RF-22)
 
-- [ ] **T130** Probar y crear cantidad, duración e importante en el dominio de la app y del servidor · V12
+- [x] **T130** Probar y crear cantidad, duración e importante en el dominio de la app y del servidor · V12
   - 🧪 Límites, cantidad o duración pero no ambas, cambio de cantidad sin tocar días anteriores
-- [ ] **T131** Crear `addAmount` y lo que hace la app 8 con metas con cantidad
+- [x] **T131** Crear `addAmount` y lo que hace la app 8 con metas con cantidad
   - 🧪 Suma repetida, negativa y simultánea; `DONE` y `NONE` de la app 8
-- [ ] **T132** Crear el esquema 7 de Drift y sumar los cambios pendientes a lo recibido
+- [x] **T132** Crear el esquema 7 de Drift y sumar los cambios pendientes a lo recibido
   - 🧪 3 en un teléfono y 2 en otro son 5, con cortes al azar
-- [ ] **T133** 👤 Mostrar el diseño; después llevar cantidades, importantes y frase a Hoy y al formulario
+- [x] **T133** 👤 Mostrar el diseño; después llevar cantidades, importantes y frase a Hoy y al formulario
   - 🧪 Rescate antes que importantes; como máximo 3; sumar, restar y completar con lector de pantalla
-- [ ] **T134** Probar y crear el temporizador sin pantallas
+- [x] **T134** Probar y crear el temporizador sin pantallas
   - 🧪 Pausa, cierre de la app, reinicio del teléfono, medianoche y uno a la vez
-- [ ] **T135** Crear el aviso final y la cuenta atrás de Android
+- [x] **T135** Crear el aviso final y la cuenta atrás de Android
   - 🧪 Pausar y terminar cancelan el aviso; sin «Hora exacta» se explica (S-80)
-- [ ] **T136** 👤 Mostrar el diseño; después crear el modo enfoque y «¿Cómo lo contamos?»
-- [ ] **T137** Elegir el paquete de audio, generar los sonidos y agregarlos · P-30
+- [x] **T136** 👤 Mostrar el diseño; después crear el modo enfoque y «¿Cómo lo contamos?»
+- [x] **T137** Elegir el paquete de audio, generar los sonidos y agregarlos · P-30
   - Sin un paquete compatible con Flutter 3.50.4: proponer alternativa y esperar respuesta
 - [ ] **T138** Probar dos teléfonos, medir RNF-11 en el teléfono y publicar · 👤 autorizar
 

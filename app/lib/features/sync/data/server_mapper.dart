@@ -1,4 +1,5 @@
 import 'package:mismetas/features/goals/data/goal_mapper.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
@@ -31,6 +32,12 @@ GoalDetails _details(Json json) => GoalDetails(
   why: json['why'] as String?,
   minimalVersion: json['minimalVersion'] as String?,
   photoId: json['photoId'] as String?,
+  measure: measureOf(
+    json['target'] as int?,
+    json['unit'] as String?,
+    json['durationMinutes'] as int?,
+  ),
+  important: json['important'] as bool,
 );
 
 Schedule _schedule(Json json) =>
@@ -38,6 +45,13 @@ Schedule _schedule(Json json) =>
       for (final day in json['days'] as List)
         weekdayNames.indexOf(day as String) + 1,
     });
+
+DayRecord recordOfJson(Json json) => DayRecord(
+  status: enumOf(CheckInStatus.values, json['status'] as String),
+  skipped: json['skipped'] as bool,
+  amount: json['amount'] as int,
+  target: json['target'] as int?,
+);
 
 extension Reapply on PendingOperation {
   /// Pone este cambio, todavía sin enviar, sobre la versión del servidor.
@@ -49,6 +63,24 @@ extension Reapply on PendingOperation {
         'restoreGoal' => _restore(server, local, now),
         _ => server,
       };
+
+  /// Lo mismo con el registro de un día. [goalTarget] es la cantidad que tiene
+  /// ahora la meta.
+  DayRecord overDay(DayRecord server, int? goalTarget, LocalDate today) {
+    final isPast = LocalDate.parse(payload['localDate'] as String) < today;
+    final target = isPast ? server.target ?? goalTarget : goalTarget;
+    if (isAmount) {
+      return target == null
+          ? server
+          : server.add(payload['delta'] as int, target);
+    }
+    return server.mark(
+      enumOf(CheckInStatus.values, payload['status'] as String),
+      // Un cambio guardado por la versión 8 no lo lleva.
+      skipped: payload['skipped'] as bool? ?? false,
+      target: target,
+    );
+  }
 
   Goal _update(Goal server) {
     final before = server.details;
@@ -62,6 +94,8 @@ extension Reapply on PendingOperation {
         'why': before.why,
         'minimalVersion': before.minimalVersion,
         'photoId': before.photoId,
+        ...measureFields(before.measure),
+        'important': before.important,
         ...payload,
       }),
     );

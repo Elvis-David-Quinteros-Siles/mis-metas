@@ -16,6 +16,10 @@ public record UpdateGoalCommand(
     Change<String> why,
     Change<String> minimalVersion,
     Change<UUID> photoId,
+    Change<Integer> target,
+    Change<String> unit,
+    Change<Integer> durationMinutes,
+    Change<Boolean> important,
     Change<Set<DayOfWeek>> days,
     LocalDate effectiveFrom,
     Change<LocalDate> restartedOn) {}

@@ -21,6 +21,15 @@ class FakePreferences implements PreferencesRepository {
   @override
   Future<void> saveGuideShown() async => guide = true;
 
+  /// Las demás pruebas empiezan sin la frase del día.
+  bool phrase = false;
+
+  @override
+  Future<bool> phraseShown() async => phrase;
+
+  @override
+  Future<void> savePhraseShown({required bool shown}) async => phrase = shown;
+
   @override
   Future<ThemeChoice?> theme() async => choice;
 

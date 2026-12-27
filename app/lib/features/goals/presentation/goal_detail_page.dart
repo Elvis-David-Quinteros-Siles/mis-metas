@@ -6,6 +6,7 @@ import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_header.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/app/theme.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_actions.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
@@ -13,6 +14,8 @@ import 'package:mismetas/features/goals/presentation/goal_history.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/progress/presentation/challenge_card.dart';
+import 'package:mismetas/features/timer/presentation/timer_actions.dart';
+import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
 
 /// Al tocar «Borrar» se cierra con `true`: Hoy borra y ofrece «Deshacer».
 class GoalDetailPage extends StatelessWidget {
@@ -42,6 +45,11 @@ class GoalDetailPage extends StatelessWidget {
                   ),
                 ),
               ),
+              if (state.goal.goal.details.measure case Minutes(:final minutes))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: _StartTimer(state.goal, minutes),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                 child: GoalActions(goal: state.goal, today: state.today),
@@ -136,6 +144,30 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// También se puede empezar desde aquí (RF-21.2).
+class _StartTimer extends StatelessWidget {
+  const _StartTimer(this.goal, this.minutes);
+
+  final TrackedGoal goal;
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final isRunning = context.select(
+      (TimerBloc bloc) => switch (bloc.state) {
+        TimerActive(goal: final running) => running.goal.id == goal.goal.id,
+        _ => false,
+      },
+    );
+    return FilledButton.icon(
+      icon: Icon(isRunning ? Icons.timer_outlined : Icons.play_arrow_rounded),
+      label: Text(isRunning ? texts.seeTimer : texts.startMinutes(minutes)),
+      onPressed: () => openTimer(context, goal),
+    );
+  }
+}
+
 class _About extends StatelessWidget {
   const _About(this.goal);
 
@@ -157,6 +189,12 @@ class _About extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         for (final (icon, label, value) in [
+          if (details.measure case final measure?)
+            (
+              measure is Minutes ? Icons.timer_outlined : Icons.numbers_rounded,
+              measure is Minutes ? texts.countTime : texts.countAmount,
+              texts.measureText(measure),
+            ),
           (Icons.link, texts.goalRoutine, details.cue),
           (Icons.bolt_outlined, texts.onHardDays, details.minimalVersion),
           (

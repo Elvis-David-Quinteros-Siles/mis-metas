@@ -38,7 +38,7 @@ void main() {
     await metas.record(
       'meta-1',
       d('2026-12-25'),
-      (_) => (status: CheckInStatus.done, skipped: false),
+      (_) => const DayRecord(status: CheckInStatus.done),
     );
     expect(await local.owner(), 'ana');
     expect(await local.hasGoals(), isTrue);

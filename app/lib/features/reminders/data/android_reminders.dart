@@ -1,42 +1,37 @@
-import 'dart:async';
 import 'dart:ui';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/core/phone_notifications.dart';
 import 'package:mismetas/features/reminders/domain/phone_reminders.dart';
 import 'package:mismetas/features/reminders/domain/reminder_plan.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class AndroidReminders implements PhoneReminders {
-  AndroidReminders(this._plugin);
+  AndroidReminders(this._notifications);
 
-  final AndroidFlutterLocalNotificationsPlugin _plugin;
-  final _opened = StreamController<void>.broadcast();
+  final PhoneNotifications _notifications;
   final _texts = lookupAppLocalizations(const Locale('es'));
-  Future<void>? _ready;
 
   /// Lo programado desde que se abrió la app.
   Map<int, (PlannedReminder, PhoneReminderOptions)>? _current;
 
   @override
-  Stream<void> get opened => _opened.stream;
+  Stream<void> get opened => _notifications.reminderTapped;
 
-  Future<void> _initialize() => _ready ??= _plugin.initialize(
-    settings: const AndroidInitializationSettings('ic_notification'),
-    onDidReceiveNotificationResponse: (_) => _opened.add(null),
-  );
+  AndroidFlutterLocalNotificationsPlugin get _plugin => _notifications.plugin;
 
   @override
   Future<void> replace(
     List<PlannedReminder> plan,
     PhoneReminderOptions options,
   ) async {
-    await _initialize();
+    await _notifications.initialize();
     final before = _current;
     // Al abrir la app no se sabe qué quedó programado: se empieza de nuevo.
-    if (before == null) await _plugin.cancelAll();
+    if (before == null) await _notifications.cancelReminders();
     final current = _current = {...?before};
     final ids = {for (final reminder in plan) reminder.id};
     for (final id in current.keys.toSet().difference(ids)) {

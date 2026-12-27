@@ -1,5 +1,6 @@
 package com.mismetas.goal.adapter.in.graphql;
 
+import com.mismetas.goal.adapter.in.graphql.GoalInputs.AmountInput;
 import com.mismetas.goal.adapter.in.graphql.GoalInputs.CheckInInput;
 import com.mismetas.goal.adapter.in.graphql.GoalInputs.CreateGoalInput;
 import com.mismetas.goal.adapter.in.graphql.GoalInputs.UpdateGoalInput;
@@ -9,6 +10,7 @@ import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.InvalidGoalException;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -63,9 +65,19 @@ class GoalController {
       @AuthenticationPrincipal Jwt token,
       @Argument UUID operationId,
       @Argument CheckInInput input) {
+    return checkInPayload(() -> goals.recordCheckIn(userId(token), operationId, input.toCommand()));
+  }
+
+  @MutationMapping
+  CheckInPayload addAmount(
+      @AuthenticationPrincipal Jwt token, @Argument UUID operationId, @Argument AmountInput input) {
+    return checkInPayload(() -> goals.addAmount(userId(token), operationId, input.toCommand()));
+  }
+
+  private static CheckInPayload checkInPayload(Supplier<Optional<CheckIn>> action) {
     try {
-      return goals
-          .recordCheckIn(userId(token), operationId, input.toCommand())
+      return action
+          .get()
           .map(checkIn -> new CheckInPayload(checkIn, List.of()))
           .orElseGet(() -> new CheckInPayload(null, List.of(UserError.NOT_FOUND)));
     } catch (InvalidGoalException e) {

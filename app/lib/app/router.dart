@@ -26,6 +26,8 @@ import 'package:mismetas/features/progress/presentation/celebration_page.dart';
 import 'package:mismetas/features/progress/presentation/plant_page.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
+import 'package:mismetas/features/timer/presentation/focus_page.dart';
+import 'package:mismetas/features/timer/presentation/focus_sound_cubit.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/today_page.dart';
 
@@ -43,6 +45,7 @@ abstract final class Routes {
   static const settings = '/ajustes';
   static const reminders = '/ajustes/avisos';
   static const trash = '/ajustes/borradas';
+  static const focus = '/enfoque';
   static const ideas = '/ideas';
   static const newGoal = '/metas/nueva';
   static String goal(String id) => '/metas/$id';
@@ -130,6 +133,13 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
           create: (_) => MonthCubit(getIt()),
           child: const MonthPage(),
         ),
+      ),
+    ),
+    GoRoute(
+      path: Routes.focus,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FocusSoundCubit>(),
+        child: const FocusPage(),
       ),
     ),
     GoRoute(path: Routes.plant, builder: (context, state) => const PlantPage()),

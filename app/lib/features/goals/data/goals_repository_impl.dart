@@ -5,6 +5,7 @@ import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
@@ -67,32 +68,57 @@ class GoalsRepositoryImpl implements GoalsRepository {
     String goalId,
     LocalDate date,
     DayRecord? Function(TrackedGoal current) change,
+  ) => _changeDay(goalId, date, (current) {
+    final record = change(current);
+    if (record == null) return null;
+    return (
+      record: record,
+      operation: 'recordCheckIn',
+      input: {'status': record.status.wireName, 'skipped': record.skipped},
+    );
+  });
+
+  @override
+  Future<Result<void, GoalFailure>> addAmount(
+    String goalId,
+    LocalDate date,
+    DayAddition? Function(TrackedGoal current) change,
+  ) => _changeDay(goalId, date, (current) {
+    final addition = change(current);
+    if (addition == null) return null;
+    return (
+      record: addition.record,
+      operation: 'addAmount',
+      input: {'delta': addition.delta},
+    );
+  });
+
+  Future<Result<void, GoalFailure>> _changeDay(
+    String goalId,
+    LocalDate date,
+    ({DayRecord record, String operation, Map<String, Object?> input})?
+    Function(TrackedGoal current)
+    change,
   ) => _write(() async {
     final found = await _find(goalId);
     if (found == null) return GoalFailure.notFound;
     final (current, checkInIds) = found;
     if (date < current.goal.createdOn) return GoalFailure.dateNotAllowed;
-    final record = change(current);
-    if (record == null || record == current.recordOn(date)) return null;
-    final (:status, :skipped) = record;
+    final changed = change(current);
+    if (changed == null || changed.record == current.recordOn(date)) {
+      return null;
+    }
     final id = checkInIds[date] ?? _newId();
     await _db
         .into(_db.checkIns)
         .insertOnConflictUpdate(
-          CheckInsCompanion.insert(
-            id: id,
-            goalId: goalId,
-            localDate: '$date',
-            status: status.wireName,
-            skipped: Value(skipped),
-          ),
+          changed.record.toRow(id: id, goalId: goalId, localDate: '$date'),
         );
-    await _enqueue('recordCheckIn', id, {
+    await _enqueue(changed.operation, id, {
       'id': id,
       'goalId': goalId,
       'localDate': '$date',
-      'status': status.wireName,
-      'skipped': skipped,
+      ...changed.input,
     });
     return null;
   });

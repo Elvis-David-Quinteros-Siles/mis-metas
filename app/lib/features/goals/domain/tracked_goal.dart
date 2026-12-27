@@ -3,8 +3,8 @@ import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 
-/// Lo que se guarda de una meta en un día.
-typedef DayRecord = ({CheckInStatus status, bool skipped});
+/// Lo sumado en un día, y la cantidad que tenía la meta ese día.
+typedef DayAmount = ({int amount, int? target});
 
 /// Una meta con sus registros. Aquí viven la racha y el rescate (P-06), y la
 /// única regla de si a la meta le toca un día.
@@ -12,12 +12,16 @@ final class TrackedGoal extends Equatable {
   const TrackedGoal(
     this.goal,
     this.statuses, {
+    this.amounts = const {},
     this.skipped = const {},
     this.restDays = const {},
   });
 
   final Goal goal;
   final Map<LocalDate, CheckInStatus> statuses;
+
+  /// Solo los días en que se sumó algo o la meta tenía cantidad (RF-20).
+  final Map<LocalDate, DayAmount> amounts;
 
   /// Los días con «Hoy no puedo» (RF-16.2).
   final Set<LocalDate> skipped;
@@ -28,10 +32,24 @@ final class TrackedGoal extends Equatable {
   CheckInStatus statusOn(LocalDate date) =>
       statuses[date] ?? CheckInStatus.none;
 
+  int amountOn(LocalDate date) => amounts[date]?.amount ?? 0;
+
+  /// La cantidad por alcanzar en [date], o nulo si se marca de una vez. Un día
+  /// anterior conserva la que tenía (RF-20.6).
+  int? targetOn(LocalDate date, LocalDate today) {
+    final current = goal.details.target;
+    return date < today ? amounts[date]?.target ?? current : current;
+  }
+
   /// Nulo si ese día no tiene registro.
   DayRecord? recordOn(LocalDate date) => switch (statuses[date]) {
     null => null,
-    final status => (status: status, skipped: skipped.contains(date)),
+    final status => DayRecord(
+      status: status,
+      skipped: skipped.contains(date),
+      amount: amountOn(date),
+      target: amounts[date]?.target,
+    ),
   };
 
   bool isFulfilledOn(LocalDate date) => statusOn(date).isFulfilled;
@@ -95,7 +113,7 @@ final class TrackedGoal extends Equatable {
   }
 
   @override
-  List<Object?> get props => [goal, statuses, skipped, restDays];
+  List<Object?> get props => [goal, statuses, amounts, skipped, restDays];
 
   @override
   bool get stringify => false;

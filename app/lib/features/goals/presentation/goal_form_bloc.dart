@@ -43,6 +43,7 @@ final class GoalFormEditing extends GoalFormState {
   const GoalFormEditing(
     this.draft, {
     this.crowded = false,
+    this.canBeImportant = true,
     this.saving = false,
     this.failure,
   });
@@ -51,11 +52,14 @@ final class GoalFormEditing extends GoalFormState {
 
   /// Algún día elegido llega a 6 metas (RF-03.4). Es una sugerencia.
   final bool crowded;
+
+  /// Falso si otras 3 metas ya son importantes (RF-22.1).
+  final bool canBeImportant;
   final bool saving;
   final GoalFailure? failure;
 
   @override
-  List<Object?> get props => [draft, crowded, saving, failure];
+  List<Object?> get props => [draft, crowded, canBeImportant, saving, failure];
 }
 
 final class GoalFormSaved extends GoalFormState {
@@ -108,6 +112,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
             GoalFormEditing(
               current.draft,
               crowded: current.crowded,
+              canBeImportant: current.canBeImportant,
               failure: GoalFailure.photoUnusable,
             ),
           );
@@ -117,7 +122,14 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
       final current = state;
       if (current is! GoalFormEditing || current.saving) return;
       final draft = current.draft;
-      emit(GoalFormEditing(draft, crowded: current.crowded, saving: true));
+      emit(
+        GoalFormEditing(
+          draft,
+          crowded: current.crowded,
+          canBeImportant: current.canBeImportant,
+          saving: true,
+        ),
+      );
       final result = _goalId == null
           ? await _goals.create(draft)
           : await _goals.edit(_goalId, draft);
@@ -126,6 +138,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
         Err(:final failure) => GoalFormEditing(
           draft,
           crowded: current.crowded,
+          canBeImportant: current.canBeImportant,
           failure: failure,
         ),
       });
@@ -137,6 +150,9 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
   final String? _goalId;
   List<TrackedGoal> _others = const [];
 
-  GoalFormEditing _editing(GoalDraft draft) =>
-      GoalFormEditing(draft, crowded: _goals.isCrowded(draft.days, _others));
+  GoalFormEditing _editing(GoalDraft draft) => GoalFormEditing(
+    draft,
+    crowded: _goals.isCrowded(draft.days, _others),
+    canBeImportant: GoalUseCases.canBeImportant(_others),
+  );
 }

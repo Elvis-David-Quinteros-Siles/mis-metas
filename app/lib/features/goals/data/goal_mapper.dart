@@ -15,20 +15,51 @@ extension EnumWireName on Enum {
 T enumOf<T extends Enum>(List<T> values, String wireName) =>
     values.firstWhere((v) => v.wireName == wireName);
 
+GoalMeasure? measureOf(int? target, String? unit, int? minutes) =>
+    switch ((target, minutes)) {
+      (final target?, _) => Quantity(target, unit),
+      (_, final minutes?) => Minutes(minutes),
+      _ => null,
+    };
+
+/// Los tres campos van siempre juntos: así un conflicto no mezcla la cantidad
+/// de un teléfono con la duración de otro (S-67).
+Map<String, Object?> measureFields(GoalMeasure? measure) => {
+  'target': switch (measure) {
+    Quantity(:final target) => target,
+    _ => null,
+  },
+  'unit': switch (measure) {
+    Quantity(:final unit) => unit,
+    _ => null,
+  },
+  'durationMinutes': switch (measure) {
+    Minutes(:final minutes) => minutes,
+    _ => null,
+  },
+};
+
 extension GoalToData on Goal {
-  GoalsCompanion toRow() => GoalsCompanion.insert(
-    id: id,
-    content: details.text,
-    dayPart: details.dayPart.wireName,
-    cue: Value(details.cue),
-    why: Value(details.why),
-    minimalVersion: Value(details.minimalVersion),
-    photoId: Value(details.photoId),
-    createdOn: '$createdOn',
-    deletedAt: Value(deletedAt?.millisecondsSinceEpoch),
-    restartedOn: Value(restartedOn?.toString()),
-    revision: Value(revision),
-  );
+  GoalsCompanion toRow() {
+    final measure = measureFields(details.measure);
+    return GoalsCompanion.insert(
+      id: id,
+      content: details.text,
+      dayPart: details.dayPart.wireName,
+      cue: Value(details.cue),
+      why: Value(details.why),
+      minimalVersion: Value(details.minimalVersion),
+      photoId: Value(details.photoId),
+      createdOn: '$createdOn',
+      deletedAt: Value(deletedAt?.millisecondsSinceEpoch),
+      restartedOn: Value(restartedOn?.toString()),
+      target: Value(measure['target'] as int?),
+      unit: Value(measure['unit'] as String?),
+      durationMinutes: Value(measure['durationMinutes'] as int?),
+      important: Value(details.important),
+      revision: Value(revision),
+    );
+  }
 
   /// La foto va aparte, cuando termina de subirse (S-20).
   Map<String, Object?> toCreateInput() => {
@@ -39,6 +70,8 @@ extension GoalToData on Goal {
     'cue': details.cue,
     'why': details.why,
     'minimalVersion': details.minimalVersion,
+    if (details.measure != null) ...measureFields(details.measure),
+    if (details.important) 'important': true,
   };
 
   /// Solo los campos que cambiaron desde [old].
@@ -60,6 +93,8 @@ extension GoalToData on Goal {
         'minimalVersion': details.minimalVersion,
       if (details.photoId == null && before.photoId != null) 'photoId': null,
       if (restartedOn != old.restartedOn) 'restartedOn': '$restartedOn',
+      if (details.measure != before.measure) ...measureFields(details.measure),
+      if (details.important != before.important) 'important': details.important,
     };
   }
 
@@ -82,6 +117,8 @@ extension GoalFromData on GoalRow {
       why: why,
       minimalVersion: minimalVersion,
       photoId: photoId,
+      measure: measureOf(target, unit, durationMinutes),
+      important: important,
     ),
     schedules: [
       for (final s in schedules)
@@ -93,6 +130,24 @@ extension GoalFromData on GoalRow {
         : DateTime.fromMillisecondsSinceEpoch(deletedAt!),
     restartedOn: restartedOn == null ? null : LocalDate.parse(restartedOn!),
     revision: revision,
+  );
+}
+
+extension RecordToData on DayRecord {
+  CheckInsCompanion toRow({
+    required String id,
+    required String goalId,
+    required String localDate,
+    int revision = 0,
+  }) => CheckInsCompanion.insert(
+    id: id,
+    goalId: goalId,
+    localDate: localDate,
+    status: status.wireName,
+    skipped: Value(skipped),
+    amount: Value(amount),
+    target: Value(target),
+    revision: Value(revision),
   );
 }
 

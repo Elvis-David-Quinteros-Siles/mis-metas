@@ -169,6 +169,9 @@
   "goalWhy": "¿Por qué es importante para ti?",
   "goalTextRequired": "Escribe tu meta.",
   "goalTooLong": "Usa un texto un poco más corto.",
+  "targetNotAllowed": "Escribe un número del 2 al 999.",
+  "unitTooLong": "La unidad puede tener hasta 20 letras.",
+  "minutesNotAllowed": "Elige de 1 a 180 minutos.",
   "goalNoDays": "Elige al menos un día.",
   "startWithFewer": "Ya tienes varias metas esos días. Empezar con menos ayuda a cumplirlas.",
   "seeGoal": "Ver «{goal}»",
@@ -652,5 +655,168 @@
     }
   },
   "anotherChallenge": "Empezar otro reto",
-  "withoutChallenge": "Seguir sin reto"
+  "withoutChallenge": "Seguir sin reto",
+  "dailyPhrases": "Un paso pequeño también avanza.\nHoy es un buen día para empezar por lo fácil.\nLo que repites con calma, crece.\nNo hace falta hacerlo perfecto, basta con hacerlo.\nCinco minutos ya cuentan.\nCada marca de hoy es un regalo para mañana.\nVe a tu ritmo, llegas igual.\nEmpieza por la que más te guste.\nLo simple, hecho cada día, se vuelve grande.\nRespira, elige una y dale.\nTu yo de mañana te lo agradece.\nPoquito a poco se llena el vaso.\nHoy no compites con nadie.\nUna meta a la vez es suficiente.\nLo importante es volver, no llegar primero.\nUn buen día se arma con cosas chiquitas.\nLa constancia también sabe descansar.\nHaz sitio para lo que te hace bien.\nLo que cuidas todos los días, florece.\nEmpezar ya es la mitad del camino.\nHoy puedes sorprenderte.\nUn ratito para ti también es una meta.\nLas raíces crecen aunque no se vean.\nCon ganas o sin ellas, la versión corta vale.\nCelebra lo pequeño, suma mucho.\nTu calma también es progreso.\nHazlo fácil y te saldrá más veces.\nHoy cuenta, aunque sea un poquito.\nLo que empieza suave, dura más.\nMira cuánto has caminado ya.\nUn día sencillo también es un gran día.",
+  "phraseSetting": "Frase del día",
+  "phraseSettingHelp": "Una frase breve en Hoy",
+  "howToCount": "¿Cómo la cuentas?",
+  "countOnce": "Una vez",
+  "countAmount": "Cantidad",
+  "countTime": "Tiempo",
+  "targetLabel": "¿Cuánto al día?",
+  "unitLabel": "¿De qué? (opcional)",
+  "unitHint": "vasos, páginas…",
+  "minutesLabel": "Minutos",
+  "important": "Importante",
+  "importantHelp": "Aparece primero en su momento del día.",
+  "importantFull": "Ya tienes 3 metas importantes. Quita una para elegir otra.",
+  "amountOf": "{amount} de {total}",
+  "@amountOf": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "amountOfUnit": "{amount} de {total} {unit}",
+  "@amountOfUnit": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "targetUnit": "de {total} {unit}",
+  "@targetUnit": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "perDay": "{total} {unit} al día",
+  "@perDay": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "perDayTimes": "{total} al día",
+  "@perDayTimes": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesText": "{minutes, plural, =1{1 minuto} other{{minutes} minutos}}",
+  "@minutesText": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "changeAmount": "Cambiar la cantidad de «{goal}»",
+  "@changeAmount": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "addOne": "Sumar uno",
+  "subtractOne": "Restar uno",
+  "completeAll": "Completar",
+  "amountToday": "Cantidad de hoy",
+  "unmark": "Desmarcar",
+  "timerChannel": "Temporizador",
+  "timerEndChannel": "Final del temporizador",
+  "timerRunning": "Tiempo en marcha",
+  "timerEnd": "¡Tiempo cumplido!",
+  "timerEndBody": "Lo lograste. Tu meta de hoy ya cuenta.",
+  "pauseTimer": "Pausar",
+  "resumeTimer": "Seguir",
+  "endTimer": "Terminar",
+  "minutesLeft": "{minutes, plural, =1{Queda 1 minuto} other{Quedan {minutes} minutos}}",
+  "@minutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "clockLeft": "Quedan {clock}",
+  "@clockLeft": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "clockPaused": "Pausa: {clock}",
+  "@clockPaused": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "howToCountTimer": "¿Cómo lo contamos?",
+  "countDone": "Cumplida",
+  "doNotCount": "No contar hoy",
+  "timerMayBeLate": "El tiempo se cuenta bien, pero Android puede avisarte un poco tarde. Con «Hora exacta» llega puntual.",
+  "allowExact": "Permitir",
+  "timerDone": "«{goal}» ya cuenta como cumplida.",
+  "@timerDone": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "startMinutes": "Empezar {minutes, plural, =1{1 minuto} other{{minutes} minutos}}",
+  "@startMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "startTimerOf": "Empezar el tiempo de «{goal}»",
+  "@startTimerOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "seeTimerOf": "Ver el tiempo de «{goal}»",
+  "@seeTimerOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "seeTimer": "Ver el tiempo",
+  "soundSilence": "Silencio",
+  "soundRain": "Lluvia",
+  "soundSea": "Mar"
 }

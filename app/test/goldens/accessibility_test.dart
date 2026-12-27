@@ -24,6 +24,7 @@ import '../support/fake_coach.dart';
 import '../support/fake_goals_repository.dart';
 import '../support/fake_preferences.dart';
 import '../support/fake_progress_repository.dart';
+import '../support/fake_timer.dart';
 import '../support/goals.dart';
 import '../support/pump_app.dart';
 
@@ -331,6 +332,145 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('de_nuevo_$nombre.png'),
       );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 las cantidades son accesibles: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final hoy = d('2026-12-25');
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          TrackedGoal(
+            goalOf(
+              id: 'agua',
+              text: 'Tomar agua',
+              measure: const Quantity(8, 'vasos'),
+              important: true,
+            ),
+            const {},
+            amounts: {hoy: (amount: 5, target: 8)},
+          ),
+          TrackedGoal(
+            goalOf(
+              id: 'paginas',
+              text: 'Leer',
+              measure: const Quantity(10, 'páginas'),
+            ),
+            {hoy: CheckInStatus.done},
+            amounts: {hoy: (amount: 10, target: 10)},
+          ),
+          TrackedGoal(
+            goalOf(id: 'meditar', text: 'Meditar', measure: const Minutes(20)),
+            const {},
+          ),
+        ]),
+        preferences: FakePreferences()
+          ..choice = tema
+          ..phrase = true,
+      );
+      Future<void> imagen(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> tocar(Finder destino) async {
+        if (destino.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            destino,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        await Scrollable.ensureVisible(tester.element(destino), alignment: 0.3);
+        await tester.pumpAndSettle();
+        await tester.tap(destino);
+        await tester.pumpAndSettle();
+      }
+
+      await imagen('cantidades');
+      await tocar(find.byTooltip('Cambiar la cantidad de «Tomar agua»'));
+      await imagen('cantidad');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tocar(find.byTooltip('Ver «Tomar agua»'));
+      await tester.tap(find.byTooltip('Editar'));
+      await tester.pumpAndSettle();
+      await Scrollable.ensureVisible(
+        tester.element(find.text('¿Cómo la cuentas?')),
+      );
+      await tester.pumpAndSettle();
+      await imagen('como_contar');
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 el modo enfoque es accesible: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      var ahora = viernes;
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          TrackedGoal(
+            goalOf(
+              text: 'Meditar',
+              measure: const Minutes(20),
+              minimalVersion: '5 minutos',
+              createdOn: '2026-12-25',
+            ),
+            const {},
+          ),
+        ]),
+        now: () => ahora,
+        preferences: FakePreferences()..choice = tema,
+        alarm: FakeTimerAlarm()..punctual = false,
+      );
+      Future<void> pasan(Duration tiempo) async {
+        ahora = ahora.add(tiempo);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> imagen(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> tocar(Finder destino) async {
+        if (destino.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            destino,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        await tester.ensureVisible(destino);
+        await tester.pumpAndSettle();
+        await tester.tap(destino);
+        await tester.pumpAndSettle();
+      }
+
+      await tocar(find.byTooltip('Empezar el tiempo de «Meditar»'));
+      await imagen('enfoque_tarde');
+      await tocar(find.text('Ahora no'));
+      await pasan(const Duration(minutes: 7, seconds: 30));
+      await imagen('enfoque');
+      await tocar(find.text('Terminar'));
+      await imagen('enfoque_contar');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await imagen('hoy_tiempo');
+      await tocar(find.byTooltip('Ver el tiempo de «Meditar»'));
+      await tocar(find.text('Seguir'));
+      await pasan(const Duration(minutes: 13));
+      await imagen('enfoque_final');
       handle.dispose();
     });
 

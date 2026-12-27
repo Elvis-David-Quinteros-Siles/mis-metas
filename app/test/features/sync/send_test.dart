@@ -141,6 +141,9 @@ void main() {
       'goalId': meta.id,
       'localDate': '$hoy',
       'status': 'MINIMAL',
+      'skipped': false,
+      'amount': 0,
+      'target': null,
       'revision': ++servidor.revision,
     };
     await telefono.goals.toggle(meta.id, hoy);

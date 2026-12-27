@@ -11,6 +11,7 @@ import 'package:injectable/injectable.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/ids.dart';
 import 'package:mismetas/core/key_value_store.dart';
+import 'package:mismetas/core/phone_notifications.dart';
 import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/features/auth/data/auth_api.dart';
 import 'package:mismetas/features/auth/data/auth_interceptor.dart';
@@ -45,14 +46,24 @@ import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
 import 'package:mismetas/features/reminders/domain/reminders_repository.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
+import 'package:mismetas/features/settings/domain/phrase_use_cases.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
 import 'package:mismetas/features/settings/domain/theme_use_cases.dart';
+import 'package:mismetas/features/settings/presentation/phrase_cubit.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 import 'package:mismetas/features/sync/data/sync_api.dart';
 import 'package:mismetas/features/sync/data/sync_repository_impl.dart';
 import 'package:mismetas/features/sync/domain/sync_repository.dart';
 import 'package:mismetas/features/sync/domain/sync_use_cases.dart';
 import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
+import 'package:mismetas/features/timer/data/android_timer_alarm.dart';
+import 'package:mismetas/features/timer/data/bundled_sound_player.dart';
+import 'package:mismetas/features/timer/data/timer_repository_impl.dart';
+import 'package:mismetas/features/timer/domain/timer_alarm.dart';
+import 'package:mismetas/features/timer/domain/timer_repository.dart';
+import 'package:mismetas/features/timer/domain/timer_use_cases.dart';
+import 'package:mismetas/features/timer/presentation/focus_sound_cubit.dart';
+import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
 import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:path_provider/path_provider.dart';
@@ -149,6 +160,10 @@ abstract class AppModule {
   ThemeCubit themeCubit(PreferencesRepository preferences) =>
       ThemeCubit(ThemeUseCases(preferences));
 
+  @injectable
+  PhraseCubit phraseCubit(PreferencesRepository preferences) =>
+      PhraseCubit(PhraseUseCases(preferences));
+
   /// Se abre en segundo plano, con la primera consulta.
   @lazySingleton
   AppDatabase get database => AppDatabase(
@@ -209,8 +224,31 @@ abstract class AppModule {
       RemindersRepositoryImpl(database, newUuidV7);
 
   @lazySingleton
-  PhoneReminders get phoneReminders =>
-      AndroidReminders(AndroidFlutterLocalNotificationsPlugin());
+  PhoneNotifications get phoneNotifications =>
+      PhoneNotifications(AndroidFlutterLocalNotificationsPlugin());
+
+  @lazySingleton
+  PhoneReminders phoneReminders(PhoneNotifications notifications) =>
+      AndroidReminders(notifications);
+
+  @lazySingleton
+  TimerRepository timerRepository(AppDatabase database) =>
+      TimerRepositoryImpl(database);
+
+  @lazySingleton
+  TimerAlarm timerAlarm(PhoneNotifications notifications) =>
+      AndroidTimerAlarm(notifications, DateTime.now);
+
+  @injectable
+  FocusSoundCubit focusSoundCubit(TimerRepository repository) =>
+      FocusSoundCubit(repository, BundledSoundPlayer());
+
+  @injectable
+  TimerBloc timerBloc(
+    TimerRepository repository,
+    GoalUseCases goals,
+    TimerAlarm alarm,
+  ) => TimerBloc(TimerUseCases(repository, goals, alarm, DateTime.now));
 
   @lazySingleton
   ReminderUseCases reminderUseCases(

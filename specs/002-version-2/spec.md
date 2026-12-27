@@ -258,6 +258,9 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-92** Un logro se celebra en el teléfono donde se marcó el día. Los que llegan de otro teléfono, o al entrar en uno nuevo, aparecen en «Tu planta» sin celebración.
 - **S-93** Diseño aprobado de la parte 2.2. La planta crece hasta ser un árbol con frutos, en una maceta que siempre sonríe, y conserva los colores de la app. A «Tu planta» se llega desde Tu mes y desde una celebración. El reto se empieza y se sigue en el detalle de la meta; Hoy solo muestra «Reto: 12 de 21».
 - **S-94** El premio de un logro se escribe y se cambia en «Tu planta», y el de un reto, al empezarlo o en su menú. Dejar un reto pide confirmación, porque no se puede reanudar. El mensaje único por los logros que ya había (S-64) es una tarjeta en Hoy, que se queda hasta que la persona la cierra.
+- **S-95** Cambiar la cantidad de una meta vale desde hoy; un día ya cumplido sigue cumplido hasta que se vuelva a tocar. «Hoy no puedo» y su «Deshacer» conservan lo sumado ese día. Sumar en una meta que ya no tiene cantidad se rechaza.
+- **S-96** Diseño de la parte 2.3, aprobado por la persona. En una meta con cantidad, cada toque suma uno; ya cumplida, un toque más abre la hoja de la cantidad en vez de borrar lo sumado. Cantidad, tiempo e importante están en «Más detalles». La frase del día se apaga en Ajustes, y esa elección vive en el teléfono.
+- **S-97** Los avisos del temporizador no dicen el nombre de la meta, porque se ven con el teléfono bloqueado. Al terminar antes, el tiempo queda en pausa hasta que la persona decide cómo contarlo o sigue. Empezar otro con uno en marcha muestra el primero.
 
 ## Siguiente paso
 

@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 
 import 'fake_http.dart';
 
@@ -164,7 +166,7 @@ class FakeServer {
         },
       };
     }
-    final isCheckIn = type == 'recordCheckIn';
+    final isCheckIn = type == 'recordCheckIn' || type == 'addAmount';
     final goal = goals[isCheckIn ? input['goalId'] : input['id']];
     final repeated = _applied.contains(operationId);
     Map<String, dynamic> payload(
@@ -195,6 +197,9 @@ class FakeServer {
           'createdOn': input['effectiveFrom'],
           'deletedAt': null,
           'restartedOn': null,
+          for (final field in ['target', 'unit', 'durationMinutes'])
+            field: input[field],
+          'important': input['important'] ?? false,
           'revision': ++revision,
         },
       );
@@ -203,10 +208,17 @@ class FakeServer {
     if (isCheckIn) {
       final key = '${input['goalId']} ${input['localDate']}';
       if (!repeated) {
+        final before = checkIns[key];
+        final record = _day(type, input, before, goal['target'] as int?);
+        if (record == null) return payload(null, 'VALIDATION');
         checkIns[key] = {
-          'skipped': false,
-          ...input,
-          'id': checkIns[key]?['id'] ?? input['id'],
+          'goalId': input['goalId'],
+          'localDate': input['localDate'],
+          'status': record.status.name.toUpperCase(),
+          'skipped': record.skipped,
+          'amount': record.amount,
+          'target': record.target,
+          'id': before?['id'] ?? input['id'],
           'revision': ++revision,
         };
         _applied.add(operationId);
@@ -237,6 +249,10 @@ class FakeServer {
           'minimalVersion',
           'photoId',
           'restartedOn',
+          'target',
+          'unit',
+          'durationMinutes',
+          'important',
         ]) {
           if (input.containsKey(field)) goal[field] = input[field];
         }
@@ -248,6 +264,37 @@ class FakeServer {
     goal['revision'] = ++revision;
     _applied.add(operationId);
     return payload(goal);
+  }
+
+  /// Las reglas del día son las de la app; las del servidor real se prueban en
+  /// el servidor y en `test_servidor`.
+  DayRecord? _day(
+    String type,
+    Map<String, dynamic> input,
+    Map<String, dynamic>? before,
+    int? goalTarget,
+  ) {
+    final record = before == null
+        ? const DayRecord()
+        : DayRecord(
+            status: CheckInStatus.values.byName(
+              (before['status'] as String).toLowerCase(),
+            ),
+            skipped: before['skipped'] as bool,
+            amount: before['amount'] as int,
+            target: before['target'] as int?,
+          );
+    final isPast =
+        LocalDate.parse(input['localDate'] as String) < LocalDate.of(now());
+    final target = isPast ? record.target ?? goalTarget : goalTarget;
+    if (type == 'recordCheckIn') {
+      return record.mark(
+        CheckInStatus.values.byName((input['status'] as String).toLowerCase()),
+        skipped: input['skipped'] as bool? ?? false,
+        target: target,
+      );
+    }
+    return target == null ? null : record.add(input['delta'] as int, target);
   }
 
   Map<String, dynamic>? _progress(

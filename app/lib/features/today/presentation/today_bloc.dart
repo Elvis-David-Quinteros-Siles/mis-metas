@@ -43,6 +43,20 @@ final class MinimalRecorded extends TodayEvent {
   final String goalId;
 }
 
+/// Suma o resta en el día elegido (RF-20.2, RF-20.3).
+final class AmountAdded extends TodayEvent {
+  const AmountAdded(this.goalId, this.delta);
+  final String goalId;
+  final int delta;
+}
+
+/// La persona escribió el número (RF-20.3).
+final class AmountSet extends TodayEvent {
+  const AmountSet(this.goalId, this.total);
+  final String goalId;
+  final int total;
+}
+
 /// Toma o quita el descanso de una fecha (RF-16.1).
 final class RestChanged extends TodayEvent {
   const RestChanged(this.date, {required this.resting});
@@ -133,6 +147,12 @@ final class TodayReady extends TodayState {
 
   bool get isToday => plan.date == today;
 
+  /// La meta que se ve en el día elegido, o nulo si ya no está.
+  TrackedGoal? goalOf(String id) => [
+    ...plan.rescue,
+    for (final section in plan.sections) ...section.goals,
+  ].where((g) => g.goal.id == id).firstOrNull;
+
   @override
   List<Object?> get props => [
     today,
@@ -180,6 +200,17 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
       _returning = false;
       return _write(emit, _goals.recordMinimal(event.goalId, _selected));
     });
+    on<AmountAdded>((event, emit) {
+      _returning = false;
+      return _write(
+        emit,
+        _goals.addAmount(event.goalId, _selected, event.delta),
+      );
+    });
+    on<AmountSet>(
+      (event, emit) =>
+          _write(emit, _goals.setAmount(event.goalId, _selected, event.total)),
+    );
     on<RestChanged>(
       (event, emit) =>
           _write(emit, _goals.setRest(event.date, resting: event.resting)),

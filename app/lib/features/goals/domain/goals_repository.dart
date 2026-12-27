@@ -1,8 +1,12 @@
 import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+
+/// Lo que se suma a un día y cómo queda.
+typedef DayAddition = ({int delta, DayRecord record});
 
 enum GoalOperation { update, delete, restore }
 
@@ -29,6 +33,14 @@ abstract interface class GoalsRepository {
     String goalId,
     LocalDate date,
     DayRecord? Function(TrackedGoal current) change,
+  );
+
+  /// Como [record], pero envía lo que se suma y no el total: así se juntan dos
+  /// teléfonos (RF-20.5).
+  Future<Result<void, GoalFailure>> addAmount(
+    String goalId,
+    LocalDate date,
+    DayAddition? Function(TrackedGoal current) change,
   );
 
   /// Toma o quita el descanso de una fecha.

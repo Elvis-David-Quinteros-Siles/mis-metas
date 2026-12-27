@@ -33,6 +33,13 @@ class CheckInEntity {
   private CheckInStatus status;
 
   private boolean skipped;
+
+  @JdbcTypeCode(SqlTypes.SMALLINT)
+  private int amount;
+
+  @JdbcTypeCode(SqlTypes.SMALLINT)
+  private Integer target;
+
   private int revision;
 
   protected CheckInEntity() {}
@@ -44,10 +51,12 @@ class CheckInEntity {
     localDate = checkIn.localDate();
     status = checkIn.status();
     skipped = checkIn.skipped();
+    amount = checkIn.amount();
+    target = checkIn.target();
     revision = checkIn.revision();
   }
 
   CheckIn toDomain() {
-    return new CheckIn(id, goalId, userId, localDate, status, skipped, revision);
+    return new CheckIn(id, goalId, userId, localDate, status, skipped, amount, target, revision);
   }
 }
