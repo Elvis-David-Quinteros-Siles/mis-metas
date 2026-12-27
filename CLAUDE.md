@@ -2,6 +2,7 @@
 
 App Android para recordar y cumplir metas diarias en unos 10 segundos: abrir, marcar y cerrar. Monorepo con app Flutter y servidor Spring Boot.
 
+- Desplegar, publicar y restaurar copias: `docs/guia.md`
 - Especificación de origen: `docs/especificacion.md`
 - Si difieren, `spec.md` manda sobre el documento de origen: recoge las decisiones aprobadas (`P-xx`)
 - Versión en curso: `specs/001-version-1/` (`spec.md`, `plan.md`, `data-model.md`, `contracts/schema.graphqls`, `tasks.md`)
@@ -80,6 +81,7 @@ No uses `C:\flutter`: es otra versión, para otros proyectos. La primera vez, co
 | Conectar un teléfono por USB al servidor local | raíz | `adb reverse tcp:8080 tcp:8080` |
 | Compilar para Android | `app/` | `flutter build apk --release` |
 | Compilar con Google | `app/` | añadir `--dart-define=MISMETAS_GOOGLE_CLIENT_ID=…` |
+| Medir el servidor con 50 personas | raíz, con Git Bash | `backend/carga/medir.sh <imagen>`, o el flujo «Rendimiento» de GitHub |
 | Probar la imagen del servidor | raíz, con Git Bash | `docker build -t mis-metas-backend:prueba backend` y `backend/probar-imagen.sh mis-metas-backend:prueba` |
 
 ## Reglas que se olvidan fácilmente

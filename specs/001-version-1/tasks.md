@@ -168,7 +168,8 @@ Va antes de la Fase 8.
 ## Fase 8: cierre
 
 - [ ] **T080** Medir los requisitos no funcionales y corregir fallas
-- [ ] **T081** Recorrer todos los criterios `RF` y anotar la prueba que cubre cada uno
-- [ ] **T082** Escribir la guía para ejecutar, desplegar y restaurar una copia de la base
+  - Falta RNF-01 y TalkBack en un teléfono real; el resto está en `verificacion.md`
+- [x] **T081** Recorrer todos los criterios `RF` y anotar la prueba que cubre cada uno
+- [x] **T082** Escribir la guía para ejecutar, desplegar y restaurar una copia de la base
 
 **Revisión:** cada criterio de aceptación tiene una prueba o una comprobación manual registrada.
