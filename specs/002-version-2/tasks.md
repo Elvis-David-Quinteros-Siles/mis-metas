@@ -44,6 +44,7 @@
 - [x] **T116** Crear mejor racha, porcentaje e historial por meses
   - 🧪 «18 de 22» junto al porcentaje; descansos en la rueda; «día de sol» según el cambio de RF-14
 - [ ] **T117** Probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Medida del 2026-12-27 con el flujo «Rendimiento» (RNF-02, percentil 95 más lento de cada ejecución). `main`: 191, 218 y 440 ms. Esta parte: 242, 294, 461 y 474 ms. El resultado depende de la máquina que asigna GitHub, y las dos versiones pasan de 300 ms en las lentas. Esta parte es algo más lenta en las rápidas, porque `changes` hace una consulta más. Revisar en T126, antes de añadir otra consulta.
 
 **Revisión:** la persona actualiza desde la app anterior, conserva todo y un descanso no rompe su racha.
 
