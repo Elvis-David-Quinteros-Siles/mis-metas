@@ -83,7 +83,9 @@ La arquitectura no cambia. Casi todo lo nuevo se calcula en el teléfono; el ser
 | `HistoryBloc` | Cambiar de mes | Mes de una meta |
 | `PlantBloc` | Guardar premio, disfrutarlo, celebrar | Etapa, logros y premios |
 | `TimerBloc` | Iniciar, pausar, seguir, terminar | Tiempo restante y cómo contarlo |
-| `CompanionBloc` | Aceptar, escribir, resumir, ordenar | Conversación, límite y error |
+| `ChatCubit` | Escribir, reintentar, aceptar o descartar una propuesta, borrar | Conversación, límite y error |
+| `WeekCubit` | Resumir | Números, resumen, límite y error |
+| `OrderCubit` | Elegir minutos, proponer, usar | Metas que faltan y orden ofrecido |
 
 ### Temporizador
 

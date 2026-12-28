@@ -28,11 +28,12 @@ final class ChatProposal extends Equatable {
   ChatProposal withState(ProposalState state) =>
       ChatProposal(draft, goalId: goalId, state: state);
 
-  /// Un cambio toca solo el texto, la rutina y la versión mínima (RF-23.3).
+  /// Un cambio toca solo el texto, la rutina y la versión mínima (RF-23.3). Lo
+  /// que la propuesta no dice se conserva.
   GoalDraft appliedTo(GoalDraft current) => current.copyWith(
     text: draft.text,
-    cue: draft.cue,
-    minimalVersion: draft.minimalVersion,
+    cue: draft.cue.isEmpty ? null : draft.cue,
+    minimalVersion: draft.minimalVersion.isEmpty ? null : draft.minimalVersion,
   );
 
   @override
@@ -49,6 +50,11 @@ final class ChatMessage extends Equatable {
 
   /// RF-23.2.
   static const maxLength = 500;
+
+  static bool canSend(String text) {
+    final length = text.trim().runes.length;
+    return length > 0 && length <= maxLength;
+  }
 
   /// 0 si todavía no se guardó.
   final int id;

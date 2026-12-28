@@ -262,6 +262,8 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-96** Diseño de la parte 2.3, aprobado por la persona. En una meta con cantidad, cada toque suma uno; ya cumplida, un toque más abre la hoja de la cantidad en vez de borrar lo sumado. Cantidad, tiempo e importante están en «Más detalles». La frase del día se apaga en Ajustes, y esa elección vive en el teléfono.
 - **S-97** Los avisos del temporizador no dicen el nombre de la meta, porque se ven con el teléfono bloqueado. Al terminar antes, el tiempo queda en pausa hasta que la persona decide cómo contarlo o sigue. Empezar otro con uno en marcha muestra el primero.
 - **S-98** «Los últimos 7 días» incluyen hoy, que solo cuenta si la meta ya se cumplió. Los descansos, «Hoy no puedo» y lo anterior a «Empezar de nuevo» no se envían como días fallados. Para ordenar el día se aceptan de 1 a 720 minutos. Sin metas no se consulta a la IA, y no se gasta una consulta. Un cambio propuesto conserva los días y el momento de la meta.
+- **S-99** Diseño de la parte 2.4, aprobado por la persona. A Sol se llega tocando su frase en Hoy, que conserva sus palabras de ánimo y lleva un ícono de conversación. «Ordenar mi día» aparece en Hoy cuando faltan dos metas o más. La aceptación de RF-23.1 se pide una vez y vale para conversar, resumir y ordenar.
+- **S-100** Abrir «Mi semana» es pedir el resumen, y usa una consulta. En el orden de hoy, marcar una meta no la mueve de su sitio; las que se crean después van al final. Un mensaje sin respuesta se queda en la conversación hasta que se repite o se borra.
 
 ## Siguiente paso
 

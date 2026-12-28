@@ -12,6 +12,14 @@ import 'package:mismetas/features/auth/presentation/recover_page.dart';
 import 'package:mismetas/features/auth/presentation/welcome_page.dart';
 import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
 import 'package:mismetas/features/coach/presentation/ideas_page.dart';
+import 'package:mismetas/features/companion/presentation/chat_cubit.dart';
+import 'package:mismetas/features/companion/presentation/chat_page.dart';
+import 'package:mismetas/features/companion/presentation/consent.dart';
+import 'package:mismetas/features/companion/presentation/day_order_cubit.dart';
+import 'package:mismetas/features/companion/presentation/order_cubit.dart';
+import 'package:mismetas/features/companion/presentation/order_page.dart';
+import 'package:mismetas/features/companion/presentation/week_cubit.dart';
+import 'package:mismetas/features/companion/presentation/week_page.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_page.dart';
@@ -47,6 +55,9 @@ abstract final class Routes {
   static const trash = '/ajustes/borradas';
   static const focus = '/enfoque';
   static const ideas = '/ideas';
+  static const sol = '/sol';
+  static const week = '/sol/semana';
+  static const order = '/sol/orden';
   static const newGoal = '/metas/nueva';
   static String goal(String id) => '/metas/$id';
   static String editGoal(String id) => '/metas/$id/editar';
@@ -120,6 +131,7 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
             create: (_) => getIt<TodayBloc>()..add(const TodayStarted()),
           ),
           BlocProvider(create: (_) => getIt<GuideCubit>()),
+          BlocProvider(create: (_) => DayOrderCubit(getIt())),
         ],
         child: const TodayPage(),
       ),
@@ -152,6 +164,33 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       builder: (context, state) => BlocProvider(
         create: (_) => getIt<CoachBloc>(),
         child: const IdeasPage(),
+      ),
+    ),
+    GoRoute(
+      path: Routes.sol,
+      builder: (context, state) => ConsentGate(
+        builder: (_) => BlocProvider(
+          create: (_) => ChatCubit(getIt()),
+          child: const ChatPage(),
+        ),
+      ),
+    ),
+    GoRoute(
+      path: Routes.week,
+      builder: (context, state) => ConsentGate(
+        builder: (_) => BlocProvider(
+          create: (_) => WeekCubit(getIt()),
+          child: const WeekPage(),
+        ),
+      ),
+    ),
+    GoRoute(
+      path: Routes.order,
+      builder: (context, state) => ConsentGate(
+        builder: (_) => BlocProvider(
+          create: (_) => OrderCubit(getIt()),
+          child: const OrderPage(),
+        ),
       ),
     ),
     GoRoute(

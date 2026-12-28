@@ -2,6 +2,9 @@ import 'package:equatable/equatable.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 
+/// Una meta en su lugar. [number] es nulo si no estaba en el orden.
+typedef OrderedGoal = ({TrackedGoal goal, int? number, bool useMinimal});
+
 final class DayStep extends Equatable {
   const DayStep(this.goalId, {this.useMinimal = false});
 
@@ -52,6 +55,19 @@ final class DayOrder extends Equatable {
       for (final id in byId.keys)
         if (!seen.contains(id)) DayStep(id),
     ]);
+  }
+
+  /// Las metas de [due] en este orden. Marcar una no la mueve de sitio, y las
+  /// que no están en el orden van al final.
+  List<OrderedGoal> arrange(Iterable<TrackedGoal> due) {
+    final left = {for (final goal in due) goal.goal.id: goal};
+    return [
+      for (final (index, step) in steps.indexed)
+        if (left.remove(step.goalId) case final goal?)
+          (goal: goal, number: index + 1, useMinimal: step.useMinimal),
+      for (final goal in left.values)
+        (goal: goal, number: null, useMinimal: false),
+    ];
   }
 
   @override

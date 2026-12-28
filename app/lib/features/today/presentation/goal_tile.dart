@@ -27,6 +27,8 @@ class GoalTile extends StatelessWidget {
     this.onTimer,
     this.clock,
     this.challenge,
+    this.number,
+    this.useMinimal = false,
     super.key,
   });
 
@@ -36,6 +38,10 @@ class GoalTile extends StatelessWidget {
   final int order;
   final LocalDate date;
   final LocalDate today;
+
+  /// Su lugar en el orden de hoy, y si conviene la versión corta (RF-23.6).
+  final int? number;
+  final bool useMinimal;
 
   /// Días cumplidos y total de su reto (RF-19.3).
   final (int, int)? challenge;
@@ -114,6 +120,17 @@ class GoalTile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 12, 4, 12),
             child: Row(
               children: [
+                if (number case final number?)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, right: 2),
+                    child: Text(
+                      '$number',
+                      style: theme.appBarTheme.titleTextStyle?.copyWith(
+                        fontSize: 22,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ),
                 _Mark(
                   fulfilled: fulfilled,
                   minimal: isMinimal,
@@ -152,6 +169,12 @@ class GoalTile extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(detail, style: secondary),
                         ),
+                      // En rescate ya tiene su propio botón.
+                      if (useMinimal &&
+                          !fulfilled &&
+                          !rescue &&
+                          minimal != null)
+                        ShortVersion(minimal),
                       if (streak > 1)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
@@ -271,6 +294,35 @@ class GoalTile extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Hoy conviene la versión corta (RF-23.6).
+class ShortVersion extends StatelessWidget {
+  const ShortVersion(this.minimal, {super.key});
+
+  final String minimal;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        AppLocalizations.of(context).shortToday(minimal),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: colors.onPrimaryContainer,
+          fontWeight: FontWeight.w700,
+          fontVariations: const [FontVariation.weight(700)],
         ),
       ),
     );

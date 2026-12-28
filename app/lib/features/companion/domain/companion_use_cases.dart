@@ -29,6 +29,9 @@ class CompanionUseCases {
 
   Stream<List<ChatMessage>> watchMessages() => _store.watchMessages();
 
+  /// Para decir qué meta cambiaría una propuesta.
+  Stream<List<TrackedGoal>> watchGoals() => _goals.watchGoals();
+
   /// RF-23.9.
   Future<void> forgetConversation() => _store.forgetMessages();
 
@@ -38,7 +41,7 @@ class CompanionUseCases {
   /// repetirlo con [retry]. Devuelve cuántas consultas quedan.
   Future<Result<int, CoachFailure>> send(String text) async {
     final clean = text.trim();
-    if (clean.isEmpty || clean.runes.length > ChatMessage.maxLength) {
+    if (!ChatMessage.canSend(clean)) {
       return const Err(CoachFailure.tooLong);
     }
     if (!await _store.accepted()) return const Err(CoachFailure.unavailable);
@@ -145,7 +148,7 @@ class CompanionUseCases {
             CoachFailure.unavailable,
           );
     // Se lee al final: pudo marcar una meta mientras esperaba.
-    final pending = await _pendingToday();
+    final pending = await pendingToday();
     return switch (answer) {
       Ok(:final value) => OrderOffer(
         DayOrder(date, value.value).fittedTo(pending),
@@ -158,7 +161,7 @@ class CompanionUseCases {
     };
   }
 
-  Future<List<TrackedGoal>> _pendingToday() async {
+  Future<List<TrackedGoal>> pendingToday() async {
     final goals = await _goals.watchGoals().first;
     return DayPlan.of(goals, _goals.today, today: _goals.today).pending;
   }

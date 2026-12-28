@@ -99,7 +99,7 @@
   - 🧪 Respuesta inválida, tiempo agotado e instrucciones escondidas en el texto de una meta
 - [x] **T153** Crear el esquema 8 de Drift, la aceptación y las alternativas sin IA
   - 🧪 Cerrar sesión borra la conversación; resumen y orden sin internet (RF-23.8)
-- [ ] **T154** 👤 Mostrar el diseño; después crear «Conversar», resumen y orden del día
+- [x] **T154** 👤 Mostrar el diseño; después crear «Conversar», resumen y orden del día
   - 🧪 Nada se guarda sin aceptar; el orden termina a medianoche
 - [ ] **T155** Actualizar la política de privacidad y comprobar con el modelo real · 👤 clave de Groq en el servidor
 - [ ] **T156** Medir y publicar · 👤 autorizar

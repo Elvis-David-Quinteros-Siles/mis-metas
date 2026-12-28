@@ -10,6 +10,8 @@ import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/app/theme.dart';
+import 'package:mismetas/features/companion/domain/day_order.dart';
+import 'package:mismetas/features/companion/presentation/day_order_cubit.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
@@ -291,7 +293,7 @@ class _Count extends StatelessWidget {
   }
 }
 
-/// Lo que dice Sol.
+/// Lo que dice Sol. Al tocarlo se conversa con él.
 class _Bubble extends StatelessWidget {
   const _Bubble(this.text);
 
@@ -301,6 +303,9 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final shape = const BorderRadius.all(Radius.circular(18))
+        .copyWith(bottomRight: const Radius.circular(4));
     return AnimatedSwitcher(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -312,22 +317,51 @@ class _Bubble extends StatelessWidget {
         alignment: Alignment.bottomRight,
         child: child,
       ),
-      child: DecoratedBox(
+      child: Semantics(
         key: ValueKey(text),
-        decoration: BoxDecoration(
+        button: true,
+        onTapHint: AppLocalizations.of(context).talkToSol,
+        child: Material(
           color: colors.surfaceContainerLow,
-          borderRadius: const BorderRadius.all(Radius.circular(18))
-              .copyWith(bottomRight: const Radius.circular(4)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontSize: 16,
-              height: 1.25,
-              fontWeight: FontWeight.w700,
-              fontVariations: const [FontVariation.weight(700)],
+          borderRadius: shape,
+          child: InkWell(
+            borderRadius: shape,
+            onTap: () => unawaited(context.push(Routes.sol)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                // Con letra grande el ícono va arriba, para no quitarle ancho.
+                child: Flex(
+                  direction: large ? Axis.vertical : Axis.horizontal,
+                  crossAxisAlignment: large
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 20,
+                      color: colors.primary,
+                    ),
+                    const SizedBox.square(dimension: 8),
+                    Flexible(
+                      child: Text(
+                        text,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 16,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                          fontVariations: const [FontVariation.weight(700)],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -491,6 +525,11 @@ class _Day extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     final bloc = context.read<TodayBloc>();
     final plan = state.plan;
+    final saved = context.watch<DayOrderCubit>().state;
+    // Vale solo en su fecha: a medianoche deja de usarse (RF-23.6).
+    final order = state.isToday && !plan.isRest && saved?.date == state.today
+        ? saved
+        : null;
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -508,26 +547,30 @@ class _Day extends StatelessWidget {
         const SliverToBoxAdapter(child: PreviousAchievements()),
         const SliverToBoxAdapter(child: ReminderOffer()),
         if (plan.total == 0 && plan.off.isEmpty) _Message(texts.noGoalsThatDay),
-        SliverList.builder(
-          itemCount: plan.rescue.length,
-          itemBuilder: (context, index) => _tile(context, plan.rescue[index]),
-        ),
-        for (final section in plan.sections)
-          SliverMainAxisGroup(
-            slivers: [
-              _SectionTitle(switch (section.part) {
-                DayPart.morning => Icons.wb_twilight,
-                DayPart.afternoon => Icons.wb_sunny_outlined,
-                DayPart.night => Icons.nightlight_outlined,
-                DayPart.anytime => Icons.schedule,
-              }, texts.dayPart(section.part)),
-              SliverList.builder(
-                itemCount: section.goals.length,
-                itemBuilder: (context, index) =>
-                    _tile(context, section.goals[index]),
-              ),
-            ],
+        if (order != null)
+          _Ordered(order.arrange(plan.due), state)
+        else ...[
+          SliverList.builder(
+            itemCount: plan.rescue.length,
+            itemBuilder: (context, index) => _tile(context, plan.rescue[index]),
           ),
+          for (final section in plan.sections)
+            SliverMainAxisGroup(
+              slivers: [
+                _SectionTitle(switch (section.part) {
+                  DayPart.morning => Icons.wb_twilight,
+                  DayPart.afternoon => Icons.wb_sunny_outlined,
+                  DayPart.night => Icons.nightlight_outlined,
+                  DayPart.anytime => Icons.schedule,
+                }, texts.dayPart(section.part)),
+                SliverList.builder(
+                  itemCount: section.goals.length,
+                  itemBuilder: (context, index) =>
+                      _tile(context, section.goals[index]),
+                ),
+              ],
+            ),
+        ],
         if (plan.off.isNotEmpty) ...[
           _SectionTitle(
             Icons.spa_outlined,
@@ -542,8 +585,75 @@ class _Day extends StatelessWidget {
             itemBuilder: (context, index) => _off(context, plan.off[index]),
           ),
         ],
+        if (state.isToday &&
+            !plan.isRest &&
+            order == null &&
+            plan.pending.length > 1)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
+              child: FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer,
+                  foregroundColor: Theme.of(context)
+                      .colorScheme
+                      .onPrimaryContainer,
+                ),
+                icon: const Icon(Icons.format_list_numbered_rounded),
+                label: Text(texts.orderMyDay),
+                onPressed: () => unawaited(context.push(Routes.order)),
+              ),
+            ),
+          ),
         SliverToBoxAdapter(child: Center(child: _HardDay(state))),
         const SliverToBoxAdapter(child: SizedBox(height: 56)),
+      ],
+    );
+  }
+}
+
+/// Las metas en el orden que la persona aceptó para hoy (RF-23.6).
+class _Ordered extends StatelessWidget {
+  const _Ordered(this.goals, this.state);
+
+  final List<OrderedGoal> goals;
+  final TodayReady state;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return SliverMainAxisGroup(
+      slivers: [
+        _SectionTitle(
+          Icons.format_list_numbered_rounded,
+          texts.yourOrder,
+          action: Semantics(
+            label: texts.removeOrderHint,
+            excludeSemantics: true,
+            button: true,
+            child: TextButton(
+              onPressed: () =>
+                  unawaited(context.read<DayOrderCubit>().remove()),
+              child: Text(texts.removeOrder),
+            ),
+          ),
+        ),
+        SliverList.builder(
+          itemCount: goals.length,
+          itemBuilder: (context, index) {
+            final (:goal, :number, :useMinimal) = goals[index];
+            return _GoalRow(
+              goal: goal,
+              order: state.order.indexOf(goal.goal.id),
+              date: state.today,
+              today: state.today,
+              number: number,
+              useMinimal: useMinimal,
+            );
+          },
+        ),
       ],
     );
   }
@@ -580,10 +690,11 @@ class _HardDay extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.icon, this.text);
+  const _SectionTitle(this.icon, this.text, {this.action});
 
   final IconData icon;
   final String text;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -592,13 +703,13 @@ class _SectionTitle extends StatelessWidget {
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-        child: Semantics(
-          header: true,
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(width: 8),
-              Expanded(
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Semantics(
+                header: true,
                 child: Text(
                   text,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -607,8 +718,9 @@ class _SectionTitle extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+            ?action,
+          ],
         ),
       ),
     );
@@ -621,12 +733,16 @@ class _GoalRow extends StatelessWidget {
     required this.order,
     required this.date,
     required this.today,
+    this.number,
+    this.useMinimal = false,
   }) : super(key: ValueKey(goal.goal.id));
 
   final TrackedGoal goal;
   final int order;
   final LocalDate date;
   final LocalDate today;
+  final int? number;
+  final bool useMinimal;
 
   /// Abre el detalle. Si se pidió borrar, ofrece «Deshacer» (RF-08.1).
   static Future<void> _open(BuildContext context, String id) async {
@@ -678,6 +794,8 @@ class _GoalRow extends StatelessWidget {
       order: order,
       date: date,
       today: today,
+      number: number,
+      useMinimal: useMinimal,
       challenge: challenge == null
           ? null
           : (challenge.progress(goal), challenge.days),

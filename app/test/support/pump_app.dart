@@ -4,6 +4,7 @@ import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/domain/auth_repository.dart';
 import 'package:mismetas/features/auth/domain/local_data.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
+import 'package:mismetas/features/companion/domain/companion_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
@@ -21,6 +22,7 @@ import 'package:mismetas/features/today/presentation/today_bloc.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_coach.dart';
+import 'fake_companion.dart';
 import 'fake_goals_repository.dart';
 import 'fake_local_data.dart';
 import 'fake_photos.dart';
@@ -44,6 +46,8 @@ Future<void> pumpApp(
   FakeReminders? reminders,
   FakePhotos? photos,
   FakeCoach? coach,
+  FakeCompanion? companion,
+  FakeCompanionStore? companionStore,
   FakeProgressRepository? progress,
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
@@ -61,6 +65,8 @@ Future<void> pumpApp(
     reminders: reminders,
     photos: photos,
     coach: coach,
+    companion: companion,
+    companionStore: companionStore,
     progress: progress,
     timer: timer,
     alarm: alarm,
@@ -82,6 +88,8 @@ void useFakes({
   FakeReminders? reminders,
   FakePhotos? photos,
   FakeCoach? coach,
+  FakeCompanion? companion,
+  FakeCompanionStore? companionStore,
   FakeProgressRepository? progress,
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
@@ -108,6 +116,13 @@ void useFakes({
     ..registerSingleton<SyncRepository>(sync ?? FakeSyncRepository())
     ..registerSingleton<GoalUseCases>(
       GoalUseCases(goals, () => 'nueva-${++next}', now),
+    )
+    ..registerSingleton<CompanionUseCases>(
+      CompanionUseCases(
+        companion ?? FakeCompanion(),
+        companionStore ?? FakeCompanionStore(),
+        getIt(),
+      ),
     )
     ..registerSingleton<ProgressUseCases>(
       ProgressUseCases(

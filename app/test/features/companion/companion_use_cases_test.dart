@@ -174,6 +174,18 @@ void main() {
       expect(meta.daysOn(hoy), {1, 5});
     });
 
+    test('rf23.3 un cambio no borra lo que la propuesta no dice', () {
+      const propia = GoalDraft(
+        text: 'Leer',
+        cue: 'Al cenar',
+        minimalVersion: 'Una página',
+      );
+      expect(
+        const ChatProposal(GoalDraft(text: 'Leer algo')).appliedTo(propia),
+        propia.copyWith(text: 'Leer algo'),
+      );
+    });
+
     test('rf23.3 si no se pudo guardar, sigue pendiente', () async {
       final id = await recibir(const ChatProposal(propuesta, goalId: 'otra'));
       final guardado = await casos.acceptProposal(id, 0);
@@ -263,6 +275,17 @@ void main() {
       expect(oferta.left, 19);
       // «b» no tiene versión mínima, y «a» se había olvidado.
       expect(oferta.order.steps, const [DayStep('b'), DayStep('a')]);
+    });
+
+    test('rf23.6 marcar una meta no la mueve de su sitio', () {
+      final hecha = TrackedGoal(goalOf(id: 'a'), {hoy: CheckInStatus.done});
+      final orden = DayOrder(hoy, const [DayStep('b'), DayStep('a')]);
+      expect(
+        orden
+            .arrange([hecha, meta('nueva'), meta('b')])
+            .map((o) => (o.goal.goal.id, o.number)),
+        [('b', 1), ('a', 2), ('nueva', null)],
+      );
     });
 
     test('rf23.6 ofrecer un orden no cambia nada hasta aceptarlo', () async {
