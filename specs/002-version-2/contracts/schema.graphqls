@@ -156,7 +156,7 @@ extend type Mutation {
 enum ChatAuthor { PERSON COACH }
 input ChatMessageInput { author: ChatAuthor! text: String! }
 
-"goalId nulo: una meta nueva. Con goalId: un cambio de texto, rutina o versión mínima."
+"goalId nulo: una meta nueva. Con goalId: un cambio de texto, rutina o versión mínima; days y dayPart son los que ya tiene."
 type ChatProposal { goalId: ID suggestion: GoalSuggestion! }
 
 type ChatPayload {
@@ -185,9 +185,11 @@ type DayPlanPayload {
 }
 
 extend type Mutation {
-  "history: hasta 10 mensajes anteriores, del más antiguo al más nuevo. message: hasta 500 caracteres."
+  "history: hasta 10 mensajes anteriores, del más antiguo al más nuevo. message: hasta 500 caracteres; reply, hasta 800."
   chat(message: String!, history: [ChatMessageInput!]! = []): ChatPayload!
+  "Sin metas no usa una consulta y responde AI_UNAVAILABLE."
   summarizeWeek: WeekSummaryPayload!
+  "minutes: de 1 a 720. Si hoy no falta ninguna meta, steps está vacía y no usa una consulta."
   planDay(minutes: Int!): DayPlanPayload!
 }
 

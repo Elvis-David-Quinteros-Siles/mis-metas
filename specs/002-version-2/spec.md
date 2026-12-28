@@ -261,6 +261,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-95** Cambiar la cantidad de una meta vale desde hoy; un día ya cumplido sigue cumplido hasta que se vuelva a tocar. «Hoy no puedo» y su «Deshacer» conservan lo sumado ese día. Sumar en una meta que ya no tiene cantidad se rechaza.
 - **S-96** Diseño de la parte 2.3, aprobado por la persona. En una meta con cantidad, cada toque suma uno; ya cumplida, un toque más abre la hoja de la cantidad en vez de borrar lo sumado. Cantidad, tiempo e importante están en «Más detalles». La frase del día se apaga en Ajustes, y esa elección vive en el teléfono.
 - **S-97** Los avisos del temporizador no dicen el nombre de la meta, porque se ven con el teléfono bloqueado. Al terminar antes, el tiempo queda en pausa hasta que la persona decide cómo contarlo o sigue. Empezar otro con uno en marcha muestra el primero.
+- **S-98** «Los últimos 7 días» incluyen hoy, que solo cuenta si la meta ya se cumplió. Los descansos, «Hoy no puedo» y lo anterior a «Empezar de nuevo» no se envían como días fallados. Para ordenar el día se aceptan de 1 a 720 minutos. Sin metas no se consulta a la IA, y no se gasta una consulta. Un cambio propuesto conserva los días y el momento de la meta.
 
 ## Siguiente paso
 

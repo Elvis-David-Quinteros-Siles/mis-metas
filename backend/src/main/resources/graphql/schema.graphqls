@@ -16,6 +16,8 @@ type Query {
   me: User!
   "Cambios con revisión mayor que sinceRevision, en orden. Repetir con nextRevision mientras hasMore sea verdadero."
   changes(sinceRevision: Int!, first: Int! = 200): ChangeSet!
+  "Consultas de IA que quedan hoy (RF-23.7)."
+  coachRemaining: Int!
 }
 
 type Mutation {
@@ -34,6 +36,12 @@ type Mutation {
   updateReminders(operationId: ID!, input: ReminderInput!): ReminderPayload!
   suggestGoals(input: SuggestGoalsInput!): SuggestionPayload!
   improveGoal(input: ImproveGoalInput!): SuggestionPayload!
+  "history: hasta 10 mensajes anteriores, del más antiguo al más nuevo. message: hasta 500 caracteres; reply, hasta 800."
+  chat(message: String!, history: [ChatMessageInput!]! = []): ChatPayload!
+  "Sin metas no usa una consulta y responde AI_UNAVAILABLE."
+  summarizeWeek: WeekSummaryPayload!
+  "minutes: de 1 a 720. Si hoy no falta ninguna meta, steps está vacía y no usa una consulta."
+  planDay(minutes: Int!): DayPlanPayload!
   updateTimeZone(timeZone: String!): User!
   "Se envía la contraseña o un token de Google. Devuelve false si no corresponde a la cuenta."
   deleteAccount(password: String, googleToken: String): Boolean!
@@ -167,6 +175,37 @@ type SuggestionPayload {
   errors: [UserError!]!
   "Mensaje de apoyo ante un deseo peligroso. Si viene, suggestions está vacía."
   supportMessage: String
+}
+
+enum ChatAuthor { PERSON COACH }
+input ChatMessageInput { author: ChatAuthor! text: String! }
+
+"goalId nulo: una meta nueva. Con goalId: un cambio de texto, rutina o versión mínima; days y dayPart son los que ya tiene."
+type ChatProposal { goalId: ID suggestion: GoalSuggestion! }
+
+type ChatPayload {
+  reply: String
+  "Hasta 3. Nada se guarda hasta que la persona lo acepta (RF-23.3)."
+  proposals: [ChatProposal!]!
+  remainingToday: Int!
+  "Si viene, reply es nulo y proposals está vacía."
+  supportMessage: String
+  errors: [UserError!]!
+}
+
+type WeekSummaryPayload {
+  text: String
+  nextStep: String
+  remainingToday: Int!
+  errors: [UserError!]!
+}
+
+type DayStep { goalId: ID! useMinimal: Boolean! }
+type DayPlanPayload {
+  "Solo metas programadas hoy y sin cumplir. Las que no caben van al final."
+  steps: [DayStep!]!
+  remainingToday: Int!
+  errors: [UserError!]!
 }
 
 input CreateGoalInput {
