@@ -85,6 +85,7 @@
 - [x] **T137** Elegir el paquete de audio, generar los sonidos y agregarlos · P-30
   - Sin un paquete compatible con Flutter 3.50.4: proponer alternativa y esperar respuesta
 - [ ] **T138** Probar dos teléfonos, medir RNF-11 en el teléfono y publicar · 👤 autorizar
+  - Hecho el 2026-12-27: dos teléfonos contra el servidor real, con cantidades y cortes de conexión; temporizador, sonido, pantalla encendida y app cerrada en un emulador. Publicada como versión 12. Falta medir RNF-11 en un teléfono real: 60 minutos con la pantalla apagada.
 
 **Revisión:** marcar una meta simple sigue siendo un solo toque.
 
