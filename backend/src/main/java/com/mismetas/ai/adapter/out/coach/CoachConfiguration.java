@@ -1,5 +1,6 @@
 package com.mismetas.ai.adapter.out.coach;
 
+import com.mismetas.ai.application.port.out.CompanionPort;
 import com.mismetas.ai.application.port.out.GoalCoachPort;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +16,14 @@ class CoachConfiguration {
       case OFF -> new NoCoach();
       case FAKE -> new FakeCoach();
       case GROQ -> new GroqCoach(properties);
+    };
+  }
+
+  @Bean
+  CompanionPort companion(CoachProperties properties) {
+    return switch (properties.provider()) {
+      case OFF, GROQ -> new NoCompanion();
+      case FAKE -> new FakeCompanion();
     };
   }
 }

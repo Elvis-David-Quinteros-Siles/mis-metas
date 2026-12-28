@@ -91,7 +91,7 @@
 
 ## Parte 2.4: IA que acompaña (RF-23)
 
-- [ ] **T150** Crear `CompanionPort`, `CompanionContext` y el adaptador falso · P-25, P-29
+- [x] **T150** Crear `CompanionPort`, `CompanionContext` y el adaptador falso · P-25, P-29
   - 🧪 El cuerpo enviado no contiene correo, foto, porqué ni ids
 - [ ] **T151** Crear chat, resumen y orden en el servidor
   - 🧪 Límite compartido y devolución si falla, meta ajena o inventada, historial demasiado largo, mensaje de peligro
