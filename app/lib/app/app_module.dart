@@ -27,6 +27,10 @@ import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/coach/data/coach_repository_impl.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/coach/presentation/coach_bloc.dart';
+import 'package:mismetas/features/companion/data/companion_repository_impl.dart';
+import 'package:mismetas/features/companion/data/companion_store_impl.dart';
+import 'package:mismetas/features/companion/domain/companion.dart';
+import 'package:mismetas/features/companion/domain/companion_use_cases.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/data/phone_photo_picker.dart';
 import 'package:mismetas/features/goals/data/photos_repository_impl.dart';
@@ -182,6 +186,21 @@ abstract class AppModule {
   @lazySingleton
   GoalUseCases goalUseCases(GoalsRepository repository) =>
       GoalUseCases(repository, newUuidV7, DateTime.now);
+
+  @lazySingleton
+  CompanionRepository companionRepository(Dio secured) =>
+      CompanionRepositoryImpl(secured);
+
+  @lazySingleton
+  CompanionStore companionStore(AppDatabase database) =>
+      CompanionStoreImpl(database);
+
+  @lazySingleton
+  CompanionUseCases companionUseCases(
+    CompanionRepository repository,
+    CompanionStore store,
+    GoalUseCases goals,
+  ) => CompanionUseCases(repository, store, goals);
 
   @lazySingleton
   ProgressRepository progressRepository(AppDatabase database) =>

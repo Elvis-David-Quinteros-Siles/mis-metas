@@ -1,21 +1,14 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
-import 'package:mismetas/core/network.dart';
 import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/coach/data/coach_answers.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/goals/data/goal_mapper.dart';
-import 'package:mismetas/features/goals/domain/goal.dart';
-import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 
 class CoachRepositoryImpl implements CoachRepository {
   const CoachRepositoryImpl(this._dio);
 
-  /// RF-09.4. El servidor responde antes, a los 18 s (S-22).
-  static const _limit = Duration(seconds: 20);
-
   static const _payload =
-      '{ suggestions { text days dayPart cue minimalVersion } '
+      '{ suggestions $suggestionFields '
       'errors { code } supportMessage }';
 
   final Dio _dio;
@@ -40,53 +33,26 @@ class CoachRepositoryImpl implements CoachRepository {
     String type,
     Map<String, Object?> input,
   ) async {
-    try {
-      final data = await _dio
-          .graphQl(
-            'mutation(\$input: $type!) '
-            '{ $operation(input: \$input) $_payload }',
-            {'input': input},
-            _limit,
-          )
-          .timeout(_limit);
-      return _answer(data[operation] as Map<String, dynamic>);
-    } on DioException catch (e) {
-      final slow = e.type == DioExceptionType.receiveTimeout;
-      return Err(
-        e.isOffline && !slow ? CoachFailure.offline : CoachFailure.unavailable,
-      );
-    } on Exception {
-      return const Err(CoachFailure.unavailable);
-    }
+    final answer = await _dio.askCoach(
+      'mutation(\$input: $type!) '
+      '{ $operation(input: \$input) $_payload }',
+      {'input': input},
+    );
+    return switch (answer) {
+      Ok(:final value) => Ok(_answer(value[operation] as Map<String, dynamic>)),
+      Err(:final failure) => Err(failure),
+    };
   }
 
-  static Result<CoachAnswer, CoachFailure> _answer(Map<String, dynamic> data) {
-    if (data['errors'] case [{'code': final String code}, ...]) {
-      return Err(switch (code) {
-        'AI_LIMIT' => CoachFailure.limit,
-        'VALIDATION' => CoachFailure.tooLong,
-        _ => CoachFailure.unavailable,
-      });
-    }
+  static CoachAnswer _answer(Map<String, dynamic> data) {
     if (data['supportMessage'] case final String message) {
-      return Ok(CoachSupport(message));
+      return CoachSupport(message);
     }
-    return Ok(
-      CoachProposals([
-        for (final goal
-            in (data['suggestions'] as List).cast<Map<String, dynamic>>())
-          GoalDraft(
-            text: goal['text'] as String,
-            days: {
-              for (final day in goal['days'] as List)
-                weekdayNames.indexOf(day as String) + 1,
-            },
-            dayPart: enumOf(DayPart.values, goal['dayPart'] as String),
-            cue: goal['cue'] as String? ?? '',
-            minimalVersion: goal['minimalVersion'] as String? ?? '',
-          ),
-      ]),
-    );
+    return CoachProposals([
+      for (final goal
+          in (data['suggestions'] as List).cast<Map<String, dynamic>>())
+        suggestionOf(goal),
+    ]);
   }
 
   static String? _optional(String value) =>

@@ -173,6 +173,17 @@ class ReminderRows extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// La conversación con la IA. Vive solo en este teléfono (P-24).
+@DataClassName('ChatMessageRow')
+class ChatMessages extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get author => text()();
+  TextColumn get content => text().named('text')();
+
+  /// Las propuestas del mensaje y qué se decidió con cada una, en JSON.
+  TextColumn get proposals => text().withDefault(const Constant('[]'))();
+}
+
 @DataClassName('AppStateRow')
 class AppStates extends Table {
   TextColumn get key => text()();
@@ -218,6 +229,12 @@ enum StateKey {
 
   /// El sonido de fondo elegido.
   timerSound,
+
+  /// La persona aceptó qué datos se envían a la IA (RF-23.1).
+  coachAccepted,
+
+  /// El orden aceptado para una fecha (RF-23.6).
+  dayPlan,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
@@ -233,6 +250,7 @@ enum StateKey {
     PendingOperations,
     PendingPhotos,
     ReminderRows,
+    ChatMessages,
     AppStates,
   ],
 )
@@ -240,7 +258,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -282,6 +300,7 @@ class AppDatabase extends _$AppDatabase {
           await migrator.addColumn(checkIns, checkIns.target);
         }
       }
+      if (from < 8) await migrator.createTable(chatMessages);
       // La versión anterior descartó lo que no conocía: se recibe de nuevo.
       await forgetRevision();
     },
