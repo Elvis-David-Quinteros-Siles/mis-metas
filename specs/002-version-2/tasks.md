@@ -95,7 +95,7 @@
   - 🧪 El cuerpo enviado no contiene correo, foto, porqué ni ids
 - [x] **T151** Crear chat, resumen y orden en el servidor
   - 🧪 Límite compartido y devolución si falla, meta ajena o inventada, historial demasiado largo, mensaje de peligro
-- [ ] **T152** Conectar Groq
+- [x] **T152** Conectar Groq
   - 🧪 Respuesta inválida, tiempo agotado e instrucciones escondidas en el texto de una meta
 - [ ] **T153** Crear el esquema 8 de Drift, la aceptación y las alternativas sin IA
   - 🧪 Cerrar sesión borra la conversación; resumen y orden sin internet (RF-23.8)

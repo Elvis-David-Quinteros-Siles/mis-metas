@@ -15,15 +15,16 @@ class CoachConfiguration {
     return switch (properties.provider()) {
       case OFF -> new NoCoach();
       case FAKE -> new FakeCoach();
-      case GROQ -> new GroqCoach(properties);
+      case GROQ -> new GroqCoach(new GroqClient(properties));
     };
   }
 
   @Bean
   CompanionPort companion(CoachProperties properties) {
     return switch (properties.provider()) {
-      case OFF, GROQ -> new NoCompanion();
+      case OFF -> new NoCompanion();
       case FAKE -> new FakeCompanion();
+      case GROQ -> new GroqCompanion(new GroqClient(properties));
     };
   }
 }
