@@ -267,6 +267,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-101** Probado con el modelo real el 2026-12-29. Si la persona pide otro día u otro momento para una meta que ya existe, Sol le dice que puede cambiarlo al editarla, y no propone un cambio.
 - **S-102** Sol recibe también el momento de cada meta, para no proponer «después de desayunar» en una meta de la noche (P-25). Aprobado por la persona el 2026-12-29.
 - **S-103** La cuenta de Groq permite 100 consultas al día y 8000 tokens por minuto entre todas las personas. Por eso el límite baja de 20 a 10 (P-26). Aprobado por la persona el 2026-12-29.
+- **S-104** Si Sol propone cambiar una meta con cantidad o duración, el cambio conserva su texto y solo ajusta la rutina y la versión mínima. Sin esto quedaba «Leer 5 páginas» con «1 de 10 páginas», porque Sol no recibe la cantidad ni la cambia. Visto en el emulador el 2026-12-29.
 
 ## Siguiente paso
 
