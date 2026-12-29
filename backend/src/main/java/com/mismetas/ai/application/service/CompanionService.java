@@ -21,6 +21,7 @@ import com.mismetas.ai.domain.WeekSummary;
 import com.mismetas.goal.application.port.out.GoalWeekPort;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Measure;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.UserTimeZonePort;
 import java.util.LinkedHashMap;
@@ -128,11 +129,15 @@ public class CompanionService implements CompanionUseCase {
         .toList();
   }
 
-  /** Un cambio es de texto, rutina o versión mínima: conserva los días y el momento. */
+  /**
+   * Un cambio es de texto, rutina o versión mínima: conserva los días y el momento. Con cantidad o
+   * duración conserva también el texto, para que no la contradiga (S-104).
+   */
   private static GoalSuggestion change(Goal goal, GoalSuggestion suggestion) {
     var days = goal.schedules().getLast().days();
+    var measured = !goal.details().measure().equals(Measure.NONE);
     return new GoalSuggestion(
-        suggestion.text(),
+        measured ? goal.text() : suggestion.text(),
         days,
         goal.details().dayPart(),
         suggestion.cue(),

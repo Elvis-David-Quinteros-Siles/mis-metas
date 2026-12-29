@@ -108,6 +108,20 @@ class CompanionServiceTest {
   }
 
   @Test
+  void s104_elCambioDeUnaMetaConCantidadODuracionConservaSuTexto() {
+    metas =
+        List.of(
+            meta("Leer", null, new Measure(10, "páginas", null)),
+            meta("Caminar", null, new Measure(null, null, 20)));
+    ia = () -> new Reply("Mira", List.of(new Proposal(1, IDEA), new Proposal(2, IDEA)));
+    var cambios = service.chat(ANA, HOLA).value().proposals();
+    assertThat(cambios).extracting(p -> p.suggestion().text()).containsExactly("Leer", "Caminar");
+    assertThat(cambios)
+        .extracting(p -> p.suggestion().minimalVersion())
+        .containsOnly(IDEA.minimalVersion());
+  }
+
+  @Test
   void rf23_6_elOrdenTraeCadaMetaUnaVez() {
     ia =
         () ->
@@ -156,8 +170,11 @@ class CompanionServiceTest {
   }
 
   private static Goal meta(String texto, String minima) {
-    var detalles =
-        new GoalDetails(texto, DayPart.NIGHT, null, null, minima, null, Measure.NONE, false);
+    return meta(texto, minima, Measure.NONE);
+  }
+
+  private static Goal meta(String texto, String minima, Measure medida) {
+    var detalles = new GoalDetails(texto, DayPart.NIGHT, null, null, minima, null, medida, false);
     return Goal.create(
         UUID.randomUUID(), ANA, detalles, EnumSet.of(DayOfWeek.FRIDAY), HOY.minusDays(9), HOY);
   }
