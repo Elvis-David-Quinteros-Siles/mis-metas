@@ -101,7 +101,7 @@
   - 🧪 Cerrar sesión borra la conversación; resumen y orden sin internet (RF-23.8)
 - [x] **T154** 👤 Mostrar el diseño; después crear «Conversar», resumen y orden del día
   - 🧪 Nada se guarda sin aceptar; el orden termina a medianoche
-- [ ] **T155** Actualizar la política de privacidad y comprobar con el modelo real · 👤 clave de Groq en el servidor
+- [x] **T155** Actualizar la política de privacidad y comprobar con el modelo real · 👤 clave de Groq en el servidor
 - [ ] **T156** Medir y publicar · 👤 autorizar
 
 **Revisión:** la persona conversa, acepta una propuesta y rechaza otra; solo se guarda la aceptada.
