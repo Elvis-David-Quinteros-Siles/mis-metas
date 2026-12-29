@@ -43,9 +43,10 @@ class GoalWeekTest {
   @Test
   void p29_losDatosParaOrdenarSoloVanAlOrdenar() {
     var semana = semana(List.of(leer), List.of(), Set.of());
+    assertThat(semana.conversation().goals().getFirst().dayPart()).isEqualTo(DayPart.NIGHT);
     assertThat(semana.conversation().goals().getFirst().traits()).isNull();
     assertThat(semana.day().goals().getFirst().traits())
-        .isEqualTo(new CompanionGoal.Traits(DayPart.NIGHT, 20, true, true));
+        .isEqualTo(new CompanionGoal.Traits(20, true, true));
   }
 
   @Test

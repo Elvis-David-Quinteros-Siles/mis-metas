@@ -58,8 +58,9 @@ class GroqCompanion implements CompanionPort {
       Escribe en español sencillo, breve y cálido, sin asteriscos ni otros formatos.
       Nunca regañes ni presentes un día sin cumplir como un fracaso. No des diagnósticos
       ni consejos médicos. No inventes datos: de cada meta solo sabes lo que recibes.
-      En metas, numero identifica a cada una, dias son los días en que toca, y cumplidos y
-      programados cuentan los últimos 7 días. No menciones los números de las metas.
+      En metas, numero identifica a cada una, dias son los días en que toca, momento es la
+      parte del día en que la hace, y cumplidos y programados cuentan los últimos 7 días. No
+      menciones los números de las metas.
       """;
   private static final String CHAT =
       COMMON
@@ -82,7 +83,8 @@ class GroqCompanion implements CompanionPort {
           - text: una acción concreta, con cantidad o duración, que empieza con un verbo en
             infinitivo.
           - cue: algo que la persona ya hace y después de lo cual puede hacerla. Nunca es
-            la misma acción de text.
+            la misma acción de text, y ocurre en el momento de la meta: si es NIGHT, algo
+            de la noche.
           - minimalVersion: una versión tan corta que se pueda cumplir en un día difícil.
           Cada uno de estos textos tiene como máximo 120 caracteres.
 
@@ -190,10 +192,10 @@ class GroqCompanion implements CompanionPort {
     data.put("numero", goal.number());
     data.put("texto", goal.text());
     data.put("dias", goal.days());
+    data.put("momento", goal.dayPart());
     data.put("cumplidos", goal.fulfilled());
     data.put("programados", goal.scheduled());
     if (goal.traits() != null) {
-      data.put("momento", goal.traits().dayPart());
       data.put("minutos", goal.traits().durationMinutes());
       data.put("importante", goal.traits().important());
       data.put("tieneVersionMinima", goal.traits().hasMinimalVersion());

@@ -49,8 +49,7 @@ class GroqCompanionTest {
          "cue": "Al cenar", "minimalVersion": "Una página"}]}
       """;
   private static final CompanionContext PARA_CONVERSAR = contexto("Leer", null);
-  private static final CompanionContext PARA_ORDENAR =
-      contexto("Leer", new Traits(DayPart.NIGHT, 20, true, true));
+  private static final CompanionContext PARA_ORDENAR = contexto("Leer", new Traits(20, true, true));
 
   private final JsonMapper json = new JsonMapper();
   private final Queue<String> respuestas = new ConcurrentLinkedQueue<>();
@@ -178,7 +177,7 @@ class GroqCompanionTest {
     assertThat(JsonPath.<Map<String, Object>>read(datos(0), "$"))
         .containsOnlyKeys("metas", "conversacion", "mensaje");
     assertThat(JsonPath.<Map<String, Object>>read(datos(0), "$.metas[0]"))
-        .containsOnlyKeys("numero", "texto", "dias", "cumplidos", "programados");
+        .containsOnlyKeys("numero", "texto", "dias", "momento", "cumplidos", "programados");
     assertThat(JsonPath.<Map<String, Object>>read(datos(1), "$"))
         .containsOnlyKeys("metas", "minutosDisponibles");
     assertThat(JsonPath.<Map<String, Object>>read(datos(1), "$.metas[0]"))
@@ -201,7 +200,8 @@ class GroqCompanionTest {
 
   private static CompanionContext contexto(String texto, Traits detalles) {
     return new CompanionContext(
-        List.of(new CompanionGoal(1, texto, Set.of(DayOfWeek.MONDAY), 3, 5, detalles)));
+        List.of(
+            new CompanionGoal(1, texto, Set.of(DayOfWeek.MONDAY), DayPart.NIGHT, 3, 5, detalles)));
   }
 
   private static Conversation hablar(String mensaje) {

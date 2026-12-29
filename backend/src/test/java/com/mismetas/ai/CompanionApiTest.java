@@ -68,11 +68,11 @@ class CompanionApiTest {
     assertThat(leer(respuesta, "reply")).isNotNull();
     assertThat(leer(respuesta, "proposals.length()")).isEqualTo(0);
     assertThat(leer(respuesta, "errors.length()")).isEqualTo(0);
-    assertThat(leer(respuesta, "remainingToday")).isEqualTo(19);
+    assertThat(leer(respuesta, "remainingToday")).isEqualTo(9);
     assertThat(leer(consultar(ana, "{ r: me { id } q: coachRemaining }", Map.of()), "id"))
         .isNotNull();
     String quedan = consultar(ana, "{ coachRemaining }", Map.of());
-    assertThat(JsonPath.<Integer>read(quedan, "$.data.coachRemaining")).isEqualTo(19);
+    assertThat(JsonPath.<Integer>read(quedan, "$.data.coachRemaining")).isEqualTo(9);
   }
 
   @Test
@@ -114,7 +114,7 @@ class CompanionApiTest {
     marcar(correr);
     var nada = consultar(ana, ORDEN, Map.of("minutes", 60));
     assertThat(leer(nada, "steps.length()")).isEqualTo(0);
-    assertThat(leer(nada, "remainingToday")).isEqualTo(18);
+    assertThat(leer(nada, "remainingToday")).isEqualTo(8);
   }
 
   @Test
@@ -161,7 +161,7 @@ class CompanionApiTest {
 
   @Test
   void rf23_7_comparteElLimiteConProponer() throws Exception {
-    for (var i = 0; i < 20; i++) {
+    for (var i = 0; i < 10; i++) {
       consultar(ana, CHAT, Map.of("message", "Hola"));
     }
     var chat = consultar(ana, CHAT, Map.of("message", "Hola"));
@@ -185,7 +185,7 @@ class CompanionApiTest {
   private static void esInvalido(String respuesta, String campo) {
     assertThat(leer(respuesta, "errors[0].code")).isEqualTo("VALIDATION");
     assertThat(leer(respuesta, "errors[0].field")).isEqualTo(campo);
-    assertThat(leer(respuesta, "remainingToday")).isEqualTo(20);
+    assertThat(leer(respuesta, "remainingToday")).isEqualTo(10);
   }
 
   private String cambios(String token) throws Exception {

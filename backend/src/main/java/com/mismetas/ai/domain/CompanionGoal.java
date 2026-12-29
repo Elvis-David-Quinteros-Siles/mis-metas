@@ -10,10 +10,15 @@ import java.util.Set;
  * @param traits solo para ordenar el día (P-29); si no, nulo
  */
 public record CompanionGoal(
-    int number, String text, Set<DayOfWeek> days, int fulfilled, int scheduled, Traits traits) {
+    int number,
+    String text,
+    Set<DayOfWeek> days,
+    DayPart dayPart,
+    int fulfilled,
+    int scheduled,
+    Traits traits) {
 
-  public record Traits(
-      DayPart dayPart, Integer durationMinutes, boolean important, boolean hasMinimalVersion) {}
+  public record Traits(Integer durationMinutes, boolean important, boolean hasMinimalVersion) {}
 
   @Override
   public String toString() {

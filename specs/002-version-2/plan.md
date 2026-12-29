@@ -149,7 +149,7 @@ Se mantienen los tipos de la versión 1. Se agregan:
 | Los correos llegan a la carpeta de no deseados | Registros SPF y DKIM del dominio; se prueba con cuentas reales |
 | El aviso del temporizador llega tarde con ahorro de batería | «Hora exacta» y explicación (S-80); se mide en el teléfono |
 | Hoy se llena de botones | Diseño aprobado antes de programar, y medir que marcar siga siendo un toque |
-| El nivel gratis de Groq se agota con el chat | Límite de 20 y alternativas sin IA (RF-23.8) |
+| El nivel gratis de Groq se agota con el chat | Límite de 10 y alternativas sin IA (RF-23.8) |
 
 ## Revisión contra la constitución
 

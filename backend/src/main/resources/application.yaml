@@ -66,8 +66,8 @@ mismetas:
     url: https://api.groq.com
     # Incluye el reintento: la app espera 20 s (S-22).
     timeout: 18s
-    # RF-10.3: consultas por persona y día.
-    daily-limit: ${MISMETAS_AI_DAILY_LIMIT:20}
+    # RF-10.3: consultas por persona y día. Groq da 100 al día para todas (S-103).
+    daily-limit: ${MISMETAS_AI_DAILY_LIMIT:10}
   mail:
     # off (no se puede recuperar la contraseña) o smtp.
     provider: ${MISMETAS_MAIL_PROVIDER:off}

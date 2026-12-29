@@ -57,7 +57,6 @@ public record GoalWeek(
     var details = goal.details();
     var traits =
         new Traits(
-            details.dayPart(),
             details.measure().durationMinutes(),
             details.important(),
             details.minimalVersion() != null);
@@ -65,6 +64,7 @@ public record GoalWeek(
         number,
         goal.text(),
         currentDays(goal),
+        details.dayPart(),
         (int) week(goal).filter(day -> fulfilled(goal, day)).count(),
         (int) week(goal).filter(day -> counts(goal, day)).count(),
         withTraits ? traits : null);

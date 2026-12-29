@@ -63,7 +63,7 @@ class CoachApiTest {
     assertThat(leer(respuesta, "suggestions[0].minimalVersion")).isNotNull();
     assertThat(leer(respuesta, "errors.length()")).isEqualTo(0);
     assertThat(leer(respuesta, "supportMessage")).isNull();
-    assertThat(leer(respuesta, "remainingToday")).isEqualTo(19);
+    assertThat(leer(respuesta, "remainingToday")).isEqualTo(9);
   }
 
   @Test
@@ -98,7 +98,7 @@ class CoachApiTest {
     var respuesta = pedir(ana, PROPONER, Map.of("wish", "a".repeat(301)));
     assertThat(leer(respuesta, "errors[0].code")).isEqualTo("VALIDATION");
     assertThat(leer(respuesta, "errors[0].field")).isEqualTo("wish");
-    assertThat(leer(respuesta, "remainingToday")).isEqualTo(20);
+    assertThat(leer(respuesta, "remainingToday")).isEqualTo(10);
     assertThat(leer(pedir(ana, MEJORAR, Map.of("text", " ")), "errors[0].field")).isEqualTo("text");
   }
 
@@ -115,7 +115,7 @@ class CoachApiTest {
     var rechazadas =
         respuestas.stream().filter(r -> !leer(r, "errors.length()").equals(0)).toList();
     assertThat(rechazadas)
-        .hasSize(10)
+        .hasSize(20)
         .allSatisfy(r -> {
           assertThat(leer(r, "errors[0].code")).isEqualTo("AI_LIMIT");
           assertThat(leer(r, "suggestions.length()")).isEqualTo(0);
@@ -127,7 +127,7 @@ class CoachApiTest {
   void rf10_3_elLimiteEsDeCadaPersona() throws Exception {
     pedir(ana, MEJORAR, Map.of("text", "Leer más"));
     var otra = pedir(persona(), MEJORAR, Map.of("text", "Leer más"));
-    assertThat(leer(otra, "remainingToday")).isEqualTo(19);
+    assertThat(leer(otra, "remainingToday")).isEqualTo(9);
   }
 
   @Test

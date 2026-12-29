@@ -150,7 +150,7 @@ Como persona, quiero volver a entrar si olvidé mi contraseña. · P-27
 | RF-05 | La racha empieza a contar, como máximo, desde el último «empezar de nuevo» |
 | RF-06.3 | El aviso de noche tampoco aparece en un descanso |
 | RF-14.1, RF-14.2 | La rueda distingue descanso y avance parcial. Un «día de sol» exige al menos una meta cumplida y ninguna pendiente |
-| RF-10.3 | El límite de 20 consultas incluye chat, resumen y orden |
+| RF-10.3 | El límite baja a 10 consultas, e incluye chat, resumen y orden |
 
 ## Requisitos no funcionales
 
@@ -214,11 +214,11 @@ La persona aprobó P-20 a P-30 el 2026-12-27.
 | P-22 | Planta | Una sola, que suma todas las metas |
 | P-23 | Descansos | Sin límite, y sin comentarios sobre cuántos se toman |
 | P-24 | Chat | Solo en el teléfono; se borra al cerrar sesión |
-| P-25 | Datos para la IA | El mensaje y, de las metas activas, texto, días y cumplimiento de los últimos 7 días. Nunca correo, fotos ni porqué |
-| P-26 | Límite de la IA | Se mantiene en 20 consultas al día: el nivel gratis de Groq se comparte entre todas las cuentas (P-16) |
+| P-25 | Datos para la IA | El mensaje y, de las metas activas, texto, días, momento y cumplimiento de los últimos 7 días. Nunca correo, fotos ni porqué |
+| P-26 | Límite de la IA | 10 consultas por persona al día (S-103): el nivel gratis de Groq se comparte entre todas las cuentas (P-16) |
 | P-27 | Recuperar la contraseña | Se agrega antes de la parte 2.1 (RF-24) |
 | P-28 | Servicio de correo | Servidor de correo propio por SMTP, con un buzón que solo envía. Si los correos llegaran a «no deseados», Resend, sin tocar el código (cambiado el 2026-12-27) |
-| P-29 | Datos para ordenar el día | Además de P-25: momento, duración, si la meta es importante y si tiene versión mínima (sí o no) |
+| P-29 | Datos para ordenar el día | Además de P-25: duración, si la meta es importante y si tiene versión mínima (sí o no) |
 | P-30 | Sonidos | Los genera un guion propio del repositorio (lluvia, mar y una campana) |
 
 ### Supuestos
@@ -265,8 +265,8 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-99** Diseño de la parte 2.4, aprobado por la persona. A Sol se llega tocando su frase en Hoy, que conserva sus palabras de ánimo y lleva un ícono de conversación. «Ordenar mi día» aparece en Hoy cuando faltan dos metas o más. La aceptación de RF-23.1 se pide una vez y vale para conversar, resumir y ordenar.
 - **S-100** Abrir «Mi semana» es pedir el resumen, y usa una consulta. En el orden de hoy, marcar una meta no la mueve de su sitio; las que se crean después van al final. Un mensaje sin respuesta se queda en la conversación hasta que se repite o se borra.
 - **S-101** Probado con el modelo real el 2026-12-29. Si la persona pide otro día u otro momento para una meta que ya existe, Sol le dice que puede cambiarlo al editarla, y no propone un cambio.
-- **S-102** Por decidir: en el chat, Sol no recibe el momento de las metas (P-25), y puede proponer «después de desayunar» para una meta de la noche. Enviarlo obliga a cambiar P-25, la aceptación de RF-23.1 y la política de privacidad.
-- **S-103** Por decidir: la cuenta de Groq permite 100 consultas al día y 8000 tokens por minuto entre todas las personas. Con 20 por persona (P-26), cinco personas la agotan.
+- **S-102** Sol recibe también el momento de cada meta, para no proponer «después de desayunar» en una meta de la noche (P-25). Aprobado por la persona el 2026-12-29.
+- **S-103** La cuenta de Groq permite 100 consultas al día y 8000 tokens por minuto entre todas las personas. Por eso el límite baja de 20 a 10 (P-26). Aprobado por la persona el 2026-12-29.
 
 ## Siguiente paso
 
