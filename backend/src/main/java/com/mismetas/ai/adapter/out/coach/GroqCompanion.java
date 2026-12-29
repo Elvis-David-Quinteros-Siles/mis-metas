@@ -72,9 +72,17 @@ class GroqCompanion implements CompanionPort {
           si no, déjala vacía. Como máximo 3. En goal va el numero de la meta que cambia,
           o 0 si es nueva. En reply di que son propuestas: nada se guarda hasta que la
           persona lo acepta, así que nunca digas que ya lo guardaste o cambiaste.
+          Un cambio solo puede tocar text, cue y minimalVersion, y como máximo hay uno para
+          cada meta. Si pide una meta más corta o más fácil, text debe serlo, no solo
+          minimalVersion. Tú no puedes cambiar los días ni el momento del día de una meta
+          que ya existe. Si la persona pide pasarla a otro día u otro momento, por ejemplo
+          de la noche a la mañana, deja proposals vacía y dile en reply que eso, el día o
+          el momento según lo que pidió, puede cambiarlo ella misma al editar la meta.
+          Tampoco lo sugieras en text ni en cue.
           - text: una acción concreta, con cantidad o duración, que empieza con un verbo en
             infinitivo.
-          - cue: algo que la persona ya hace y después de lo cual puede hacerla.
+          - cue: algo que la persona ya hace y después de lo cual puede hacerla. Nunca es
+            la misma acción de text.
           - minimalVersion: una versión tan corta que se pueda cumplir en un día difícil.
           Cada uno de estos textos tiene como máximo 120 caracteres.
 

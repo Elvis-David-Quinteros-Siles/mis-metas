@@ -264,6 +264,9 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-98** «Los últimos 7 días» incluyen hoy, que solo cuenta si la meta ya se cumplió. Los descansos, «Hoy no puedo» y lo anterior a «Empezar de nuevo» no se envían como días fallados. Para ordenar el día se aceptan de 1 a 720 minutos. Sin metas no se consulta a la IA, y no se gasta una consulta. Un cambio propuesto conserva los días y el momento de la meta.
 - **S-99** Diseño de la parte 2.4, aprobado por la persona. A Sol se llega tocando su frase en Hoy, que conserva sus palabras de ánimo y lleva un ícono de conversación. «Ordenar mi día» aparece en Hoy cuando faltan dos metas o más. La aceptación de RF-23.1 se pide una vez y vale para conversar, resumir y ordenar.
 - **S-100** Abrir «Mi semana» es pedir el resumen, y usa una consulta. En el orden de hoy, marcar una meta no la mueve de su sitio; las que se crean después van al final. Un mensaje sin respuesta se queda en la conversación hasta que se repite o se borra.
+- **S-101** Probado con el modelo real el 2026-12-29. Si la persona pide otro día u otro momento para una meta que ya existe, Sol le dice que puede cambiarlo al editarla, y no propone un cambio.
+- **S-102** Por decidir: en el chat, Sol no recibe el momento de las metas (P-25), y puede proponer «después de desayunar» para una meta de la noche. Enviarlo obliga a cambiar P-25, la aceptación de RF-23.1 y la política de privacidad.
+- **S-103** Por decidir: la cuenta de Groq permite 100 consultas al día y 8000 tokens por minuto entre todas las personas. Con 20 por persona (P-26), cinco personas la agotan.
 
 ## Siguiente paso
 
