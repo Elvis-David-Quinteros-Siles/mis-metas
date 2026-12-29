@@ -85,22 +85,23 @@
 - [x] **T137** Elegir el paquete de audio, generar los sonidos y agregarlos · P-30
   - Sin un paquete compatible con Flutter 3.50.4: proponer alternativa y esperar respuesta
 - [ ] **T138** Probar dos teléfonos, medir RNF-11 en el teléfono y publicar · 👤 autorizar
+  - Hecho el 2026-12-27: dos teléfonos contra el servidor real, con cantidades y cortes de conexión; temporizador, sonido, pantalla encendida y app cerrada en un emulador. Publicada como versión 12. Falta medir RNF-11 en un teléfono real: 60 minutos con la pantalla apagada.
 
 **Revisión:** marcar una meta simple sigue siendo un solo toque.
 
 ## Parte 2.4: IA que acompaña (RF-23)
 
-- [ ] **T150** Crear `CompanionPort`, `CompanionContext` y el adaptador falso · P-25, P-29
+- [x] **T150** Crear `CompanionPort`, `CompanionContext` y el adaptador falso · P-25, P-29
   - 🧪 El cuerpo enviado no contiene correo, foto, porqué ni ids
-- [ ] **T151** Crear chat, resumen y orden en el servidor
+- [x] **T151** Crear chat, resumen y orden en el servidor
   - 🧪 Límite compartido y devolución si falla, meta ajena o inventada, historial demasiado largo, mensaje de peligro
-- [ ] **T152** Conectar Groq
+- [x] **T152** Conectar Groq
   - 🧪 Respuesta inválida, tiempo agotado e instrucciones escondidas en el texto de una meta
-- [ ] **T153** Crear el esquema 8 de Drift, la aceptación y las alternativas sin IA
+- [x] **T153** Crear el esquema 8 de Drift, la aceptación y las alternativas sin IA
   - 🧪 Cerrar sesión borra la conversación; resumen y orden sin internet (RF-23.8)
-- [ ] **T154** 👤 Mostrar el diseño; después crear «Conversar», resumen y orden del día
+- [x] **T154** 👤 Mostrar el diseño; después crear «Conversar», resumen y orden del día
   - 🧪 Nada se guarda sin aceptar; el orden termina a medianoche
-- [ ] **T155** Actualizar la política de privacidad y comprobar con el modelo real · 👤 clave de Groq en el servidor
+- [x] **T155** Actualizar la política de privacidad y comprobar con el modelo real · 👤 clave de Groq en el servidor
 - [ ] **T156** Medir y publicar · 👤 autorizar
 
 **Revisión:** la persona conversa, acepta una propuesta y rechaza otra; solo se guarda la aceptada.

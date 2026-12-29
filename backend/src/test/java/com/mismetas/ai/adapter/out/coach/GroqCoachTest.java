@@ -231,12 +231,13 @@ class GroqCoachTest {
   private GroqCoach coach(Duration limite) {
     var direccion = URI.create("http://127.0.0.1:" + servidor.getAddress().getPort());
     return new GroqCoach(
-        new CoachProperties(
-            CoachProperties.Provider.GROQ,
-            "clave-de-prueba",
-            "openai/gpt-oss-120b",
-            direccion,
-            limite));
+        new GroqClient(
+            new CoachProperties(
+                CoachProperties.Provider.GROQ,
+                "clave-de-prueba",
+                "openai/gpt-oss-120b",
+                direccion,
+                limite)));
   }
 
   private static void noDisponible(GroqCoach coach) {

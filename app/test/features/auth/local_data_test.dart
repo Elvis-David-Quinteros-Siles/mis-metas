@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/features/auth/data/local_data_impl.dart';
+import 'package:mismetas/features/companion/data/companion_store_impl.dart';
+import 'package:mismetas/features/companion/domain/chat.dart';
+import 'package:mismetas/features/companion/domain/day_order.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
@@ -40,6 +43,10 @@ void main() {
       d('2026-12-25'),
       (_) => const DayRecord(status: CheckInStatus.done),
     );
+    final ia = CompanionStoreImpl(base);
+    await ia.add(const ChatMessage(ChatAuthor.person, 'Hola'));
+    await ia.saveAccepted();
+    await ia.saveOrder(DayOrder(d('2026-12-25'), const [DayStep('meta-1')]));
     expect(await local.owner(), 'ana');
     expect(await local.hasGoals(), isTrue);
     expect(await local.hasPendingChanges(), isTrue);
@@ -49,6 +56,8 @@ void main() {
     expect(await local.owner(), isNull);
     expect(await local.hasGoals(), isFalse);
     expect(await local.hasPendingChanges(), isFalse);
+    expect(await ia.messages(), isEmpty);
+    expect(await ia.accepted(), isFalse);
     expect(await preferencias.lastOpening(), isNull);
     expect(await preferencias.theme(), ThemeChoice.dark);
     for (final tabla in base.allTables) {

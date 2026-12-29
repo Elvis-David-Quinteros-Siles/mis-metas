@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 /** Respuestas fijas para pruebas y desarrollo. No entiende lo que se le escribe. */
 class FakeCoach implements GoalCoachPort {
 
-  private static final Pattern DANGEROUS =
+  static final Pattern DANGEROUS =
       Pattern.compile("hacerme daño|dejar de comer", Pattern.CASE_INSENSITIVE);
 
   @Override

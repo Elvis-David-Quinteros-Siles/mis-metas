@@ -58,6 +58,7 @@ void main() {
     expect(meta.skipped, isEmpty);
     expect(meta.amounts, isEmpty);
     expect(meta.goal.details.measure, isNull);
+    expect(await base.select(base.chatMessages).get(), isEmpty);
     expect(meta.goal.details.important, isFalse);
     expect(meta.restDays, isEmpty);
     expect(await base.select(base.pendingOperations).get(), hasLength(1));

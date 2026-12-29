@@ -83,7 +83,9 @@ La arquitectura no cambia. Casi todo lo nuevo se calcula en el teléfono; el ser
 | `HistoryBloc` | Cambiar de mes | Mes de una meta |
 | `PlantBloc` | Guardar premio, disfrutarlo, celebrar | Etapa, logros y premios |
 | `TimerBloc` | Iniciar, pausar, seguir, terminar | Tiempo restante y cómo contarlo |
-| `CompanionBloc` | Aceptar, escribir, resumir, ordenar | Conversación, límite y error |
+| `ChatCubit` | Escribir, reintentar, aceptar o descartar una propuesta, borrar | Conversación, límite y error |
+| `WeekCubit` | Resumir | Números, resumen, límite y error |
+| `OrderCubit` | Elegir minutos, proponer, usar | Metas que faltan y orden ofrecido |
 
 ### Temporizador
 
@@ -147,7 +149,7 @@ Se mantienen los tipos de la versión 1. Se agregan:
 | Los correos llegan a la carpeta de no deseados | Registros SPF y DKIM del dominio; se prueba con cuentas reales |
 | El aviso del temporizador llega tarde con ahorro de batería | «Hora exacta» y explicación (S-80); se mide en el teléfono |
 | Hoy se llena de botones | Diseño aprobado antes de programar, y medir que marcar siga siendo un toque |
-| El nivel gratis de Groq se agota con el chat | Límite de 20 y alternativas sin IA (RF-23.8) |
+| El nivel gratis de Groq se agota con el chat | Límite de 10 y alternativas sin IA (RF-23.8) |
 
 ## Revisión contra la constitución
 

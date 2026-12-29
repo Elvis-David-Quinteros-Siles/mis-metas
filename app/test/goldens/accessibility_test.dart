@@ -10,8 +10,11 @@ import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
+import 'package:mismetas/features/companion/domain/chat.dart';
+import 'package:mismetas/features/companion/domain/day_order.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
+import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/progress/domain/plant.dart';
@@ -21,6 +24,7 @@ import 'package:mismetas/features/settings/domain/theme_choice.dart';
 
 import '../support/fake_auth_repository.dart';
 import '../support/fake_coach.dart';
+import '../support/fake_companion.dart';
 import '../support/fake_goals_repository.dart';
 import '../support/fake_preferences.dart';
 import '../support/fake_progress_repository.dart';
@@ -753,6 +757,92 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('plantillas_$nombre.png'),
       );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 la IA que acompaña es accesible: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final ia = FakeCompanion()
+        ..steps = const [
+          DayStep('caminar'),
+          DayStep('meta-1', useMinimal: true),
+        ];
+      final telefono = FakeCompanionStore()..isAccepted = false;
+      await pumpApp(
+        tester,
+        _metas(),
+        preferences: FakePreferences()..choice = tema,
+        companion: ia,
+        companionStore: telefono,
+      );
+      Future<void> tocar(Finder boton) async {
+        await tester.ensureVisible(boton.last);
+        await tester.pumpAndSettle();
+        await tester.tap(boton.last);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> imagen(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> escribir(String mensaje) async {
+        await tester.enterText(find.byType(TextField), mensaje);
+        await tester.pump();
+        await tocar(find.byTooltip('Enviar'));
+      }
+
+      await tocar(find.byIcon(Icons.chat_bubble_outline_rounded));
+      await imagen('aceptar_ia');
+      await tocar(find.text('Aceptar y conversar'));
+      await imagen('sol');
+      await tocar(find.text('Ver mi semana'));
+      await imagen('semana');
+      await tocar(find.text('Listo'));
+
+      ia.reply = const ChatMessage(
+        ChatAuthor.coach,
+        '¿Y si lees un poco menos y antes?',
+        proposals: [
+          ChatProposal(
+            GoalDraft(text: 'Leer 5 páginas', cue: 'Después de almorzar'),
+            goalId: 'meta-1',
+          ),
+        ],
+      );
+      await escribir('Me cuesta leer por las noches');
+      await imagen('conversar');
+      ia.failure = CoachFailure.offline;
+      await escribir('¿Y para caminar?');
+      await imagen('conversar_sin_internet');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      ia.failure = null;
+      await tester.scrollUntilVisible(
+        find.text('Ordenar mi día'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tocar(find.text('Ordenar mi día'));
+      await imagen('ordenar');
+      await tocar(find.text('Proponer un orden'));
+      await imagen('orden');
+      await tocar(find.text('Usar este orden'));
+      await tester.scrollUntilVisible(
+        find.text('Tu orden de hoy'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await imagen('hoy_orden');
       handle.dispose();
     });
 

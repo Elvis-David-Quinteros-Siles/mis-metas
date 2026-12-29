@@ -818,5 +818,144 @@
   "seeTimer": "Ver el tiempo",
   "soundSilence": "Silencio",
   "soundRain": "Lluvia",
-  "soundSea": "Mar"
+  "soundSea": "Mar",
+  "solTitle": "Sol",
+  "talkToSol": "Conversar con Sol",
+  "solGreeting": "Hola. ¿En qué te ayudo?",
+  "myWeek": "Mi semana",
+  "seeMyWeek": "Ver mi semana",
+  "seeMyWeekHelp": "Lo que lograste y un paso más",
+  "orderMyDay": "Ordenar mi día",
+  "orderMyDayHelp": "Según el tiempo que tengas",
+  "oneIdea": "Una idea de meta",
+  "oneIdeaHelp": "Pequeña y fácil de empezar",
+  "oneIdeaMessage": "Dame una idea de meta pequeña y fácil de empezar",
+  "writeToSol": "Escribe a Sol",
+  "sendMessage": "Enviar",
+  "solThinking": "Sol está pensando…",
+  "queriesLeft": "{count, plural, =0{Ya usaste las consultas de hoy. Mañana habrá más.} =1{Hoy te queda 1 consulta} other{Hoy te quedan {count} consultas}}",
+  "@queriesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "consentTitle": "Antes de conversar",
+  "consentIntro": "Sol te responde con una inteligencia artificial de otra empresa, Groq. Para ayudarte, le enviamos:",
+  "consentMessage": "Lo que escribas aquí, con los últimos mensajes",
+  "consentGoals": "De tus metas: el texto, los días, el momento y cómo te fue en los últimos 7 días",
+  "consentOrder": "Para ordenar tu día, también la duración, si es importante y si tiene versión mínima",
+  "consentNever": "Aquí no enviamos tu correo, tus fotos ni tu porqué. La conversación queda en este teléfono. Groq puede conservar lo enviado hasta 30 días para resolver fallos.",
+  "consentAccept": "Aceptar y conversar",
+  "newGoalProposal": "Meta nueva",
+  "changeProposal": "Cambio en una meta",
+  "changeProposalOf": "Cambio en «{goal}»",
+  "@changeProposalOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptProposal": "Aceptar",
+  "goalChanged": "Meta cambiada",
+  "proposalDiscarded": "La dejamos pasar",
+  "chatOffline": "Sin internet. Tu mensaje sigue aquí.",
+  "chatLimit": "Ya usaste las consultas de hoy. Tu mensaje te espera hasta mañana.",
+  "chatUnavailable": "No pude responder ahora. Tu mensaje sigue aquí.",
+  "chatUnanswered": "Este mensaje todavía no tiene respuesta.",
+  "forgetChat": "Borrar la conversación",
+  "forgetChatQuestion": "¿Borrar la conversación?",
+  "forgetChatHelp": "Tus metas se quedan como están.",
+  "timesFulfilled": "{count, plural, =1{vez cumpliste tus metas en los últimos 7 días} other{veces cumpliste tus metas en los últimos 7 días}}",
+  "@timesFulfilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekCount": "{done} de {total}",
+  "@weekCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextStep": "Un paso para la próxima semana",
+  "noWeekYet": "Tu semana recién empieza. Aquí verás lo que vayas logrando.",
+  "weekOffline": "Sin internet, Sol no puede comentar tu semana. Tus números sí están.",
+  "weekLimit": "Ya usaste las consultas de hoy. Tus números siempre están aquí.",
+  "weekUnavailable": "Sol no pudo comentar tu semana ahora. Tus números sí están.",
+  "askTime": "¿Cuánto tiempo tienes hoy?",
+  "shortMinutes": "{minutes} min",
+  "@shortMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursText": "{hours, plural, =1{1 hora} other{{hours} horas}}",
+  "@hoursText": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "otherTime": "Otro",
+  "howManyMinutes": "¿Cuántos minutos?",
+  "timeNotAllowed": "Escribe un número entre 1 y {max}.",
+  "@timeNotAllowed": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsLeft": "{count, plural, =1{Te falta 1 meta} other{Te faltan {count} metas}}{minutes, plural, =0{.} =1{, más o menos 1 minuto.} other{, unos {minutes} minutos.}}",
+  "@goalsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "proposeOrder": "Proponer un orden",
+  "nothingLeft": "Hoy ya no queda nada por ordenar.",
+  "orderFor": "Para tus {time}",
+  "@orderFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderHelp": "Este orden puede servirte. La versión corta también cuenta.",
+  "orderOffline": "Sin internet, lo ordené por importancia y por momento del día.",
+  "orderLimit": "Ya usaste las consultas de hoy. Lo ordené por importancia y por momento del día.",
+  "orderUnavailable": "Sol no pudo ayudar ahora. Lo ordené por importancia y por momento del día.",
+  "orderOnlyToday": "Solo cambia el orden de hoy. Mañana todo vuelve a estar como siempre.",
+  "useOrder": "Usar este orden",
+  "keepOrder": "Dejarlo como estaba",
+  "yourOrder": "Tu orden de hoy",
+  "removeOrder": "Quitar",
+  "removeOrderHint": "Quitar tu orden de hoy",
+  "shortToday": "Hoy, versión corta: {minimal}",
+  "@shortToday": {
+    "placeholders": {
+      "minimal": {
+        "type": "String"
+      }
+    }
+  }
 }

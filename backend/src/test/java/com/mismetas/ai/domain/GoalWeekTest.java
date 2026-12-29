@@ -1,0 +1,121 @@
+package com.mismetas.ai.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.mismetas.goal.domain.CheckIn;
+import com.mismetas.goal.domain.CheckInStatus;
+import com.mismetas.goal.domain.DayPart;
+import com.mismetas.goal.domain.Goal;
+import com.mismetas.goal.domain.GoalDetails;
+import com.mismetas.goal.domain.Measure;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+
+class GoalWeekTest {
+
+  private static final UUID ANA = UUID.randomUUID();
+  private static final LocalDate DOMINGO = LocalDate.parse("2026-12-27");
+  private static final LocalDate LUNES = DOMINGO.minusDays(6);
+  private static final Set<DayOfWeek> TODOS = EnumSet.allOf(DayOfWeek.class);
+
+  private final Goal leer = meta("Leer", TODOS, "Una página", new Measure(null, null, 20), true);
+  private final Goal correr =
+      meta("Correr", EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.SUNDAY), null, Measure.NONE, false);
+
+  @Test
+  void p25_loQueSaleNoLlevaPorqueFotoCorreoNiIds() {
+    var semana = semana(List.of(leer), List.of(), Set.of());
+    for (var contexto : List.of(semana.conversation(), semana.day())) {
+      var enviado = new JsonMapper().writeValueAsString(contexto);
+      assertThat(enviado)
+          .contains("Leer")
+          .doesNotContain("Secreto", "Al cenar", "Una página", ANA.toString(), leer.id().toString())
+          .doesNotContain(leer.details().photoId().toString());
+    }
+  }
+
+  @Test
+  void p29_losDatosParaOrdenarSoloVanAlOrdenar() {
+    var semana = semana(List.of(leer), List.of(), Set.of());
+    assertThat(semana.conversation().goals().getFirst().dayPart()).isEqualTo(DayPart.NIGHT);
+    assertThat(semana.conversation().goals().getFirst().traits()).isNull();
+    assertThat(semana.day().goals().getFirst().traits())
+        .isEqualTo(new CompanionGoal.Traits(20, true, true));
+  }
+
+  @Test
+  void rf23_5_cuentaLoCumplidoDeLosUltimosSieteDias() {
+    var registros =
+        List.of(
+            registro(leer, LUNES, CheckInStatus.DONE, false),
+            registro(leer, LUNES.plusDays(1), CheckInStatus.MINIMAL, false),
+            registro(leer, LUNES.plusDays(2), CheckInStatus.NONE, false),
+            // Ni «Hoy no puedo» ni un descanso son días fallados.
+            registro(leer, LUNES.plusDays(3), CheckInStatus.NONE, true));
+    var meta =
+        semana(List.of(leer), registros, Set.of(LUNES.plusDays(4)))
+            .conversation()
+            .goals()
+            .getFirst();
+    assertThat(meta.fulfilled()).isEqualTo(2);
+    // Hoy falta marcarla: todavía no cuenta.
+    assertThat(meta.scheduled()).isEqualTo(4);
+  }
+
+  @Test
+  void rf23_5_loCumplidoEnUnDescansoCuenta() {
+    var registros = List.of(registro(leer, DOMINGO, CheckInStatus.DONE, false));
+    var meta = semana(List.of(leer), registros, Set.of(DOMINGO)).conversation().goals().getFirst();
+    assertThat(meta.fulfilled()).isEqualTo(1);
+    assertThat(meta.scheduled()).isEqualTo(7);
+  }
+
+  @Test
+  void s85_loAnteriorAEmpezarDeNuevoNoSeRecuerda() {
+    var nueva = leer.restarted(DOMINGO.minusDays(1), DOMINGO);
+    var meta = semana(List.of(nueva), List.of(), Set.of()).conversation().goals().getFirst();
+    assertThat(meta.scheduled()).isEqualTo(1);
+  }
+
+  @Test
+  void rf23_6_paraHoySoloVanLasQueTocanYFaltan() {
+    assertThat(semana(List.of(leer, correr), List.of(), Set.of()).due())
+        .containsExactly(leer, correr);
+    var hecha = List.of(registro(leer, DOMINGO, CheckInStatus.DONE, false));
+    assertThat(semana(List.of(leer, correr), hecha, Set.of()).due()).containsExactly(correr);
+    var noPuedo = List.of(registro(correr, DOMINGO, CheckInStatus.NONE, true));
+    assertThat(semana(List.of(leer, correr), noPuedo, Set.of()).due()).containsExactly(leer);
+    assertThat(semana(List.of(leer), List.of(), Set.of(DOMINGO)).due()).isEmpty();
+    var martes = new GoalWeek(List.of(correr), List.of(), Set.of(), LUNES.plusDays(1));
+    assertThat(martes.due()).isEmpty();
+  }
+
+  private static GoalWeek semana(List<Goal> metas, List<CheckIn> registros, Set<LocalDate> libres) {
+    return new GoalWeek(metas, registros, libres, DOMINGO);
+  }
+
+  private static Goal meta(
+      String texto, Set<DayOfWeek> dias, String minima, Measure medida, boolean importante) {
+    var detalles =
+        new GoalDetails(
+            texto,
+            DayPart.NIGHT,
+            "Al cenar",
+            "Secreto",
+            minima,
+            UUID.randomUUID(),
+            medida,
+            importante);
+    return Goal.create(UUID.randomUUID(), ANA, detalles, dias, LUNES.minusDays(30), DOMINGO);
+  }
+
+  private static CheckIn registro(Goal meta, LocalDate dia, CheckInStatus estado, boolean noPuedo) {
+    return new CheckIn(UUID.randomUUID(), meta.id(), ANA, dia, estado, noPuedo, 0, null, 1);
+  }
+}

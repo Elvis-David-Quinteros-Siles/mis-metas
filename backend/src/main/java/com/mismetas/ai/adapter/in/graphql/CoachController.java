@@ -42,14 +42,13 @@ class CoachController {
   record CoachError(String code, String message, String field) {}
 
   /** Texto fijo: en algo así no se confía en lo que redacte la IA (RF-09.5). */
-  private static final String SUPPORT =
+  static final String SUPPORT =
       "Gracias por contarlo. Esto es importante y no tienes que llevarlo a solas."
           + " Habla hoy con alguien de confianza o con un profesional de la salud."
           + " Si estás en peligro ahora, llama a emergencias.";
 
-  private static final CoachError LIMIT =
-      new CoachError("AI_LIMIT", "Ya usaste las ayudas de hoy", null);
-  private static final CoachError UNAVAILABLE =
+  static final CoachError LIMIT = new CoachError("AI_LIMIT", "Ya usaste las ayudas de hoy", null);
+  static final CoachError UNAVAILABLE =
       new CoachError("AI_UNAVAILABLE", "No pude ayudarte ahora", null);
 
   private final CoachUseCase coach;
@@ -86,10 +85,12 @@ class CoachController {
         case UNAVAILABLE -> failed(UNAVAILABLE, left);
       };
     } catch (InvalidGoalException e) {
-      return failed(
-          new CoachError("VALIDATION", "Revisa este dato", e.field()),
-          coach.remainingToday(userId));
+      return failed(invalid(e), coach.remainingToday(userId));
     }
+  }
+
+  static CoachError invalid(InvalidGoalException e) {
+    return new CoachError("VALIDATION", "Revisa este dato", e.field());
   }
 
   private static SuggestionPayload failed(CoachError error, int left) {

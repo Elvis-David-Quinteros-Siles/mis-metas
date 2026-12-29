@@ -252,7 +252,11 @@ void main() {
     SolMood animo() => tester.widget<SolScene>(find.byType(SolScene)).mood;
     Future<void> marcar(String texto) async {
       await tester.ensureVisible(find.text(texto));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(texto));
+      await tester.pumpAndSettle();
+      // Sol está arriba, y la lista puede haber bajado.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
       await tester.pumpAndSettle();
     }
 
