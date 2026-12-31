@@ -8,7 +8,8 @@ App Android para recordar y cumplir metas diarias en unos 10 segundos: abrir, ma
 - Versión 1: `specs/001-version-1/`. Sigue vigente en lo que la 2 no cambia
 - **Solo Android.** No se crea carpeta `ios/`, `web/` ni de escritorio.
 - Versión 2: `specs/002-version-2/`, con sus cuatro partes publicadas. Cada carpeta tiene `spec.md`, `plan.md`, `data-model.md`, `contracts/schema.graphqls`, `tasks.md` y `verificacion.md`, que dice cómo se comprobó cada requisito y qué falta
-- Las versiones 3 y 4 no están autorizadas, ni siquiera como preparación.
+- Versión 3: `specs/003-version-3/spec.md`, propuesta sin aprobar. No se escribe código de ella hasta que la persona apruebe la especificación, el plan y las tareas.
+- La versión 4 no está autorizada, ni siquiera como preparación.
 
 ## Constitución
 
@@ -43,7 +44,7 @@ mis-metas/
 ├── .env.example                Nombres de variables, sin valores reales
 ├── docs/especificacion.md
 ├── docs/guia.md
-├── specs/{001-version-1, 002-version-2}/
+├── specs/{001-version-1, 002-version-2, 003-version-3}/
 ├── backend/                    Spring Boot, paquete com.mismetas
 │   └── <módulo>/{domain, application/{port/in, port/out, service}, adapter/{in, out}}
 │                               módulos: goal progress auth media ai reminder sync shared
