@@ -60,7 +60,7 @@ docker compose exec -T postgres sh -c \
 
 Las fotos se copian con `mc mirror` si están en S3, o comprimiendo la carpeta si están en un volumen.
 
-En el servidor, una tarea diaria (`respaldo.sh`) hace las dos copias y conserva 7 días. `respaldo.sh --prueba` restaura la última en una base temporal y cuenta lo recuperado.
+En el servidor, una tarea diaria (`respaldo.sh`) hace las dos copias y conserva 7 días. `respaldo.sh --prueba` restaura la última en una base temporal y cuenta lo recuperado, también los descansos, retos, premios y cantidades. Conviene ejecutarlo después de cada versión que cambie las tablas.
 
 > Las copias están en el mismo servidor que los datos. Protegen de un error, no de perder el servidor: conviene descargar una de vez en cuando.
 
@@ -73,8 +73,20 @@ docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" restaurada'
 docker compose exec -T postgres sh -c \
   'pg_restore -U "$POSTGRES_USER" -d restaurada --no-owner --no-acl --exit-on-error' < base.dump
 docker compose exec -T postgres sh -c \
-  'psql -U "$POSTGRES_USER" -d restaurada -c "select count(*) from goals"'
+  'psql -U "$POSTGRES_USER" -d restaurada' <<'SQL'
+select (select count(*) from users) as cuentas,
+       (select count(*) from goals) as metas,
+       (select count(*) from check_ins) as registros,
+       (select count(*) from media_files) as fotos,
+       (select count(*) from rest_days) as descansos,
+       (select count(*) from challenges) as retos,
+       (select count(*) from rewards) as premios,
+       (select count(*) from account_gardens) as plantas,
+       (select count(*) from check_ins where amount > 0) as con_cantidad;
+SQL
 ```
+
+`plantas` solo cuenta las cuentas que eliminaron alguna meta para siempre: ahí se guardan los días de esas metas (S-65). Que sea 0 es normal.
 
 Si en el servidor se restaura con un usuario administrador, añade `--role=` con el usuario de Mis metas: las tablas deben quedar a su nombre.
 
@@ -85,5 +97,7 @@ Si los números son los esperados:
 3. Apunta `MISMETAS_DB_URL` a la base restaurada y arranca el servidor.
 4. Comprueba `/actuator/health` y entra con una cuenta.
 5. Conserva la base anterior unos días antes de borrarla.
+
+**Qué no está en la copia.** La conversación con Sol, el orden de hoy, el temporizador en marcha y las celebraciones ya vistas viven solo en cada teléfono.
 
 **Qué pasa con los teléfonos.** Cada teléfono recuerda hasta qué cambio descargó. Tras restaurar una copia antigua, ese número puede ser mayor que el del servidor, y el teléfono no vería los cambios nuevos hasta alcanzarlo. Lo más seguro es cerrar sesión y volver a entrar en cada teléfono: así descarga todo otra vez. Lo que aún no se había enviado se pierde al cerrar sesión, y la app lo avisa.

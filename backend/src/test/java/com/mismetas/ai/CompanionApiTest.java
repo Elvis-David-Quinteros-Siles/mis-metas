@@ -182,6 +182,16 @@ class CompanionApiTest {
     assertThat(salida.getAll()).doesNotContain("Secreto de Ana");
   }
 
+  @Test
+  void rnf12_lasRespuestasDeLaIaNoAparecenEnLosRegistros(CapturedOutput salida) throws Exception {
+    var charla = leer(consultar(ana, CHAT, Map.of("message", "Una nueva")), "reply");
+    var resumen = consultar(ana, RESUMEN, Map.of());
+    consultar(ana, ORDEN, Map.of("minutes", 60));
+    assertThat(salida.getAll())
+        .doesNotContain((String) charla, "Estirar 5 minutos")
+        .doesNotContain((String) leer(resumen, "text"), (String) leer(resumen, "nextStep"));
+  }
+
   private static void esInvalido(String respuesta, String campo) {
     assertThat(leer(respuesta, "errors[0].code")).isEqualTo("VALIDATION");
     assertThat(leer(respuesta, "errors[0].field")).isEqualTo(campo);

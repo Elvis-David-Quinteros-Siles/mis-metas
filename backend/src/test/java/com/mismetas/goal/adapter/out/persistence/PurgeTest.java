@@ -20,6 +20,7 @@ import com.mismetas.sync.application.port.in.ChangesUseCase;
 import com.mismetas.sync.application.port.in.OperationCleanupUseCase;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -193,7 +194,9 @@ class PurgeTest {
         UUID.randomUUID(),
         new RecordCheckInCommand(UUID.randomUUID(), id, CREADA, CheckInStatus.DONE, false));
     metas.delete(ana, UUID.randomUUID(), id);
-    jdbc.sql("update goals set deleted_at = now() - cast(? as interval) where id = ?")
+    // Con el reloj del servidor: el de la base puede ir unos milisegundos adelantado.
+    jdbc.sql("update goals set deleted_at = ? - cast(? as interval) where id = ?")
+        .param(OffsetDateTime.now())
         .param(tiempo)
         .param(id)
         .update();

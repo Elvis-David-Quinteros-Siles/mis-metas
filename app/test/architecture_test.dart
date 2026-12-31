@@ -31,6 +31,24 @@ void main() {
     }
   });
 
+  test('rf17.5 el progreso y el mes se calculan sin usar la red', () {
+    final red = RegExp('package:(dio|graphql)/|core/network|features/sync/');
+    final archivos = [
+      for (final carpeta in ['progress', 'month', 'goals/domain'])
+        ...Directory('lib/features/$carpeta')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart')),
+    ];
+    expect(archivos, isNotEmpty);
+    for (final archivo in archivos) {
+      final importa = archivo.readAsLinesSync().where(
+        (l) => l.startsWith('import') && red.hasMatch(l),
+      );
+      expect(importa, isEmpty, reason: archivo.path);
+    }
+  });
+
   test('t004 la regla detecta importaciones incorrectas', () {
     for (final linea in [
       "import 'package:flutter/widgets.dart';",

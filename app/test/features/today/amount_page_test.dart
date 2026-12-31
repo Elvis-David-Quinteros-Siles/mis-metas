@@ -238,4 +238,10 @@ void main() {
     // Un reloj atrasado no rompe nada.
     expect(phraseOf(textos, d('2020-02-29')), isNotEmpty);
   });
+
+  test('rf22.4 ninguna frase es una cita ni nombra a su autor', () {
+    for (final frase in AppLocalizationsEs().dailyPhrases.split('\n')) {
+      expect(frase, isNot(matches(RegExp('[«»"“”—–()]'))), reason: frase);
+    }
+  });
 }

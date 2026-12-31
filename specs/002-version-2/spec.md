@@ -205,7 +205,7 @@ Cada parte termina con su propio APK, y la persona lo prueba antes de seguir.
 
 ### Decisiones aprobadas
 
-La persona aprobó P-20 a P-30 el 2026-12-27.
+La persona aprobó P-20 a P-30 el 2026-12-27, y P-31 el 2026-12-31.
 
 | ID | Tema | Decisión |
 | --- | --- | --- |
@@ -220,6 +220,7 @@ La persona aprobó P-20 a P-30 el 2026-12-27.
 | P-28 | Servicio de correo | Servidor de correo propio por SMTP, con un buzón que solo envía. Si los correos llegaran a «no deseados», Resend, sin tocar el código (cambiado el 2026-12-27) |
 | P-29 | Datos para ordenar el día | Además de P-25: duración, si la meta es importante y si tiene versión mínima (sí o no) |
 | P-30 | Sonidos | Los genera un guion propio del repositorio (lluvia, mar y una campana) |
+| P-31 | Velocidad del servidor (RNF-02) | Se acepta la medida del 2026-12-29: cumple en las máquinas rápidas de GitHub (222 a 292 ms) y no en las lentas (311 a 457 ms), sin retroceso. Se vuelve a mirar si crece el número de cuentas |
 
 ### Supuestos
 
