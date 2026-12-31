@@ -1,6 +1,6 @@
 # Especificación: versión 3, organización y reflexión
 
-**Estado:** propuesta, espera la aprobación de la persona · **Fecha:** 2026-12-31 · **Origen:** `docs/especificacion.md`, «Versión 3: organización y reflexión» · **Plataforma:** solo Android
+**Estado:** aprobada el 2026-12-31; el plan y las tareas esperan aprobación · **Fecha:** 2026-12-31 · **Origen:** `docs/especificacion.md`, «Versión 3: organización y reflexión» · **Plataforma:** solo Android
 
 Las versiones 1 y 2 siguen vigentes en `specs/001-version-1/spec.md` y `specs/002-version-2/spec.md`. Este archivo solo describe lo que se agrega o cambia. La numeración continúa la de la versión 2.
 
@@ -212,15 +212,17 @@ Cada parte termina con su propio APK, y la persona lo prueba antes de seguir.
 
 ## Decisiones y supuestos
 
-### Decisiones por aprobar
+### Decisiones
 
-| ID | Tema | Propuesta |
+La persona aprobó P-33, P-35, P-36 y P-38 el 2026-12-31. P-32, P-34 y P-37 no recibieron objeciones y se aplican como supuestos, salvo que diga lo contrario.
+
+| ID | Tema | Decisión |
 | --- | --- | --- |
 | P-32 | Partes | Las cinco, una por una y en el orden de la tabla |
 | P-33 | Metas semanales | Racha en semanas, sin rescate y sin impedir el «día de sol» |
 | P-34 | Hábitos para dejar | La persona marca cada día logrado; un día sin marcar queda neutro |
 | P-35 | Tareas y pasos | No suman para la planta, la racha ni el «día de sol»: la planta sigue contando hábitos |
-| P-36 | Dónde se guardan notas, ánimos, motivos y cartas | En la cuenta, para no perderlos al cambiar de teléfono. Viajan cifrados, pero quien administra el servidor podría leerlos en la base. La alternativa es guardarlos solo en el teléfono: más privado, pero se pierden con él |
+| P-36 | Dónde se guardan notas, ánimos, motivos y cartas | En la cuenta, para no perderlos al cambiar de teléfono. Viajan cifrados, pero quien administra el servidor puede leerlos en la base; la política de privacidad lo dirá |
 | P-37 | IA | No recibe nada de lo nuevo. Sol sigue viendo solo lo de P-25, P-29 y S-102 |
 | P-38 | Lo que falta de la versión 2 | La lista del teléfono (T138 y T161) se completa antes de publicar la parte 3.0 |
 
@@ -230,7 +232,7 @@ Se aplicarán si la persona no dice lo contrario.
 
 - **S-105** Todo lo nuevo se sincroniza entre teléfonos, salvo los filtros. La mejor hora, la comparación, la revisión y el resumen del año se calculan. De la revisión se guardan solo las dos respuestas, de hasta 500 caracteres cada una.
 - **S-106** Al instalar la versión 3, las metas quedan sin área. La app no las clasifica por su cuenta.
-- **S-107** La app 13 muestra una meta semanal como de todos los días, una tarea o meta grande no la muestra, y una pausa la ve como días sin marcar. Se corrige al actualizar la app.
+- **S-107** La app 13 entiende las pausas. Una meta semanal la muestra como de todos los días, con su racha en días, y no muestra tareas, metas grandes ni notas. Se corrige al actualizar la app.
 - **S-108** Una meta en pausa se puede reanudar, editar y borrar. No aparece en Hoy, y su reto sigue activo sin sumar.
 - **S-109** Una meta semanal puede tener cantidad o duración: cada día que se completa cuenta como una vez.
 - **S-110** Si dos teléfonos sin internet cambian la nota del mismo día, no se pierde ninguna: la app muestra las dos y la persona elige.
@@ -239,7 +241,14 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-113** La carta cerrada es una promesa de la app, no una protección: su texto está en la cuenta.
 - **S-114** Borrar la cuenta elimina también todo lo nuevo (RF-01.6), y la política de privacidad se actualiza antes de publicar la parte 3.3.
 - **S-115** Al instalar la versión 3 no hay horas guardadas: la mejor hora aparece después de 10 días nuevos.
+- **S-116** El orden aceptado con la IA para hoy (RF-23.6) manda sobre lo elegido en «Preparar mañana», porque es más reciente.
+- **S-117** El recuerdo de una fecha especial llega con el aviso de mañana, también en un día sin metas. Si ese aviso está apagado, no llega, y la app lo dice al crearlo.
+- **S-118** El aviso de mañana cuenta una meta semanal mientras falten veces esa semana; el de noche, no (RF-27.5).
+- **S-119** Cambiar los días de una meta en pausa la reanuda. También ocurre si se hace desde la app 13.
+- **S-120** De la hora de cumplimiento se guarda solo la hora, sin minutos: alcanza para la franja de RF-33.1 y dice menos de la persona.
+- **S-121** Las metas en pausa no se envían a la IA. De una meta semanal se envían los días cumplidos, sin contar los demás como fallados. Un hábito para dejar no entra en «Ordenar mi día».
+- **S-122** Dos teléfonos sin internet pueden superar juntos las 12 áreas o los 30 pasos. Se muestran todos y la app no deja agregar hasta bajar del límite, como en S-78.
 
 ## Siguiente paso
 
-Con esta especificación aprobada se escriben `plan.md`, `data-model.md`, `contracts/schema.graphqls` y `tasks.md`. El código espera a que también se aprueben.
+El diseño técnico está en `plan.md`, `data-model.md` y `contracts/schema.graphqls`; el trabajo, en `tasks.md`. El código espera a que la persona los apruebe.
