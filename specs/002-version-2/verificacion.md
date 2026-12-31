@@ -9,7 +9,7 @@ El nombre de cada prueba lleva el número de su criterio. Para ver las de RF-20.
 | Requisito | Resultado | Cómo se comprobó |
 | --- | --- | --- |
 | RNF-01 Hoy abre en menos de 2 s | **Falta en un teléfono** | Una prueba calcula 10 metas con 3 años de registros en menos de 250 ms. En la versión 1 la persona lo dio por bueno en su teléfono |
-| RNF-02 Consultas en menos de 300 ms | **Según la máquina** | Ver «Medida del servidor» |
+| RNF-02 Consultas en menos de 300 ms | Aceptado (P-31) | Cumple en máquinas rápidas, no en lentas. Ver «Medida del servidor» |
 | RNF-03 Accesibilidad | Cumple; **falta TalkBack en lo nuevo** | Pruebas `rnf03` de contraste, tamaño táctil y etiquetas; imágenes de cada pantalla con texto al 200 % |
 | RNF-04 Dominio con 90 % de cobertura | Cumple | La CI falla por debajo de 90 %. En la app es 97,3 % |
 | RNF-05 Registros sin datos privados | Cumple | Pruebas `rnf05`. En el servidor real, ninguna línea con correos ni tokens (2026-12-30) |
@@ -34,7 +34,7 @@ Flujo «Rendimiento» de GitHub Actions, igual que en la versión 1: 50 personas
 | Parte 2.3 | rápida | 203 ms | 243 ms | 223 ms |
 | Parte 2.3 | lenta | 316 ms | 352 ms | 502 ms |
 
-La parte 2.4 cumple en la máquina rápida y no en las lentas, donde la 2.3 tampoco cumplía: no hay retroceso. Son 50 personas pidiendo sin descanso, más de lo que ocurre en el uso real. **La persona decide** si con esto basta o si se mejora el servidor.
+La parte 2.4 cumple en la máquina rápida y no en las lentas, donde la 2.3 tampoco cumplía: no hay retroceso. Son 50 personas pidiendo sin descanso, más de lo que ocurre en el uso real. La persona aceptó esta medida el 2026-12-31 (P-31).
 
 ## Copias
 

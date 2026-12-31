@@ -112,5 +112,5 @@
 
 - [x] **T160** Recorrer los criterios RF-16 a RF-24 y anotar en `verificacion.md` la prueba de cada uno
 - [ ] **T161** Comprobar RNF-01 a RNF-12 y la lista del teléfono · 👤
-  - 2026-12-30: comprobado todo lo que no necesita un teléfono. Faltan la lista de `verificacion.md`, con la medida de RNF-11 (también cierra T138), y decidir sobre RNF-02.
+  - 2026-12-30: comprobado todo lo que no necesita un teléfono. Faltan la lista de `verificacion.md`, con la medida de RNF-11 (también cierra T138). RNF-02, aceptado por la persona el 2026-12-31 (P-31).
 - [x] **T162** Actualizar `CLAUDE.md`, la guía y la restauración de copias con las tablas nuevas
