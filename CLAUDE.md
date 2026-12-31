@@ -5,9 +5,9 @@ App Android para recordar y cumplir metas diarias en unos 10 segundos: abrir, ma
 - Desplegar, publicar y restaurar copias: `docs/guia.md`
 - Especificación de origen: `docs/especificacion.md`
 - Si difieren, `spec.md` manda sobre el documento de origen: recoge las decisiones aprobadas (`P-xx`)
-- Versión publicada: `specs/001-version-1/` (`spec.md`, `plan.md`, `data-model.md`, `contracts/schema.graphqls`, `tasks.md`)
+- Versión 1: `specs/001-version-1/`. Sigue vigente en lo que la 2 no cambia
 - **Solo Android.** No se crea carpeta `ios/`, `web/` ni de escritorio.
-- **Versión en curso:** `specs/002-version-2/`, aprobada. Se hace una parte a la vez, y cada parte empieza solo con la aprobación de la persona.
+- Versión 2: `specs/002-version-2/`, con sus cuatro partes publicadas. Cada carpeta tiene `spec.md`, `plan.md`, `data-model.md`, `contracts/schema.graphqls`, `tasks.md` y `verificacion.md`, que dice cómo se comprobó cada requisito y qué falta
 - Las versiones 3 y 4 no están autorizadas, ni siquiera como preparación.
 
 ## Constitución
@@ -40,15 +40,16 @@ Manda sobre cualquier otro documento. Si una tarea obliga a romper una regla, de
 mis-metas/
 ├── CLAUDE.md
 ├── docker-compose.yml          PostgreSQL en el puerto 5440; S3 local con el perfil `s3`
-├── .env.example                Nombres de variables, sin valores reales (Fase 0)
+├── .env.example                Nombres de variables, sin valores reales
 ├── docs/especificacion.md
-├── specs/001-version-1/
-├── backend/                    Spring Boot, paquete com.mismetas (Fase 0)
+├── docs/guia.md
+├── specs/{001-version-1, 002-version-2}/
+├── backend/                    Spring Boot, paquete com.mismetas
 │   └── <módulo>/{domain, application/{port/in, port/out, service}, adapter/{in, out}}
 │                               módulos: goal progress auth media ai reminder sync shared
-└── app/                        Flutter (Fase 0)
+└── app/                        Flutter
     └── lib/{app, core, features/<función>/{domain, data, presentation}}
-                                funciones: auth onboarding today month goals progress reminders coach settings sync timer
+                                funciones: auth onboarding today month goals progress reminders coach companion settings sync timer
 ```
 
 ## Comandos
