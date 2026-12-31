@@ -102,7 +102,9 @@
 - [x] **T154** 👤 Mostrar el diseño; después crear «Conversar», resumen y orden del día
   - 🧪 Nada se guarda sin aceptar; el orden termina a medianoche
 - [x] **T155** Actualizar la política de privacidad y comprobar con el modelo real · 👤 clave de Groq en el servidor
-- [ ] **T156** Medir y publicar · 👤 autorizar
+- [x] **T156** Medir y publicar · 👤 autorizar
+  - Hecho el 2026-12-29. Publicada como versión 13. En un emulador: actualizar desde la 12 con un cambio sin enviar, conversar, aceptar y rechazar, resumen, orden del día, sin internet y cerrar sesión.
+  - Medida con 50 personas en GitHub, que reparte máquinas de distinta velocidad. Percentil 95 al buscar cambios, marcar y bajar una página: la 2.4, 222, 255 y 292 ms en una rápida, y 311, 346 y 410 ms y 311, 340 y 457 ms en dos lentas. La 2.3, en las mismas horas: 222, 249 y 276 ms, y 203, 243 y 223 ms en rápidas, y 316, 352 y 502 ms en una lenta. No hay retroceso; RNF-02 se cumple solo en las rápidas, y se revisa en T161.
 
 **Revisión:** la persona conversa, acepta una propuesta y rechaza otra; solo se guarda la aceptada.
 
