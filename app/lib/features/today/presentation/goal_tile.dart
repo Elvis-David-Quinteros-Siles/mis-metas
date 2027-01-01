@@ -26,6 +26,7 @@ class GoalTile extends StatelessWidget {
     required this.onMinimal,
     required this.onOpen,
     required this.onRaise,
+    this.canOffer = true,
     this.onTimer,
     this.clock,
     this.challenge,
@@ -61,6 +62,9 @@ class GoalTile extends StatelessWidget {
   final VoidCallback onMinimal;
   final VoidCallback onOpen;
 
+  /// Falso si Hoy ya ofrece otra cosa (RF-33.6).
+  final bool canOffer;
+
   /// Responde a la propuesta de subir (RF-29.2).
   final void Function({required bool accepted}) onRaise;
 
@@ -84,7 +88,7 @@ class GoalTile extends StatelessWidget {
     final week = goal.goal.weeklyTimesOn(date) == null
         ? null
         : goal.weekOn(date);
-    final offer = date == today ? goal.raiseOffer(today) : null;
+    final offer = date == today && canOffer ? goal.raiseOffer(today) : null;
     final minimal = goal.goal.details.minimalVersion;
     final rescue = date == today && goal.needsRescue(today);
     final target = goal.targetOn(date, today);

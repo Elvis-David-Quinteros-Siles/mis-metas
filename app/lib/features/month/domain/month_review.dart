@@ -136,6 +136,9 @@ final class MonthReviewSummary extends Equatable {
   bool get stringify => false;
 }
 
+/// Los primeros 7 días de cada mes (RF-33.6).
+bool isReviewTime(LocalDate today) => today.day <= 7;
+
 /// El mes cuya revisión se ofrece en Hoy: los primeros 7 días del siguiente, una
 /// sola vez (RF-33.6). Un mes vacío no se ofrece.
 Month? reviewToOffer(
@@ -145,7 +148,7 @@ Month? reviewToOffer(
   required Month? offered,
 }) {
   final month = Month.of(today).previous;
-  if (today.day > 7 || offered == month) return null;
+  if (!isReviewTime(today) || offered == month) return null;
   final hasSomething =
       notes.any((n) => !n.isEmpty && Month.of(n.date) == month) ||
       goals.any(

@@ -1830,5 +1830,162 @@
         "type": "String"
       }
     }
-  }
+  },
+  "untilDayOf": "Hasta el día {day}",
+  "@untilDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "besideSameDays": "{month}, junto a los mismos días de {previous}",
+  "@besideSameDays": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "besidePrevious": "{month}, junto a {previous}",
+  "@besidePrevious": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "besidePreviousTitle": "Dos meses, lado a lado",
+  "daysFulfilled": "Días cumplidos",
+  "daysOfSun": "Días de sol",
+  "before": "antes {count}",
+  "@before": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "howWasMonth": "Cómo fue {month}",
+  "@howWasMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "howWasMonthHelp": "Mira lo mejor del mes",
+  "howWasYourMonth": "Cómo fue tu {month}",
+  "@howWasYourMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOfferSunny": "{count, plural, =1{1 día de sol} other{{count} días de sol}}. ¿Lo vemos?",
+  "@reviewOfferSunny": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewOffer": "¿Lo vemos?",
+  "see": "Ver",
+  "yourMonthOf": "Tu {month}",
+  "@yourMonthOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSubtitle": "Mira todo lo que pasó",
+  "reviewFulfilled": "{count, plural, =1{día cumplido} other{días cumplidos}}",
+  "@reviewFulfilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSunny": "{count, plural, =1{día de sol} other{días de sol}}",
+  "@reviewSunny": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewQuiet": "Fue un mes tranquilo. Este nuevo mes está por delante.",
+  "steadiest": "La más constante",
+  "yourMoods": "Tus ánimos",
+  "moodCount": "{mood}: {count}",
+  "@moodCount": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourNotes": "Tus notas",
+  "seeAllNotes": "Ver las {count} notas",
+  "@seeAllNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatHelped": "¿Qué te ayudó?",
+  "whatToChange": "¿Qué quieres cambiar?",
+  "canLeaveBlank": "Puedes dejarlas en blanco.",
+  "bestHour": "Tu mejor hora",
+  "bestHourHelp": "Es cuando más la cumples.",
+  "hoursSame": "De {from} a {to} {when}",
+  "@hoursSame": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursTwo": "De {from} {whenFrom} a {to} {whenTo}",
+  "@hoursTwo": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "whenFrom": {
+        "type": "String"
+      },
+      "to": {
+        "type": "int"
+      },
+      "whenTo": {
+        "type": "String"
+      }
+    }
+  },
+  "atDawn": "de la madrugada",
+  "inMorning": "de la mañana",
+  "atNoon": "del mediodía",
+  "inAfternoon": "de la tarde",
+  "atNight": "de la noche"
 }

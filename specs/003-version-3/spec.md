@@ -274,6 +274,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-146** Diseño de la 3.3 aprobado el 1 de enero de 2027. Los ánimos se llaman Radiante, Feliz, En calma, Con cansancio y Un día duro: no dependen del género, y en el último Sol acompaña con un corazón.
 - **S-147** La nota, el ánimo y «Preparar mañana» se juntan en «Cerrar el día». En Hoy se ve solo si la persona ya usa los planes o las notas (amplía S-138); la primera nota se escribe desde el día en «Tu mes». Un día de descanso también se puede cerrar, sin «Preparar mañana». Si una nota tiene dos versiones, ese acceso lleva primero a elegir.
 - **S-148** El motivo se ofrece en una hoja al usar «Hoy no puedo». El día ya quedó guardado: cerrarla sin elegir no cambia nada. Al corregir un día anterior no se pregunta.
+- **S-149** Hoy muestra una sola oferta a la vez. Si varias metas pueden subir, se pregunta por la primera y las demás esperan. La revisión del mes deja de ofrecerse al tocar «Ver» o «Ahora no», en ese teléfono.
 
 ## Siguiente paso
 

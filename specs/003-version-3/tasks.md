@@ -93,7 +93,7 @@
   - 🧪 Dos notas del mismo día sin internet: no se pierde ninguna (S-110)
 - [x] **T203** 👤 Mostrar el diseño y los cinco ánimos; después crear nota, ánimo y motivos
   - 🧪 Cerrar sin elegir, nunca se pide por un día sin cumplir (RF-32.5), solo lectura después de 6 días
-- [ ] **T204** Crear mejor hora, comparación y revisión en el detalle y «Tu mes»
+- [x] **T204** Crear mejor hora, comparación y revisión en el detalle y «Tu mes»
   - 🧪 Menos que el mes anterior: sin rojo, flechas ni comentarios; una sola oferta en Hoy
 - [ ] **T205** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
 

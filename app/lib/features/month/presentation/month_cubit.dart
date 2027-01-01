@@ -4,9 +4,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/area_use_cases.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/month/domain/month.dart';
+import 'package:mismetas/features/month/domain/month_review.dart';
 
 sealed class MonthState extends Equatable {
   const MonthState();
@@ -36,6 +38,8 @@ final class MonthReady extends MonthState {
     required this.canGoForward,
     this.areas = const [],
     this.area,
+    this.comparison,
+    this.reviewable,
   });
 
   final MonthSummary summary;
@@ -47,6 +51,12 @@ final class MonthReady extends MonthState {
   final bool canGoBack;
   final bool canGoForward;
 
+  /// Junto al mes anterior (RF-33.3). Nula si entonces no había metas (S-143).
+  final MonthComparison? comparison;
+
+  /// El mes terminado que se puede revisar: el que se mira, o el anterior.
+  final Month? reviewable;
+
   @override
   List<Object?> get props => [
     summary,
@@ -55,6 +65,8 @@ final class MonthReady extends MonthState {
     canGoForward,
     areas,
     area,
+    comparison,
+    reviewable,
   ];
 }
 
@@ -184,12 +196,16 @@ class MonthCubit extends Cubit<MonthState> {
         if (used.contains(area.id)) area,
     ];
     final area = areas.where((a) => a.id == _areaId).firstOrNull;
+    final where = area == null
+        ? null
+        : (Goal goal) => goal.details.areaId == area.id;
     final summary = MonthSummary.of(
       _latest,
       _month,
       today: _goals.today,
-      where: area == null ? null : (goal) => goal.details.areaId == area.id,
+      where: where,
     );
+    final finished = _month < _today ? _month : _month.previous;
     emit(
       MonthReady(
         summary: summary,
@@ -203,6 +219,13 @@ class MonthCubit extends Cubit<MonthState> {
         canGoForward: _month < _today,
         areas: areas,
         area: area,
+        comparison: MonthComparison.of(
+          _latest,
+          _month,
+          today: _goals.today,
+          where: where,
+        ),
+        reviewable: finished < first ? null : finished,
       ),
     );
   }

@@ -1058,6 +1058,94 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('rnf03 la revisión del mes es accesible: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final inicio = d('2026-12-01');
+      const animos = [
+        Mood.happy, Mood.calm, Mood.happy, Mood.radiant, Mood.tired, //
+        Mood.calm, Mood.tough, Mood.happy,
+      ];
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          TrackedGoal(
+            goalOf(id: 'meditar', text: 'Meditar'),
+            {
+              for (var i = 0; i < 35; i++)
+                if (i % 11 != 9) inicio.addDays(i): CheckInStatus.done,
+            },
+            hours: {for (var i = 0; i < 30; i++) inicio.addDays(i): 7 + i % 2},
+          ),
+          TrackedGoal(goalOf(id: 'leer', text: 'Leer 10 páginas'), {
+            for (var i = 0; i < 33; i++)
+              if (i % 3 != 1) inicio.addDays(i): CheckInStatus.done,
+          }),
+        ]),
+        now: () => DateTime(2027, 1, 5, 10),
+        journal: FakeJournal(
+          notes: [
+            for (final (i, animo) in animos.indexed)
+              DayNote(
+                inicio.addDays(i * 3 + 2),
+                mood: animo,
+                text: switch (i) {
+                  0 => 'Primera semana completa.',
+                  3 => 'Leí en el parque con mi hermana.',
+                  7 => 'Cena con todos en casa.',
+                  _ => '',
+                },
+              ),
+          ],
+        ),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> foto(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> verlo(Finder que, double lugar) async {
+        if (que.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            que,
+            100,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        await Scrollable.ensureVisible(tester.element(que), alignment: lugar);
+        await tester.pumpAndSettle();
+      }
+
+      await foto('oferta_revision');
+      await verlo(find.text('Ver'), 0.5);
+      await tester.tap(find.text('Ver'));
+      await tester.pumpAndSettle();
+      await foto('revision');
+      await verlo(find.text('¿Qué te ayudó?'), 0.4);
+      await foto('revision_preguntas');
+      await verlo(find.text('Listo'), 0.5);
+      await tester.tap(find.text('Listo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tu mes'));
+      await tester.pumpAndSettle();
+      await verlo(find.text('Cómo fue diciembre'), 0.5);
+      await foto('mes_comparacion');
+      await tester.tap(find.text('Hoy'));
+      await tester.pumpAndSettle();
+      await verlo(find.byTooltip('Ver «Meditar»'), 0.5);
+      await tester.tap(find.byTooltip('Ver «Meditar»'));
+      await tester.pumpAndSettle();
+      await verlo(find.text('Tu mejor hora'), 0.3);
+      await foto('mejor_hora');
+      handle.dispose();
+    });
+
     testWidgets('rnf03 las tareas y las fechas son accesibles: $nombre', (
       tester,
     ) async {
