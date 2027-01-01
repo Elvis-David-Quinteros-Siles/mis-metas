@@ -74,7 +74,11 @@
 - [x] **T195** 👤 Mostrar el diseño; después crear metas grandes y sus pasos
 - [x] **T196** Crear tareas, fechas y «Preparar mañana», y mostrarlos en Hoy
   - 🧪 Orden: rescate, elegidas, importantes; orden de la IA (S-116); imágenes de la versión 2 sin cambios (RNF-16)
-- [ ] **T197** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T197** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2027-01-01: la política de privacidad menciona los planes, y se publicó antes que la app
+  - Dos teléfonos contra la imagen del servidor, con lo planeado y cortes de conexión. Pasan las 13 pruebas con tres semillas
+  - Medido el 2027-01-01 en GitHub, tres veces cada una: la parte 3.2 y `main` cumplen RNF-02 en una cada una, con cifras parecidas. No hay retroceso; las demás pasaron de 300 ms por la máquina (P-31)
+  - Publicada el 2027-01-01: servidor con la migración V15 y app 0.3.2 (16), por enlace directo. La ficha del portafolio sigue en la 13
 
 **Revisión:** la persona prepara mañana en un minuto y, al día siguiente, marcar sigue tomando 10 segundos.
 
