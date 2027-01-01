@@ -438,9 +438,10 @@ class GoalUseCases {
       final target = current.targetOn(date, today);
       if (target == null) return null;
       final before = current.recordOn(date) ?? const DayRecord();
-      final record = before.add(deltaOf(current), target);
+      final hour = _hourOn(date);
+      final record = before.add(deltaOf(current), target, hour: hour);
       final delta = record.amount - before.amount;
-      return delta == 0 ? null : (delta: delta, record: record);
+      return delta == 0 ? null : (delta: delta, hour: hour, record: record);
     });
   }
 
@@ -476,6 +477,33 @@ class GoalUseCases {
       ? const Err(GoalFailure.dateNotAllowed)
       : _repository.setRest(date, resting: resting);
 
+  /// El motivo de un «Hoy no puedo», que se puede elegir después (RF-32.4).
+  Future<Result<void, GoalFailure>> setSkipReason(
+    String id,
+    LocalDate date,
+    SkipReason reason, {
+    String? text,
+  }) async {
+    final clean = text?.trim() ?? '';
+    if (clean.length > DayRecord.maxReasonText) {
+      return const Err(GoalFailure.reasonTooLong);
+    }
+    final hasText = reason == SkipReason.other && clean.isNotEmpty;
+    return _record(
+      id,
+      date,
+      (current) => current.skipped.contains(date)
+          ? _marked(
+              current,
+              date,
+              CheckInStatus.none,
+              skipped: true,
+              reason: (reason: reason, text: hasText ? clean : null),
+            )
+          : null,
+    );
+  }
+
   /// La racha cuenta desde hoy; el historial se conserva (RF-16.6).
   Future<Result<void, GoalFailure>> restart(String id) => _repository.update(
     id,
@@ -488,11 +516,17 @@ class GoalUseCases {
     LocalDate date,
     CheckInStatus status, {
     bool skipped = false,
+    DayReason? reason,
   }) => (current.recordOn(date) ?? const DayRecord()).mark(
     status,
     skipped: skipped,
     target: current.targetOn(date, today),
+    reason: reason,
+    hour: _hourOn(date),
   );
+
+  /// Corregir otro día no dice a qué hora se cumplió (RF-33.2).
+  int? _hourOn(LocalDate date) => date == today ? _now().hour : null;
 
   bool _canRecord(LocalDate date) => date <= today && !_isTooOld(date);
 

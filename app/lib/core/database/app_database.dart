@@ -72,6 +72,13 @@ class CheckIns extends Table {
 
   /// La cantidad que tenía la meta ese día (RF-20.6).
   IntColumn get target => integer().nullable()();
+
+  /// Por qué no se pudo. Solo con `skipped` (RF-32.4).
+  TextColumn get reason => text().nullable()();
+  TextColumn get reasonText => text().nullable()();
+
+  /// Hora local, sin minutos, en que se cumplió (RF-33.2).
+  IntColumn get doneHour => integer().nullable()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   @override
@@ -232,6 +239,45 @@ class DayFocusRows extends Table {
   Set<Column<Object>> get primaryKey => {localDate};
 }
 
+/// La nota y el ánimo de una fecha. Borrada, queda con el texto vacío.
+@DataClassName('DayNoteRow')
+class DayNotes extends Table {
+  TextColumn get localDate => text()();
+  TextColumn get content => text().named('text')();
+  TextColumn get mood => text().nullable()();
+
+  /// La última que se recibió del servidor: de ahí parte el próximo cambio.
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {localDate};
+}
+
+/// Lo escrito aquí cuando otro teléfono ya había cambiado esa nota. Queda en
+/// este teléfono hasta que la persona elija (S-110).
+@DataClassName('NoteConflictRow')
+class NoteConflicts extends Table {
+  TextColumn get localDate => text()();
+  TextColumn get content => text().named('text')();
+  TextColumn get mood => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {localDate};
+}
+
+/// Las respuestas de la revisión de un mes.
+@DataClassName('MonthReviewRow')
+class MonthReviews extends Table {
+  /// Su primer día.
+  TextColumn get month => text()();
+  TextColumn get helped => text()();
+  TextColumn get change => text()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {month};
+}
+
 /// Cambios que todavía no recibió el servidor, en orden.
 @DataClassName('PendingOperationRow')
 class PendingOperations extends Table {
@@ -239,8 +285,8 @@ class PendingOperations extends Table {
   TextColumn get operationId => text().unique()();
   TextColumn get type => text()();
 
-  /// En un descanso o en lo elegido para un día, su fecha. Al terminar un reto,
-  /// el id de la meta.
+  /// En un descanso, una nota o lo elegido para un día, su fecha; en una
+  /// revisión, su mes. Al terminar un reto, el id de la meta.
   TextColumn get entityId => text()();
 
   /// Datos de la operación, con los nombres del esquema GraphQL.
@@ -349,6 +395,9 @@ enum StateKey {
 
   /// Desde cuántas metas al día se sugiere empezar con menos (RF-26.6).
   goalLimit,
+
+  /// El último mes cuya revisión se ofreció en Hoy (RF-33.6).
+  reviewOffered,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
@@ -364,6 +413,9 @@ enum StateKey {
     Tasks,
     SpecialDates,
     DayFocusRows,
+    DayNotes,
+    NoteConflicts,
+    MonthReviews,
     Challenges,
     Rewards,
     Celebrations,
@@ -378,7 +430,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -388,7 +440,14 @@ class AppDatabase extends _$AppDatabase {
         await migrator.alterTable(
           TableMigration(
             checkIns,
-            newColumns: [checkIns.skipped, checkIns.amount, checkIns.target],
+            newColumns: [
+              checkIns.skipped,
+              checkIns.amount,
+              checkIns.target,
+              checkIns.reason,
+              checkIns.reasonText,
+              checkIns.doneHour,
+            ],
           ),
         );
       }
@@ -438,6 +497,16 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(tasks);
         await migrator.createTable(specialDates);
         await migrator.createTable(dayFocusRows);
+      }
+      if (from < 12) {
+        if (from >= 2) {
+          await migrator.addColumn(checkIns, checkIns.reason);
+          await migrator.addColumn(checkIns, checkIns.reasonText);
+          await migrator.addColumn(checkIns, checkIns.doneHour);
+        }
+        await migrator.createTable(dayNotes);
+        await migrator.createTable(noteConflicts);
+        await migrator.createTable(monthReviews);
       }
       // La versión anterior descartó lo que no conocía: se recibe de nuevo.
       await forgetRevision();

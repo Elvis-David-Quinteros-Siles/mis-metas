@@ -270,6 +270,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-142** La meta más constante es la de mayor porcentaje del mes entre las que tuvieron 4 días o veces por cumplir; con menos, un 100 % diría muy poco. Un hábito para dejar no tiene porcentaje y no entra.
 - **S-143** La comparación con el mes anterior aparece solo si entonces ya había alguna meta en los días que se comparan. La revisión de un mes sin nada cumplido ni anotado no se ofrece en Hoy, pero se puede abrir desde «Tu mes».
 - **S-144** Si la mejor hora empata, se muestra la franja que empieza más temprano.
+- **S-145** Si un teléfono borró la nota de un día y el otro la cambió, queda la que tiene algo escrito, sin preguntar. Mientras haya dos versiones por elegir, cerrar la sesión avisa como con los cambios sin enviar: la de este teléfono no está en la cuenta.
 
 ## Siguiente paso
 

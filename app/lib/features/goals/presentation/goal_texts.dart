@@ -17,6 +17,7 @@ extension GoalTexts on AppLocalizations {
     GoalFailure.textRequired => goalTextRequired,
     GoalFailure.textTooLong ||
     GoalFailure.cueTooLong ||
+    GoalFailure.reasonTooLong ||
     GoalFailure.whyTooLong ||
     GoalFailure.minimalVersionTooLong => goalTooLong,
     GoalFailure.targetNotAllowed => targetNotAllowed,

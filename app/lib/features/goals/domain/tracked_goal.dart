@@ -34,6 +34,7 @@ final class TrackedGoal extends Equatable {
     this.skipped = const {},
     this.restDays = const {},
     this.hours = const {},
+    this.reasons = const {},
   });
 
   final Goal goal;
@@ -51,6 +52,9 @@ final class TrackedGoal extends Equatable {
   /// La hora local en que se cumplió, sin minutos (S-120). Solo los días que se
   /// marcaron ese mismo día (RF-33.2).
   final Map<LocalDate, int> hours;
+
+  /// Los motivos elegidos en los días de [skipped] (RF-32.4).
+  final Map<LocalDate, DayReason> reasons;
 
   CheckInStatus statusOn(LocalDate date) =>
       statuses[date] ?? CheckInStatus.none;
@@ -72,6 +76,8 @@ final class TrackedGoal extends Equatable {
       skipped: skipped.contains(date),
       amount: amountOn(date),
       target: amounts[date]?.target,
+      reason: reasons[date],
+      hour: hours[date],
     ),
   };
 
@@ -298,6 +304,7 @@ final class TrackedGoal extends Equatable {
     skipped,
     restDays,
     hours,
+    reasons,
   ];
 
   @override

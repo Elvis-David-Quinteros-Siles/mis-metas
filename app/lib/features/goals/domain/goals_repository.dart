@@ -5,8 +5,8 @@ import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 
-/// Lo que se suma a un día y cómo queda.
-typedef DayAddition = ({int delta, DayRecord record});
+/// Lo que se suma a un día, a qué hora si es hoy, y cómo queda.
+typedef DayAddition = ({int delta, int? hour, DayRecord record});
 
 enum GoalOperation { update, delete, restore }
 

@@ -77,7 +77,13 @@ class GoalsRepositoryImpl implements GoalsRepository {
     return (
       record: record,
       operation: 'recordCheckIn',
-      input: {'status': record.status.wireName, 'skipped': record.skipped},
+      input: {
+        'status': record.status.wireName,
+        'skipped': record.skipped,
+        'reason': ?record.reason?.reason.wireName,
+        'reasonText': ?record.reason?.text,
+        'doneHour': ?record.hour,
+      },
     );
   });
 
@@ -92,7 +98,7 @@ class GoalsRepositoryImpl implements GoalsRepository {
     return (
       record: addition.record,
       operation: 'addAmount',
-      input: {'delta': addition.delta},
+      input: {'delta': addition.delta, 'doneHour': ?addition.hour},
     );
   });
 

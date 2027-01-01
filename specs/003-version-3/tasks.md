@@ -89,7 +89,7 @@
 - [x] **T201** Crear motivo y hora en `goal`, y el módulo `journal` con notas y revisiones · V16
   - 🧪 Conflicto de notas, desmarcar borra la hora, motivo sin «Hoy no puedo», registros limpios
   - 🧪 Nada de esto sale hacia la IA (P-37)
-- [ ] **T202** Crear el esquema 12 de Drift y la sincronización
+- [x] **T202** Crear el esquema 12 de Drift y la sincronización
   - 🧪 Dos notas del mismo día sin internet: no se pierde ninguna (S-110)
 - [ ] **T203** 👤 Mostrar el diseño y los cinco ánimos; después crear nota, ánimo y motivos
   - 🧪 Cerrar sin elegir, nunca se pide por un día sin cumplir (RF-32.5), solo lectura después de 6 días

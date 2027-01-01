@@ -12,6 +12,7 @@ enum GoalFailure {
   rampNotAllowed,
   photoUnusable,
   dateNotAllowed,
+  reasonTooLong,
   notFound,
   storage,
 }
