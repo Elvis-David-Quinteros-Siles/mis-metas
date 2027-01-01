@@ -53,7 +53,10 @@
   - 🧪 7 días no seguidos, «Ahora no», bajar, llegar al final, valor que se pasaría del final
 - [x] **T185** 👤 Mostrar el diseño; después llevar los tres ritmos al formulario, a Hoy y al detalle
   - 🧪 «1 de 3 esta semana», grupo de completas, texto sobre sustancias siempre visible, lector de pantalla
-- [ ] **T186** Probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T186** Probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2027-01-01: dos teléfonos contra la imagen del servidor, con los tres ritmos y cortes de conexión. Pasan las 12 pruebas con tres semillas
+  - Medido el 2027-01-01 en GitHub, tres veces cada una: la parte 3.1 cumple RNF-02 en dos y `main` en una. Alternadas en la misma máquina, el percentil 95 no empeora: no hay retroceso. Las demás pasaron de 300 ms por la máquina (P-31)
+  - Publicada el 2027-01-01: servidor con la migración V14 y app 0.3.1 (15), por enlace directo. La ficha del portafolio sigue en la 13
 
 **Revisión:** la persona crea una meta de 3 veces por semana y nunca la ve como atrasada.
 
