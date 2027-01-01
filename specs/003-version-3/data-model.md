@@ -1,6 +1,6 @@
 # Modelo de datos: versión 3
 
-**Estado:** propuesto el 2026-12-31, espera aprobación. Solo describe lo que se agrega a los modelos de las versiones 1 y 2. Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
+**Estado:** aprobado el 2026-12-31. Solo describe lo que se agrega a los modelos de las versiones 1 y 2. Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
 
 ## Reglas
 

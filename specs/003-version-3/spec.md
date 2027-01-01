@@ -1,6 +1,6 @@
 # Especificación: versión 3, organización y reflexión
 
-**Estado:** aprobada el 2026-12-31; el plan y las tareas esperan aprobación · **Fecha:** 2026-12-31 · **Origen:** `docs/especificacion.md`, «Versión 3: organización y reflexión» · **Plataforma:** solo Android
+**Estado:** aprobada el 2026-12-31; avance en `tasks.md` · **Fecha:** 2026-12-31 · **Origen:** `docs/especificacion.md`, «Versión 3: organización y reflexión» · **Plataforma:** solo Android
 
 Las versiones 1 y 2 siguen vigentes en `specs/001-version-1/spec.md` y `specs/002-version-2/spec.md`. Este archivo solo describe lo que se agrega o cambia. La numeración continúa la de la versión 2.
 
@@ -214,7 +214,7 @@ Cada parte termina con su propio APK, y la persona lo prueba antes de seguir.
 
 ### Decisiones
 
-La persona aprobó P-33, P-35, P-36 y P-38 el 2026-12-31. P-32, P-34 y P-37 no recibieron objeciones y se aplican como supuestos, salvo que diga lo contrario.
+La persona aprobó P-32 a P-38 el 2026-12-31.
 
 | ID | Tema | Decisión |
 | --- | --- | --- |
@@ -251,4 +251,4 @@ Se aplicarán si la persona no dice lo contrario.
 
 ## Siguiente paso
 
-El diseño técnico está en `plan.md`, `data-model.md` y `contracts/schema.graphqls`; el trabajo, en `tasks.md`. El código espera a que la persona los apruebe.
+El diseño técnico está en `plan.md`, `data-model.md` y `contracts/schema.graphqls`; el trabajo, en `tasks.md`. Todo está aprobado; las partes se hacen de una en una.

@@ -1,6 +1,6 @@
 # Plan técnico: versión 3
 
-**Estado:** propuesto el 2026-12-31, espera aprobación. Describe solo lo que cambia respecto a los planes de las versiones 1 y 2 · Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
+**Estado:** aprobado el 2026-12-31. Describe solo lo que cambia respecto a los planes de las versiones 1 y 2 · Las decisiones `P-xx` y los supuestos `S-xx` están en `spec.md`.
 
 ## Resumen
 

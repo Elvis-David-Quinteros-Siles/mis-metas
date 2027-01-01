@@ -1,6 +1,6 @@
 # Tareas: versión 3
 
-**Estado:** propuestas el 2026-12-31, esperan aprobación. Los números siguen después de los de la versión 2.
+**Estado:** aprobadas el 2026-12-31. Los números siguen después de los de la versión 2.
 
 **Reglas:** una parte a la vez y con aprobación · primero las pruebas (🧪), y comprobar que fallan · un commit por tarea, con su identificador · al terminar la parte: todas las pruebas, tareas marcadas, APK, resumen y espera de aprobación.
 
