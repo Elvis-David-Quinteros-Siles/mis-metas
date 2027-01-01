@@ -30,11 +30,11 @@
   - 🧪 Contraste de los 12 colores en claro y oscuro; límite de 12
 - [x] **T178** Crear las plantillas por área y el límite de metas elegible
   - 🧪 Sin internet; el límite sugiere y nunca impide guardar
-- [ ] **T179** Probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T179** Probar dos teléfonos, medir y publicar · 👤 autorizar
   - T138 y T161 siguen pendientes: la persona pidió publicar sin esperar la lista (P-38)
   - Hecho el 2026-12-31: dos teléfonos contra la imagen del servidor, con áreas, pausa y cortes de conexión. Pasan las 11 pruebas con tres semillas
   - Medido el 2026-12-31: `main` y la parte 3.0 alternadas en la misma máquina, en cuatro máquinas de GitHub. El percentil 95 cambió de media −9 % al bajar una página, −2 % al buscar cambios y −5 % al marcar: no hay retroceso. En ejecuciones sueltas, dos de tres pasaron de 300 ms por la máquina (P-31)
-  - Falta publicar
+  - Publicada el 2026-12-31: servidor con la migración V13 y app 0.3.0 (14), por enlace directo. La ficha del portafolio sigue en la 13
 
 **Revisión:** la persona encuentra una meta en segundos, pausa otra y su racha sigue igual al volver. Sin usar áreas, Hoy se ve como antes.
 
