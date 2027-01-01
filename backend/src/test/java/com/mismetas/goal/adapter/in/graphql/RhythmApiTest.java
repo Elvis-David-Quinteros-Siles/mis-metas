@@ -110,7 +110,7 @@ class RhythmApiTest {
     var creada = crear(Map.of("durationMinutes", 10, "ramp", subida(30, hoy)));
     assertThat(leer(creada, "goal.ramp.to")).isEqualTo(30);
     assertThat(leer(creada, "goal.ramp.since")).isEqualTo(hoy.toString());
-    var subida = editar(1, Map.of("durationMinutes", 15, "ramp", subida(30, hoy)));
+    var subida = editar(1, Map.of("durationMinutes", 15, "ramp", subida(30, hoy.plusDays(1))));
     assertThat(leer(subida, "goal.durationMinutes")).isEqualTo(15);
     assertThat(leer(subida, "goal.ramp.by")).isEqualTo(5);
     assertThat(leer(editar(2, Map.of("ramp", subida(30, hoy.plusDays(9)))), "errors[0].field"))

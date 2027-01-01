@@ -49,7 +49,7 @@
   - 🧪 Cambiar el ritmo en un teléfono y marcar en otro sin internet
 - [x] **T183** Llevar el ritmo a avisos, «Tu mes», «día de sol» y datos para la IA
   - 🧪 El aviso de noche no cuenta las semanales (S-118); la IA no las ve como falladas (S-121); semana partida entre dos meses
-- [ ] **T184** Probar y crear la propuesta de subir
+- [x] **T184** Probar y crear la propuesta de subir
   - 🧪 7 días no seguidos, «Ahora no», bajar, llegar al final, valor que se pasaría del final
 - [ ] **T185** 👤 Mostrar el diseño; después llevar los tres ritmos al formulario, a Hoy y al detalle
   - 🧪 «1 de 3 esta semana», grupo de completas, texto sobre sustancias siempre visible, lector de pantalla

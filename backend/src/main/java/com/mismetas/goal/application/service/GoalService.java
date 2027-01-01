@@ -73,7 +73,7 @@ public class GoalService implements GoalUseCase {
     }
     requireExistingPhoto(userId, null, command.details().photoId());
     requireExistingArea(userId, null, command.details().areaId());
-    requirePastRamp(command.details().ramp());
+    requireNearRamp(command.details().ramp());
     return save(
         operationId,
         Goal.create(
@@ -120,7 +120,7 @@ public class GoalService implements GoalUseCase {
             command.areaId().or(old.areaId()),
             required("quitting", command.quitting().or(old.quitting())),
             ramp(command, old, measure));
-    requirePastRamp(details.ramp());
+    requireNearRamp(details.ramp());
     requireExistingPhoto(userId, old.photoId(), details.photoId());
     requireExistingArea(userId, old.areaId(), details.areaId());
     var updated = goal.withDetails(details);
@@ -289,8 +289,9 @@ public class GoalService implements GoalUseCase {
     return ramp != null && measure.isSameKind(old.measure()) && ramp.fits(measure) ? ramp : null;
   }
 
-  private void requirePastRamp(Ramp ramp) {
-    if (ramp != null && ramp.since().isAfter(clock.latestDate())) {
+  /** Los 7 días pueden contarse desde mañana, si hoy ya se cumplió con el valor anterior. */
+  private void requireNearRamp(Ramp ramp) {
+    if (ramp != null && ramp.since().isAfter(clock.latestDate().plusDays(1))) {
       throw new InvalidGoalException("ramp");
     }
   }

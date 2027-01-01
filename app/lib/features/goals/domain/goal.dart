@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 
@@ -75,6 +77,11 @@ sealed class GoalMeasure extends Equatable {
   /// La cantidad o los minutos.
   int get value;
 
+  /// El menor valor que tiene sentido: con 1 no hay nada que contar.
+  int get lowest;
+
+  GoalMeasure withValue(int value);
+
   @override
   bool get stringify => false;
 }
@@ -90,6 +97,12 @@ final class Quantity extends GoalMeasure {
   int get value => target;
 
   @override
+  int get lowest => 2;
+
+  @override
+  Quantity withValue(int value) => Quantity(value, unit);
+
+  @override
   List<Object?> get props => [target, unit];
 }
 
@@ -101,6 +114,12 @@ final class Minutes extends GoalMeasure {
 
   @override
   int get value => minutes;
+
+  @override
+  int get lowest => 1;
+
+  @override
+  Minutes withValue(int value) => Minutes(value);
 
   @override
   List<Object?> get props => [minutes];
@@ -118,6 +137,9 @@ final class Ramp extends Equatable {
 
   /// Desde cuándo se cuentan los 7 días cumplidos.
   final LocalDate since;
+
+  /// Cuántos días cumplidos con el valor actual hacen falta (RF-29.2).
+  static const daysToRaise = 7;
 
   RampPlan get plan => (to: to, by: by);
 
@@ -174,20 +196,52 @@ final class GoalDetails extends Equatable {
 
   GoalDetails withRamp(Ramp? ramp) => _copy(ramp: () => ramp);
 
-  GoalDetails _copy({String? Function()? photoId, Ramp? Function()? ramp}) =>
-      GoalDetails(
-        text: text,
-        dayPart: dayPart,
-        cue: cue,
-        why: why,
-        minimalVersion: minimalVersion,
-        photoId: photoId == null ? this.photoId : photoId(),
-        measure: measure,
-        important: important,
-        areaId: areaId,
-        quitting: quitting,
-        ramp: ramp == null ? this.ramp : ramp(),
-      );
+  /// El valor siguiente, sin pasar del final. Nulo si no hay nada que subir.
+  int? get nextValue => switch ((measure, ramp)) {
+    (final measure?, final ramp?) when ramp.fits(measure) => min(
+      measure.value + ramp.by,
+      ramp.to,
+    ),
+    _ => null,
+  };
+
+  /// El valor anterior (RF-29.4). Nulo si no sube poco a poco o ya es el menor.
+  int? get previousValue => switch ((measure, ramp)) {
+    (final measure?, final ramp?) when measure.value > measure.lowest => max(
+      measure.value - ramp.by,
+      measure.lowest,
+    ),
+    _ => null,
+  };
+
+  /// Con [value], y los 7 días otra vez desde [since]. Al llegar al final ya no
+  /// queda nada que subir (RF-29.5).
+  GoalDetails withValue(int value, {required LocalDate since}) {
+    final changed = measure!.withValue(value);
+    final next = Ramp(to: ramp!.to, by: ramp!.by, since: since);
+    return _copy(
+      measure: () => changed,
+      ramp: () => next.fits(changed) ? next : null,
+    );
+  }
+
+  GoalDetails _copy({
+    String? Function()? photoId,
+    GoalMeasure? Function()? measure,
+    Ramp? Function()? ramp,
+  }) => GoalDetails(
+    text: text,
+    dayPart: dayPart,
+    cue: cue,
+    why: why,
+    minimalVersion: minimalVersion,
+    photoId: photoId == null ? this.photoId : photoId(),
+    measure: measure == null ? this.measure : measure(),
+    important: important,
+    areaId: areaId,
+    quitting: quitting,
+    ramp: ramp == null ? this.ramp : ramp(),
+  );
 
   @override
   List<Object?> get props => [

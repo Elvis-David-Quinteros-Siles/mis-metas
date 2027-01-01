@@ -255,6 +255,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-127** Al cambiar entre días fijos y veces por semana, la racha vuelve a empezar en la otra unidad. La mejor racha mira solo los tramos con el ritmo actual. El total de días cumplidos no cambia.
 - **S-128** Un hábito para dejar sin marcar cuenta en los dos avisos, porque la noche es cuando se sabe si se logró. Como es neutro, no impide un «día de sol» ni tiene porcentaje en «Tu mes». Su racha son los días marcados seguidos: uno sin marcar la termina, sin mostrarlo como un fallo.
 - **S-129** En «Tu mes», una meta de veces por semana cuenta las veces que pedía cada semana; lo que pase de ahí se ve en la rueda y no sube el porcentaje. La semana actual cuenta solo lo cumplido, como hoy en S-52. A la IA no se le dice cuántas veces por semana pide ni que es un hábito para dejar: P-25 no lo incluye.
+- **S-130** Para proponer subir cuentan los días hechos con el valor actual, no los de versión mínima: proponer más después de una semana difícil sería lo contrario de ayudar. Al aceptar, el nuevo valor vale desde hoy. Una meta en pausa no recibe propuestas. Al aceptar el valor final se celebra y la subida termina.
 
 ## Siguiente paso
 

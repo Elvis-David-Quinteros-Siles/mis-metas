@@ -124,15 +124,15 @@ final class GoalDraft extends Equatable {
     Minutes() => maxMinutes,
   };
 
-  /// Con la subida. Los 7 días se cuentan otra vez si cambió ella o la medida
-  /// (RF-29.2).
-  GoalDetails detailsOn(LocalDate today, {GoalDetails? before}) {
+  /// Con la subida. Los 7 días se cuentan desde [since] si cambió ella o la
+  /// medida (RF-29.2).
+  GoalDetails detailsOn(LocalDate since, {GoalDetails? before}) {
     final plan = ramp;
     if (plan == null || details.measure == null) return details;
     final isSame =
         before?.ramp?.plan == plan && before?.measure == details.measure;
     return details.withRamp(
-      isSame ? before!.ramp : Ramp(to: plan.to, by: plan.by, since: today),
+      isSame ? before!.ramp : Ramp(to: plan.to, by: plan.by, since: since),
     );
   }
 
@@ -275,13 +275,69 @@ class GoalUseCases {
     if (draft.failure case final failure?) return Err(failure);
     return _repository.update(id, GoalOperation.update, (current) {
       final goal = current.goal.withDetails(
-        draft.detailsOn(today, before: current.goal.details),
+        draft.detailsOn(
+          current.nextCountFrom(today),
+          before: current.goal.details,
+        ),
       );
       final rhythm = draft.rhythm;
       if (rhythm == goal.plannedRhythm) return goal;
       return goal.reschedule(rhythm, goal.startOf(rhythm, today), today: today);
     });
   }
+
+  /// Acepta la propuesta de subir (RF-29.2). Verdadero si llegó al valor final
+  /// (RF-29.5). Si ya no hay propuesta, no cambia nada.
+  Future<Result<bool, GoalFailure>> raise(String id) async {
+    var isFinal = false;
+    final result = await _changeDetails(id, (current) {
+      final value = current.raiseOffer(today);
+      if (value == null) return null;
+      final raised = current.goal.details.withValue(
+        value,
+        since: current.nextCountFrom(today),
+      );
+      isFinal = raised.ramp == null;
+      return raised;
+    });
+    return switch (result) {
+      Ok() => Ok(isFinal),
+      Err(:final failure) => Err(failure),
+    };
+  }
+
+  /// «Ahora no»: la propuesta vuelve después de otros 7 días (RF-29.3).
+  Future<Result<void, GoalFailure>> postponeRaise(String id) =>
+      _changeDetails(id, (current) {
+        final details = current.goal.details;
+        return switch (details.ramp) {
+          null => null,
+          final ramp => details.withRamp(
+            Ramp(to: ramp.to, by: ramp.by, since: current.nextCountFrom(today)),
+          ),
+        };
+      });
+
+  /// Baja un aumento, sin tocar los días anteriores (RF-29.4).
+  Future<Result<void, GoalFailure>> lower(String id) =>
+      _changeDetails(id, (current) {
+        final details = current.goal.details;
+        return switch (details.previousValue) {
+          null => null,
+          final value => details.withValue(
+            value,
+            since: current.nextCountFrom(today),
+          ),
+        };
+      });
+
+  Future<Result<void, GoalFailure>> _changeDetails(
+    String id,
+    GoalDetails? Function(TrackedGoal current) change,
+  ) => _repository.update(id, GoalOperation.update, (current) {
+    final details = change(current);
+    return details == null ? current.goal : current.goal.withDetails(details);
+  });
 
   /// Desde hoy, o desde mañana si hoy ya se cumplió (S-123), hasta [until]
   /// incluido.
