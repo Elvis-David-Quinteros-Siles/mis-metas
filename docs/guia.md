@@ -60,8 +60,10 @@ docker compose exec -T postgres sh -c \
 
 Las fotos se copian con `mc mirror` si están en S3, o comprimiendo la carpeta si están en un volumen.
 
-En el servidor, una tarea diaria (`respaldo.sh`) hace las dos copias y conserva 7 días. `respaldo.sh --prueba` restaura la última en una base temporal y cuenta lo recuperado, también los descansos, retos, premios y cantidades. Conviene ejecutarlo después de cada versión que cambie las tablas.
+En el servidor, una tarea diaria (`respaldo.sh`) hace las dos copias y conserva 7 días. `respaldo.sh --prueba` restaura la última en una base temporal y cuenta lo recuperado, también lo de las versiones 2 y 3: descansos, retos, premios, áreas, metas grandes, tareas, notas y cartas. Conviene ejecutarlo después de cada versión que cambie las tablas.
 
+> Las copias llevan, sin cifrar, las notas y las cartas de cada persona: guárdalas donde nadie más pueda leerlas.
+>
 > Las copias están en el mismo servidor que los datos. Protegen de un error, no de perder el servidor: conviene descargar una de vez en cuando.
 
 ## Restaurar una copia
@@ -82,11 +84,21 @@ select (select count(*) from users) as cuentas,
        (select count(*) from challenges) as retos,
        (select count(*) from rewards) as premios,
        (select count(*) from account_gardens) as plantas,
-       (select count(*) from check_ins where amount > 0) as con_cantidad;
+       (select count(*) from check_ins where amount > 0) as con_cantidad,
+       (select count(*) from areas) as areas,
+       (select count(*) from projects) as metas_grandes,
+       (select count(*) from project_steps) as pasos,
+       (select count(*) from tasks) as tareas,
+       (select count(*) from special_dates) as fechas,
+       (select count(*) from day_focus) as dias_preparados,
+       (select count(*) from day_notes) as notas,
+       (select count(*) from month_reviews) as revisiones,
+       (select count(*) from letters) as cartas,
+       (select count(*) from wins) as logros_escritos;
 SQL
 ```
 
-`plantas` solo cuenta las cuentas que eliminaron alguna meta para siempre: ahí se guardan los días de esas metas (S-65). Que sea 0 es normal.
+`plantas` solo cuenta las cuentas que eliminaron alguna meta para siempre: ahí se guardan los días de esas metas (S-65). Que sea 0 es normal. `areas` cuenta solo las creadas o cambiadas: las seis de la app no se guardan. Las tareas, notas, cartas y demás cuentan también lo borrado, que queda sin texto.
 
 Si en el servidor se restaura con un usuario administrador, añade `--role=` con el usuario de Mis metas: las tablas deben quedar a su nombre.
 
@@ -98,6 +110,6 @@ Si los números son los esperados:
 4. Comprueba `/actuator/health` y entra con una cuenta.
 5. Conserva la base anterior unos días antes de borrarla.
 
-**Qué no está en la copia.** La conversación con Sol, el orden de hoy, el temporizador en marcha y las celebraciones ya vistas viven solo en cada teléfono.
+**Qué no está en la copia.** La conversación con Sol, el orden de hoy, el temporizador en marcha, los filtros, y las celebraciones y ofertas ya vistas viven solo en cada teléfono.
 
 **Qué pasa con los teléfonos.** Cada teléfono recuerda hasta qué cambio descargó. Tras restaurar una copia antigua, ese número puede ser mayor que el del servidor, y el teléfono no vería los cambios nuevos hasta alcanzarlo. Lo más seguro es cerrar sesión y volver a entrar en cada teléfono: así descarga todo otra vez. Lo que aún no se había enviado se pierde al cerrar sesión, y la app lo avisa.

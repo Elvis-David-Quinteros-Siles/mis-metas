@@ -120,4 +120,4 @@
 
 - [x] **T220** Recorrer los criterios RF-25 a RF-34 y anotar en `verificacion.md` la prueba de cada uno
 - [ ] **T221** Comprobar RNF-01 a RNF-17 y la lista del teléfono · 👤
-- [ ] **T222** Actualizar `CLAUDE.md`, la guía y la restauración de copias con las tablas nuevas
+- [x] **T222** Actualizar `CLAUDE.md`, la guía y la restauración de copias con las tablas nuevas
