@@ -148,10 +148,8 @@ final class TodayReady extends TodayState {
   bool get isToday => plan.date == today;
 
   /// La meta que se ve en el día elegido, o nulo si ya no está.
-  TrackedGoal? goalOf(String id) => [
-    ...plan.rescue,
-    for (final section in plan.sections) ...section.goals,
-  ].where((g) => g.goal.id == id).firstOrNull;
+  TrackedGoal? goalOf(String id) =>
+      plan.goals.where((g) => g.goal.id == id).firstOrNull;
 
   @override
   List<Object?> get props => [

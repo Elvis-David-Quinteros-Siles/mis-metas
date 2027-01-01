@@ -235,7 +235,7 @@ class _Result extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            summary.done == 0
+            summary.fulfilled == 0
                 ? texts.monthStart
                 : texts.progress(summary.done, summary.total),
             style: theme.appBarTheme.titleTextStyle?.copyWith(
@@ -276,7 +276,7 @@ class _Result extends StatelessWidget {
     );
     final sol = SolScene(
       stage: 5,
-      mood: summary.done == 0 ? SolMood.awake : SolMood.happy,
+      mood: summary.fulfilled == 0 ? SolMood.awake : SolMood.happy,
       place: SolPlace.alone,
       child: const SizedBox.square(dimension: 92),
     );
@@ -385,9 +385,12 @@ class _Focus extends StatelessWidget {
       GoalFocus(goal: null) => (texts.allYourGoals, texts.tapAGoal),
       GoalFocus(:final goal?) => (
         goal.goal.details.text,
-        goal.bestStreak == 0
-            ? texts.goalMonthStart
-            : texts.bestStreak(goal.bestStreak),
+        switch (goal) {
+          GoalMonth(fulfilled: 0) => texts.goalMonthStart,
+          GoalMonth(isWeekly: true, :final fulfilled) =>
+            texts.totalFulfilledDays(fulfilled),
+          _ => texts.bestStreak(goal.bestStreak),
+        },
       ),
     };
     final (back, forward, canBack, canForward) = switch (focus) {
@@ -579,11 +582,14 @@ class _Goal extends StatelessWidget {
                       ),
                       Text(
                         switch (mark) {
-                          null when goal.done == 0 => texts.goalMonthStart,
-                          null => texts.withPercent(
-                            texts.doneOfDays(goal.done, goal.total),
-                            goal.percent!,
-                          ),
+                          null when goal.fulfilled == 0 => texts.goalMonthStart,
+                          null => switch (goal.percent) {
+                            null => texts.totalFulfilledDays(goal.fulfilled),
+                            final percent => texts.withPercent(
+                              texts.doneOfDays(goal.done, goal.total),
+                              percent,
+                            ),
+                          },
                           final mark => texts.dayMark(mark),
                         },
                         style: theme.textTheme.bodySmall?.copyWith(

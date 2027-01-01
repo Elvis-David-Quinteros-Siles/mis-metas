@@ -86,6 +86,34 @@ class GoalWeekTest {
   }
 
   @Test
+  void s121_deUnaSemanalSoloVaLoCumplido() {
+    var nadar = conRitmo(new Rhythm(TODOS, 2), false);
+    var una = List.of(registro(nadar, LUNES, CheckInStatus.DONE, false));
+    var semana = semana(List.of(nadar), una, Set.of());
+    var enviada = semana.conversation().goals().getFirst();
+    assertThat(enviada.fulfilled()).isEqualTo(1);
+    assertThat(enviada.scheduled()).isEqualTo(1);
+    assertThat(semana.due()).containsExactly(nadar);
+    var dos =
+        List.of(una.getFirst(), registro(nadar, LUNES.plusDays(2), CheckInStatus.MINIMAL, false));
+    assertThat(semana(List.of(nadar), dos, Set.of()).due()).isEmpty();
+    // El lunes empieza otra semana, aunque lo cumplido siga en los últimos 7 días.
+    var lunes = new GoalWeek(List.of(nadar), dos, Set.of(), DOMINGO.plusDays(1));
+    assertThat(lunes.due()).containsExactly(nadar);
+  }
+
+  @Test
+  void s121_unHabitoParaDejarNoSeOrdenaNiFalla() {
+    var dejar = conRitmo(Rhythm.on(TODOS), true);
+    var registros = List.of(registro(dejar, LUNES, CheckInStatus.DONE, false));
+    var semana = semana(List.of(dejar), registros, Set.of());
+    assertThat(semana.due()).isEmpty();
+    var enviada = semana.conversation().goals().getFirst();
+    assertThat(enviada.fulfilled()).isEqualTo(1);
+    assertThat(enviada.scheduled()).isEqualTo(1);
+  }
+
+  @Test
   void s85_loAnteriorAEmpezarDeNuevoNoSeRecuerda() {
     var nueva = leer.restarted(DOMINGO.minusDays(1), DOMINGO);
     var meta = semana(List.of(nueva), List.of(), Set.of()).conversation().goals().getFirst();
@@ -126,6 +154,13 @@ class GoalWeekTest {
             null);
     return Goal.create(
         UUID.randomUUID(), ANA, detalles, Rhythm.on(dias), LUNES.minusDays(30), DOMINGO);
+  }
+
+  private static Goal conRitmo(Rhythm ritmo, boolean dejar) {
+    var detalles =
+        new GoalDetails(
+            "Nadar", DayPart.NIGHT, null, null, null, null, Measure.NONE, false, null, dejar, null);
+    return Goal.create(UUID.randomUUID(), ANA, detalles, ritmo, LUNES.minusDays(30), DOMINGO);
   }
 
   private static CheckIn registro(Goal meta, LocalDate dia, CheckInStatus estado, boolean noPuedo) {

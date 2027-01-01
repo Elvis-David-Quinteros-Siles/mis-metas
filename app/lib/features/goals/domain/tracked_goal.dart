@@ -78,10 +78,21 @@ final class TrackedGoal extends Equatable {
       goal.isScheduledOn(date) && (isFulfilledOn(date) || !_isExcused(date));
 
   /// Un día en que se esperaba la meta. Una de veces por semana no se espera
-  /// ningún día concreto: solo cuentan los cumplidos (RF-27.5).
+  /// ningún día concreto (RF-27.5), y uno sin marcar de un hábito para dejar no
+  /// dice nada (RF-28.2): de las dos solo cuentan los cumplidos.
   bool isDueOn(LocalDate date) =>
       isAvailableOn(date) &&
-      (isFulfilledOn(date) || goal.weeklyTimesOn(date) == null);
+      (isFulfilledOn(date) ||
+          (goal.weeklyTimesOn(date) == null && !goal.details.quitting));
+
+  /// La semana ya tiene las veces que pedía (RF-27.2).
+  bool isWeekCompleteOn(LocalDate date) =>
+      goal.weeklyTimesOn(date) != null && (weekOn(date)?.isComplete ?? false);
+
+  /// Se puede marcar ese día y todavía hace falta. No significa que esté
+  /// pendiente: para eso está [isDueOn].
+  bool isOpenOn(LocalDate date) =>
+      isAvailableOn(date) && !isFulfilledOn(date) && !isWeekCompleteOn(date);
 
   /// La semana de [date], o nulo si ninguno de sus días es de una meta de veces
   /// por semana.
@@ -130,10 +141,11 @@ final class TrackedGoal extends Equatable {
 
   /// Días que tocaban cumplidos seguidos, desde el último «Empezar de nuevo».
   /// Hoy sin marcar no la rompe. Una meta de veces por semana cuenta semanas
-  /// completas (RF-27.3).
+  /// completas (RF-27.3). La de un hábito para dejar son los días marcados
+  /// seguidos.
   int streak(LocalDate today) {
     if (goal.rhythmOn(today).isWeekly) return _weeklyStreak(today);
-    var count = isDueOn(today) && isFulfilledOn(today) ? 1 : 0;
+    var count = _isFixedOn(today) && isFulfilledOn(today) ? 1 : 0;
     for (final date in _dueBefore(today)) {
       if (!isFulfilledOn(date)) break;
       count++;
@@ -171,7 +183,7 @@ final class TrackedGoal extends Equatable {
     var count = 0;
     for (var date = goal.createdOn; date <= today; date = date.addDays(1)) {
       if (goal.weeklyTimesOn(date) != null) count = 0;
-      if (!_isFixedDueOn(date)) continue;
+      if (!_isFixedOn(date)) continue;
       if (isFulfilledOn(date)) {
         count++;
         if (count > best) best = count;
@@ -203,14 +215,16 @@ final class TrackedGoal extends Equatable {
     return best;
   }
 
-  bool _isFixedDueOn(LocalDate date) =>
-      isDueOn(date) && goal.weeklyTimesOn(date) == null;
+  /// Un día de los fijos que se pudo cumplir: los que mira la racha diaria.
+  bool _isFixedOn(LocalDate date) =>
+      isAvailableOn(date) && goal.weeklyTimesOn(date) == null;
 
   /// Los dos últimos días que tocaban pasaron sin cumplir, y hoy tampoco está
   /// marcada (S-01). Lo anterior a «Empezar de nuevo» no cuenta (S-85).
   bool needsRescue(LocalDate today) {
     if (isFulfilledOn(today) ||
         isOffOn(today) ||
+        goal.details.quitting ||
         goal.rhythmOn(today).isWeekly) {
       return false;
     }
@@ -223,7 +237,7 @@ final class TrackedGoal extends Equatable {
     final first = goal.restartedOn ?? goal.createdOn;
     for (var date = today.addDays(-1); date >= first; date = date.addDays(-1)) {
       if (goal.weeklyTimesOn(date) != null) return;
-      if (isDueOn(date)) yield date;
+      if (isAvailableOn(date)) yield date;
     }
   }
 

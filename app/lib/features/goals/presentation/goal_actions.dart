@@ -38,8 +38,7 @@ class GoalActions extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final cubit = context.read<GoalDetailCubit>();
     final skipped = goal.skipped.contains(today);
-    final canSkip =
-        skipped || (goal.isDueOn(today) && !goal.isFulfilledOn(today));
+    final canSkip = skipped || goal.isOpenOn(today);
     final first = goal.goal.restartedOn ?? goal.goal.createdOn;
     const padding = EdgeInsets.symmetric(horizontal: 12, vertical: 12);
     final buttons = [

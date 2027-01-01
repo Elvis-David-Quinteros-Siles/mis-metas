@@ -125,7 +125,7 @@ class _TodayPageState extends State<TodayPage> {
       before is TodayReady &&
       after is TodayReady &&
       before.plan.date == after.plan.date &&
-      before.plan.total == after.plan.total &&
+      before.plan.goals.length == after.plan.goals.length &&
       before.plan.done != after.plan.done;
 }
 
@@ -558,9 +558,10 @@ class _Day extends StatelessWidget {
           SliverToBoxAdapter(child: DailyPhrase(state.today)),
         const SliverToBoxAdapter(child: PreviousAchievements()),
         const SliverToBoxAdapter(child: ReminderOffer()),
-        if (plan.total == 0 && plan.off.isEmpty) _Message(texts.noGoalsThatDay),
+        if (plan.goals.isEmpty && plan.off.isEmpty)
+          _Message(texts.noGoalsThatDay),
         if (order != null)
-          _Ordered(order.arrange(plan.due), state)
+          _Ordered(order.arrange(plan.goals), state)
         else ...[
           SliverList.builder(
             itemCount: plan.rescue.length,

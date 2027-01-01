@@ -12,7 +12,7 @@ extension MonthTexts on AppLocalizations {
   String dayMark(DayMark mark) => switch (mark) {
     DayMark.done => markDone,
     DayMark.minimal => minimalVersion,
-    DayMark.open => markOpen,
+    DayMark.open || DayMark.neutral => markOpen,
     DayMark.free => markFree,
     DayMark.rest => markRest,
     DayMark.before => markBefore,

@@ -253,6 +253,8 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-125** El límite de metas al día vive en el teléfono, como la frase del día, y empieza en 6. Las plantillas de un área que se quitó siguen disponibles, sin área.
 - **S-126** El cambio de ritmo de RF-27.7 también espera al lunes si solo cambia el número de veces, para no partir la semana. Se aplica el mismo día si la meta se creó hoy o está en pausa. Pausar conserva el ritmo elegido, aunque aún no haya empezado.
 - **S-127** Al cambiar entre días fijos y veces por semana, la racha vuelve a empezar en la otra unidad. La mejor racha mira solo los tramos con el ritmo actual. El total de días cumplidos no cambia.
+- **S-128** Un hábito para dejar sin marcar cuenta en los dos avisos, porque la noche es cuando se sabe si se logró. Como es neutro, no impide un «día de sol» ni tiene porcentaje en «Tu mes». Su racha son los días marcados seguidos: uno sin marcar la termina, sin mostrarlo como un fallo.
+- **S-129** En «Tu mes», una meta de veces por semana cuenta las veces que pedía cada semana; lo que pase de ahí se ve en la rueda y no sube el porcentaje. La semana actual cuenta solo lo cumplido, como hoy en S-52. A la IA no se le dice cuántas veces por semana pide ni que es un hábito para dejar: P-25 no lo incluye.
 
 ## Siguiente paso
 

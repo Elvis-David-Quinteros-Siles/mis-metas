@@ -237,7 +237,7 @@ class _Day extends StatelessWidget {
         colors.onSurface,
       ),
       DayMark.rest => (colors.primaryContainer, null, colors.primary),
-      DayMark.open => (null, null, colors.onSurface),
+      DayMark.open || DayMark.neutral => (null, null, colors.onSurface),
       DayMark.free ||
       DayMark.before ||
       DayMark.future => (null, null, colors.onSurfaceVariant),

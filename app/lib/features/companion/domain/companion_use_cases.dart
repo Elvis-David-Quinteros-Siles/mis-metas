@@ -161,9 +161,17 @@ class CompanionUseCases {
     };
   }
 
+  /// Un hábito para dejar no ocupa un lugar en el día (S-121).
   Future<List<TrackedGoal>> pendingToday() async {
     final goals = await _goals.watchGoals().first;
-    return DayPlan.of(goals, _goals.today, today: _goals.today).pending;
+    return [
+      for (final goal in DayPlan.of(
+        goals,
+        _goals.today,
+        today: _goals.today,
+      ).pending)
+        if (!goal.goal.details.quitting) goal,
+    ];
   }
 
   Future<void> useOrder(DayOrder order) => _store.saveOrder(order);

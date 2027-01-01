@@ -332,7 +332,7 @@ class _WheelPainter extends CustomPainter {
   void _middleText(Canvas canvas, int? day) {
     final big = switch (focus) {
       DayFocus(:final day) => '${summary.doneOn(day)}/${summary.dueOn(day)}',
-      GoalFocus(:final goal) => '${goal?.done ?? summary.done}',
+      GoalFocus(:final goal) => '${goal?.fulfilled ?? summary.fulfilled}',
     };
     _text(
       canvas,
