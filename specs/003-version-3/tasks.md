@@ -69,7 +69,7 @@
 - [x] **T192** Quitar las tareas hechas hace 30 días en la limpieza diaria
 - [x] **T193** Crear el esquema 11 de Drift y la sincronización
   - 🧪 Un paso espera a su meta grande; los dos teléfonos reordenan pasos
-- [ ] **T194** Agregar las fechas especiales al aviso de mañana
+- [x] **T194** Agregar las fechas especiales al aviso de mañana
   - 🧪 Día sin metas, aviso apagado, nombre oculto en la pantalla bloqueada (RF-06.8, S-117)
 - [ ] **T195** 👤 Mostrar el diseño; después crear metas grandes y sus pasos
 - [ ] **T196** Crear tareas, fechas y «Preparar mañana», y mostrarlos en Hoy

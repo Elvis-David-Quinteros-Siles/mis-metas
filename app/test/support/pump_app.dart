@@ -10,6 +10,7 @@ import 'package:mismetas/features/goals/domain/area_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
+import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
 import 'package:mismetas/features/progress/domain/progress_use_cases.dart';
 import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
@@ -29,6 +30,7 @@ import 'fake_companion.dart';
 import 'fake_goals_repository.dart';
 import 'fake_local_data.dart';
 import 'fake_photos.dart';
+import 'fake_planner.dart';
 import 'fake_preferences.dart';
 import 'fake_progress_repository.dart';
 import 'fake_reminders.dart';
@@ -53,6 +55,7 @@ Future<void> pumpApp(
   FakeCompanionStore? companionStore,
   FakeProgressRepository? progress,
   FakeAreas? areas,
+  FakePlanner? planner,
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
   FakeSoundPlayer? sound,
@@ -73,6 +76,7 @@ Future<void> pumpApp(
     companionStore: companionStore,
     progress: progress,
     areas: areas,
+    planner: planner,
     timer: timer,
     alarm: alarm,
     sound: sound,
@@ -97,12 +101,14 @@ void useFakes({
   FakeCompanionStore? companionStore,
   FakeProgressRepository? progress,
   FakeAreas? areas,
+  FakePlanner? planner,
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
   FakeSoundPlayer? sound,
 }) {
   configureDependencies();
   final phone = preferences ?? FakePreferences();
+  final plans = planner ?? FakePlanner();
   var next = 0;
   getIt
     ..allowReassignment = true
@@ -113,12 +119,16 @@ void useFakes({
       ReminderUseCases(
         reminders ?? FakeReminders(),
         goals,
+        plans,
         phoneReminders ?? FakePhoneReminders(),
         now,
       ),
     )
     ..registerSingleton<AreaUseCases>(
       AreaUseCases(areas ?? FakeAreas(), () => 'area-${++next}'),
+    )
+    ..registerSingleton<PlannerUseCases>(
+      PlannerUseCases(plans, () => 'plan-${++next}', now),
     )
     ..registerSingleton<PhotoUseCases>(PhotoUseCases(photos ?? FakePhotos()))
     ..registerSingleton<CoachRepository>(coach ?? FakeCoach())

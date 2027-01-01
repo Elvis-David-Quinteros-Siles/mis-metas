@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
 import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
 
@@ -46,6 +47,7 @@ class RemindersCubit extends Cubit<RemindersState> {
   final ReminderUseCases _reminders;
   final _subscriptions = <StreamSubscription<void>>[];
   List<TrackedGoal>? _goals;
+  List<SpecialDate>? _dates;
   bool _active = false;
   bool _running = false;
   bool _again = false;
@@ -73,6 +75,12 @@ class RemindersCubit extends Cubit<RemindersState> {
           _goals = goals;
           unawaited(_program());
         }),
+      )
+      ..add(
+        _reminders.watchDates().listen((dates) {
+          _dates = dates;
+          unawaited(_program());
+        }),
       );
     unawaited(_checkPermission());
   }
@@ -82,6 +90,7 @@ class RemindersCubit extends Cubit<RemindersState> {
     _active = false;
     _cancelSubscriptions();
     _goals = null;
+    _dates = null;
     emit(const RemindersState());
     unawaited(_program());
   }
@@ -130,8 +139,8 @@ class RemindersCubit extends Cubit<RemindersState> {
         _again = false;
         if (!_active) {
           await _reminders.cancelAll();
-        } else if (_goals case final goals?) {
-          await _reminders.program(goals, state.settings, state.options);
+        } else if ((_goals, _dates) case (final goals?, final dates?)) {
+          await _reminders.program(goals, dates, state.settings, state.options);
         }
       } while (_again);
     } finally {

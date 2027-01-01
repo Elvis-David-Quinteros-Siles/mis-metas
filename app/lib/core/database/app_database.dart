@@ -445,6 +445,20 @@ class AppDatabase extends _$AppDatabase {
     beforeOpen: (_) => customStatement('pragma foreign_keys = on'),
   );
 
+  /// Avisa al empezar y cada vez que cambia alguna de [tables].
+  ///
+  /// Drift comparte las consultas con el mismo texto y solo observa las tablas
+  /// de la primera: por eso el texto lleva sus nombres.
+  Stream<void> watchTables(
+    Set<ResultSetImplementation<dynamic, dynamic>> tables,
+  ) {
+    final names = [for (final table in tables) table.entityName]..sort();
+    return customSelect(
+      "select '${names.join(' ')}'",
+      readsFrom: tables,
+    ).watch();
+  }
+
   /// Hace que la próxima vez se reciba todo de nuevo.
   Future<void> forgetRevision() => (delete(
     appStates,

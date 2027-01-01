@@ -287,6 +287,36 @@
       }
     }
   },
+  "specialDatesReminder": "{count, plural, =1{Hay una fecha especial que recordar.} other{Hay {count} fechas especiales que recordar.}}",
+  "@specialDatesReminder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsAndDatesReminder": "{goals} {count, plural, =1{Y hay una fecha especial que recordar.} other{Y hay {count} fechas especiales que recordar.}}",
+  "@goalsAndDatesReminder": {
+    "placeholders": {
+      "goals": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "specialDateReminder": "{days, plural, =0{Hoy: {name}} =1{Mañana: {name}} other{En {days} días: {name}}}",
+  "@specialDateReminder": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "eveningReminderCount": "{count, plural, =1{Todavía puedes marcar 1 meta.} other{Todavía puedes marcar {count} metas.}}",
   "@eveningReminderCount": {
     "placeholders": {

@@ -252,4 +252,22 @@ void main() {
     await uno.local.clear();
     expect(await progreso(uno), const Progress());
   });
+
+  test('rf19 un reto nuevo se ve enseguida, también con Hoy abierto', () async {
+    final meta = await uno.create(const GoalDraft(text: 'Leer'));
+    final hoyAbierto = uno.goals.watchGoals().listen((_) {});
+    addTearDown(hoyAbierto.cancel);
+    await pumpEventQueue();
+    final retos = <int>[];
+    final planta = uno.progress.watch().listen(
+      (p) => retos.add(p.challenges.length),
+    );
+    addTearDown(planta.cancel);
+    await pumpEventQueue();
+    await uno.progress.startChallenge(meta.id, 21);
+    for (var i = 0; i < 50 && (retos.lastOrNull ?? 0) == 0; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(retos.last, 1);
+  });
 }

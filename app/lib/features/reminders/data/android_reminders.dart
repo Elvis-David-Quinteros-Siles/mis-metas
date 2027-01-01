@@ -56,10 +56,12 @@ class AndroidReminders implements PhoneReminders {
     final body = goals == null
         ? _texts.generalReminder
         : options.showGoals
-        ? goals.join(', ')
-        : isMorning
-        ? _texts.morningReminderCount(goals.length)
-        : _texts.eveningReminderCount(goals.length);
+        ? [
+            if (goals.isNotEmpty) goals.join(', '),
+            for (final (:name, :daysLeft) in reminder.dates)
+              _texts.specialDateReminder(daysLeft, name),
+          ].join('\n')
+        : _counts(goals.length, reminder.dates.length, isMorning: isMorning);
     final details = AndroidNotificationDetails(
       'avisos',
       _texts.reminders,
@@ -92,6 +94,17 @@ class AndroidReminders implements PhoneReminders {
       scheduledDate: tz.TZDateTime.from(reminder.at, tz.UTC),
       notificationDetails: details,
       scheduleMode: mode,
+    );
+  }
+
+  /// Sin nombres: se ve con la pantalla bloqueada (RF-06.8).
+  String _counts(int goals, int dates, {required bool isMorning}) {
+    if (!isMorning) return _texts.eveningReminderCount(goals);
+    if (dates == 0) return _texts.morningReminderCount(goals);
+    if (goals == 0) return _texts.specialDatesReminder(dates);
+    return _texts.goalsAndDatesReminder(
+      _texts.morningReminderCount(goals),
+      dates,
     );
   }
 

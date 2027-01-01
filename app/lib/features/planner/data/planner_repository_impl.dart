@@ -15,8 +15,7 @@ class PlannerRepositoryImpl implements PlannerRepository {
 
   @override
   Stream<Planner> watch() => _db
-      .customSelect('select 1', readsFrom: _store.tables)
-      .watch()
+      .watchTables(_store.tables)
       .asyncMap((_) => _db.transaction(_store.read))
       .map(Planner.of)
       .distinct();
