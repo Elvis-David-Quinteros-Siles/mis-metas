@@ -77,6 +77,7 @@ void main() {
     await tocar(tester, texto('¿Un día difícil?'));
     // La que ya está cumplida no aparece.
     await tocar(tester, texto('Hoy no puedo'));
+    await tocar(tester, texto('Listo'));
     expect(metas.goals.first.skipped, {hoy});
     expect(texto('Hoy no'), findsOneWidget);
     expect(texto('Está bien. La vemos la próxima vez.'), findsOneWidget);
@@ -93,6 +94,7 @@ void main() {
     await abrir(tester);
     await tocar(tester, texto('¿Un día difícil?'));
     await tocar(tester, texto('Hoy no puedo'));
+    await tocar(tester, texto('Listo'));
     await tocar(tester, texto('Leer'));
     expect(metas.goals.first.isFulfilledOn(hoy), isTrue);
     expect(metas.goals.first.skipped, isEmpty);
@@ -143,6 +145,7 @@ void main() {
       await abrir(tester);
       await tocar(tester, find.byTooltip('Ver «Leer»'));
       await tocar(tester, texto('Hoy no puedo'));
+      await tocar(tester, texto('Listo'));
       expect(metas.goals.first.skipped, {hoy});
       expect(texto('Hoy no puedo'), findsNothing);
       await tocar(tester, texto('Hoy sí puedo'));

@@ -68,6 +68,11 @@ class FakeGoalsRepository implements GoalsRepository {
           date: (amount: record.amount, target: record.target),
       },
       skipped: _toggled(g.skipped, date, on: record.skipped),
+      reasons: {
+        for (final entry in g.reasons.entries)
+          if (entry.key != date) entry.key: entry.value,
+        date: ?record.reason,
+      },
     );
   });
 
@@ -104,12 +109,15 @@ class FakeGoalsRepository implements GoalsRepository {
     Map<LocalDate, DayAmount>? amounts,
     Set<LocalDate>? skipped,
     Set<LocalDate>? restDays,
+    Map<LocalDate, DayReason>? reasons,
   }) => TrackedGoal(
     goal ?? g.goal,
     statuses ?? g.statuses,
     amounts: amounts ?? g.amounts,
     skipped: skipped ?? g.skipped,
     restDays: restDays ?? g.restDays,
+    hours: g.hours,
+    reasons: reasons ?? g.reasons,
   );
 
   Future<Result<void, GoalFailure>> _replace(

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
@@ -23,6 +24,8 @@ class FakeServer {
   final tasks = <String, Map<String, dynamic>>{};
   final specialDates = <String, Map<String, dynamic>>{};
   final dayFocus = <String, Map<String, dynamic>>{};
+  final dayNotes = <String, Map<String, dynamic>>{};
+  final monthReviews = <String, Map<String, dynamic>>{};
   final purged = <String, int>{};
   final challenges = <String, Map<String, dynamic>>{};
   final rewards = <String, Map<String, dynamic>>{};
@@ -155,6 +158,46 @@ class FakeServer {
         },
       };
     }
+    if (type == 'saveDayNote') {
+      final date = input['localDate'] as String;
+      final before = dayNotes[date];
+      final isSame =
+          before?['text'] == input['text'] && before?['mood'] == input['mood'];
+      final isConflict =
+          !_applied.contains(operationId) &&
+          before != null &&
+          !isSame &&
+          before['revision'] != input['baseRevision'];
+      if (!isConflict && !isSame && _applied.add(operationId)) {
+        dayNotes[date] = {
+          'localDate': date,
+          'text': input['text'],
+          'mood': input['mood'],
+          'revision': ++revision,
+        };
+      }
+      return {
+        'data': {
+          type: {
+            'note': dayNotes[date],
+            'errors': [
+              if (isConflict) {'code': 'CONFLICT'},
+            ],
+          },
+        },
+      };
+    }
+    if (type == 'saveMonthReview') {
+      final month = input['month'] as String;
+      if (_applied.add(operationId)) {
+        monthReviews[month] = {...input, 'revision': ++revision};
+      }
+      return {
+        'data': {
+          type: {'review': monthReviews[month], 'errors': <Object>[]},
+        },
+      };
+    }
     if (type == 'saveArea') {
       final id = input['id'] as String;
       if (_applied.add(operationId)) {
@@ -270,6 +313,9 @@ class FakeServer {
           'skipped': record.skipped,
           'amount': record.amount,
           'target': record.target,
+          'reason': record.reason?.reason.wireName,
+          'reasonText': record.reason?.text,
+          'doneHour': record.hour,
           'id': before?['id'] ?? input['id'],
           'revision': ++revision,
         };
@@ -354,18 +400,31 @@ class FakeServer {
             skipped: before['skipped'] as bool,
             amount: before['amount'] as int,
             target: before['target'] as int?,
+            reason: reasonOf(
+              before['reason'] as String?,
+              before['reasonText'] as String?,
+            ),
+            hour: before['doneHour'] as int?,
           );
     final isPast =
         LocalDate.parse(input['localDate'] as String) < LocalDate.of(now());
     final target = isPast ? record.target ?? goalTarget : goalTarget;
+    final hour = input['doneHour'] as int?;
     if (type == 'recordCheckIn') {
       return record.mark(
         CheckInStatus.values.byName((input['status'] as String).toLowerCase()),
         skipped: input['skipped'] as bool? ?? false,
         target: target,
+        reason: reasonOf(
+          input['reason'] as String?,
+          input['reasonText'] as String?,
+        ),
+        hour: hour,
       );
     }
-    return target == null ? null : record.add(input['delta'] as int, target);
+    return target == null
+        ? null
+        : record.add(input['delta'] as int, target, hour: hour);
   }
 
   static const _plannerTypes = {
@@ -461,12 +520,14 @@ class FakeServer {
     };
   }
 
-  Map<String, Map<String, Map<String, dynamic>>> get _plannerTables => {
+  Map<String, Map<String, Map<String, dynamic>>> get _simpleTables => {
     'projects': projects,
     'projectSteps': projectSteps,
     'tasks': tasks,
     'specialDates': specialDates,
     'dayFocus': dayFocus,
+    'dayNotes': dayNotes,
+    'monthReviews': monthReviews,
   };
 
   Map<String, dynamic> _changes(int since) {
@@ -475,7 +536,7 @@ class FakeServer {
       ...checkIns.values.map((c) => c['revision'] as int),
       ...restDays.values.map((r) => r['revision'] as int),
       ...areas.values.map((a) => a['revision'] as int),
-      for (final table in _plannerTables.values)
+      for (final table in _simpleTables.values)
         ...table.values.map((p) => p['revision'] as int),
       ...challenges.values.map((c) => c['revision'] as int),
       ...rewards.values.map((r) => r['revision'] as int),
@@ -490,7 +551,7 @@ class FakeServer {
       'checkIns': [...checkIns.values.where((c) => isIn(c['revision'] as int))],
       'restDays': [...restDays.values.where((r) => isIn(r['revision'] as int))],
       'areas': [...areas.values.where((a) => isIn(a['revision'] as int))],
-      for (final MapEntry(:key, :value) in _plannerTables.entries)
+      for (final MapEntry(:key, :value) in _simpleTables.entries)
         key: [...value.values.where((p) => isIn(p['revision'] as int))],
       'challenges': [
         ...challenges.values.where((c) => isIn(c['revision'] as int)),

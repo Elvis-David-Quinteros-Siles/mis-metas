@@ -16,6 +16,7 @@ import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Mark;
 import com.mismetas.goal.domain.Rhythm;
 import com.mismetas.goal.domain.Schedule;
 import java.time.DayOfWeek;
@@ -260,7 +261,8 @@ class GoalServiceTest {
   }
 
   private static RecordCheckInCommand marcar(long id, LocalDate fecha, CheckInStatus estado) {
-    return new RecordCheckInCommand(new UUID(0, id), META, fecha, estado, false);
+    return new RecordCheckInCommand(
+        new UUID(0, id), META, fecha, new Mark(estado, false, null, null, null));
   }
 
   private static Goal guardada(GoalResult resultado) {

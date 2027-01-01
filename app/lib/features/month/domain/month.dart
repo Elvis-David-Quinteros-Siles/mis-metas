@@ -136,7 +136,10 @@ final class GoalMonth extends Equatable {
   bool get isWeekly => weeklyDays.isNotEmpty;
 
   /// Los días marcados del mes, sin importar el ritmo.
-  int get fulfilled => marks.where((m) => m.isFulfilled).length;
+  int get fulfilled => fulfilledUntil(marks.length);
+
+  int fulfilledUntil(int day) =>
+      marks.take(day).where((m) => m.isFulfilled).length;
 
   Iterable<DayMark> get _fixed => marks.indexed
       .where((m) => !weeklyDays.contains(m.$1 + 1))
@@ -233,6 +236,9 @@ final class MonthSummary extends Equatable {
   Iterable<GoalMonth> get onWheel => goals.take(_rings);
 
   int get fulfilled => goals.fold(0, (sum, g) => sum + g.fulfilled);
+
+  int fulfilledUntil(int day) =>
+      goals.fold(0, (sum, g) => sum + g.fulfilledUntil(day));
 
   int get done => goals.fold(0, (sum, g) => sum + g.done);
 

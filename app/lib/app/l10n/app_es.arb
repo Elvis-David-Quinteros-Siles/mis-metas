@@ -1762,5 +1762,230 @@
     }
   },
   "remindLate": "Ese recuerdo ya no llega a tiempo. Puedes elegir otro.",
-  "removeDate": "Eliminar la fecha"
+  "removeDate": "Eliminar la fecha",
+  "closeDay": "Cerrar el día",
+  "closeDayHelp": "Cómo fue hoy y qué va primero mañana",
+  "closeRestDayHelp": "Cómo fue tu día de descanso",
+  "dayClosed": "Ya lo anotaste. Puedes cambiarlo.",
+  "howWasToday": "¿Cómo fue tu día?",
+  "howWasThatDay": "¿Cómo fue ese día?",
+  "moodHelp": "Toca uno, o ninguno.",
+  "moodChosen": "{mood}. Tócalo otra vez para quitarlo.",
+  "@moodChosen": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "writeSomething": "¿Quieres anotar algo?",
+  "writeTodayHint": "Algo que recordar de hoy",
+  "writeThatDayHint": "Algo que recordar",
+  "moodRadiant": "Radiante",
+  "moodHappy": "Feliz",
+  "moodCalm": "En calma",
+  "moodTired": "Con cansancio",
+  "moodTough": "Un día duro",
+  "noteOf": "Tu nota del {date}",
+  "@noteOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "twoNotes": "La escribiste en dos teléfonos. ¿Cuál dejamos?",
+  "twoNotesShort": "La escribiste en dos teléfonos",
+  "onThisPhone": "En este teléfono",
+  "onOtherPhone": "En el otro teléfono",
+  "keepThisNote": "Dejar esta",
+  "twoNotesLater": "Si no eliges ahora, guardamos las dos.",
+  "chooseNote": "Elegir",
+  "changeNote": "Cambiar",
+  "writeThisDay": "Anotar algo de este día",
+  "deleteNoteQuestion": "¿Borrar esta nota?",
+  "deleteNoteHelp": "Es de hace más de una semana: después no podrás escribirla otra vez.",
+  "deleteNote": "Borrar la nota",
+  "noteTooLong": "Escríbelo en 500 caracteres o menos.",
+  "notTodayTitle": "Está bien, hoy no",
+  "waitsForYou": "{goal} te espera la próxima vez.",
+  "@waitsForYou": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "whyNotToday": "¿Quieres anotar por qué? No hace falta.",
+  "reasonNoTime": "Sin tiempo",
+  "reasonTired": "Cansancio",
+  "reasonHealth": "Salud",
+  "reasonForgot": "Lo olvidé",
+  "reasonOther": "Otro",
+  "reasonOtherLabel": "Cuéntalo en pocas palabras",
+  "skippedBecause": "{reason}. La vemos la próxima vez.",
+  "@skippedBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "untilDayOf": "Hasta el día {day}",
+  "@untilDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "besideSameDays": "{month}, junto a los mismos días de {previous}",
+  "@besideSameDays": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "besidePrevious": "{month}, junto a {previous}",
+  "@besidePrevious": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "besidePreviousTitle": "Dos meses, lado a lado",
+  "daysFulfilled": "Días cumplidos",
+  "daysOfSun": "Días de sol",
+  "before": "antes {count}",
+  "@before": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "howWasMonth": "Cómo fue {month}",
+  "@howWasMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "howWasMonthHelp": "Mira lo mejor del mes",
+  "howWasYourMonth": "Cómo fue tu {month}",
+  "@howWasYourMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOfferSunny": "{count, plural, =1{1 día de sol} other{{count} días de sol}}. ¿Lo vemos?",
+  "@reviewOfferSunny": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewOffer": "¿Lo vemos?",
+  "see": "Ver",
+  "yourMonthOf": "Tu {month}",
+  "@yourMonthOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSubtitle": "Mira todo lo que pasó",
+  "reviewFulfilled": "{count, plural, =1{día cumplido} other{días cumplidos}}",
+  "@reviewFulfilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSunny": "{count, plural, =1{día de sol} other{días de sol}}",
+  "@reviewSunny": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewQuiet": "Fue un mes tranquilo. Este nuevo mes está por delante.",
+  "steadiest": "La más constante",
+  "yourMoods": "Tus ánimos",
+  "moodCount": "{mood}: {count}",
+  "@moodCount": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourNotes": "Tus notas",
+  "seeAllNotes": "Ver las {count} notas",
+  "@seeAllNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatHelped": "¿Qué te ayudó?",
+  "whatToChange": "¿Qué quieres cambiar?",
+  "canLeaveBlank": "Puedes dejarlas en blanco.",
+  "bestHour": "Tu mejor hora",
+  "bestHourHelp": "Es cuando más la cumples.",
+  "hoursSame": "De {from} a {to} {when}",
+  "@hoursSame": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursTwo": "De {from} {whenFrom} a {to} {whenTo}",
+  "@hoursTwo": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "whenFrom": {
+        "type": "String"
+      },
+      "to": {
+        "type": "int"
+      },
+      "whenTo": {
+        "type": "String"
+      }
+    }
+  },
+  "atDawn": "de la madrugada",
+  "inMorning": "de la mañana",
+  "atNoon": "del mediodía",
+  "inAfternoon": "de la tarde",
+  "atNight": "de la noche"
 }

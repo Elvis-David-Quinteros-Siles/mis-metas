@@ -10,6 +10,7 @@ import 'package:mismetas/features/goals/domain/area_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
+import 'package:mismetas/features/journal/domain/journal_use_cases.dart';
 import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
 import 'package:mismetas/features/progress/domain/progress_use_cases.dart';
 import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
@@ -28,6 +29,7 @@ import 'fake_auth_repository.dart';
 import 'fake_coach.dart';
 import 'fake_companion.dart';
 import 'fake_goals_repository.dart';
+import 'fake_journal.dart';
 import 'fake_local_data.dart';
 import 'fake_photos.dart';
 import 'fake_planner.dart';
@@ -59,6 +61,7 @@ Future<void> pumpApp(
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
   FakeSoundPlayer? sound,
+  FakeJournal? journal,
 }) async {
   final reloj = now ?? () => viernes;
   useFakes(
@@ -80,6 +83,7 @@ Future<void> pumpApp(
     timer: timer,
     alarm: alarm,
     sound: sound,
+    journal: journal,
   );
   addTearDown(getIt.reset);
   await tester.pumpWidget(const MisMetasApp());
@@ -105,6 +109,7 @@ void useFakes({
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
   FakeSoundPlayer? sound,
+  FakeJournal? journal,
 }) {
   configureDependencies();
   final phone = preferences ?? FakePreferences();
@@ -129,6 +134,9 @@ void useFakes({
     )
     ..registerSingleton<PlannerUseCases>(
       PlannerUseCases(plans, () => 'plan-${++next}', now),
+    )
+    ..registerSingleton<JournalUseCases>(
+      JournalUseCases(journal ?? FakeJournal(), now),
     )
     ..registerSingleton<PhotoUseCases>(PhotoUseCases(photos ?? FakePhotos()))
     ..registerSingleton<CoachRepository>(coach ?? FakeCoach())

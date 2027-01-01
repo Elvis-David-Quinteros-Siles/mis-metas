@@ -9,6 +9,7 @@ class SolHeader extends StatelessWidget {
     required this.stage,
     required this.mood,
     this.title,
+    this.subtitle,
     this.height = 212,
     super.key,
   });
@@ -16,6 +17,7 @@ class SolHeader extends StatelessWidget {
   final int stage;
   final SolMood mood;
   final String? title;
+  final String? subtitle;
 
   /// Sin contar la barra de estado. Con letra grande puede crecer.
   final double height;
@@ -45,7 +47,21 @@ class SolHeader extends StatelessWidget {
                 Padding(
                   // A la derecha va Sol; abajo, las montañas.
                   padding: const EdgeInsets.fromLTRB(20, 0, 140, 52),
-                  child: SceneTitle(title, color: color),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SceneTitle(title, color: color),
+                      if (subtitle case final subtitle?)
+                        Text(
+                          subtitle,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: color,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                    ],
+                  ),
                 ),
             ],
           ),

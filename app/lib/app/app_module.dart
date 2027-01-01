@@ -42,6 +42,9 @@ import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/onboarding/domain/guide.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
+import 'package:mismetas/features/journal/data/journal_repository_impl.dart';
+import 'package:mismetas/features/journal/domain/journal_repository.dart';
+import 'package:mismetas/features/journal/domain/journal_use_cases.dart';
 import 'package:mismetas/features/planner/data/planner_repository_impl.dart';
 import 'package:mismetas/features/planner/domain/planner_repository.dart';
 import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
@@ -205,6 +208,14 @@ abstract class AppModule {
   @lazySingleton
   AreaUseCases areaUseCases(AreasRepository repository) =>
       AreaUseCases(repository, newUuidV7);
+
+  @lazySingleton
+  JournalRepository journalRepository(AppDatabase database) =>
+      JournalRepositoryImpl(database, newUuidV7);
+
+  @lazySingleton
+  JournalUseCases journalUseCases(JournalRepository repository) =>
+      JournalUseCases(repository, DateTime.now);
 
   @lazySingleton
   PlannerRepository plannerRepository(AppDatabase database) =>

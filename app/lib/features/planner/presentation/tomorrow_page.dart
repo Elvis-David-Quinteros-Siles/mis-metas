@@ -17,7 +17,7 @@ import 'package:mismetas/features/planner/presentation/task_widgets.dart';
 import 'package:mismetas/features/planner/presentation/tomorrow_cubit.dart';
 import 'package:mismetas/features/today/domain/day_view.dart';
 
-/// La entrada a «Preparar mañana», con Sol dormido.
+/// La entrada a «Preparar mañana».
 class TomorrowCard extends StatelessWidget {
   const TomorrowCard({required this.chosen, super.key});
 
@@ -27,6 +27,31 @@ class TomorrowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    return NightCard(
+      title: texts.prepareTomorrow,
+      help: chosen == 0
+          ? texts.prepareTomorrowHelp
+          : texts.preparedTomorrow(chosen),
+      onTap: () => unawaited(context.push(Routes.tomorrow)),
+    );
+  }
+}
+
+/// Lleva a algo de la noche, con Sol dormido.
+class NightCard extends StatelessWidget {
+  const NightCard({
+    required this.title,
+    required this.help,
+    required this.onTap,
+    super.key,
+  });
+
+  final String title;
+  final String help;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final night = theme.extension<SkyColors>()!.stages.first;
     return MergeSemantics(
@@ -37,7 +62,7 @@ class TomorrowCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => unawaited(context.push(Routes.tomorrow)),
+            onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
               child: Row(
@@ -54,14 +79,12 @@ class TomorrowCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          texts.prepareTomorrow,
+                          title,
                           style: bold(theme.textTheme.bodyMedium)
                               ?.copyWith(color: night.text, fontSize: 18),
                         ),
                         Text(
-                          chosen == 0
-                              ? texts.prepareTomorrowHelp
-                              : texts.preparedTomorrow(chosen),
+                          help,
                           style: soft(context)?.copyWith(color: night.text),
                         ),
                       ],

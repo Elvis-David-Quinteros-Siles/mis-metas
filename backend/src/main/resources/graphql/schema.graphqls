@@ -8,6 +8,8 @@ scalar DateTime
 scalar LocalTime
 
 enum DayPart { MORNING AFTERNOON NIGHT ANYTIME }
+enum SkipReason { NO_TIME TIRED HEALTH FORGOT OTHER }
+enum Mood { RADIANT HAPPY CALM TIRED TOUGH }
 enum Weekday { MON TUE WED THU FRI SAT SUN }
 "NONE significa desmarcado; el registro no se borra."
 enum CheckInStatus { DONE MINIMAL NONE }
@@ -36,6 +38,8 @@ type Mutation {
   saveTask(operationId: ID!, input: TaskInput!): TaskPayload!
   saveSpecialDate(operationId: ID!, input: SpecialDateInput!): SpecialDatePayload!
   setDayFocus(operationId: ID!, input: DayFocusInput!): DayFocusPayload!
+  saveDayNote(operationId: ID!, input: DayNoteInput!): DayNotePayload!
+  saveMonthReview(operationId: ID!, input: MonthReviewInput!): MonthReviewPayload!
   saveReward(operationId: ID!, input: RewardInput!): RewardPayload!
   startChallenge(operationId: ID!, input: StartChallengeInput!): ChallengePayload!
   "Un reto ya terminado no cambia (S-76)."
@@ -107,6 +111,12 @@ type CheckIn {
   status: CheckInStatus!
   "«Hoy no puedo». Si es verdadero, status es NONE: así lo entiende la app 8 (S-73)."
   skipped: Boolean!
+  "Solo con skipped."
+  reason: SkipReason
+  "Solo con OTHER. Hasta 120 caracteres."
+  reasonText: String
+  "Hora local, de 0 a 23, en que se cumplió. Nula si se marcó otro día."
+  doneHour: Int
   "Cuánto se sumó ese día. 0 en metas sin cantidad."
   amount: Int!
   "La cantidad que tenía la meta ese día (RF-20.6)."
@@ -244,6 +254,8 @@ type ChangeSet {
   tasks: [Task!]!
   specialDates: [SpecialDate!]!
   dayFocus: [DayFocus!]!
+  dayNotes: [DayNote!]!
+  monthReviews: [MonthReview!]!
   "Nulo si no cambió."
   garden: Garden
   "Nulo si no cambió."
@@ -252,6 +264,17 @@ type ChangeSet {
   nextRevision: Int!
   hasMore: Boolean!
 }
+
+"text vacío y mood nulo: se borró."
+type DayNote { localDate: Date! text: String! mood: Mood revision: Int! }
+"baseRevision 0: no había nota."
+input DayNoteInput { localDate: Date! text: String! mood: Mood baseRevision: Int! }
+"Con CONFLICT, note contiene la del servidor y la persona elige (S-110)."
+type DayNotePayload { note: DayNote errors: [UserError!]! }
+"month es el primer día del mes."
+type MonthReview { month: Date! helped: String! change: String! revision: Int! }
+input MonthReviewInput { month: Date! helped: String! change: String! }
+type MonthReviewPayload { review: MonthReview errors: [UserError!]! }
 
 type GoalSuggestion {
   text: String!
@@ -396,12 +419,24 @@ input CheckInInput {
   status: CheckInStatus!
   "Solo con status NONE; con otro es VALIDATION."
   skipped: Boolean = false
+  "Sin él, se conserva el que había mientras siga skipped."
+  reason: SkipReason
+  reasonText: String
+  "La app la envía solo al marcar el día de hoy (RF-33.2). Se conserva la primera."
+  doneHour: Int
 }
 """
 Suma delta, que puede ser negativo. El resultado queda entre 0 y 999, y al llegar a la
 cantidad el registro pasa a DONE. Enviar la suma y no el total junta dos teléfonos (RF-20.5).
 """
-input AmountInput { id: ID! goalId: ID! localDate: Date! delta: Int! }
+input AmountInput {
+  id: ID!
+  goalId: ID!
+  localDate: Date!
+  delta: Int!
+  "Se guarda si con esta suma el día queda cumplido."
+  doneHour: Int
+}
 "Hasta 30 caracteres. Quitar un área no cambia sus metas: quedan sin área."
 input AreaInput { id: ID! name: String! style: Int! removed: Boolean = false }
 input RestDayInput { localDate: Date! resting: Boolean! }

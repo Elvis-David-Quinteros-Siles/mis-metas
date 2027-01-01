@@ -74,22 +74,26 @@
 - [x] **T195** 👤 Mostrar el diseño; después crear metas grandes y sus pasos
 - [x] **T196** Crear tareas, fechas y «Preparar mañana», y mostrarlos en Hoy
   - 🧪 Orden: rescate, elegidas, importantes; orden de la IA (S-116); imágenes de la versión 2 sin cambios (RNF-16)
-- [ ] **T197** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T197** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2027-01-01: la política de privacidad menciona los planes, y se publicó antes que la app
+  - Dos teléfonos contra la imagen del servidor, con lo planeado y cortes de conexión. Pasan las 13 pruebas con tres semillas
+  - Medido el 2027-01-01 en GitHub, tres veces cada una: la parte 3.2 y `main` cumplen RNF-02 en una cada una, con cifras parecidas. No hay retroceso; las demás pasaron de 300 ms por la máquina (P-31)
+  - Publicada el 2027-01-01: servidor con la migración V15 y app 0.3.2 (16), por enlace directo. La ficha del portafolio sigue en la 13
 
 **Revisión:** la persona prepara mañana en un minuto y, al día siguiente, marcar sigue tomando 10 segundos.
 
 ## Parte 3.3: reflexión (RF-32, RF-33)
 
-- [ ] **T200** Probar y crear en la app mejor hora, comparación y revisión del mes
+- [x] **T200** Probar y crear en la app mejor hora, comparación y revisión del mes
   - 🧪 Menos de 10 días con hora, empate, mes en curso hasta el mismo día, primer mes sin anterior
-- [ ] **T201** Crear motivo y hora en `goal`, y el módulo `journal` con notas y revisiones · V16
+- [x] **T201** Crear motivo y hora en `goal`, y el módulo `journal` con notas y revisiones · V16
   - 🧪 Conflicto de notas, desmarcar borra la hora, motivo sin «Hoy no puedo», registros limpios
   - 🧪 Nada de esto sale hacia la IA (P-37)
-- [ ] **T202** Crear el esquema 12 de Drift y la sincronización
+- [x] **T202** Crear el esquema 12 de Drift y la sincronización
   - 🧪 Dos notas del mismo día sin internet: no se pierde ninguna (S-110)
-- [ ] **T203** 👤 Mostrar el diseño y los cinco ánimos; después crear nota, ánimo y motivos
+- [x] **T203** 👤 Mostrar el diseño y los cinco ánimos; después crear nota, ánimo y motivos
   - 🧪 Cerrar sin elegir, nunca se pide por un día sin cumplir (RF-32.5), solo lectura después de 6 días
-- [ ] **T204** Crear mejor hora, comparación y revisión en el detalle y «Tu mes»
+- [x] **T204** Crear mejor hora, comparación y revisión en el detalle y «Tu mes»
   - 🧪 Menos que el mes anterior: sin rojo, flechas ni comentarios; una sola oferta en Hoy
 - [ ] **T205** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
 

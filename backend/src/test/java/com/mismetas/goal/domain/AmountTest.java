@@ -46,56 +46,68 @@ class AmountTest {
 
   @Test
   void rf20_2_alLlegarALaCantidadQuedaCumplida() {
-    var cinco = vacio().adding(5, 8);
+    var cinco = vacio().adding(5, null, 8);
     assertThat(cinco.status()).isEqualTo(CheckInStatus.NONE);
     assertThat(cinco.amount()).isEqualTo(5);
     assertThat(cinco.target()).isEqualTo(8);
-    assertThat(cinco.adding(3, 8).status()).isEqualTo(CheckInStatus.DONE);
+    assertThat(cinco.adding(3, null, 8).status()).isEqualTo(CheckInStatus.DONE);
   }
 
   @Test
   void rf20_4_alRestarVuelveAEmpezada() {
-    var resta = vacio().adding(8, 8).adding(-1, 8);
+    var resta = vacio().adding(8, null, 8).adding(-1, null, 8);
     assertThat(resta.status()).isEqualTo(CheckInStatus.NONE);
     assertThat(resta.amount()).isEqualTo(7);
   }
 
   @Test
   void rf20_3_elTotalQuedaEntre0Y999() {
-    assertThat(vacio().adding(2, 8).adding(-5, 8).amount()).isZero();
-    assertThat(vacio().adding(999, 8).adding(5, 8).amount()).isEqualTo(999);
-    esInvalido("delta", () -> vacio().adding(0, 8));
-    esInvalido("delta", () -> vacio().adding(1000, 8));
-    esInvalido("delta", () -> vacio().adding(-1000, 8));
+    assertThat(vacio().adding(2, null, 8).adding(-5, null, 8).amount()).isZero();
+    assertThat(vacio().adding(999, null, 8).adding(5, null, 8).amount()).isEqualTo(999);
+    esInvalido("delta", () -> vacio().adding(0, null, 8));
+    esInvalido("delta", () -> vacio().adding(1000, null, 8));
+    esInvalido("delta", () -> vacio().adding(-1000, null, 8));
   }
 
   @Test
   void rf20_sumarEnUnaMetaSinCantidadNoSePuede() {
-    esInvalido("goalId", () -> vacio().adding(1, null));
+    esInvalido("goalId", () -> vacio().adding(1, null, null));
   }
 
   @Test
   void rnf10_completarDeUnaVezDejaLaCantidadDelDiaYDesmarcarLaVacia() {
-    var completa = vacio().adding(3, 8).marked(CheckInStatus.DONE, false, 8);
+    var completa =
+        vacio().adding(3, null, 8).marked(new Mark(CheckInStatus.DONE, false, null, null, null), 8);
     assertThat(completa.amount()).isEqualTo(8);
-    assertThat(vacio().adding(9, 8).marked(CheckInStatus.DONE, false, 8).amount()).isEqualTo(9);
-    assertThat(completa.marked(CheckInStatus.NONE, false, 8).amount()).isZero();
+    assertThat(
+            vacio()
+                .adding(9, null, 8)
+                .marked(new Mark(CheckInStatus.DONE, false, null, null, null), 8)
+                .amount())
+        .isEqualTo(9);
+    assertThat(completa.marked(new Mark(CheckInStatus.NONE, false, null, null, null), 8).amount())
+        .isZero();
   }
 
   @Test
   void s68_laVersionMinimaConservaLoSumadoYPasaACompletaAlLlegar() {
-    var minima = vacio().adding(3, 8).marked(CheckInStatus.MINIMAL, false, 8);
+    var minima =
+        vacio()
+            .adding(3, null, 8)
+            .marked(new Mark(CheckInStatus.MINIMAL, false, null, null, null), 8);
     assertThat(minima.amount()).isEqualTo(3);
-    assertThat(minima.adding(1, 8).status()).isEqualTo(CheckInStatus.MINIMAL);
-    assertThat(minima.adding(5, 8).status()).isEqualTo(CheckInStatus.DONE);
+    assertThat(minima.adding(1, null, 8).status()).isEqualTo(CheckInStatus.MINIMAL);
+    assertThat(minima.adding(5, null, 8).status()).isEqualTo(CheckInStatus.DONE);
   }
 
   @Test
   void s95_noPuedoConservaLoSumadoYSumarLoQuita() {
-    var omitida = vacio().adding(3, 8).marked(CheckInStatus.NONE, true, 8);
+    var omitida =
+        vacio().adding(3, null, 8).marked(new Mark(CheckInStatus.NONE, true, null, null, null), 8);
     assertThat(omitida.amount()).isEqualTo(3);
-    assertThat(omitida.marked(CheckInStatus.NONE, false, 8).amount()).isEqualTo(3);
-    var sumada = omitida.adding(1, 8);
+    assertThat(omitida.marked(new Mark(CheckInStatus.NONE, false, null, null, null), 8).amount())
+        .isEqualTo(3);
+    var sumada = omitida.adding(1, null, 8);
     assertThat(sumada.skipped()).isFalse();
     assertThat(sumada.amount()).isEqualTo(4);
   }

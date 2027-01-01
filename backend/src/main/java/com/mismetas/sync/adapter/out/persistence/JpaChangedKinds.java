@@ -27,6 +27,8 @@ class JpaChangedKinds implements ChangedKindsPort {
           Map.entry(Kind.TASK, "tasks"),
           Map.entry(Kind.SPECIAL_DATE, "special_dates"),
           Map.entry(Kind.DAY_FOCUS, "day_focus"),
+          Map.entry(Kind.DAY_NOTE, "day_notes"),
+          Map.entry(Kind.MONTH_REVIEW, "month_reviews"),
           Map.entry(Kind.GARDEN, "account_gardens"),
           Map.entry(Kind.REMINDERS, "reminder_settings"),
           Map.entry(Kind.PURGED_GOAL, "purged_goals"));

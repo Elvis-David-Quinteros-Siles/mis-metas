@@ -18,6 +18,8 @@ public interface ChangedKindsPort {
     TASK,
     SPECIAL_DATE,
     DAY_FOCUS,
+    DAY_NOTE,
+    MONTH_REVIEW,
     GARDEN,
     REMINDERS,
     PURGED_GOAL

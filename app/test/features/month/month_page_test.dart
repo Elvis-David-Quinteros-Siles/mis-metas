@@ -27,7 +27,7 @@ void main() {
     DateTime Function()? now,
   ]) async {
     tester.view
-      ..physicalSize = const Size(390, 1100)
+      ..physicalSize = const Size(390, 1400)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await pumpApp(tester, metas ?? _metas(), now: now);

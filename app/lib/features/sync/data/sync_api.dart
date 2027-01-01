@@ -4,7 +4,8 @@ import 'package:mismetas/features/sync/data/pending_operation.dart';
 
 typedef Json = Map<String, dynamic>;
 
-/// Respuesta a una operación. Con `CONFLICT`, [goal] es la versión del servidor.
+/// Respuesta a una operación. Con `CONFLICT`, [goal] o [note] es la versión del
+/// servidor.
 typedef OperationAnswer = ({
   String? error,
   Json? goal,
@@ -15,6 +16,8 @@ typedef OperationAnswer = ({
   Json? challenge,
   Json? area,
   Json? planned,
+  Json? note,
+  Json? review,
 });
 
 class SyncApi {
@@ -26,7 +29,8 @@ class SyncApi {
       'target unit durationMinutes important areaId '
       'quitting ramp { to by since } revision';
   static const _checkIn =
-      'id goalId localDate status skipped amount target revision';
+      'id goalId localDate status skipped reason reasonText doneHour '
+      'amount target revision';
   static const _area = 'id name style removed revision';
   static const _project =
       'id name why areaId dueOn finishedOn removed revision';
@@ -36,6 +40,8 @@ class SyncApi {
   static const _specialDate =
       'id name date yearly remindBefore removed revision';
   static const _dayFocus = 'localDate itemIds revision';
+  static const _dayNote = 'localDate text mood revision';
+  static const _monthReview = 'month helped change revision';
   static const _restDay = 'localDate resting revision';
 
   static const _reward =
@@ -61,6 +67,8 @@ class SyncApi {
     'saveTask': ('TaskInput', 'task { $_task }'),
     'saveSpecialDate': ('SpecialDateInput', 'specialDate { $_specialDate }'),
     'setDayFocus': ('DayFocusInput', 'dayFocus { $_dayFocus }'),
+    'saveDayNote': ('DayNoteInput', 'note { $_dayNote }'),
+    'saveMonthReview': ('MonthReviewInput', 'review { $_monthReview }'),
     'updateReminders': ('ReminderInput', 'reminders { $_reminders }'),
     'saveReward': ('RewardInput', 'reward { $_reward }'),
     'startChallenge': ('StartChallengeInput', 'challenge { $_challenge }'),
@@ -92,6 +100,8 @@ class SyncApi {
       reward: payload['reward'] as Json?,
       challenge: payload['challenge'] as Json?,
       area: payload['area'] as Json?,
+      note: payload['note'] as Json?,
+      review: payload['review'] as Json?,
       planned: payload[operation.planned?.answer] as Json?,
     );
   }
@@ -121,6 +131,7 @@ class SyncApi {
       'projects { $_project } projectSteps { $_projectStep } '
       'tasks { $_task } specialDates { $_specialDate } '
       'dayFocus { $_dayFocus } '
+      'dayNotes { $_dayNote } monthReviews { $_monthReview } '
       'challenges { $_challenge } rewards { $_reward } '
       'garden { purgedDays } '
       'reminders { $_reminders } '

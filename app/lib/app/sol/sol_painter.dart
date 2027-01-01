@@ -16,7 +16,7 @@ double _wave(double seconds, double period) =>
 /// Dibuja a Sol con el cuerpo en el centro y de radio [radius].
 ///
 /// [seconds] es el tiempo que lleva moviéndose y [life] cuánto se mueve: con 0
-/// queda en su postura de descanso.
+/// queda en su postura de descanso. Sin [hands], en dibujos pequeños.
 void paintSol(
   Canvas canvas,
   Offset center,
@@ -24,6 +24,7 @@ void paintSol(
   required SolPose pose,
   required double seconds,
   required double life,
+  bool hands = true,
 }) {
   canvas
     ..save()
@@ -59,8 +60,10 @@ void paintSol(
   _face(canvas, pose, seconds, life);
   if (pose.cap > 0) _cap(canvas, pose.cap, life * sin(2 * pi * seconds / 3.6));
   if (pose.prop == SolProp.book) _book(canvas);
-  _hand(canvas, pose.left, -1, seconds, life);
-  _hand(canvas, pose.right, 1, seconds, life, prop: pose.prop);
+  if (hands) {
+    _hand(canvas, pose.left, -1, seconds, life);
+    _hand(canvas, pose.right, 1, seconds, life, prop: pose.prop);
+  }
   canvas.restore();
   if (pose.cap == 1 && life > 0) {
     _snores(canvas, center, radius / 50, seconds, life);
@@ -211,6 +214,12 @@ void _eyes(Canvas canvas, SolPose pose, double seconds, double life) {
       canvas
         ..drawPath(_curve(-25, -5, 8, 8, 16, 0), _stroke(_ink, 4.2))
         ..drawPath(_curve(9, -5, 8, 8, 16, 0), _stroke(_ink, 4.2));
+    case SolEyes.sleepy:
+      for (final x in [-17.0, 17.0]) {
+        canvas
+          ..drawArc(_oval(x, -5, 6, 7), 0, pi, true, _fill(_ink))
+          ..drawPath(_curve(x - 8, -5, 8, 0, 16, 0), _stroke(_ink, 4.2));
+      }
   }
   canvas.restore();
 }

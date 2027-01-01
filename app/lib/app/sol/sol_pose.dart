@@ -49,7 +49,14 @@ SolMood solMood(int done, int total) {
   return done * 2 > total ? SolMood.happy : SolMood.awake;
 }
 
-enum SolEyes { open, joyful, closed }
+enum SolEyes {
+  open,
+  joyful,
+  closed,
+
+  /// Entrecerrados, de quien ya quiere descansar.
+  sleepy,
+}
 
 enum SolMouth {
   smile,

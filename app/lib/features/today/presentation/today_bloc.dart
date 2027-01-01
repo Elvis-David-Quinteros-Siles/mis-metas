@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
@@ -77,6 +78,13 @@ final class SkipChanged extends TodayEvent {
   const SkipChanged(this.goalId, {required this.skipped});
   final String goalId;
   final bool skipped;
+}
+
+/// Por qué hoy no se puede, si la persona quiso contarlo (RF-32.4).
+final class SkipReasonChosen extends TodayEvent {
+  const SkipReasonChosen(this.goalId, this.why);
+  final String goalId;
+  final DayReason why;
 }
 
 /// «Ver todas», en el mensaje de regreso.
@@ -239,6 +247,17 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
       (event, emit) => _write(
         emit,
         _goals.setSkipped(event.goalId, _selected, skipped: event.skipped),
+      ),
+    );
+    on<SkipReasonChosen>(
+      (event, emit) => _write(
+        emit,
+        _goals.setSkipReason(
+          event.goalId,
+          _today,
+          event.why.reason,
+          text: event.why.text,
+        ),
       ),
     );
     on<RaiseAnswered>(

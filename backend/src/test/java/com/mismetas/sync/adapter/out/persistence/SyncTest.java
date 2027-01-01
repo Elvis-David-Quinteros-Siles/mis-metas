@@ -18,6 +18,7 @@ import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Mark;
 import com.mismetas.goal.domain.Rhythm;
 import com.mismetas.progress.application.port.in.ProgressUseCase;
 import com.mismetas.progress.application.port.in.ProgressUseCase.SaveRewardCommand;
@@ -326,7 +327,8 @@ class SyncTest {
   }
 
   private static RecordCheckInCommand marcar(Goal meta, UUID id, LocalDate fecha) {
-    return new RecordCheckInCommand(id, meta.id(), fecha, CheckInStatus.DONE, false);
+    return new RecordCheckInCommand(
+        id, meta.id(), fecha, new Mark(CheckInStatus.DONE, false, null, null, null));
   }
 
   private static Goal guardada(GoalResult resultado) {

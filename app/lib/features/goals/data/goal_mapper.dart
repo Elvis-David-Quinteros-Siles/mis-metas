@@ -9,7 +9,10 @@ const weekdayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
 /// Los valores guardados son los del esquema GraphQL.
 extension EnumWireName on Enum {
-  String get wireName => name.toUpperCase();
+  /// `noTime` es `NO_TIME`.
+  String get wireName => name
+      .replaceAllMapped(RegExp('[A-Z]'), (letter) => '_${letter[0]}')
+      .toUpperCase();
 }
 
 T enumOf<T extends Enum>(List<T> values, String wireName) =>
@@ -186,9 +189,16 @@ extension RecordToData on DayRecord {
     skipped: Value(skipped),
     amount: Value(amount),
     target: Value(target),
+    reason: Value(reason?.reason.wireName),
+    reasonText: Value(reason?.text),
+    doneHour: Value(hour),
     revision: Value(revision),
   );
 }
+
+DayReason? reasonOf(String? reason, String? text) => reason == null
+    ? null
+    : (reason: enumOf(SkipReason.values, reason), text: text);
 
 extension StatusFromData on CheckInRow {
   CheckInStatus get domainStatus => enumOf(CheckInStatus.values, status);

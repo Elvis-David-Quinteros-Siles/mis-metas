@@ -96,6 +96,14 @@ class GoalStore {
                 if (c.skipped) LocalDate.parse(c.localDate),
             },
             restDays: restDays,
+            hours: {
+              for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
+                LocalDate.parse(c.localDate): ?c.doneHour,
+            },
+            reasons: {
+              for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])
+                LocalDate.parse(c.localDate): ?reasonOf(c.reason, c.reasonText),
+            },
           ),
           {
             for (final c in checkInsOf[goal.id] ?? const <CheckInRow>[])

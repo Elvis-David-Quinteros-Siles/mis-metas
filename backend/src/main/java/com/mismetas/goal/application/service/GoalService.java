@@ -164,7 +164,7 @@ public class GoalService implements GoalUseCase {
         command.goalId(),
         command.id(),
         command.localDate(),
-        (day, target) -> day.marked(command.status(), command.skipped(), target));
+        (day, target) -> day.marked(command.mark(), target));
   }
 
   @Override
@@ -176,7 +176,7 @@ public class GoalService implements GoalUseCase {
         command.goalId(),
         command.id(),
         command.localDate(),
-        (day, target) -> day.adding(command.delta(), target));
+        (day, target) -> day.adding(command.delta(), command.doneHour(), target));
   }
 
   /** {@code change} recibe el registro de ese día y su cantidad. */

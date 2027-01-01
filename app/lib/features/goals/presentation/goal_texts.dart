@@ -17,6 +17,7 @@ extension GoalTexts on AppLocalizations {
     GoalFailure.textRequired => goalTextRequired,
     GoalFailure.textTooLong ||
     GoalFailure.cueTooLong ||
+    GoalFailure.reasonTooLong ||
     GoalFailure.whyTooLong ||
     GoalFailure.minimalVersionTooLong => goalTooLong,
     GoalFailure.targetNotAllowed => targetNotAllowed,
@@ -103,6 +104,24 @@ extension GoalTexts on AppLocalizations {
               ? DateFormat.MMMMd(localeName)
               : DateFormat.yMMMMd(localeName))
           .format(date.midnight);
+
+  /// «De 7 a 9 de la mañana»: las dos horas que empiezan en [hour].
+  String bestHours(int hour) {
+    final end = hour + 2;
+    int onClock(int hour) => (hour + 11) % 12 + 1;
+    final (from, to) = (_partOfDay(hour), _partOfDay(end));
+    return from == to
+        ? hoursSame(onClock(hour), onClock(end), from)
+        : hoursTwo(onClock(hour), from, onClock(end), to);
+  }
+
+  String _partOfDay(int hour) => switch (hour) {
+    0 || >= 19 => atNight,
+    < 6 => atDawn,
+    < 12 => inMorning,
+    12 => atNoon,
+    _ => inAfternoon,
+  };
 
   /// «lunes 11 de enero».
   String weekdayDate(LocalDate date) =>

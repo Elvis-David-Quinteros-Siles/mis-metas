@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,9 +52,17 @@ class GoalDetailPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: GoalHistory(
                   state,
-                  challenge: GoalChallenge(
-                    goal: state.goal,
-                    order: state.history.order,
+                  challenge: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      if (state.goal.bestHour case final hour?)
+                        _BestHour(hour, state.history.order),
+                      GoalChallenge(
+                        goal: state.goal,
+                        order: state.history.order,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -172,6 +182,51 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// La franja de dos horas en que más se cumple (RF-33.1).
+class _BestHour extends StatelessWidget {
+  const _BestHour(this.hour, this.order);
+
+  final int hour;
+  final int order;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final palette = theme.extension<GoalColors>()!;
+    final soft = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontSize: 14,
+      height: 20 / 14,
+    );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: palette.accent(max(0, order)),
+              child: Icon(Icons.schedule, color: palette.onAccent),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(texts.bestHour, style: soft),
+                  SceneTitle(texts.bestHours(hour), size: 20),
+                  Text(texts.bestHourHelp, style: soft),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

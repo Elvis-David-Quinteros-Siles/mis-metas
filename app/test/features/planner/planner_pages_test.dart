@@ -80,7 +80,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester, FakePlanner());
-      for (final nuevo in ['Tareas', 'Lo primero', 'Preparar mañana']) {
+      for (final nuevo in ['Tareas', 'Lo primero', 'Cerrar el día']) {
         expect(find.text(nuevo), findsNothing);
       }
     });
@@ -264,6 +264,7 @@ void main() {
         Task(id: 'u', text: 'Pasado', plannedOn: hoy.addDays(2)),
       ]);
       await abrir(tester, planes);
+      await tocar(tester, find.text('Cerrar el día'));
       await tocar(tester, find.text('Preparar mañana'));
       expect(find.text('sábado 26 de diciembre'), findsOneWidget);
       expect(find.text('Pasado'), findsNothing);
@@ -282,6 +283,7 @@ void main() {
       await tocar(tester, find.byTooltip('Elegir «Caminar»'));
       expect(planes.planner.focusOn(maniana), ['t', 'Meditar', 'Caminar']);
       await tocar(tester, find.text('Listo, a descansar'));
+      await tocar(tester, find.text('Listo'));
       expect(find.text('viernes, 25 de diciembre'), findsOneWidget);
       // No cambia lo de hoy.
       expect(find.text('Lo primero'), findsNothing);

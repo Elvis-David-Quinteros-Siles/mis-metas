@@ -267,6 +267,14 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-139** Lo elegido va en «Lo primero», en el orden en que se eligió; una meta en rescate se queda arriba, y una tarea hecha no cambia de sitio. Si hay un orden aceptado con la IA, «Lo primero» no aparece y las tareas quedan en su sección (S-116).
 - **S-140** En un día anterior, las tareas hechas solo se leen: desmarcarlas ahí las haría saltar a hoy.
 - **S-141** Una fecha especial que no se repite y ya pasó sigue en «Planes», al final, hasta que la persona la elimine.
+- **S-142** La meta más constante es la de mayor porcentaje del mes entre las que tuvieron 4 días o veces por cumplir; con menos, un 100 % diría muy poco. Un hábito para dejar no tiene porcentaje y no entra.
+- **S-143** La comparación con el mes anterior aparece solo si entonces ya había alguna meta en los días que se comparan. La revisión de un mes sin nada cumplido ni anotado no se ofrece en Hoy, pero se puede abrir desde «Tu mes».
+- **S-144** Si la mejor hora empata, se muestra la franja que empieza más temprano.
+- **S-145** Si un teléfono borró la nota de un día y el otro la cambió, queda la que tiene algo escrito, sin preguntar. Mientras haya dos versiones por elegir, cerrar la sesión avisa como con los cambios sin enviar: la de este teléfono no está en la cuenta.
+- **S-146** Diseño de la 3.3 aprobado el 1 de enero de 2027. Los ánimos se llaman Radiante, Feliz, En calma, Con cansancio y Un día duro: no dependen del género, y en el último Sol acompaña con un corazón.
+- **S-147** La nota, el ánimo y «Preparar mañana» se juntan en «Cerrar el día». En Hoy se ve solo si la persona ya usa los planes o las notas (amplía S-138); la primera nota se escribe desde el día en «Tu mes». Un día de descanso también se puede cerrar, sin «Preparar mañana». Si una nota tiene dos versiones, ese acceso lleva primero a elegir.
+- **S-148** El motivo se ofrece en una hoja al usar «Hoy no puedo». El día ya quedó guardado: cerrarla sin elegir no cambia nada. Al corregir un día anterior no se pregunta.
+- **S-149** Hoy muestra una sola oferta a la vez. Si varias metas pueden subir, se pregunta por la primera y las demás esperan. La revisión del mes deja de ofrecerse al tocar «Ver» o «Ahora no», en ese teléfono.
 
 ## Siguiente paso
 

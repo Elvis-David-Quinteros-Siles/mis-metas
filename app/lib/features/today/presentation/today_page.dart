@@ -16,11 +16,15 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/journal/presentation/close_day_card.dart';
+import 'package:mismetas/features/journal/presentation/journal_texts.dart';
+import 'package:mismetas/features/journal/presentation/skip_reason_sheet.dart';
+import 'package:mismetas/features/month/presentation/review_cards.dart';
+import 'package:mismetas/features/month/presentation/review_offer_cubit.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/planner/domain/day_agenda.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/planner/presentation/planner_cubit.dart';
-import 'package:mismetas/features/planner/presentation/tomorrow_page.dart';
 import 'package:mismetas/features/progress/presentation/plant_cards.dart';
 import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
@@ -50,6 +54,7 @@ class _TodayPageState extends State<TodayPage> {
     onResume: () {
       context.read<TodayBloc>().add(const TodayResumed());
       context.read<PlannerCubit>().refresh();
+      context.read<ReviewOfferCubit>().refresh();
     },
   );
 
@@ -581,7 +586,7 @@ class _Day extends StatelessWidget {
       key: ValueKey(id),
       text: goal.goal.details.text,
       detail: !state.plan.isRest
-          ? texts.skippedGoal
+          ? texts.skippedDetail(goal.reasons[state.plan.date])
           : texts.streakText(goal, state.today),
       onFulfill: () => bloc.add(GoalToggled(id)),
       onOpen: () => _GoalRow._open(context, id),
@@ -603,7 +608,10 @@ class _Day extends StatelessWidget {
       PlannerError() => const Planner(),
       PlannerReady(:final planner) => planner,
     };
-    if (plans == null) return const SliverToBoxAdapter();
+    final offer = context.watch<ReviewOfferCubit>().state;
+    if (plans == null || offer is ReviewOfferLoading) {
+      return const SliverToBoxAdapter();
+    }
     final agenda = DayAgenda.of(plans, plan.date, today: state.today);
     final saved = context.watch<DayOrderCubit>().state;
     // Vale solo en su fecha: a medianoche deja de usarse (RF-23.6).
@@ -634,7 +642,12 @@ class _Day extends StatelessWidget {
         if (state.isToday && !plan.isRest)
           SliverToBoxAdapter(child: DailyPhrase(state.today)),
         const SliverToBoxAdapter(child: PreviousAchievements()),
-        const SliverToBoxAdapter(child: ReminderOffer()),
+        // Una sola oferta a la vez.
+        SliverToBoxAdapter(
+          child: offer is ReviewOffered && state.isToday
+              ? ReviewOfferCard(offer)
+              : const ReminderOffer(),
+        ),
         SpecialDatesToday(agenda.dates, isToday: state.isToday),
         if (plan.goals.isEmpty && plan.off.isEmpty)
           _Message(texts.noGoalsThatDay),
@@ -699,14 +712,12 @@ class _Day extends StatelessWidget {
           ),
         ],
         TasksOfDay(view.entries, today: state.today, isToday: state.isToday),
-        // Solo para quien ya usa los planes (S-138).
-        if (state.isToday && !plan.isRest && plans != const Planner())
+        if (state.isToday)
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
-              child: TomorrowCard(
-                chosen: plans.focusOn(state.today.addDays(1)).length,
-              ),
+            child: CloseDayCard(
+              state.today,
+              isRest: plan.isRest,
+              hasPlans: plans != const Planner(),
             ),
           ),
         if (state.isToday &&
@@ -807,7 +818,16 @@ class _HardDay extends StatelessWidget {
       label: Text(texts.hardDay),
       onPressed: () async {
         final choice = await showHardDaySheet(context, state);
-        if (choice != null && !bloc.isClosed) bloc.add(choice);
+        if (choice == null || bloc.isClosed) return;
+        bloc.add(choice);
+        if (choice case SkipChanged(:final goalId)
+            when state.isToday && context.mounted) {
+          final goal = state.goalOf(goalId)!.goal.details.text;
+          final why = await showSkipReasonSheet(context, goal);
+          if (why != null && !bloc.isClosed) {
+            bloc.add(SkipReasonChosen(goalId, why));
+          }
+        }
       },
     );
   }
@@ -868,6 +888,13 @@ class _GoalRow extends StatelessWidget {
   final int? number;
   final bool useMinimal;
 
+  /// Una sola oferta a la vez: si varias metas pueden subir, la primera.
+  static String? _firstToRaise(TodayState state) => switch (state) {
+    TodayReady(:final plan, :final today) =>
+      plan.goals.where((g) => g.raiseOffer(today) != null).firstOrNull?.goal.id,
+    _ => null,
+  };
+
   /// Abre el detalle. Si se pidió borrar, ofrece «Deshacer» (RF-08.1).
   static Future<void> _open(BuildContext context, String id) async {
     final texts = AppLocalizations.of(context);
@@ -914,6 +941,9 @@ class _GoalRow extends StatelessWidget {
         : null;
     final hasTime = goal.goal.details.measure is Minutes;
     return GoalTile(
+      canOffer:
+          context.select((ReviewOfferCubit c) => c.state is! ReviewOffered) &&
+          context.select((TodayBloc b) => _firstToRaise(b.state)) == id,
       goal: goal,
       order: order,
       date: date,

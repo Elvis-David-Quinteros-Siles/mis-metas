@@ -61,6 +61,8 @@ DayRecord recordOfJson(Json json) => DayRecord(
   skipped: json['skipped'] as bool,
   amount: json['amount'] as int,
   target: json['target'] as int?,
+  reason: reasonOf(json['reason'] as String?, json['reasonText'] as String?),
+  hour: json['doneHour'] as int?,
 );
 
 extension Reapply on PendingOperation {
@@ -79,16 +81,22 @@ extension Reapply on PendingOperation {
   DayRecord overDay(DayRecord server, int? goalTarget, LocalDate today) {
     final isPast = LocalDate.parse(payload['localDate'] as String) < today;
     final target = isPast ? server.target ?? goalTarget : goalTarget;
+    final hour = payload['doneHour'] as int?;
     if (isAmount) {
       return target == null
           ? server
-          : server.add(payload['delta'] as int, target);
+          : server.add(payload['delta'] as int, target, hour: hour);
     }
     return server.mark(
       enumOf(CheckInStatus.values, payload['status'] as String),
       // Un cambio guardado por la versión 8 no lo lleva.
       skipped: payload['skipped'] as bool? ?? false,
       target: target,
+      reason: reasonOf(
+        payload['reason'] as String?,
+        payload['reasonText'] as String?,
+      ),
+      hour: hour,
     );
   }
 

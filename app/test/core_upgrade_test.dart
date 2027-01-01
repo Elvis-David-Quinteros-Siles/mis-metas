@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/ids.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/journal/data/journal_repository_impl.dart';
+import 'package:mismetas/features/journal/domain/journal.dart';
 import 'package:mismetas/features/planner/data/planner_repository_impl.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/progress/data/progress_repository_impl.dart';
@@ -63,6 +65,12 @@ void main() {
     expect(await base.select(base.chatMessages).get(), isEmpty);
     expect(meta.goal.details.important, isFalse);
     expect(meta.restDays, isEmpty);
+    expect(meta.hours, isEmpty);
+    expect(meta.reasons, isEmpty);
+    expect(
+      await JournalRepositoryImpl(base, newUuidV7).watch().first,
+      const Journal(),
+    );
     expect(await base.select(base.pendingOperations).get(), hasLength(1));
     // S-64: los logros que ya tenía no se celebran, y se cuentan una sola vez.
     final progreso = ProgressRepositoryImpl(base, newUuidV7);
@@ -129,7 +137,13 @@ void main() {
       expect(meta.goal.schedules.single.weeklyTimes, isNull);
       expect(meta.amounts[d('2026-12-25')]!.amount, 3);
       expect(meta.restDays, {d('2026-12-26')});
+      expect(meta.hours, isEmpty);
+      expect(meta.reasons, isEmpty);
       expect(await base.select(base.areas).get(), isEmpty);
+      expect(
+        await JournalRepositoryImpl(base, newUuidV7).watch().first,
+        const Journal(),
+      );
       expect(
         await PlannerRepositoryImpl(base, newUuidV7).watch().first,
         Planner.of(const []),

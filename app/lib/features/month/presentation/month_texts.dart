@@ -9,6 +9,10 @@ extension MonthTexts on AppLocalizations {
     '${month.year}',
   );
 
+  /// «diciembre».
+  String monthOnly(Month month) =>
+      DateFormat.MMMM(localeName).format(month.dayAt(1).midnight);
+
   String dayMark(DayMark mark) => switch (mark) {
     DayMark.done => markDone,
     DayMark.minimal => minimalVersion,

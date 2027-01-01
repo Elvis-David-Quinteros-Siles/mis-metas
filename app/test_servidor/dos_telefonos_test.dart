@@ -19,8 +19,11 @@ import 'package:mismetas/features/goals/domain/areas_repository.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/journal/domain/day_note.dart';
+import 'package:mismetas/features/journal/domain/journal.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/planner/domain/planner_repository.dart';
 import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
@@ -594,6 +597,50 @@ void main() {
     final vacio = await ver(uno);
     expect(vacio, await ver(dos));
     expect([vacio.projects, vacio.tasks, vacio.dates], everyElement(isEmpty));
+  });
+
+  test('rf32 rf33 las notas, los motivos y la hora llegan al otro '
+      'teléfono', () async {
+    final meta = (await uno.create(const GoalDraft(text: 'Leer'))).id;
+    await sincronizar([uno, dos]);
+    final hoy = uno.goals.today;
+    Future<Journal> diario(Phone t) => t.journal.watch().first;
+    Future<void> escribir(Phone t, String texto, Mood? animo) async => expect(
+      await t.journal.saveNote(DayNote(hoy, text: texto, mood: animo)),
+      isA<Ok<void, Object?>>(),
+    );
+
+    await escribir(uno, 'Del uno', Mood.calm);
+    await escribir(uno, 'Del uno, otra vez', Mood.calm);
+    await escribir(dos, 'Del dos', Mood.tough);
+    await sincronizar([uno, dos]);
+    final deUno = DayNote(hoy, text: 'Del uno, otra vez', mood: Mood.calm);
+    final deDos = DayNote(hoy, text: 'Del dos', mood: Mood.tough);
+    expect((await diario(dos)).notes, {hoy: deUno});
+    expect((await diario(dos)).conflicts, {hoy: deDos});
+    await dos.journal.keep(deDos);
+
+    final mes = LocalDate(hoy.year, hoy.month, 1);
+    await dos.journal.saveReview(MonthReview(mes, helped: 'Dormir bien'));
+    await dos.goals.setSkipped(meta, hoy, skipped: true);
+    await dos.goals.setSkipReason(meta, hoy, SkipReason.noTime);
+    await sincronizar([dos, uno]);
+    expect(await diario(uno), await diario(dos));
+    expect((await diario(uno)).notes, {hoy: deDos});
+    expect((await diario(uno)).reviewOf(mes).helped, 'Dormir bien');
+    expect((await uno.active).single.reasons, {
+      hoy: (reason: SkipReason.noTime, text: null),
+    });
+
+    await uno.goals.toggle(meta, hoy);
+    await sincronizar([uno, dos]);
+    final marcada = (await dos.active).single;
+    expect(marcada.reasons, isEmpty);
+    expect(marcada.hours.keys, [hoy]);
+    await esperarIguales();
+    // Las demás pruebas usan la misma cuenta.
+    await uno.goals.delete(meta);
+    await sincronizar([uno, dos]);
   });
 
   test('rf12.1 un cambio rechazado se aparta y se puede descartar', () async {

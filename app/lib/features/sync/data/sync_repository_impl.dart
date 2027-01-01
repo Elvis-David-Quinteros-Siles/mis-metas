@@ -11,6 +11,7 @@ import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
 import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/journal/data/journal_store.dart';
 import 'package:mismetas/features/planner/data/planner_store.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
@@ -29,7 +30,8 @@ class SyncRepositoryImpl implements SyncRepository {
     required this._newId,
     required this._now,
   }) : _goals = GoalStore(_db),
-       _planner = PlannerStore(_db);
+       _planner = PlannerStore(_db),
+       _journal = JournalStore(_db);
 
   final AppDatabase _db;
   final SyncApi _api;
@@ -40,6 +42,7 @@ class SyncRepositoryImpl implements SyncRepository {
   final DateTime Function() _now;
   final GoalStore _goals;
   final PlannerStore _planner;
+  final JournalStore _journal;
 
   @override
   Stream<PendingChanges> watchPending() {
@@ -184,6 +187,8 @@ class SyncRepositoryImpl implements SyncRepository {
       for (final kind in PlannerKind.values) {
         await _savePlanned(kind, (page[kind.changes] as List).cast<Json>());
       }
+      await _saveNotes((page['dayNotes'] as List).cast<Json>());
+      await _saveReviews((page['monthReviews'] as List).cast<Json>());
       await _saveChallenges((page['challenges'] as List).cast<Json>());
       await _saveRewards((page['rewards'] as List).cast<Json>());
       // Se celebra al marcar en este teléfono, no lo que llega de otro (S-92).
@@ -218,6 +223,10 @@ class SyncRepositoryImpl implements SyncRepository {
       await _db.delete(_db.reminderRows).go();
     }
     await _forgetPlanned(rejected);
+    for (final o in rejected) {
+      if (o.isNote) await _journal.deleteNote(o.row.entityId);
+      if (o.isReview) await _journal.deleteReview(o.row.entityId);
+    }
     // Áreas que el servidor nunca recibió: las metas que las usan van sin área.
     final rejectedAreas = [
       for (final o in rejected)
@@ -350,6 +359,8 @@ class SyncRepositoryImpl implements SyncRepository {
     // Se cerró la sesión mientras se esperaba la respuesta.
     if (row?.operationId != operation.row.operationId) return SendOutcome.sent;
     switch (answer.error) {
+      case 'CONFLICT' when operation.isNote:
+        await _keepBoth(answer.note!);
       case 'CONFLICT' when !operation.isCreation:
         // Un conflicto no se guarda como aplicado (S-15).
         await _change(
@@ -372,6 +383,8 @@ class SyncRepositoryImpl implements SyncRepository {
         )) {
           await _savePlanned(kind, [planned]);
         }
+        if (answer.note case final note?) await _noteSent(operation, note);
+        if (answer.review case final review?) await _saveReviews([review]);
         if (answer.challenge case final challenge?) {
           if (operation.isChallengeStart) {
             await _adoptChallenge(operation.row.entityId, challenge);
@@ -523,6 +536,89 @@ class SyncRepositoryImpl implements SyncRepository {
       await _planner.write(
         kind,
         pending[json[kind.key]] ?? json,
+        revision: json['revision'] as int,
+      );
+    }
+  }
+
+  /// Una nota con un cambio sin enviar no se toca: al enviarlo se sabrá si otro
+  /// teléfono la cambió (S-110).
+  Future<void> _saveNotes(List<Json> notes) async {
+    final pending = {
+      for (final o in await _pending())
+        if (o.isNote) o.row.entityId,
+    };
+    for (final json in notes) {
+      if (pending.contains(json['localDate'])) continue;
+      await _journal.writeNote(
+        noteOfJson(json),
+        revision: json['revision'] as int,
+      );
+    }
+  }
+
+  /// El servidor ya tiene [sent]. Si falta enviar otro cambio de esa nota, ahora
+  /// parte de ella; salvo que otro teléfono la haya cambiado después.
+  Future<void> _noteSent(PendingOperation sent, Json server) async {
+    final later = await _pendingNotes(sent.row.entityId);
+    if (later.isEmpty) return _saveNotes([server]);
+    if (noteOfJson(server) != noteOfJson(sent.payload)) return;
+    for (final o in later) {
+      await _change(
+        o,
+        PendingOperationsCompanion(
+          payload: Value(
+            jsonEncode({...o.payload, 'baseRevision': server['revision']}),
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Otro teléfono cambió esa nota: queda la suya, y la de aquí espera a que la
+  /// persona elija. Si una de las dos se borró, queda la que tiene algo (S-145).
+  Future<void> _keepBoth(Json json) async {
+    final server = noteOfJson(json);
+    final revision = json['revision'] as int;
+    final local = (await _journal.findNote(server.date))?.toDomain();
+    final pending = await _pendingNotes('${server.date}');
+    for (final o in pending) {
+      await _db.delete(_db.pendingOperations).delete(o.row);
+    }
+    if (local == null || local.isEmpty || local == server) {
+      return _journal.writeNote(server, revision: revision);
+    }
+    if (!server.isEmpty) {
+      await _journal.writeNote(server, revision: revision);
+      return _journal.writeConflict(local);
+    }
+    await _journal.writeNote(local, revision: revision);
+    await _db
+        .into(_db.pendingOperations)
+        .insert(
+          PendingOperationsCompanion.insert(
+            operationId: _newId(),
+            type: 'saveDayNote',
+            entityId: '${local.date}',
+            payload: jsonEncode(local.toInput(baseRevision: revision)),
+          ),
+        );
+  }
+
+  Future<List<PendingOperation>> _pendingNotes(String date) async => [
+    for (final o in await _pending())
+      if (o.isNote && o.row.entityId == date) o,
+  ];
+
+  /// Si falta enviar un cambio de ese mes, vale el de este teléfono.
+  Future<void> _saveReviews(List<Json> reviews) async {
+    final pending = {
+      for (final o in await _pending())
+        if (o.isReview) o.row.entityId: o.payload,
+    };
+    for (final json in reviews) {
+      await _journal.writeReview(
+        reviewOfJson(pending[json['month']] ?? json),
         revision: json['revision'] as int,
       );
     }

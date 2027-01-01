@@ -32,8 +32,16 @@ import 'package:mismetas/features/goals/presentation/goal_list_page.dart';
 import 'package:mismetas/features/goals/presentation/templates_page.dart';
 import 'package:mismetas/features/goals/presentation/trash_cubit.dart';
 import 'package:mismetas/features/goals/presentation/trash_page.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/journal/presentation/day_note_cubit.dart';
+import 'package:mismetas/features/journal/presentation/day_note_page.dart';
+import 'package:mismetas/features/journal/presentation/journal_cubit.dart';
+import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_page.dart';
+import 'package:mismetas/features/month/presentation/review_cubit.dart';
+import 'package:mismetas/features/month/presentation/review_offer_cubit.dart';
+import 'package:mismetas/features/month/presentation/review_page.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/planner/presentation/date_form_page.dart';
 import 'package:mismetas/features/planner/presentation/planner_cubit.dart';
@@ -77,6 +85,8 @@ abstract final class Routes {
   static const newDate = '/fechas/nueva';
   static String editDate(String id) => '/fechas/$id';
   static const tomorrow = '/maniana';
+  static String review(Month month) => '/mes/${month.dayAt(1)}';
+  static String day(LocalDate date) => '/dia/$date';
   static const newProject = '/planes/nueva';
   static String project(String id) => '/planes/$id';
   static String editProject(String id) => '/planes/$id/editar';
@@ -157,6 +167,8 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
           BlocProvider(create: (_) => getIt<GuideCubit>()),
           BlocProvider(create: (_) => DayOrderCubit(getIt())),
           BlocProvider(create: (_) => PlannerCubit(getIt())),
+          BlocProvider(create: (_) => JournalCubit(getIt())),
+          BlocProvider(create: (_) => ReviewOfferCubit(getIt(), getIt())),
         ],
         child: const TodayPage(),
       ),
@@ -171,6 +183,7 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
             BlocProvider(create: (_) => MonthCubit(getIt(), getIt())),
             // Solo se usa al agregar una tarea con «+».
             BlocProvider(create: (_) => PlannerCubit(getIt())),
+            BlocProvider(create: (_) => JournalCubit(getIt())),
           ],
           child: const MonthPage(),
         ),
@@ -246,6 +259,32 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
           BlocProvider(create: (_) => PlannerCubit(getIt())),
         ],
         child: const TomorrowPage(),
+      ),
+    ),
+    GoRoute(
+      path: '/mes/:mes',
+      builder: (context, state) => BlocProvider(
+        create: (_) => ReviewCubit(
+          getIt(),
+          getIt(),
+          Month.of(LocalDate.parse(state.pathParameters['mes']!)),
+        ),
+        child: const ReviewPage(),
+      ),
+    ),
+    GoRoute(
+      path: '/dia/:fecha',
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => DayNoteCubit(
+              getIt(),
+              LocalDate.parse(state.pathParameters['fecha']!),
+            ),
+          ),
+          BlocProvider(create: (_) => PlannerCubit(getIt())),
+        ],
+        child: DayNotePage(canPrepareTomorrow: state.extra == true),
       ),
     ),
     GoRoute(

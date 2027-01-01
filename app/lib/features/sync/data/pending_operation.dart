@@ -32,6 +32,10 @@ class PendingOperation {
 
   bool get isChallengeEnd => row.type == 'endChallenge';
 
+  bool get isNote => row.type == 'saveDayNote';
+
+  bool get isReview => row.type == 'saveMonthReview';
+
   /// Nulo si no es algo planeado.
   PlannerKind? get planned =>
       PlannerKind.values.where((k) => k.operation == row.type).firstOrNull;
@@ -57,7 +61,8 @@ class PendingOperation {
   /// El área que esta operación pone en la meta o en la meta grande.
   String? get areaId => payload['areaId'] as String?;
 
-  /// Nulo en los horarios de los avisos, los descansos, las áreas y lo planeado.
+  /// Nulo en los horarios de los avisos, los descansos, las áreas, las notas, las
+  /// revisiones y lo planeado.
   String? get goalId => switch (row.type) {
     _ when planned != null => null,
     'recordCheckIn' ||
