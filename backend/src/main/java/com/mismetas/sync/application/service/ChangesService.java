@@ -1,9 +1,11 @@
 package com.mismetas.sync.application.service;
 
+import com.mismetas.goal.application.port.out.AreaRepositoryPort;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.port.out.PurgedGoal;
 import com.mismetas.goal.application.port.out.RestDayRepositoryPort;
+import com.mismetas.goal.domain.Area;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.RestDay;
@@ -11,13 +13,17 @@ import com.mismetas.progress.application.port.out.ChallengeRepositoryPort;
 import com.mismetas.progress.application.port.out.GardenRepositoryPort;
 import com.mismetas.progress.application.port.out.RewardRepositoryPort;
 import com.mismetas.progress.domain.Challenge;
+import com.mismetas.progress.domain.Garden;
 import com.mismetas.progress.domain.Reward;
 import com.mismetas.reminder.application.port.out.ReminderRepositoryPort;
 import com.mismetas.reminder.domain.ReminderSettings;
 import com.mismetas.shared.application.port.out.SyncLogPort;
 import com.mismetas.sync.application.port.in.ChangeSet;
 import com.mismetas.sync.application.port.in.ChangesUseCase;
+import com.mismetas.sync.application.port.out.ChangedKindsPort;
+import com.mismetas.sync.application.port.out.ChangedKindsPort.Kind;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -33,8 +39,10 @@ public class ChangesService implements ChangesUseCase {
   private final RestDayRepositoryPort restDays;
   private final RewardRepositoryPort rewards;
   private final ChallengeRepositoryPort challenges;
+  private final AreaRepositoryPort areas;
   private final GardenRepositoryPort gardens;
   private final ReminderRepositoryPort reminders;
+  private final ChangedKindsPort changedKinds;
   private final SyncLogPort log;
 
   public ChangesService(
@@ -43,16 +51,20 @@ public class ChangesService implements ChangesUseCase {
       RestDayRepositoryPort restDays,
       RewardRepositoryPort rewards,
       ChallengeRepositoryPort challenges,
+      AreaRepositoryPort areas,
       GardenRepositoryPort gardens,
       ReminderRepositoryPort reminders,
+      ChangedKindsPort changedKinds,
       SyncLogPort log) {
     this.goals = goals;
     this.checkIns = checkIns;
     this.restDays = restDays;
     this.rewards = rewards;
     this.challenges = challenges;
+    this.areas = areas;
     this.gardens = gardens;
     this.reminders = reminders;
+    this.changedKinds = changedKinds;
     this.log = log;
   }
 
@@ -71,6 +83,7 @@ public class ChangesService implements ChangesUseCase {
           List.of(),
           List.of(),
           List.of(),
+          List.of(),
           null,
           null,
           List.of(),
@@ -78,15 +91,41 @@ public class ChangesService implements ChangesUseCase {
           false);
     }
     int size = Math.clamp(first, 1, MAX_PAGE);
-    var changedGoals = goals.changedSince(userId, sinceRevision, size + 1);
-    var changedCheckIns = checkIns.changedSince(userId, sinceRevision, size + 1);
-    var changedRestDays = restDays.changedSince(userId, sinceRevision, size + 1);
-    var changedRewards = rewards.changedSince(userId, sinceRevision, size + 1);
-    var changedChallenges = challenges.changedSince(userId, sinceRevision, size + 1);
-    var purged = goals.purgedSince(userId, sinceRevision, size + 1);
-    var changedReminders = reminders.find(userId).filter(r -> r.revision() > sinceRevision);
+    var kinds = changedKinds.changedSince(userId, sinceRevision);
+    var changedGoals =
+        kinds.contains(Kind.GOAL)
+            ? goals.changedSince(userId, sinceRevision, size + 1)
+            : List.<Goal>of();
+    var changedCheckIns =
+        kinds.contains(Kind.CHECK_IN)
+            ? checkIns.changedSince(userId, sinceRevision, size + 1)
+            : List.<CheckIn>of();
+    var changedRestDays =
+        kinds.contains(Kind.REST_DAY)
+            ? restDays.changedSince(userId, sinceRevision, size + 1)
+            : List.<RestDay>of();
+    var changedRewards =
+        kinds.contains(Kind.REWARD)
+            ? rewards.changedSince(userId, sinceRevision, size + 1)
+            : List.<Reward>of();
+    var changedChallenges =
+        kinds.contains(Kind.CHALLENGE)
+            ? challenges.changedSince(userId, sinceRevision, size + 1)
+            : List.<Challenge>of();
+    var changedAreas =
+        kinds.contains(Kind.AREA)
+            ? areas.changedSince(userId, sinceRevision, size + 1)
+            : List.<Area>of();
+    var purged =
+        kinds.contains(Kind.PURGED_GOAL)
+            ? goals.purgedSince(userId, sinceRevision, size + 1)
+            : List.<PurgedGoal>of();
+    var changedReminders =
+        kinds.contains(Kind.REMINDERS)
+            ? reminders.find(userId)
+            : Optional.<ReminderSettings>empty();
     // Lleva la misma revisión que la última meta eliminada: no se cuenta aparte.
-    var garden = gardens.find(userId).filter(g -> g.revision() > sinceRevision);
+    var garden = kinds.contains(Kind.GARDEN) ? gardens.find(userId) : Optional.<Garden>empty();
     // Cada escritura tiene su propia revisión: la última de la página separa lo que falta.
     var revisions =
         Stream.of(
@@ -95,6 +134,7 @@ public class ChangesService implements ChangesUseCase {
                 changedRestDays.stream().map(RestDay::revision),
                 changedRewards.stream().map(Reward::revision),
                 changedChallenges.stream().map(Challenge::revision),
+                changedAreas.stream().map(Area::revision),
                 purged.stream().map(PurgedGoal::revision),
                 changedReminders.stream().map(ReminderSettings::revision))
             .flatMap(Function.identity())
@@ -110,6 +150,7 @@ public class ChangesService implements ChangesUseCase {
         changedRestDays.stream().filter(r -> r.revision() <= last).toList(),
         changedRewards.stream().filter(r -> r.revision() <= last).toList(),
         changedChallenges.stream().filter(c -> c.revision() <= last).toList(),
+        changedAreas.stream().filter(a -> a.revision() <= last).toList(),
         garden.filter(g -> g.revision() <= last).orElse(null),
         changedReminders.filter(r -> r.revision() <= last).orElse(null),
         purged.stream().filter(p -> p.revision() <= last).map(PurgedGoal::goalId).toList(),

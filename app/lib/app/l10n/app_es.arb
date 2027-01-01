@@ -336,6 +336,59 @@
     }
   },
   "chooseTemplates": "Mientras tanto, estas metas sirven a muchas personas. Puedes cambiarlas antes de agregarlas.",
+  "templatesTitle": "Plantillas",
+  "templatesHelp": "Elige una y cámbiala antes de guardar.",
+  "startFromTemplate": "Partir de una plantilla",
+  "startFromTemplateHelp": "Ideas listas para cambiar",
+  "shortVersion": "Versión corta: {text}",
+  "@shortVersion": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "goalLimit": "Empezar con poco",
+  "goalLimitHelp": "Sugerirlo desde {count} metas al día",
+  "@goalLimitHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fewerGoals": "Menos metas",
+  "moreGoals": "Más metas",
+  "templateStretch": "Estirarme 10 minutos",
+  "templateStretchMinimal": "Estirarme 1 minuto",
+  "templateWords": "Aprender 5 palabras en otro idioma",
+  "templateWordsMinimal": "Aprender 1 palabra",
+  "templateCourse": "Avanzar en un curso 20 minutos",
+  "templateCourseMinimal": "Ver 5 minutos",
+  "templatePlanDay": "Elegir mis 3 tareas del día",
+  "templatePlanDayMinimal": "Elegir una tarea",
+  "templateInbox": "Ordenar mis mensajes 15 minutos",
+  "templateInboxMinimal": "Ordenar 5 mensajes",
+  "templateFocus": "Trabajar 25 minutos sin distracciones",
+  "templateFocusMinimal": "Trabajar 5 minutos",
+  "templateCall": "Llamar a alguien que quiero",
+  "templateCallMinimal": "Enviar un mensaje",
+  "templateDinner": "Cenar sin el teléfono",
+  "templateDinnerMinimal": "Dejar el teléfono 10 minutos",
+  "templatePlay": "Jugar 20 minutos en familia",
+  "templatePlayMinimal": "Jugar 5 minutos",
+  "templateTidy": "Ordenar 10 minutos",
+  "templateTidyMinimal": "Guardar 5 cosas",
+  "templateDishes": "Dejar la cocina limpia",
+  "templateDishesMinimal": "Lavar 3 platos",
+  "templatePlants": "Cuidar las plantas",
+  "templatePlantsMinimal": "Regar una planta",
+  "templateBreathe": "Respirar con calma 5 minutos",
+  "templateBreatheMinimal": "Respirar hondo 3 veces",
+  "templateThanks": "Escribir algo bueno del día",
+  "templateThanksMinimal": "Pensar en algo bueno",
+  "templateSleep": "Acostarme a la misma hora",
+  "templateSleepMinimal": "Apagar la pantalla 10 minutos antes",
   "templateWalk": "Caminar 10 minutos",
   "templateWalkMinimal": "Caminar 2 minutos",
   "templateRead": "Leer 5 páginas",
@@ -352,6 +405,165 @@
   "writeMyGoal": "Escribir mi meta",
   "done": "Listo",
   "allDays": "Todos los días",
+  "goalListTitle": "Mis metas",
+  "searchGoal": "Buscar una meta",
+  "clearSearch": "Borrar la búsqueda",
+  "filterArea": "Área",
+  "filterDayPart": "Momento",
+  "filterStatus": "Estado",
+  "activeGoals": "Activas",
+  "pausedGoals": "En pausa",
+  "clearFilters": "Quitar filtros",
+  "goalCount": "{count, plural, =1{1 meta} other{{count} metas}}",
+  "@goalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalListEmpty": "Aquí verás todas tus metas. Empieza con una pequeña.",
+  "noGoalsFound": "No hay metas con esa búsqueda. Prueba con otra palabra o quita los filtros.",
+  "pausedNoDate": "En pausa",
+  "pausedFromTomorrow": "En pausa desde mañana",
+  "pausedUntil": "En pausa hasta el {date}",
+  "@pausedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noArea": "Sin área",
+  "areaHealth": "Salud",
+  "areaLearning": "Aprender",
+  "areaWork": "Trabajo",
+  "areaPeople": "Familia y amigos",
+  "areaHome": "Casa",
+  "areaMe": "Para mí",
+  "areas": "Áreas",
+  "addArea": "Agregar un área",
+  "newArea": "Nueva",
+  "newAreaTitle": "Área nueva",
+  "editAreaTitle": "Cambiar el área",
+  "areaNameLabel": "Nombre",
+  "areaLook": "Color e ícono",
+  "areaStyle": "Estilo {number}",
+  "@areaStyle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "areaNameRequired": "Escribe un nombre.",
+  "areaTooMany": "Ya tienes 12 áreas. Quita una para agregar otra.",
+  "areaCount": "{count} de {max} áreas",
+  "@areaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "areaGoals": "{count, plural, =0{Sin metas} =1{1 meta} other{{count} metas}}",
+  "@areaGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeArea": "Quitar el área",
+  "removeAreaQuestion": "¿Quitar «{name}»?",
+  "@removeAreaQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAreaHelp": "Sus metas siguen, sin área.",
+  "whichArea": "¿De qué parte de tu vida es?",
+  "whichAreaHelp": "Es opcional. Toca otra vez para dejarla sin área.",
+  "areasAndMore": "{names} y {count} más",
+  "@areasAndMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pause": "Pausar",
+  "pauseTitle": "Pausar «{goal}»",
+  "@pauseTitle": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "pauseHelp": "Tu racha te espera: los días en pausa no cuentan.",
+  "pauseWeek": "Una semana",
+  "pauseUntilDate": "Hasta una fecha",
+  "pauseOpen": "Hasta que yo la reanude",
+  "pauseAllOpen": "Hasta que yo las reanude",
+  "chooseDate": "Elige el último día de descanso",
+  "comesBack": "Vuelve el {date}",
+  "@comesBack": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restsUntil": "Descansa hasta el {date}",
+  "@restsUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "comesBackAlone": "Vuelve sola el {date}. Tu racha te espera.",
+  "@comesBackAlone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeWhenever": "Reanúdala cuando quieras. Tu racha te espera.",
+  "resumeToday": "Reanudar hoy",
+  "changePauseDate": "Cambiar la fecha",
+  "pauseDone": "En pausa. Tu racha te espera.",
+  "resumeDone": "¡Qué bueno retomarla!",
+  "pauseAll": "Pausar todas",
+  "pauseAllTitle": "Pausar todas tus metas",
+  "pauseAllHelp": "Por ejemplo, en vacaciones",
+  "pauseAllDone": "Tus metas descansan. Tus rachas te esperan.",
+  "resumeAll": "Reanudar todas",
+  "resumeAllHelp": "Ahora todas están en pausa",
+  "resumeAllDone": "¡Qué bueno verte de vuelta!",
+  "everyArea": "Todas",
+  "percentOfArea": "{percent} % de tus metas de {area}",
+  "@percentOfArea": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "wholePlant": "Tu planta y los días de sol siguen contando todas tus metas.",
   "improveWithAi": "Mejorar con IA",
   "yourGoal": "Tu meta",
   "proposedGoal": "Propuesta",

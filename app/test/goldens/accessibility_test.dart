@@ -12,6 +12,7 @@ import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/companion/domain/chat.dart';
 import 'package:mismetas/features/companion/domain/day_order.dart';
+import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
@@ -695,6 +696,140 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('borradas_$nombre.png'),
       );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 «Mis metas» es accesible: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          for (final (i, (meta, dias)) in [
+            ('Leer 10 páginas', everyDay),
+            ('Entrenar', const {1, 3, 5}),
+            ('Ahorrar 5 USD', everyDay),
+          ].indexed)
+            TrackedGoal(
+              goalOf(
+                id: 'l-$i',
+                text: meta,
+                days: dias,
+                areaId: i < 2 ? Area.builtIn[1 - i].id : null,
+              ),
+              const {},
+            ),
+          TrackedGoal(
+            goalOf(
+              id: 'l-p',
+              text: 'Estudiar inglés',
+              areaId: Area.builtIn[1].id,
+            ).paused(GoalPause(d('2026-12-25'), d('2027-01-10'))),
+            const {},
+          ),
+        ]),
+        preferences: FakePreferences()..choice = tema,
+      );
+      await tester.tap(find.byTooltip('Mis metas'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('mis_metas_$nombre.png'),
+      );
+      await tester.tap(find.text('Área'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('mis_metas_areas_$nombre.png'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 las áreas y la pausa son accesibles: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final hoy = d('2026-12-25');
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          for (final (i, meta) in ['Leer 10 páginas', 'Entrenar'].indexed)
+            TrackedGoal(
+              goalOf(id: 'm-$i', text: meta, areaId: Area.builtIn[1 - i].id),
+              {for (var n = 1; n < 9; n++) hoy.addDays(-n): CheckInStatus.done},
+            ),
+        ]),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> tocar(Finder que) async {
+        await tester.ensureVisible(que);
+        await tester.pumpAndSettle();
+        await tester.tap(que);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> revisar(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      await tester.tap(find.byTooltip('Mis metas'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Leer 10 páginas'));
+      await tester.scrollUntilVisible(
+        find.text('Pausar'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tocar(find.text('Pausar'));
+      await revisar('pausar');
+      await tocar(find.text('Pausar').last);
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+          .clearSnackBars();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Reanudar hoy'),
+        -300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await revisar('en_pausa');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Tu mes'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Salud'));
+      await revisar('mes_area');
+      await tester.tap(find.text('Hoy'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Nueva meta'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Partir de una plantilla'));
+      await revisar('plantillas_area');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      await tocar(find.text('Para mí'));
+      await revisar('formulario_area');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Ajustes'));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byTooltip('Más metas'));
+      await revisar('ajustes_metas');
+      await tocar(find.text('Áreas'));
+      await revisar('areas');
+      await tocar(find.text('Salud'));
+      await revisar('editar_area');
       handle.dispose();
     });
 

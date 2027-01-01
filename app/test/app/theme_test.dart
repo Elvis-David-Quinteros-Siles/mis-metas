@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/theme.dart';
+import 'package:mismetas/features/goals/domain/area.dart';
 
 double contraste(Color a, Color b) {
   final luces = [a.computeLuminance(), b.computeLuminance()];
@@ -53,6 +54,20 @@ void main() {
         expect(contraste(goals.onAccent, color), greaterThanOrEqualTo(3));
         final tint = goals.tint(color, c.surfaceContainerLow);
         expect(contraste(c.onSurfaceVariant, tint), greaterThanOrEqualTo(4.5));
+      }
+    });
+
+    test('rf25.3 los 12 colores de área se ven en el tema $nombre', () {
+      final areas = tema.extension<AreaColors>()!;
+      expect(areas.styles, hasLength(Area.styles));
+      expect(areas.styles.toSet(), hasLength(Area.styles));
+      for (final color in areas.styles) {
+        // Ícono sobre el color, y color sobre las tarjetas.
+        expect(contraste(areas.onArea, color), greaterThanOrEqualTo(4.5));
+        expect(
+          contraste(color, c.surfaceContainerLow),
+          greaterThanOrEqualTo(3),
+        );
       }
     });
 

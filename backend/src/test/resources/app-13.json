@@ -1,0 +1,22 @@
+{
+  "createGoal": "mutation($operationId: ID!, $input: CreateGoalInput!) { createGoal(operationId: $operationId, input: $input) { goal { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt restartedOn target unit durationMinutes important revision } errors { code } } }",
+  "updateGoal": "mutation($operationId: ID!, $input: UpdateGoalInput!) { updateGoal(operationId: $operationId, input: $input) { goal { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt restartedOn target unit durationMinutes important revision } errors { code } } }",
+  "deleteGoal": "mutation($operationId: ID!, $id: ID!) { deleteGoal(operationId: $operationId, id: $id) { goal { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt restartedOn target unit durationMinutes important revision } errors { code } } }",
+  "restoreGoal": "mutation($operationId: ID!, $id: ID!) { restoreGoal(operationId: $operationId, id: $id) { goal { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt restartedOn target unit durationMinutes important revision } errors { code } } }",
+  "recordCheckIn": "mutation($operationId: ID!, $input: CheckInInput!) { recordCheckIn(operationId: $operationId, input: $input) { checkIn { id goalId localDate status skipped amount target revision } errors { code } } }",
+  "addAmount": "mutation($operationId: ID!, $input: AmountInput!) { addAmount(operationId: $operationId, input: $input) { checkIn { id goalId localDate status skipped amount target revision } errors { code } } }",
+  "setRestDay": "mutation($operationId: ID!, $input: RestDayInput!) { setRestDay(operationId: $operationId, input: $input) { restDay { localDate resting revision } errors { code } } }",
+  "updateReminders": "mutation($operationId: ID!, $input: ReminderInput!) { updateReminders(operationId: $operationId, input: $input) { reminders { morningTime morningEnabled eveningTime eveningEnabled } errors { code } } }",
+  "saveReward": "mutation($operationId: ID!, $input: RewardInput!) { saveReward(operationId: $operationId, input: $input) { reward { id goalId milestone challengeId text enjoyedOn removed revision } errors { code } } }",
+  "startChallenge": "mutation($operationId: ID!, $input: StartChallengeInput!) { startChallenge(operationId: $operationId, input: $input) { challenge { id goalId days startedOn endedOn end revision } errors { code } } }",
+  "endChallenge": "mutation($operationId: ID!, $input: EndChallengeInput!) { endChallenge(operationId: $operationId, input: $input) { challenge { id goalId days startedOn endedOn end revision } errors { code } } }",
+  "changes": "query($since: Int!) { changes(sinceRevision: $since) { goals { id text dayPart cue why minimalVersion photoId schedules { effectiveFrom days } createdOn deletedAt restartedOn target unit durationMinutes important revision } checkIns { id goalId localDate status skipped amount target revision } restDays { localDate resting revision } challenges { id goalId days startedOn endedOn end revision } rewards { id goalId milestone challengeId text enjoyedOn removed revision } garden { purgedDays } reminders { morningTime morningEnabled eveningTime eveningEnabled } purgedGoalIds nextRevision hasMore } }",
+  "updateTimeZone": "mutation($timeZone: String!) { updateTimeZone(timeZone: $timeZone) { timeZone } }",
+  "suggestGoals": "mutation($input: SuggestGoalsInput!) { suggestGoals(input: $input) { suggestions { text days dayPart cue minimalVersion } errors { code } supportMessage } }",
+  "improveGoal": "mutation($input: ImproveGoalInput!) { improveGoal(input: $input) { suggestions { text days dayPart cue minimalVersion } errors { code } supportMessage } }",
+  "chat": "mutation($message: String!, $history: [ChatMessageInput!]!) { r: chat(message: $message, history: $history) { reply supportMessage proposals { goalId suggestion { text days dayPart cue minimalVersion } } remainingToday errors { code } } }",
+  "summarizeWeek": "mutation { r: summarizeWeek { text nextStep remainingToday errors { code } } }",
+  "planDay": "mutation($minutes: Int!) { r: planDay(minutes: $minutes) { steps { goalId useMinimal } remainingToday errors { code } } }",
+  "coachRemaining": "{ coachRemaining }",
+  "deleteAccount": "mutation($password: String!) { deleteAccount(password: $password) }"
+}

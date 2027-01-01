@@ -1,4 +1,4 @@
-# Los contratos de specs/001-version-1 y specs/002-version-2 juntos: allí se cambian primero.
+# Los contratos de specs/001-version-1, 002-version-2 y 003-version-3 juntos: allí se cambian primero.
 
 "Fecha local sin hora: 2026-12-25"
 scalar Date
@@ -26,9 +26,10 @@ type Mutation {
   deleteGoal(operationId: ID!, id: ID!): GoalPayload!
   restoreGoal(operationId: ID!, id: ID!): GoalPayload!
   recordCheckIn(operationId: ID!, input: CheckInInput!): CheckInPayload!
-  "Gana la última recibida."
   addAmount(operationId: ID!, input: AmountInput!): CheckInPayload!
+  "Gana la última recibida."
   setRestDay(operationId: ID!, input: RestDayInput!): RestDayPayload!
+  saveArea(operationId: ID!, input: AreaInput!): AreaPayload!
   saveReward(operationId: ID!, input: RewardInput!): RewardPayload!
   startChallenge(operationId: ID!, input: StartChallengeInput!): ChallengePayload!
   "Un reto ya terminado no cambia (S-76)."
@@ -69,10 +70,12 @@ type Goal {
   "De 1 a 180."
   durationMinutes: Int
   important: Boolean!
+  "Si esa área ya se quitó, equivale a no tener."
+  areaId: ID
   revision: Int!
 }
 
-"Días programados desde effectiveFrom hasta el siguiente Schedule. days vacío: la meta estaba en «Borradas» (RF-05.6)."
+"Días programados desde effectiveFrom hasta el siguiente Schedule. days vacío: la meta estaba en «Borradas» (RF-05.6) o en pausa (RF-26.3)."
 type Schedule { effectiveFrom: Date! days: [Weekday!]! }
 
 type CheckIn {
@@ -88,6 +91,12 @@ type CheckIn {
   target: Int
   revision: Int!
 }
+
+"""
+Parte de la vida a la que pertenecen las metas (RF-25). Las seis de la app solo llegan si la
+persona las cambió o las quitó. Con removed, name está vacío.
+"""
+type Area { id: ID! name: String! "De 0 a 11." style: Int! removed: Boolean! revision: Int! }
 
 "Una fecha sin metas. resting falso: se quitó el descanso; la fila no se borra."
 type RestDay { localDate: Date! resting: Boolean! revision: Int! }
@@ -138,6 +147,7 @@ type ChangeSet {
   restDays: [RestDay!]!
   rewards: [Reward!]!
   challenges: [Challenge!]!
+  areas: [Area!]!
   "Nulo si no cambió."
   garden: Garden
   "Nulo si no cambió."
@@ -162,6 +172,7 @@ type UserError { code: ErrorCode! message: String! field: String }
 type GoalPayload { goal: Goal errors: [UserError!]! }
 "checkIn.id puede ser distinto del enviado si ya había un registro de esa meta y fecha (S-13)."
 type CheckInPayload { checkIn: CheckIn errors: [UserError!]! }
+type AreaPayload { area: Area errors: [UserError!]! }
 type RestDayPayload { restDay: RestDay errors: [UserError!]! }
 "reward.id puede ser distinto del enviado si ese logro o reto ya tenía premio."
 type RewardPayload { reward: Reward errors: [UserError!]! }
@@ -223,6 +234,7 @@ input CreateGoalInput {
   unit: String
   durationMinutes: Int
   important: Boolean = false
+  areaId: ID
 }
 
 """
@@ -247,7 +259,17 @@ input UpdateGoalInput {
   unit: String
   durationMinutes: Int
   important: Boolean
+  "Admite null."
+  areaId: ID
+  "No va junto con days. Para reanudar se envía days con los días que tenía y effectiveFrom."
+  pause: PauseInput
 }
+
+"""
+La meta no toca desde from hasta until, los dos incluidos. until nulo: sin fecha final.
+Se guarda como un Schedule sin días, que la app 13 ya entiende.
+"""
+input PauseInput { from: Date! until: Date }
 
 input CheckInInput {
   id: ID!
@@ -262,6 +284,8 @@ Suma delta, que puede ser negativo. El resultado queda entre 0 y 999, y al llega
 cantidad el registro pasa a DONE. Enviar la suma y no el total junta dos teléfonos (RF-20.5).
 """
 input AmountInput { id: ID! goalId: ID! localDate: Date! delta: Int! }
+"Hasta 30 caracteres. Quitar un área no cambia sus metas: quedan sin área."
+input AreaInput { id: ID! name: String! style: Int! removed: Boolean = false }
 input RestDayInput { localDate: Date! resting: Boolean! }
 "Estado completo del premio: gana el último recibido."
 input RewardInput {

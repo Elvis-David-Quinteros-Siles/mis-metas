@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
@@ -32,6 +33,9 @@ final class GoalDetailReady extends GoalDetailState {
 
   final TrackedGoal goal;
   final LocalDate today;
+
+  /// La de ahora, o la que empieza mañana.
+  GoalPause? get pause => goal.goal.pauseAt(today);
 
   /// El mes que se mira (RF-17.4).
   final Month month;
@@ -98,6 +102,11 @@ class GoalDetailCubit extends Cubit<GoalDetailState> {
 
   Future<Result<void, GoalFailure>> setSkipped({required bool skipped}) =>
       _goals.setSkipped(_id, _goals.today, skipped: skipped);
+
+  Future<Result<void, GoalFailure>> pause(LocalDate? until) =>
+      _goals.pause(_id, until: until);
+
+  Future<Result<void, GoalFailure>> resume() => _goals.resume(_id);
 
   Future<Result<void, GoalFailure>> restart() => _goals.restart(_id);
 

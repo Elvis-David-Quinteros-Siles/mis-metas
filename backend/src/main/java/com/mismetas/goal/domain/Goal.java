@@ -21,6 +21,11 @@ public record Goal(
     int revision) {
 
   public static final Duration TRASH_TIME = Duration.ofDays(30);
+
+  /** Cuándo vuelve una meta en pausa sin fecha final. */
+  public static final LocalDate NEVER = LocalDate.of(9999, 12, 31);
+
+  private static final int LONGEST_PAUSE_YEARS = 10;
   private static final LocalDate EARLIEST = LocalDate.of(2000, 1, 1);
 
   public Goal {
@@ -53,12 +58,48 @@ public record Goal(
     return new Goal(id, userId, details, schedules, createdOn, deletedAt, restartedOn, newRevision);
   }
 
-  public Goal reschedule(Set<DayOfWeek> days, LocalDate effectiveFrom, LocalDate latest) {
+  /**
+   * Lo que estaba previsto después de {@code today} deja de valer: cambiar los días de una meta en
+   * pausa la reanuda (S-119).
+   */
+  public Goal reschedule(
+      Set<DayOfWeek> days, LocalDate effectiveFrom, LocalDate today, LocalDate latest) {
     requireDays(days);
     requireDate("effectiveFrom", effectiveFrom, createdOn, latest);
     var byDate = schedulesByDate();
+    byDate.tailMap(today, false).clear();
     byDate.put(effectiveFrom, new Schedule(effectiveFrom, days));
     return withSchedules(byDate, deletedAt);
+  }
+
+  /**
+   * Sin días desde {@code from} hasta {@code until}, los dos incluidos (RF-26.1). Detrás queda un
+   * horario con los días que tenía, para no perderlos. Puede empezar mañana, si hoy ya se cumplió
+   * (S-123).
+   *
+   * @param until nulo si no tiene fecha final
+   */
+  public Goal paused(LocalDate from, LocalDate until, LocalDate latest) {
+    requireDate("pause", from, createdOn, latest.plusDays(1));
+    if (until != null) {
+      requireDate("pause", until, from, from.plusYears(LONGEST_PAUSE_YEARS));
+    }
+    var byDate = schedulesByDate();
+    var days = plannedDays(byDate, from);
+    byDate.tailMap(from, true).clear();
+    byDate.put(from, new Schedule(from, Set.of()));
+    var back = until == null ? NEVER : until.plusDays(1);
+    byDate.put(back, new Schedule(back, days));
+    return withSchedules(byDate, deletedAt);
+  }
+
+  /** Los de esa fecha o, si está en pausa, los que tendrá al volver. */
+  private static Set<DayOfWeek> plannedDays(TreeMap<LocalDate, Schedule> byDate, LocalDate date) {
+    return byDate.tailMap(byDate.floorKey(date), true).values().stream()
+        .map(Schedule::days)
+        .filter(days -> !days.isEmpty())
+        .findFirst()
+        .orElseThrow(() -> new InvalidGoalException("pause"));
   }
 
   /** «Empezar de nuevo»: la racha cuenta desde esa fecha (RF-16.6). */

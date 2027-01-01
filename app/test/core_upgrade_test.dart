@@ -74,4 +74,62 @@ void main() {
     expect(await base.readState(StateKey.revision), isNull);
     expect(await base.readState(StateKey.owner), 'ana');
   });
+
+  test(
+    'rnf13 actualizar desde la app 13 conserva lo que falta enviar',
+    () async {
+      final base = AppDatabase(
+        NativeDatabase.memory(
+          setup: (sqlite) => sqlite.execute('''
+          create table goals (id text not null primary key, "text" text not null,
+            day_part text not null, cue text, why text, minimal_version text,
+            photo_id text, created_on text not null, deleted_at integer,
+            restarted_on text, target integer, unit text,
+            duration_minutes integer, important integer not null default 0,
+            revision integer not null default 0);
+          create table goal_schedules (
+            goal_id text not null references goals (id) on delete cascade,
+            effective_from text not null, days_mask integer not null,
+            primary key (goal_id, effective_from));
+          create table check_ins (id text not null primary key,
+            goal_id text not null, local_date text not null,
+            status text not null, skipped integer not null default 0,
+            amount integer not null default 0, target integer,
+            revision integer not null default 0, unique (goal_id, local_date));
+          create table rest_days (local_date text not null primary key,
+            resting integer not null, revision integer not null default 0);
+          create table pending_operations (
+            sequence integer not null primary key autoincrement,
+            operation_id text not null unique, type text not null,
+            entity_id text not null, payload text not null,
+            rejected integer not null default 0);
+          create table app_state (key text not null primary key,
+            value text not null);
+          insert into goals (id, "text", day_part, created_on, target, revision)
+            values ('m', 'Leer', 'ANYTIME', '2026-12-25', 8, 4);
+          insert into goal_schedules values ('m', '2026-12-25', 127);
+          insert into check_ins (id, goal_id, local_date, status, amount)
+            values ('c', 'm', '2026-12-25', 'NONE', 3);
+          insert into rest_days values ('2026-12-26', 1, 5);
+          insert into pending_operations (operation_id, type, entity_id, payload)
+            values ('o', 'addAmount', 'c', '{"id":"c","goalId":"m"}');
+          insert into app_state values ('revision', '5'), ('owner', 'ana');
+          pragma user_version = 8;
+        '''),
+        ),
+      );
+      addTearDown(base.close);
+      final meta = (await GoalStore(base).find('m'))!.$1;
+      expect(meta.goal.details.text, 'Leer');
+      expect(meta.goal.details.areaId, isNull);
+      expect(meta.amounts[d('2026-12-25')]!.amount, 3);
+      expect(meta.restDays, {d('2026-12-26')});
+      expect(await base.select(base.areas).get(), isEmpty);
+      final pendiente = await base.select(base.pendingOperations).getSingle();
+      expect(pendiente.operationId, 'o');
+      expect(pendiente.payload, '{"id":"c","goalId":"m"}');
+      expect(await base.readState(StateKey.revision), isNull);
+      expect(await base.readState(StateKey.owner), 'ana');
+    },
+  );
 }

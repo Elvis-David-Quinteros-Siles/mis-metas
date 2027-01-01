@@ -10,6 +10,7 @@ import com.mismetas.goal.application.port.in.CreateGoalCommand;
 import com.mismetas.goal.application.port.in.GoalResult;
 import com.mismetas.goal.application.port.in.GoalUseCase;
 import com.mismetas.goal.application.port.in.RecordCheckInCommand;
+import com.mismetas.goal.application.port.in.RestDayUseCase;
 import com.mismetas.goal.application.port.in.UpdateGoalCommand;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.CheckInStatus;
@@ -17,7 +18,11 @@ import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.progress.application.port.in.ProgressUseCase;
+import com.mismetas.progress.application.port.in.ProgressUseCase.SaveRewardCommand;
+import com.mismetas.progress.application.port.in.ProgressUseCase.StartChallengeCommand;
 import com.mismetas.sync.application.port.in.ChangesUseCase;
+import jakarta.persistence.EntityManagerFactory;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -28,6 +33,7 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +48,9 @@ class SyncTest {
   @Autowired ChangesUseCase cambios;
   @Autowired RegisterUseCase registro;
   @Autowired JdbcClient jdbc;
+  @Autowired EntityManagerFactory entidades;
+  @Autowired RestDayUseCase descansos;
+  @Autowired ProgressUseCase progreso;
 
   private UUID ana;
 
@@ -207,6 +216,37 @@ class SyncTest {
     assertThat(cambios.changes(ana, 0, Integer.MAX_VALUE).goals()).hasSize(2);
   }
 
+  /** Una consulta averigua qué cambió y solo se lee eso. */
+  @Test
+  void rnf02_marcarUnaMetaNoLeeLasDemasTablas() {
+    var meta = crear();
+    registrar(marcar(meta, UUID.randomUUID(), CREADA));
+    var medidas = entidades.unwrap(SessionFactory.class).getStatistics();
+    medidas.setStatisticsEnabled(true);
+    try {
+      medidas.clear();
+      assertThat(cambios.changes(ana, 1, 200).checkIns()).hasSize(1);
+      // La revisión, qué cambió y los registros.
+      assertThat(medidas.getPrepareStatementCount()).isEqualTo(3);
+    } finally {
+      medidas.setStatisticsEnabled(false);
+    }
+  }
+
+  @Test
+  void rf12_2_cadaTipoDeCambioLlegaAunqueSeaElUnico() {
+    var meta = crear();
+    var reto = UUID.randomUUID();
+    var premio = new SaveRewardCommand(UUID.randomUUID(), meta.id(), 7, null, "Cine", null, false);
+    descansos.setRestDay(ana, UUID.randomUUID(), CREADA, true);
+    progreso.startChallenge(
+        ana, UUID.randomUUID(), new StartChallengeCommand(reto, meta.id(), 21, CREADA));
+    progreso.saveReward(ana, UUID.randomUUID(), premio);
+    assertThat(cambios.changes(ana, 1, 1).restDays()).hasSize(1);
+    assertThat(cambios.changes(ana, 2, 1).challenges()).hasSize(1);
+    assertThat(cambios.changes(ana, 3, 1).rewards()).hasSize(1);
+  }
+
   @Test
   void rf01_changesSoloEntregaLoPropio() {
     registrar(marcar(crear(), UUID.randomUUID(), CREADA));
@@ -276,8 +316,10 @@ class SyncTest {
         Change.keep(),
         Change.keep(),
         Change.keep(),
+        Change.keep(),
         null,
-        Change.keep());
+        Change.keep(),
+        null);
   }
 
   private static RecordCheckInCommand marcar(Goal meta, UUID id, LocalDate fecha) {

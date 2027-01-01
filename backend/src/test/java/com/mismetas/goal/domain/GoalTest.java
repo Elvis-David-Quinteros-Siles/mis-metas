@@ -81,7 +81,7 @@ class GoalTest {
   @Test
   void rf05_5_cadaFechaUsaElHorarioVigenteEseDia() {
     var martes = LocalDate.parse("2026-12-15");
-    var cambiada = meta.reschedule(Set.of(TUESDAY), martes, LIMITE);
+    var cambiada = meta.reschedule(Set.of(TUESDAY), martes, HOY, LIMITE);
 
     assertThat(cambiada.isScheduledOn(LUNES)).isTrue();
     assertThat(cambiada.isScheduledOn(martes.minusDays(1))).isTrue();
@@ -93,17 +93,18 @@ class GoalTest {
   @Test
   void rf05_5_dosCambiosElMismoDiaDejanElUltimo() {
     var cambiada =
-        meta.reschedule(Set.of(TUESDAY), HOY, LIMITE).reschedule(Set.of(FRIDAY), HOY, LIMITE);
+        meta.reschedule(Set.of(TUESDAY), HOY, HOY, LIMITE)
+            .reschedule(Set.of(FRIDAY), HOY, HOY, LIMITE);
     assertThat(cambiada.schedules())
         .containsExactly(new Schedule(LUNES, DIAS), new Schedule(HOY, Set.of(FRIDAY)));
   }
 
   @Test
   void rf03_5_losDiasNoCambianAntesDeLaCreacionNiEnElFuturo() {
-    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, LUNES.minusDays(1), LIMITE));
-    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, LIMITE.plusDays(1), LIMITE));
-    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, null, LIMITE));
-    esInvalido("days", () -> meta.reschedule(Set.of(), HOY, LIMITE));
+    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, LUNES.minusDays(1), HOY, LIMITE));
+    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, LIMITE.plusDays(1), HOY, LIMITE));
+    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, null, HOY, LIMITE));
+    esInvalido("days", () -> meta.reschedule(Set.of(), HOY, HOY, LIMITE));
   }
 
   @Test
@@ -158,7 +159,7 @@ class GoalTest {
     var borrado = LocalDate.parse("2026-12-14");
     var recuperada =
         meta.deleted(AHORA)
-            .reschedule(Set.of(TUESDAY), LocalDate.parse("2026-12-16"), LIMITE)
+            .reschedule(Set.of(TUESDAY), LocalDate.parse("2026-12-16"), HOY, LIMITE)
             .restored(borrado, false, HOY);
     assertThat(recuperada.schedules())
         .containsExactly(
@@ -172,6 +173,64 @@ class GoalTest {
     var recuperada = meta.deleted(AHORA).restored(LUNES.minusDays(1), false, HOY);
     assertThat(recuperada.schedules())
         .containsExactly(new Schedule(LUNES, Set.of()), new Schedule(HOY, DIAS));
+  }
+
+  @Test
+  void rf26_1_laPausaConFechaFinalDevuelveLosDias() {
+    var vuelta = LocalDate.parse("2027-01-04");
+    var enPausa = meta.paused(HOY, vuelta.minusDays(1), LIMITE);
+    assertThat(enPausa.schedules())
+        .containsExactly(
+            new Schedule(LUNES, DIAS), new Schedule(HOY, Set.of()), new Schedule(vuelta, DIAS));
+    assertThat(enPausa.isScheduledOn(HOY)).isFalse();
+    assertThat(enPausa.isScheduledOn(vuelta)).isTrue();
+  }
+
+  @Test
+  void rf26_1_laPausaSinFechaFinalConservaLosDias() {
+    // También si los días cambiaron hoy mismo, o si la meta se creó hoy.
+    var cambiada = meta.reschedule(Set.of(TUESDAY), HOY, HOY, LIMITE);
+    assertThat(cambiada.paused(HOY, null, LIMITE).schedules())
+        .containsExactly(
+            new Schedule(LUNES, DIAS),
+            new Schedule(HOY, Set.of()),
+            new Schedule(Goal.NEVER, Set.of(TUESDAY)));
+    assertThat(crear("Leer", DIAS, HOY).paused(HOY, null, LIMITE).schedules())
+        .containsExactly(new Schedule(HOY, Set.of()), new Schedule(Goal.NEVER, DIAS));
+  }
+
+  @Test
+  void rf26_1_cambiarLaFechaDeUnaPausaConservaLosDias() {
+    var enPausa = meta.paused(HOY.minusDays(3), null, LIMITE).paused(HOY, HOY.plusDays(4), LIMITE);
+    assertThat(enPausa.schedules().getLast()).isEqualTo(new Schedule(HOY.plusDays(5), DIAS));
+    assertThat(enPausa.isScheduledOn(HOY)).isFalse();
+  }
+
+  @Test
+  void s119_cambiarLosDiasReanudaLaMeta() {
+    var reanudada =
+        meta.paused(HOY.minusDays(7), HOY.plusDays(1), LIMITE).reschedule(DIAS, HOY, HOY, LIMITE);
+    assertThat(reanudada.schedules().getLast()).isEqualTo(new Schedule(HOY, DIAS));
+  }
+
+  @Test
+  void rf26_3_borrarYRecuperarEnPausaLaConserva() {
+    var recuperada =
+        meta.paused(HOY.minusDays(7), null, LIMITE)
+            .deleted(AHORA)
+            .restored(HOY.minusDays(3), false, HOY);
+    assertThat(recuperada.isScheduledOn(HOY)).isFalse();
+    assertThat(recuperada.schedules().getLast()).isEqualTo(new Schedule(Goal.NEVER, DIAS));
+  }
+
+  @Test
+  void rf26_1_rechazaFechasImposibles() {
+    assertThat(meta.paused(LIMITE.plusDays(1), null, LIMITE).schedules()).hasSize(3);
+    esInvalido("pause", () -> meta.paused(LIMITE.plusDays(2), null, LIMITE));
+    esInvalido("pause", () -> meta.paused(LUNES.minusDays(1), null, LIMITE));
+    esInvalido("pause", () -> meta.paused(HOY, HOY.minusDays(1), LIMITE));
+    esInvalido("pause", () -> meta.paused(HOY, LocalDate.MAX, LIMITE));
+    esInvalido("pause", () -> meta.paused(null, null, LIMITE));
   }
 
   @Test

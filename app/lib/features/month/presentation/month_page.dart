@@ -7,6 +7,8 @@ import 'package:mismetas/app/option_switch.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/app/theme.dart';
+import 'package:mismetas/features/goals/domain/area.dart';
+import 'package:mismetas/features/goals/presentation/area_look.dart';
 import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_texts.dart';
@@ -105,7 +107,8 @@ class _Month extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 56),
       children: [
         _MonthBar(state),
-        _Result(summary),
+        if (state.areas.isNotEmpty) _AreaFilter(state),
+        _Result(summary, state.area),
         const Padding(
           padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
           child: PlantEntry(),
@@ -131,6 +134,41 @@ class _Month extends StatelessWidget {
         const SizedBox(height: 8),
         _Goals(summary, focus),
       ],
+    );
+  }
+}
+
+/// Solo si alguna meta tiene área (RF-25.6).
+class _AreaFilter extends StatelessWidget {
+  const _AreaFilter(this.state);
+
+  final MonthReady state;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final cubit = context.read<MonthCubit>();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Row(
+        spacing: 8,
+        children: [
+          PillChoice(
+            texts.everyArea,
+            isSelected: state.area == null,
+            onTap: () => cubit.showArea(null),
+          ),
+          for (final area in state.areas)
+            PillChoice(
+              texts.areaName(area),
+              leading: areaIcon(area.style),
+              leadingColor: areaColor(context, area.style),
+              isSelected: state.area == area,
+              onTap: () => cubit.showArea(area.id),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -176,9 +214,10 @@ class _MonthBar extends StatelessWidget {
 
 /// Lo bueno del mes, con Sol al lado. Nunca cuenta lo que faltó.
 class _Result extends StatelessWidget {
-  const _Result(this.summary);
+  const _Result(this.summary, this.area);
 
   final MonthSummary summary;
+  final Area? area;
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +248,9 @@ class _Result extends StatelessWidget {
         ),
         if (summary.percent case final percent? when summary.done > 0)
           Text(
-            summary.hasRests
+            area != null
+                ? texts.percentOfArea(percent, texts.areaName(area!))
+                : summary.hasRests
                 ? texts.percentWithoutRests(percent)
                 : texts.percentOfGoals(percent),
             style: soft,
@@ -221,7 +262,11 @@ class _Result extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                sunny == 0 ? texts.sunnyDayMeaning : texts.sunnyDays(sunny),
+                summary.isFiltered
+                    ? texts.wholePlant
+                    : sunny == 0
+                    ? texts.sunnyDayMeaning
+                    : texts.sunnyDays(sunny),
                 style: soft,
               ),
             ),
@@ -332,7 +377,7 @@ class _Focus extends StatelessWidget {
         switch ((summary.doneOn(day), summary.dueOn(day))) {
           (_, 0) when summary.restingOn(day) > 0 => texts.markRest,
           (_, 0) => texts.freeDay,
-          (final done, final due) when done == due => texts.sunnyDayDetail,
+          _ when summary.isSunny(day) => texts.sunnyDayDetail,
           (0, _) => texts.quietDay,
           (final done, final due) => texts.fulfilledOf(done, due),
         },

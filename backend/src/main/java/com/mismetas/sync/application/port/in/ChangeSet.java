@@ -1,5 +1,6 @@
 package com.mismetas.sync.application.port.in;
 
+import com.mismetas.goal.domain.Area;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.RestDay;
@@ -20,6 +21,7 @@ public record ChangeSet(
     List<RestDay> restDays,
     List<Reward> rewards,
     List<Challenge> challenges,
+    List<Area> areas,
     Garden garden,
     ReminderSettings reminders,
     List<UUID> purgedGoalIds,

@@ -51,7 +51,10 @@ class GoalsRepositoryImpl implements GoalsRepository {
     if (goal == current.goal) return null;
     await _goals.save(goal);
     final input = switch (operation) {
-      GoalOperation.update => goal.toUpdateInput(current.goal),
+      GoalOperation.update => goal.toUpdateInput(
+        current.goal,
+        LocalDate.of(_now()),
+      ),
       GoalOperation.delete || GoalOperation.restore => {'id': id},
     };
     if (goal.details.photoId != current.goal.details.photoId) {

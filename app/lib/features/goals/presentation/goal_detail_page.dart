@@ -8,11 +8,14 @@ import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/goals/presentation/area_look.dart';
+import 'package:mismetas/features/goals/presentation/areas_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_actions.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_history.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/goals/presentation/pause_widgets.dart';
 import 'package:mismetas/features/progress/presentation/challenge_card.dart';
 import 'package:mismetas/features/timer/presentation/timer_actions.dart';
 import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
@@ -35,6 +38,11 @@ class GoalDetailPage extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               _Header(state),
+              if (state.pause case final pause?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                  child: PauseCard(state.goal.goal, pause, state.today),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: GoalHistory(
@@ -45,7 +53,8 @@ class GoalDetailPage extends StatelessWidget {
                   ),
                 ),
               ),
-              if (state.goal.goal.details.measure case Minutes(:final minutes))
+              if (state.goal.goal.details.measure case Minutes(:final minutes)
+                  when state.pause == null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: _StartTimer(state.goal, minutes),
@@ -59,6 +68,15 @@ class GoalDetailPage extends StatelessWidget {
                 child: _About(state.goal),
               ),
               const SizedBox(height: 24),
+              if (state.pause == null)
+                Center(
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.pause),
+                    label: Text(texts.pause),
+                    onPressed: () =>
+                        pauseGoal(context, state.goal.goal, state.today),
+                  ),
+                ),
               Center(
                 child: TextButton(
                   onPressed: () => context.pop(true),
@@ -124,7 +142,11 @@ class _Header extends StatelessWidget {
                     SceneTitle(goal.goal.details.text, color: color),
                     const SizedBox(height: 2),
                     Text(
-                      days == 0 ? texts.noHistory : texts.fulfilledDays(days),
+                      state.pause != null
+                          ? texts.pausedGoals
+                          : days == 0
+                          ? texts.noHistory
+                          : texts.fulfilledDays(days),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: color,
                         fontSize: 15,
@@ -188,6 +210,18 @@ class _About extends StatelessWidget {
           GoalPhoto(id, label: texts.photoOf(details.text)),
           const SizedBox(height: 12),
         ],
+        if (context
+                .watch<AreasCubit>()
+                .state
+                .areas
+                .where((a) => a.id == details.areaId)
+                .firstOrNull
+            case final area?)
+          _Fact(
+            icon: areaIcon(area.style),
+            label: texts.filterArea,
+            value: texts.areaName(area),
+          ),
         for (final (icon, label, value) in [
           if (details.measure case final measure?)
             (

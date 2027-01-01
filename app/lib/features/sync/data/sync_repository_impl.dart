@@ -9,6 +9,7 @@ import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
@@ -176,6 +177,7 @@ class SyncRepositoryImpl implements SyncRepository {
       final checkIns = (page['checkIns'] as List).cast<Json>();
       await _saveCheckIns(checkIns);
       await _saveRestDays((page['restDays'] as List).cast<Json>());
+      await _saveAreas((page['areas'] as List).cast<Json>());
       await _saveChallenges((page['challenges'] as List).cast<Json>());
       await _saveRewards((page['rewards'] as List).cast<Json>());
       // Se celebra al marcar en este teléfono, no lo que llega de otro (S-92).
@@ -209,6 +211,17 @@ class SyncRepositoryImpl implements SyncRepository {
     if (rejected.any((o) => o.isReminders)) {
       await _db.delete(_db.reminderRows).go();
     }
+    // Áreas que el servidor nunca recibió: las metas que las usan van sin área.
+    final rejectedAreas = [
+      for (final o in rejected)
+        if (o.isArea) o.row.entityId,
+    ];
+    final lostAreas = {
+      for (final row in await (_db.select(
+        _db.areas,
+      )..where((a) => a.id.isIn(rejectedAreas) & a.revision.equals(0))).get())
+        row.id,
+    }.difference({for (final area in Area.builtIn) area.id});
     // Los registros y descansos que sí estén en la cuenta volverán a llegar.
     await _db.batch((batch) {
       for (final o in rejected.where((o) => o.isCheckIn)) {
@@ -223,6 +236,9 @@ class SyncRepositoryImpl implements SyncRepository {
           (r) => r.localDate.equals(o.row.entityId),
         );
       }
+      for (final o in rejected.where((o) => o.isArea)) {
+        batch.deleteWhere(_db.areas, (a) => a.id.equals(o.row.entityId));
+      }
       for (final o in rejected.where((o) => o.isReward)) {
         batch.deleteWhere(_db.rewards, (r) => r.id.equals(o.row.entityId));
       }
@@ -235,6 +251,15 @@ class SyncRepositoryImpl implements SyncRepository {
           );
       }
     });
+    for (final o in await _pending()) {
+      if (!lostAreas.contains(o.areaId)) continue;
+      await _change(
+        o,
+        PendingOperationsCompanion(
+          payload: Value(jsonEncode({...o.payload, 'areaId': null})),
+        ),
+      );
+    }
     await (_db.delete(_db.pendingPhotos)..where((p) => p.rejected)).go();
     await _db.forgetRevision();
   });
@@ -293,7 +318,13 @@ class SyncRepositoryImpl implements SyncRepository {
       for (final o in operations)
         if (o.row.rejected) o.subject,
     };
-    return operations.where((o) => !blocked.contains(o.subject)).firstOrNull;
+    for (final o in operations) {
+      if (blocked.contains(o.subject)) continue;
+      if (!blocked.contains(o.areaId)) return o;
+      // Espera a su área, y lo que sigue de esa meta también.
+      blocked.add(o.subject);
+    }
+    return null;
   }
 
   Future<List<PendingOperation>> _pending() =>
@@ -327,6 +358,7 @@ class SyncRepositoryImpl implements SyncRepository {
         if (answer.goal case final goal?) await _saveGoals([goal]);
         if (answer.checkIn case final checkIn?) await _saveCheckIns([checkIn]);
         if (answer.restDay case final restDay?) await _saveRestDays([restDay]);
+        if (answer.area case final area?) await _saveAreas([area]);
         if (answer.challenge case final challenge?) {
           if (operation.isChallengeStart) {
             await _adoptChallenge(operation.row.entityId, challenge);
@@ -431,6 +463,27 @@ class SyncRepositoryImpl implements SyncRepository {
             resting: (pending[json['localDate']] ?? json)['resting'] as bool,
             revision: Value(json['revision'] as int),
           ),
+      ]),
+    );
+  }
+
+  /// Si falta enviar un cambio de esa área, vale el de este teléfono.
+  Future<void> _saveAreas(List<Json> areas) async {
+    final pending = {
+      for (final o in await _pending())
+        if (o.isArea) o.row.entityId: o.payload,
+    };
+    await _db.batch(
+      (batch) => batch.insertAllOnConflictUpdate(_db.areas, [
+        for (final json in areas)
+          if (pending[json['id']] ?? json case final current)
+            AreasCompanion.insert(
+              id: json['id'] as String,
+              name: current['name'] as String,
+              style: current['style'] as int,
+              removed: Value(current['removed'] as bool),
+              revision: Value(json['revision'] as int),
+            ),
       ]),
     );
   }

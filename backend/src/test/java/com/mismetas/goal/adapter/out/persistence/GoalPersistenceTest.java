@@ -62,9 +62,11 @@ class GoalPersistenceTest {
                     Change.keep(),
                     Change.keep(),
                     Change.keep(),
+                    Change.keep(),
                     Change.to(Set.of(DayOfWeek.SUNDAY)),
                     CREADA.plusDays(10),
-                    Change.keep())));
+                    Change.keep(),
+                    null)));
     assertThat(repositorio.find(ana, creada.id())).contains(editada);
     assertThat(editada.schedules()).hasSize(2);
   }

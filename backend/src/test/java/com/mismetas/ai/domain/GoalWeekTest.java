@@ -77,6 +77,14 @@ class GoalWeekTest {
   }
 
   @Test
+  void s121_lasMetasEnPausaNoSeEnvian() {
+    var enPausa = leer.paused(DOMINGO, null, DOMINGO);
+    var semana = semana(List.of(enPausa, correr), List.of(), Set.of());
+    assertThat(semana.goals()).containsExactly(correr);
+    assertThat(semana.conversation().goals()).hasSize(1);
+  }
+
+  @Test
   void s85_loAnteriorAEmpezarDeNuevoNoSeRecuerda() {
     var nueva = leer.restarted(DOMINGO.minusDays(1), DOMINGO);
     var meta = semana(List.of(nueva), List.of(), Set.of()).conversation().goals().getFirst();
@@ -111,7 +119,8 @@ class GoalWeekTest {
             minima,
             UUID.randomUUID(),
             medida,
-            importante);
+            importante,
+            null);
     return Goal.create(UUID.randomUUID(), ANA, detalles, dias, LUNES.minusDays(30), DOMINGO);
   }
 

@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/app.dart';
 import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/domain/auth_repository.dart';
 import 'package:mismetas/features/auth/domain/local_data.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/companion/domain/companion_use_cases.dart';
+import 'package:mismetas/features/goals/domain/area_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
@@ -20,6 +22,7 @@ import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
 import 'package:mismetas/features/today/domain/welcome_back.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 
+import 'fake_areas.dart';
 import 'fake_auth_repository.dart';
 import 'fake_coach.dart';
 import 'fake_companion.dart';
@@ -49,6 +52,7 @@ Future<void> pumpApp(
   FakeCompanion? companion,
   FakeCompanionStore? companionStore,
   FakeProgressRepository? progress,
+  FakeAreas? areas,
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
   FakeSoundPlayer? sound,
@@ -68,6 +72,7 @@ Future<void> pumpApp(
     companion: companion,
     companionStore: companionStore,
     progress: progress,
+    areas: areas,
     timer: timer,
     alarm: alarm,
     sound: sound,
@@ -91,6 +96,7 @@ void useFakes({
   FakeCompanion? companion,
   FakeCompanionStore? companionStore,
   FakeProgressRepository? progress,
+  FakeAreas? areas,
   FakeTimerRepository? timer,
   FakeTimerAlarm? alarm,
   FakeSoundPlayer? sound,
@@ -110,6 +116,9 @@ void useFakes({
         phoneReminders ?? FakePhoneReminders(),
         now,
       ),
+    )
+    ..registerSingleton<AreaUseCases>(
+      AreaUseCases(areas ?? FakeAreas(), () => 'area-${++next}'),
     )
     ..registerSingleton<PhotoUseCases>(PhotoUseCases(photos ?? FakePhotos()))
     ..registerSingleton<CoachRepository>(coach ?? FakeCoach())
@@ -143,4 +152,15 @@ void useFakes({
     ..registerFactory<TodayBloc>(
       () => TodayBloc(getIt(), WelcomeBack(phone), now),
     );
+}
+
+/// Baja por la pantalla hasta [what], aunque todavía no esté construido.
+Future<void> scrollTo(WidgetTester tester, Finder what) async {
+  await tester.scrollUntilVisible(
+    what,
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.ensureVisible(what);
+  await tester.pumpAndSettle();
 }

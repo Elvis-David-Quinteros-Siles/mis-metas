@@ -1,10 +1,12 @@
 package com.mismetas.goal.application;
 
 import com.mismetas.goal.application.port.in.PurgeGoalsUseCase.ExpiredGoal;
+import com.mismetas.goal.application.port.out.AreaRepositoryPort;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.port.out.PurgedGoal;
 import com.mismetas.goal.application.service.GoalService;
+import com.mismetas.goal.domain.Area;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.shared.application.port.out.SyncLogPort;
@@ -124,9 +126,27 @@ class GoalFakes {
             throw new UnsupportedOperationException();
           }
         };
+    var areaRepository =
+        new AreaRepositoryPort() {
+          @Override
+          public Optional<Area> find(UUID userId, UUID id) {
+            return Optional.empty();
+          }
+
+          @Override
+          public List<Area> changedSince(UUID userId, int revision, int limit) {
+            throw new UnsupportedOperationException();
+          }
+
+          @Override
+          public void save(Area area) {
+            throw new UnsupportedOperationException();
+          }
+        };
     return new GoalService(
         goalRepository,
         checkInRepository,
+        areaRepository,
         log,
         userId -> ZoneId.of("America/La_Paz"),
         (userId, photoId) -> false,

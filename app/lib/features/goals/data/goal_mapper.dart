@@ -57,6 +57,7 @@ extension GoalToData on Goal {
       unit: Value(measure['unit'] as String?),
       durationMinutes: Value(measure['durationMinutes'] as int?),
       important: Value(details.important),
+      areaId: Value(details.areaId),
       revision: Value(revision),
     );
   }
@@ -72,19 +73,26 @@ extension GoalToData on Goal {
     'minimalVersion': details.minimalVersion,
     if (details.measure != null) ...measureFields(details.measure),
     if (details.important) 'important': true,
+    if (details.areaId != null) 'areaId': details.areaId,
   };
 
   /// Solo los campos que cambiaron desde [old].
-  Map<String, Object?> toUpdateInput(Goal old) {
+  Map<String, Object?> toUpdateInput(Goal old, LocalDate today) {
     final before = old.details;
-    final schedule = schedules
-        .where((s) => !old.schedules.contains(s))
-        .firstOrNull;
+    final sameDays =
+        schedules.length == old.schedules.length &&
+        schedules.every(old.schedules.contains);
     return {
       'id': id,
       'baseRevision': old.revision,
       if (details.text != before.text) 'text': details.text,
-      if (schedule != null) ..._scheduleInput(schedule),
+      if (!sameDays)
+        ...switch (pauseAt(today)) {
+          null => _scheduleInput(schedules.last),
+          GoalPause(:final from, :final until) => {
+            'pause': {'from': '$from', 'until': until?.toString()},
+          },
+        },
       if (details.dayPart != before.dayPart)
         'dayPart': details.dayPart.wireName,
       if (details.cue != before.cue) 'cue': details.cue,
@@ -95,6 +103,7 @@ extension GoalToData on Goal {
       if (restartedOn != old.restartedOn) 'restartedOn': '$restartedOn',
       if (details.measure != before.measure) ...measureFields(details.measure),
       if (details.important != before.important) 'important': details.important,
+      if (details.areaId != before.areaId) 'areaId': details.areaId,
     };
   }
 
@@ -119,6 +128,7 @@ extension GoalFromData on GoalRow {
       photoId: photoId,
       measure: measureOf(target, unit, durationMinutes),
       important: important,
+      areaId: areaId,
     ),
     schedules: [
       for (final s in schedules)

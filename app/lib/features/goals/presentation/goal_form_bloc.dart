@@ -5,6 +5,7 @@ import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/settings/domain/goal_limit.dart';
 
 sealed class GoalFormEvent {
   const GoalFormEvent();
@@ -50,7 +51,7 @@ final class GoalFormEditing extends GoalFormState {
 
   final GoalDraft draft;
 
-  /// Algún día elegido llega a 6 metas (RF-03.4). Es una sugerencia.
+  /// Algún día elegido llega al límite elegido (RF-03.4, RF-26.6). Es una sugerencia.
   final bool crowded;
 
   /// Falso si otras 3 metas ya son importantes (RF-22.1).
@@ -78,8 +79,10 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
     this._photos,
     this._goalId, {
     GoalDraft proposal = const GoalDraft(text: ''),
+    this._limits,
   }) : super(const GoalFormLoading()) {
     on<GoalFormStarted>((event, emit) async {
+      _limit = await _limits?.read() ?? GoalUseCases.manyGoals;
       final all = await _goals.watchGoals().first;
       _others = all.where((g) => g.goal.id != _goalId).toList();
       final current = all.where((g) => g.goal.id == _goalId).firstOrNull;
@@ -148,11 +151,13 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
   final GoalUseCases _goals;
   final PhotoUseCases _photos;
   final String? _goalId;
+  final GoalLimit? _limits;
+  int _limit = GoalUseCases.manyGoals;
   List<TrackedGoal> _others = const [];
 
   GoalFormEditing _editing(GoalDraft draft) => GoalFormEditing(
     draft,
-    crowded: _goals.isCrowded(draft.days, _others),
+    crowded: _goals.isCrowded(draft.days, _others, limit: _limit),
     canBeImportant: GoalUseCases.canBeImportant(_others),
   );
 }

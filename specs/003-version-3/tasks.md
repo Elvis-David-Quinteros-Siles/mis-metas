@@ -8,29 +8,33 @@
 
 ## Parte 3.0: ordenar lo que ya existe (RF-25, RF-26)
 
-- [ ] **T170** Guardar las consultas y operaciones de la app 13, y probarlas en CI contra el servidor · RNF-14
+- [x] **T170** Guardar las consultas y operaciones de la app 13, y probarlas en CI contra el servidor · RNF-14
   - 🧪 Falla si crece un tipo enumerado que esa app conoce. La prueba de la app 8 se conserva
-- [ ] **T171** Leer en `changes` solo las tablas con cambios
+- [x] **T171** Leer en `changes` solo las tablas con cambios
   - 🧪 Misma respuesta que antes en cuentas al azar; páginas cortadas a la mitad
   - Medir antes y después con el flujo «Rendimiento»
-- [ ] **T172** Probar y crear la pausa en el dominio de la app y del servidor
+  - Medido tres veces cada versión: el percentil 95 de `changes` fue de 195 a 258 ms antes y de 195 a 318 ms después. La máquina varía más que el cambio, así que no se puede afirmar una mejora de tiempo. Lo que sí se comprueba es que no se leen las tablas sin cambios
+- [x] **T172** Probar y crear la pausa en el dominio de la app y del servidor
   - 🧪 Con y sin fecha final, reanudar antes, borrar y recuperar en pausa, cambiar los días en pausa también desde la app 13 (S-119)
   - 🧪 Racha, rescate, porcentaje y retos no cambian durante la pausa
-- [ ] **T173** Crear las áreas en el servidor · V13
+- [x] **T173** Crear las áreas en el servidor · V13
   - 🧪 Área ajena, quitar un área con metas, área de la app cambiada en dos teléfonos
   - 🧪 Ningún nombre de área en los registros (RNF-15); la imagen publicada arranca con la base nueva
-- [ ] **T174** Crear el esquema 9 de Drift y la sincronización · RNF-13
+- [x] **T174** Crear el esquema 9 de Drift y la sincronización · RNF-13
   - 🧪 Actualizar desde el esquema 8 con cambios sin enviar; una meta espera a su área
-- [ ] **T175** Ajustar los avisos a la pausa
+- [x] **T175** Ajustar los avisos a la pausa
   - 🧪 Todas en pausa, con y sin fecha: tampoco llega el aviso general
-- [ ] **T176** 👤 Mostrar el diseño; después crear «Mis metas», con buscador y filtros
+- [x] **T176** 👤 Mostrar el diseño; después crear «Mis metas», con buscador y filtros
   - 🧪 Tildes, mayúsculas, filtros combinados, sin resultados, 200 metas en menos de 100 ms (RNF-17), lector de pantalla
-- [ ] **T177** Crear áreas en Ajustes, el formulario y «Tu mes»; pausa en el detalle y para todas
+- [x] **T177** Crear áreas en Ajustes, el formulario y «Tu mes»; pausa en el detalle y para todas
   - 🧪 Contraste de los 12 colores en claro y oscuro; límite de 12
-- [ ] **T178** Crear las plantillas por área y el límite de metas elegible
+- [x] **T178** Crear las plantillas por área y el límite de metas elegible
   - 🧪 Sin internet; el límite sugiere y nunca impide guardar
 - [ ] **T179** Probar dos teléfonos, medir y publicar · 👤 autorizar
-  - Antes, cerrar T138 y T161 con la lista del teléfono de la versión 2 (P-38)
+  - T138 y T161 siguen pendientes: la persona pidió publicar sin esperar la lista (P-38)
+  - Hecho el 2026-12-31: dos teléfonos contra la imagen del servidor, con áreas, pausa y cortes de conexión. Pasan las 11 pruebas con tres semillas
+  - Medido el 2026-12-31: `main` y la parte 3.0 alternadas en la misma máquina, en cuatro máquinas de GitHub. El percentil 95 cambió de media −9 % al bajar una página, −2 % al buscar cambios y −5 % al marcar: no hay retroceso. En ejecuciones sueltas, dos de tres pasaron de 300 ms por la máquina (P-31)
+  - Falta publicar
 
 **Revisión:** la persona encuentra una meta en segundos, pausa otra y su racha sigue igual al volver. Sin usar áreas, Hoy se ve como antes.
 

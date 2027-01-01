@@ -23,6 +23,8 @@ class PendingOperation {
 
   bool get isRestDay => row.type == 'setRestDay';
 
+  bool get isArea => row.type == 'saveArea';
+
   bool get isReward => row.type == 'saveReward';
 
   bool get isChallengeStart => row.type == 'startChallenge';
@@ -36,16 +38,20 @@ class PendingOperation {
   String? get photoId => payload['photoId'] as String?;
 
   /// Lo que detiene si el servidor la rechaza: los cambios de la misma meta,
-  /// del mismo descanso o de los avisos.
+  /// del mismo descanso, de la misma área o de los avisos.
   String get subject => goalId ?? row.entityId;
 
-  /// Nulo en los horarios de los avisos y en los descansos.
+  /// El área que esta operación pone en la meta.
+  String? get areaId => payload['areaId'] as String?;
+
+  /// Nulo en los horarios de los avisos, los descansos y las áreas.
   String? get goalId => switch (row.type) {
     'recordCheckIn' ||
     'addAmount' ||
     'saveReward' ||
     'startChallenge' => payload['goalId'] as String,
     'endChallenge' => row.entityId,
+    'saveArea' => null,
     _ => payload['id'] as String?,
   };
 }

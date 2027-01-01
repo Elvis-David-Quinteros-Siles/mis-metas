@@ -1,9 +1,11 @@
 package com.mismetas.goal;
 
+import com.mismetas.goal.application.port.out.AreaRepositoryPort;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.port.out.PurgedDaysPort;
 import com.mismetas.goal.application.port.out.RestDayRepositoryPort;
+import com.mismetas.goal.application.service.AreaService;
 import com.mismetas.goal.application.service.GoalService;
 import com.mismetas.goal.application.service.PurgeGoalsService;
 import com.mismetas.goal.application.service.RestDayService;
@@ -21,11 +23,17 @@ class GoalConfiguration {
   GoalService goalService(
       GoalRepositoryPort goals,
       CheckInRepositoryPort checkIns,
+      AreaRepositoryPort areas,
       SyncLogPort log,
       UserTimeZonePort timeZones,
       PhotoExistsPort photos,
       ClockPort clock) {
-    return new GoalService(goals, checkIns, log, timeZones, photos, clock);
+    return new GoalService(goals, checkIns, areas, log, timeZones, photos, clock);
+  }
+
+  @Bean
+  AreaService areaService(AreaRepositoryPort areas, SyncLogPort log, ClockPort clock) {
+    return new AreaService(areas, log, clock);
   }
 
   @Bean

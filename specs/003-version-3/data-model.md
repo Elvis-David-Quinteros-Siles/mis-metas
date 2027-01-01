@@ -25,9 +25,9 @@
 | `name` | text | De 1 a 30 caracteres |
 | `style` | smallint | De 0 a 11: color e ícono de la app |
 
-Las seis áreas de la app solo tienen fila si la persona las cambió o las quitó. Así dos teléfonos no las crean dos veces. Quitar un área deja sin área sus metas en la misma transacción.
+Las seis áreas de la app solo tienen fila si la persona las cambió o las quitó. Así dos teléfonos no las crean dos veces. Quitar un área no reescribe sus metas: apuntar a un área quitada equivale a no tener. Sus ids van de `00000000-0000-7000-8000-000000000001` a `…006`.
 
-**La pausa no agrega nada.** Es un `goal_schedules` con `days_mask = 0` y, si tiene fecha final, otro que recupera los días al día siguiente.
+**La pausa no agrega nada.** Es un `goal_schedules` con `days_mask = 0`, seguido de otro con los días que tenía la meta: el día siguiente al final o, sin fecha final, el `9999-12-31`. Así los días nunca se pierden y la app 13 los muestra bien. Reanudar es volver a poner esos días desde hoy.
 
 ### Parte 3.1 · `V14__ritmos.sql`
 

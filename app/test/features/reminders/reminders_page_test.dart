@@ -200,6 +200,7 @@ void main() {
     expect(telefono.plan, isNotEmpty);
     await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Cerrar sesión'));
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     expect(telefono.plan, isEmpty);

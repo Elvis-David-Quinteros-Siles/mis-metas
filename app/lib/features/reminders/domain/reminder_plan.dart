@@ -62,13 +62,28 @@ List<PlannedReminder> planReminders(
       if (g.isDueOn(date) && !g.isFulfilledOn(date)) g.goal.details.text,
   ];
 
+  final generalDay = _firstActiveDay(goals, today.addDays(plannedDays));
   return [
     for (var day = 0; day < plannedDays; day++)
       if (missing(today.addDays(day)) case final texts when texts.isNotEmpty)
         for (final MapEntry(:key, :value) in times.entries)
           if (moment(day, value) case final at when at.isAfter(now))
             PlannedReminder(key, at, texts),
-    for (final MapEntry(:key, :value) in times.entries)
-      PlannedReminder(key, moment(plannedDays, value), null),
+    if (generalDay != null)
+      for (final MapEntry(:key, :value) in times.entries)
+        PlannedReminder(key, moment(today.daysUntil(generalDay), value), null),
   ];
+}
+
+/// Desde [date], el primer día con alguna meta que no esté en pausa. Nulo si
+/// todas lo están sin fecha final (RF-26.3).
+LocalDate? _firstActiveDay(List<TrackedGoal> goals, LocalDate date) {
+  LocalDate? first;
+  for (final g in goals) {
+    final pause = g.goal.pauseAt(date);
+    if (pause == null || pause.from > date) return date;
+    final back = pause.until?.addDays(1);
+    if (back != null && (first == null || back < first)) first = back;
+  }
+  return first;
 }

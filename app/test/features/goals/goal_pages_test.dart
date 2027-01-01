@@ -24,6 +24,7 @@ void main() {
     expect(find.text('Escribe tu meta.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Leer');
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Más detalles'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Más detalles'));
@@ -211,6 +212,7 @@ void main() {
     await pumpApp(tester, repositorio);
     await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Borradas'));
     await tester.tap(find.text('Borradas'));
     await tester.pumpAndSettle();
     expect(find.text('Vencida'), findsNothing);

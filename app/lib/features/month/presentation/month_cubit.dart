@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mismetas/features/goals/domain/area.dart';
+import 'package:mismetas/features/goals/domain/area_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/month/domain/month.dart';
@@ -32,15 +34,28 @@ final class MonthReady extends MonthState {
     required this.focus,
     required this.canGoBack,
     required this.canGoForward,
+    this.areas = const [],
+    this.area,
   });
 
   final MonthSummary summary;
+
+  /// Las que usa alguna meta. Vacía si no hay nada que filtrar.
+  final List<Area> areas;
+  final Area? area;
   final MonthFocus focus;
   final bool canGoBack;
   final bool canGoForward;
 
   @override
-  List<Object?> get props => [summary, focus, canGoBack, canGoForward];
+  List<Object?> get props => [
+    summary,
+    focus,
+    canGoBack,
+    canGoForward,
+    areas,
+    area,
+  ];
 }
 
 /// Qué se mira de cerca.
@@ -68,18 +83,25 @@ final class GoalFocus extends MonthFocus {
 }
 
 class MonthCubit extends Cubit<MonthState> {
-  MonthCubit(this._goals) : super(const MonthLoading()) {
+  MonthCubit(this._goals, AreaUseCases areas) : super(const MonthLoading()) {
     _today = Month.of(_goals.today);
     _month = _today;
     _changes = _goals.watchGoals().listen((all) {
       _latest = all;
       _show();
     }, onError: (Object _) => emit(const MonthError()));
+    _areaChanges = areas.watch().listen((areas) {
+      _areas = areas;
+      if (state is MonthReady) _show();
+    }, onError: (Object _) => emit(const MonthError()));
   }
 
   final GoalUseCases _goals;
   late final StreamSubscription<List<TrackedGoal>> _changes;
+  late final StreamSubscription<List<Area>> _areaChanges;
   List<TrackedGoal> _latest = const [];
+  List<Area> _areas = const [];
+  String? _areaId;
   late Month _today;
   late Month _month;
 
@@ -99,6 +121,12 @@ class MonthCubit extends Cubit<MonthState> {
   void showPrevious() => _goTo(_month.previous);
 
   void showNext() => _goTo(_month.next);
+
+  /// Nulo: todas.
+  void showArea(String? id) {
+    _areaId = id;
+    _show();
+  }
 
   void lookAtDays() {
     if (state case MonthReady(:final summary)) selectDay(summary.lastDay);
@@ -131,6 +159,7 @@ class MonthCubit extends Cubit<MonthState> {
         selectDay(day + by);
       case GoalFocus(:final goal):
         final goals = summary.goals;
+        if (goals.isEmpty) return;
         final next = goal == null
             ? (by > 0 ? 0 : goals.length - 1)
             : (goals.indexOf(goal) + by) % goals.length;
@@ -149,7 +178,18 @@ class MonthCubit extends Cubit<MonthState> {
     if (_latest.isEmpty) return emit(const MonthEmpty());
     final first = MonthSummary.firstMonth(_latest);
     if (_month < first) _month = first;
-    final summary = MonthSummary.of(_latest, _month, today: _goals.today);
+    final used = {for (final g in _latest) g.goal.details.areaId};
+    final areas = [
+      for (final area in _areas)
+        if (used.contains(area.id)) area,
+    ];
+    final area = areas.where((a) => a.id == _areaId).firstOrNull;
+    final summary = MonthSummary.of(
+      _latest,
+      _month,
+      today: _goals.today,
+      where: area == null ? null : (goal) => goal.details.areaId == area.id,
+    );
     emit(
       MonthReady(
         summary: summary,
@@ -161,6 +201,8 @@ class MonthCubit extends Cubit<MonthState> {
         },
         canGoBack: first < _month,
         canGoForward: _month < _today,
+        areas: areas,
+        area: area,
       ),
     );
   }
@@ -168,6 +210,7 @@ class MonthCubit extends Cubit<MonthState> {
   @override
   Future<void> close() async {
     await _changes.cancel();
+    await _areaChanges.cancel();
     return super.close();
   }
 }

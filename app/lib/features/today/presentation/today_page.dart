@@ -231,6 +231,12 @@ class _Header extends StatelessWidget {
                   children: [
                     SyncIndicator(color: color),
                     IconButton(
+                      tooltip: texts.goalListTitle,
+                      icon: const Icon(Icons.format_list_bulleted),
+                      color: color,
+                      onPressed: () => context.push(Routes.goalList),
+                    ),
+                    IconButton(
                       tooltip: texts.settingsTitle,
                       icon: const Icon(Icons.settings_outlined),
                       color: color,
@@ -431,6 +437,12 @@ class _NoGoals extends StatelessWidget {
                             ),
                           ),
                           SyncIndicator(color: night.text),
+                          IconButton(
+                            tooltip: texts.goalListTitle,
+                            icon: const Icon(Icons.format_list_bulleted),
+                            color: night.text,
+                            onPressed: () => context.push(Routes.goalList),
+                          ),
                           IconButton(
                             tooltip: texts.settingsTitle,
                             icon: const Icon(Icons.settings_outlined),

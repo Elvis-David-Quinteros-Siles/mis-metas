@@ -30,6 +30,14 @@ class FakePreferences implements PreferencesRepository {
   @override
   Future<void> savePhraseShown({required bool shown}) async => phrase = shown;
 
+  int? limit;
+
+  @override
+  Future<int?> goalLimit() async => limit;
+
+  @override
+  Future<void> saveGoalLimit(int value) async => limit = value;
+
   @override
   Future<ThemeChoice?> theme() async => choice;
 

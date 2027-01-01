@@ -13,6 +13,7 @@ typedef OperationAnswer = ({
   Json? reminders,
   Json? reward,
   Json? challenge,
+  Json? area,
 });
 
 class SyncApi {
@@ -21,9 +22,10 @@ class SyncApi {
   static const _goal =
       'id text dayPart cue why minimalVersion photoId '
       'schedules { effectiveFrom days } createdOn deletedAt restartedOn '
-      'target unit durationMinutes important revision';
+      'target unit durationMinutes important areaId revision';
   static const _checkIn =
       'id goalId localDate status skipped amount target revision';
+  static const _area = 'id name style removed revision';
   static const _restDay = 'localDate resting revision';
 
   static const _reward =
@@ -43,6 +45,7 @@ class SyncApi {
     'recordCheckIn': ('CheckInInput', 'checkIn { $_checkIn }'),
     'addAmount': ('AmountInput', 'checkIn { $_checkIn }'),
     'setRestDay': ('RestDayInput', 'restDay { $_restDay }'),
+    'saveArea': ('AreaInput', 'area { $_area }'),
     'updateReminders': ('ReminderInput', 'reminders { $_reminders }'),
     'saveReward': ('RewardInput', 'reward { $_reward }'),
     'startChallenge': ('StartChallengeInput', 'challenge { $_challenge }'),
@@ -73,6 +76,7 @@ class SyncApi {
       reminders: payload['reminders'] as Json?,
       reward: payload['reward'] as Json?,
       challenge: payload['challenge'] as Json?,
+      area: payload['area'] as Json?,
     );
   }
 
@@ -97,7 +101,7 @@ class SyncApi {
     final data = await _dio.graphQl(
       'query(\$since: Int!) { changes(sinceRevision: \$since) { '
       'goals { $_goal } checkIns { $_checkIn } '
-      'restDays { $_restDay } '
+      'restDays { $_restDay } areas { $_area } '
       'challenges { $_challenge } rewards { $_reward } '
       'garden { purgedDays } '
       'reminders { $_reminders } '

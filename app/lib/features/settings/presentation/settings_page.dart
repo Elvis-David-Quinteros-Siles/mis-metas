@@ -7,10 +7,17 @@ import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/option_switch.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
+import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/auth_texts.dart';
+import 'package:mismetas/features/goals/presentation/area_look.dart';
+import 'package:mismetas/features/goals/presentation/areas_cubit.dart';
+import 'package:mismetas/features/goals/presentation/pause_widgets.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
+import 'package:mismetas/features/settings/domain/goal_limit.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
+import 'package:mismetas/features/settings/presentation/goal_limit_cubit.dart';
+import 'package:mismetas/features/settings/presentation/pause_all_cubit.dart';
 import 'package:mismetas/features/settings/presentation/phrase_cubit.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 
@@ -80,6 +87,8 @@ class SettingsPage extends StatelessWidget {
             children: [
               const _ThemeSelector(),
               const SizedBox(height: 16),
+              const _GoalSettings(),
+              const SizedBox(height: 14),
               _Group([
                 const _PhraseSwitch(),
                 _Row(
@@ -140,6 +149,131 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
+/// Áreas y «Pausar todas» (RF-25.2, RF-26.2).
+class _GoalSettings extends StatelessWidget {
+  const _GoalSettings();
+
+  Future<void> _pauseAll(BuildContext context, PauseAllState state) async {
+    final texts = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final cubit = context.read<PauseAllCubit>();
+    final bool isDone;
+    if (state.canPause) {
+      final pause = await showPauseSheet(
+        context,
+        title: texts.pauseAllTitle,
+        open: texts.pauseAllOpen,
+        today: cubit.today,
+      );
+      if (pause == null) return;
+      isDone = await cubit.pauseAll(pause.until);
+    } else {
+      isDone = await cubit.resumeAll();
+    }
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            !isDone
+                ? texts.notSaved
+                : state.canPause
+                ? texts.pauseAllDone
+                : texts.resumeAllDone,
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final pauses = context.watch<PauseAllCubit>().state;
+    final names = [
+      for (final area in context.watch<AreasCubit>().state.areas)
+        texts.areaName(area),
+    ];
+    return _Group([
+      _Row(
+        icon: Icons.label_outline,
+        title: texts.areas,
+        subtitle: names.length > 3
+            ? texts.areasAndMore(names.take(3).join(', '), names.length - 3)
+            : names.join(', '),
+        onTap: () => context.push(Routes.areas),
+      ),
+      if (pauses.canPause || pauses.canResume)
+        _Row(
+          icon: pauses.canPause ? Icons.pause : Icons.play_arrow_outlined,
+          title: pauses.canPause ? texts.pauseAll : texts.resumeAll,
+          subtitle: pauses.canPause ? texts.pauseAllHelp : texts.resumeAllHelp,
+          onTap: () => unawaited(_pauseAll(context, pauses)),
+        ),
+      const _GoalLimitRow(),
+    ]);
+  }
+}
+
+/// Desde cuántas metas se sugiere empezar con menos (RF-26.6).
+class _GoalLimitRow extends StatelessWidget {
+  const _GoalLimitRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final cubit = context.watch<GoalLimitCubit>();
+    final limit = cubit.state;
+    Widget button(IconData icon, String tooltip, int value) => IconButton(
+      tooltip: tooltip,
+      icon: Icon(icon, size: 20),
+      color: colors.primary,
+      style: IconButton.styleFrom(
+        backgroundColor: colors.surfaceContainerLow,
+        minimumSize: const Size.square(48),
+      ),
+      onPressed: GoalLimit.allows(value)
+          ? () => unawaited(cubit.choose(value))
+          : null,
+    );
+    final stepper = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        button(Icons.remove, texts.fewerGoals, limit - 1),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: ExcludeSemantics(
+            child: Text('$limit', style: theme.textTheme.titleMedium),
+          ),
+        ),
+        button(Icons.add, texts.moreGoals, limit + 1),
+      ],
+    );
+    final isLarge = isLargeText(context);
+    final tile = _Row(
+      icon: Icons.tune,
+      title: texts.goalLimit,
+      subtitle: texts.goalLimitHelp(limit),
+      trailing: isLarge ? const SizedBox.shrink() : stepper,
+    );
+    return Semantics(
+      liveRegion: true,
+      child: isLarge
+          ? Column(
+              children: [
+                tile,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: stepper,
+                ),
+              ],
+            )
+          : tile,
+    );
+  }
+}
+
 class _Group extends StatelessWidget {
   const _Group(this.rows);
 
@@ -158,9 +292,13 @@ class _Row extends StatelessWidget {
   const _Row({
     required this.icon,
     required this.title,
-    required this.onTap,
+    this.onTap,
     this.subtitle,
+    this.trailing,
   });
+
+  /// En lugar de la flecha, si no abre nada.
+  final Widget? trailing;
 
   final IconData icon;
   final String title;
@@ -188,8 +326,10 @@ class _Row extends StatelessWidget {
         fontSize: 14,
         height: 20 / 14,
       ),
-      trailing: Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
-      enabled: onTap != null,
+      trailing:
+          trailing ??
+          Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
+      enabled: onTap != null || trailing != null,
       onTap: onTap,
     );
   }

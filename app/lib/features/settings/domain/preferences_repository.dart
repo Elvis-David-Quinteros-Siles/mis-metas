@@ -17,6 +17,11 @@ abstract interface class PreferencesRepository {
 
   Future<void> savePhraseShown({required bool shown});
 
+  /// Nulo si la persona no lo cambió (RF-26.6).
+  Future<int?> goalLimit();
+
+  Future<void> saveGoalLimit(int limit);
+
   Future<ThemeChoice?> theme();
 
   Future<void> saveTheme(ThemeChoice choice);

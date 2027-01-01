@@ -9,8 +9,10 @@ import 'package:mismetas/core/ids.dart';
 import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/auth/data/local_data_impl.dart';
+import 'package:mismetas/features/goals/data/areas_repository_impl.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/data/photos_repository_impl.dart';
+import 'package:mismetas/features/goals/domain/area_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
@@ -32,6 +34,7 @@ class Phone {
       newUuidV7,
       now,
     );
+    areas = AreaUseCases(AreasRepositoryImpl(db, newUuidV7), newUuidV7);
     progress = ProgressUseCases(
       ProgressRepositoryImpl(db, newUuidV7),
       newUuidV7,
@@ -71,6 +74,7 @@ class Phone {
   final _folder = Directory.systemTemp.createTempSync('mismetas');
   late final files = PhotoFiles(() async => _folder);
   late final GoalUseCases goals;
+  late final AreaUseCases areas;
   late final ProgressUseCases progress;
   late final PhotosRepositoryImpl photos;
 

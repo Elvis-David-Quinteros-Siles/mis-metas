@@ -19,13 +19,14 @@ final class GoalDraft extends Equatable {
     this.photoId,
     this.measure,
     this.important = false,
+    this.areaId,
   });
 
   factory GoalDraft.of(Goal goal, LocalDate today) {
     final details = goal.details;
     return GoalDraft(
       text: details.text,
-      days: goal.daysOn(today),
+      days: goal.plannedDays(today),
       dayPart: details.dayPart,
       cue: details.cue ?? '',
       why: details.why ?? '',
@@ -33,6 +34,7 @@ final class GoalDraft extends Equatable {
       photoId: details.photoId,
       measure: details.measure,
       important: details.important,
+      areaId: details.areaId,
     );
   }
 
@@ -45,6 +47,7 @@ final class GoalDraft extends Equatable {
   final String? photoId;
   final GoalMeasure? measure;
   final bool important;
+  final String? areaId;
 
   GoalFailure? get failure {
     if (text.trim().isEmpty) return GoalFailure.textRequired;
@@ -81,6 +84,7 @@ final class GoalDraft extends Equatable {
       final other => other,
     },
     important: important,
+    areaId: areaId,
   );
 
   /// Si hay algo escrito en «Más detalles».
@@ -103,6 +107,7 @@ final class GoalDraft extends Equatable {
     String? Function()? photoId,
     GoalMeasure? Function()? measure,
     bool? important,
+    String? Function()? areaId,
   }) => GoalDraft(
     text: text ?? this.text,
     days: days ?? this.days,
@@ -113,6 +118,7 @@ final class GoalDraft extends Equatable {
     photoId: photoId == null ? this.photoId : photoId(),
     measure: measure == null ? this.measure : measure(),
     important: important ?? this.important,
+    areaId: areaId == null ? this.areaId : areaId(),
   );
 
   @override
@@ -126,6 +132,7 @@ final class GoalDraft extends Equatable {
     photoId,
     measure,
     important,
+    areaId,
   ];
 
   @override
@@ -151,6 +158,8 @@ class GoalUseCases {
 
   /// Desde esta cantidad en un día se sugiere empezar con menos (RF-03.4).
   static const manyGoals = 6;
+  static const fewestManyGoals = 3;
+  static const mostManyGoals = 12;
 
   /// Metas importantes a la vez (RF-22.1).
   static const maxImportant = 3;
@@ -173,11 +182,15 @@ class GoalUseCases {
     return (left.inMinutes / Duration.minutesPerDay).ceil();
   }
 
-  /// Si con una meta más en [days], algún día llega a [manyGoals].
-  bool isCrowded(Set<int> days, List<TrackedGoal> others) => days.any(
+  /// Si con una meta más en [days], algún día llega a [limit].
+  bool isCrowded(
+    Set<int> days,
+    List<TrackedGoal> others, {
+    int limit = manyGoals,
+  }) => days.any(
     (day) =>
         others.where((g) => g.goal.daysOn(today).contains(day)).length + 1 >=
-        manyGoals,
+        limit,
   );
 
   /// Si se puede señalar una más. Otro teléfono puede haber dejado más de
@@ -203,12 +216,49 @@ class GoalUseCases {
     if (draft.failure case final failure?) return Err(failure);
     return _repository.update(id, GoalOperation.update, (current) {
       final goal = current.goal.withDetails(draft.details);
-      final days = goal.daysOn(today);
+      final days = goal.plannedDays(today);
       final sameDays =
           days.length == draft.days.length && days.containsAll(draft.days);
-      return sameDays ? goal : goal.reschedule(draft.days, today);
+      return sameDays ? goal : goal.reschedule(draft.days, today, today: today);
     });
   }
+
+  /// Desde hoy, o desde mañana si hoy ya se cumplió (S-123), hasta [until]
+  /// incluido.
+  Future<Result<void, GoalFailure>> pause(String id, {LocalDate? until}) async {
+    if (until != null && until <= today) {
+      return const Err(GoalFailure.dateNotAllowed);
+    }
+    return _repository.update(id, GoalOperation.update, (current) {
+      final from = current.isFulfilledOn(today) ? today.addDays(1) : today;
+      return current.goal.paused(GoalPause(from, until));
+    });
+  }
+
+  /// Las que ya estaban en pausa siguen como estaban (RF-26.2).
+  Future<Result<void, GoalFailure>> pauseAll({LocalDate? until}) async {
+    for (final tracked in await _repository.watchGoals().first) {
+      if (tracked.goal.pauseAt(today) != null) continue;
+      final result = await pause(tracked.goal.id, until: until);
+      if (result is Err<void, GoalFailure>) return result;
+    }
+    return const Ok(null);
+  }
+
+  Future<Result<void, GoalFailure>> resumeAll() async {
+    for (final tracked in await _repository.watchGoals().first) {
+      if (tracked.goal.pauseAt(today) == null) continue;
+      final result = await resume(tracked.goal.id);
+      if (result is Err<void, GoalFailure>) return result;
+    }
+    return const Ok(null);
+  }
+
+  Future<Result<void, GoalFailure>> resume(String id) => _repository.update(
+    id,
+    GoalOperation.update,
+    (current) => current.goal.resumed(today),
+  );
 
   Future<Result<void, GoalFailure>> delete(String id) => _repository.update(
     id,

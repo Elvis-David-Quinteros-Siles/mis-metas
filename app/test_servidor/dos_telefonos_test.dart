@@ -14,6 +14,8 @@ import 'package:mismetas/features/auth/data/session_manager.dart';
 import 'package:mismetas/features/auth/data/token_store.dart';
 import 'package:mismetas/features/coach/data/coach_repository_impl.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
+import 'package:mismetas/features/goals/domain/area.dart';
+import 'package:mismetas/features/goals/domain/areas_repository.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
@@ -340,6 +342,85 @@ void main() {
     await uno.repository.discardRejected();
     await uno.goals.delete(meta.id);
     await sincronizar([uno, dos]);
+    await esperarIguales();
+  });
+
+  test(
+    'rf25.3 las áreas llegan al otro teléfono, también con cortes',
+    () async {
+      for (final red in redes) {
+        red.cuts = true;
+      }
+      final area = (await uno.areas.create(
+        'Música 🎵',
+        6,
+      ) as Ok<Area, AreaFailure>).value;
+      final meta = await uno.create(GoalDraft(text: 'Tocar', areaId: area.id));
+      // Cada intento puede perder la petición o su respuesta.
+      for (var i = 0; i < 12; i++) {
+        await uno.sync.run();
+        await dos.sync.run();
+      }
+      for (final red in redes) {
+        red.cuts = false;
+      }
+      await sincronizar([uno, dos]);
+      expect((await dos.only).goal.details.areaId, area.id);
+      expect(await dos.areas.watch().first, await uno.areas.watch().first);
+      expect((await dos.areas.watch().first).where((a) => a.id == area.id), [
+        area,
+      ]);
+
+      // El otro teléfono cambia la propia y una de la app, y después las quita.
+      final salud = (await dos.areas.watch().first).first;
+      await dos.areas.edit(area, 'Guitarra', 9);
+      await dos.areas.edit(salud, 'Mi cuerpo', 8);
+      await sincronizar([dos, uno]);
+      final cambiadas = await uno.areas.watch().first;
+      expect(cambiadas.first.name, 'Mi cuerpo');
+      expect(cambiadas.singleWhere((a) => a.id == area.id).name, 'Guitarra');
+      for (final a in cambiadas.where(
+        (a) => {area.id, salud.id}.contains(a.id),
+      )) {
+        await uno.areas.remove(a);
+      }
+      await sincronizar([uno, dos]);
+      final quedan = await dos.areas.watch().first;
+      expect(quedan, await uno.areas.watch().first);
+      expect(quedan, hasLength(5));
+      expect((await dos.only).goal.details.text, 'Tocar');
+      await dos.goals.delete(meta.id);
+      await sincronizar([dos, uno]);
+      await esperarIguales();
+    },
+  );
+
+  test('rf26 la pausa llega al otro teléfono y conserva la racha', () async {
+    desfase = const Duration(days: 2);
+    final meta = await uno.create(const GoalDraft(text: 'Nadar'));
+    await uno.goals.toggle(meta.id, uno.goals.today);
+    desfase = const Duration(days: 1);
+    await uno.goals.toggle(meta.id, uno.goals.today);
+    desfase = Duration.zero;
+    final hoy = uno.goals.today;
+    final hasta = hoy.addDays(6);
+    await uno.goals.pause(meta.id, until: hasta);
+    await sincronizar([uno, dos]);
+    final pausada = await dos.only;
+    expect(pausada.goal.pauseAt(hoy), GoalPause(hoy, hasta));
+    expect(pausada.streak(hoy), 2);
+
+    await dos.goals.resumeAll();
+    await sincronizar([dos, uno]);
+    expect((await uno.only).goal.pauseAt(hoy), isNull);
+    expect((await uno.only).streak(hoy), 2);
+
+    // Sin fecha final, para todas.
+    await uno.goals.pauseAll();
+    await sincronizar([uno, dos]);
+    expect((await dos.only).goal.pauseAt(hoy), GoalPause(hoy));
+    await dos.goals.delete(meta.id);
+    await sincronizar([dos, uno]);
     await esperarIguales();
   });
 

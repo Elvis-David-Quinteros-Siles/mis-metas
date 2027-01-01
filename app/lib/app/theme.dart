@@ -56,6 +56,21 @@ class GoalColors extends ThemeExtension<GoalColors> {
       other == null || t < 0.5 ? this : other;
 }
 
+/// El color de cada área, según su estilo. Siempre va con un ícono (RF-25.3).
+class AreaColors extends ThemeExtension<AreaColors> {
+  const AreaColors(this.styles, {required this.onArea});
+
+  final List<Color> styles;
+  final Color onArea;
+
+  @override
+  AreaColors copyWith() => this;
+
+  @override
+  AreaColors lerp(AreaColors? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
 const _ink = Color(0xFF3A1440);
 const _cream = Color(0xFFFFEEDD);
 const _orange = Color(0xFFF58A4B);
@@ -99,6 +114,12 @@ abstract final class AppTheme {
       Color(0xFFB8234A), Color(0xFF5B2263), Color(0xFFE2506F),
       Color(0xFF946000), Color(0xFF6B4A2A),
     ], onAccent: Colors.white),
+    const AreaColors([
+      Color(0xFF3E7A2E), Color(0xFF2B5FA8), Color(0xFF6B4A2A), //
+      Color(0xFFB8234A), Color(0xFFA85F00), Color(0xFF93358D),
+      Color(0xFF0F766E), Color(0xFF8A6A00), Color(0xFF5B2263),
+      Color(0xFFD0441A), Color(0xFF4A5568), Color(0xFFC73A78),
+    ], onArea: Colors.white),
   );
 
   // Sobre la acción oscura el texto blanco no alcanza el contraste AA (S-25).
@@ -137,9 +158,20 @@ abstract final class AppTheme {
       Color(0xFFFF8FA6), Color(0xFFC9A2FF), Color(0xFFFFB9A8),
       Color(0xFFFFD75E), Color(0xFFF3E9B5),
     ], onAccent: Color(0xFF2A1230)),
+    const AreaColors([
+      Color(0xFFA5D694), Color(0xFF9CC4FF), Color(0xFFD9B899), //
+      Color(0xFFFF8FA6), Color(0xFFFFB04A), Color(0xFFF08BE0),
+      Color(0xFF6FD6CB), Color(0xFFFFD75E), Color(0xFFC9A2FF),
+      Color(0xFFFF8A5B), Color(0xFFC3CCDA), Color(0xFFFFB3D1),
+    ], onArea: Color(0xFF2A1230)),
   );
 
-  static ThemeData _build(ColorScheme colors, SkyColors sky, GoalColors goals) {
+  static ThemeData _build(
+    ColorScheme colors,
+    SkyColors sky,
+    GoalColors goals,
+    AreaColors areas,
+  ) {
     final title = _style('Baloo 2', 34, 700, line: 48);
     final page = _style('Baloo 2', 24, 700, line: 32);
     final goal = _style('Nunito', 19, 600, line: 28);
@@ -155,7 +187,7 @@ abstract final class AppTheme {
     );
     return ThemeData(
       colorScheme: colors,
-      extensions: [sky, goals],
+      extensions: [sky, goals, areas],
       scaffoldBackgroundColor: colors.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(

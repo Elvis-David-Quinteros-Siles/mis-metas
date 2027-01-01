@@ -31,9 +31,12 @@ import 'package:mismetas/features/companion/data/companion_repository_impl.dart'
 import 'package:mismetas/features/companion/data/companion_store_impl.dart';
 import 'package:mismetas/features/companion/domain/companion.dart';
 import 'package:mismetas/features/companion/domain/companion_use_cases.dart';
+import 'package:mismetas/features/goals/data/areas_repository_impl.dart';
 import 'package:mismetas/features/goals/data/goals_repository_impl.dart';
 import 'package:mismetas/features/goals/data/phone_photo_picker.dart';
 import 'package:mismetas/features/goals/data/photos_repository_impl.dart';
+import 'package:mismetas/features/goals/domain/area_use_cases.dart';
+import 'package:mismetas/features/goals/domain/areas_repository.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
@@ -50,6 +53,7 @@ import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
 import 'package:mismetas/features/reminders/domain/reminders_repository.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
+import 'package:mismetas/features/settings/domain/goal_limit.dart';
 import 'package:mismetas/features/settings/domain/phrase_use_cases.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
 import 'package:mismetas/features/settings/domain/theme_use_cases.dart';
@@ -164,6 +168,10 @@ abstract class AppModule {
   ThemeCubit themeCubit(PreferencesRepository preferences) =>
       ThemeCubit(ThemeUseCases(preferences));
 
+  @lazySingleton
+  GoalLimit goalLimit(PreferencesRepository preferences) =>
+      GoalLimit(preferences);
+
   @injectable
   PhraseCubit phraseCubit(PreferencesRepository preferences) =>
       PhraseCubit(PhraseUseCases(preferences));
@@ -186,6 +194,14 @@ abstract class AppModule {
   @lazySingleton
   GoalUseCases goalUseCases(GoalsRepository repository) =>
       GoalUseCases(repository, newUuidV7, DateTime.now);
+
+  @lazySingleton
+  AreasRepository areasRepository(AppDatabase database) =>
+      AreasRepositoryImpl(database, newUuidV7);
+
+  @lazySingleton
+  AreaUseCases areaUseCases(AreasRepository repository) =>
+      AreaUseCases(repository, newUuidV7);
 
   @lazySingleton
   CompanionRepository companionRepository(Dio secured) =>

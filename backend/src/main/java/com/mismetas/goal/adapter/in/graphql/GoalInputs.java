@@ -5,6 +5,7 @@ import com.mismetas.goal.application.port.in.Change;
 import com.mismetas.goal.application.port.in.CreateGoalCommand;
 import com.mismetas.goal.application.port.in.RecordCheckInCommand;
 import com.mismetas.goal.application.port.in.UpdateGoalCommand;
+import com.mismetas.goal.application.port.in.UpdateGoalCommand.Pause;
 import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
@@ -30,7 +31,8 @@ final class GoalInputs {
       Integer target,
       String unit,
       Integer durationMinutes,
-      Boolean important) {
+      Boolean important,
+      UUID areaId) {
 
     CreateGoalCommand toCommand() {
       var details =
@@ -42,7 +44,8 @@ final class GoalInputs {
               minimalVersion,
               photoId,
               new Measure(target, unit, durationMinutes),
-              Boolean.TRUE.equals(important));
+              Boolean.TRUE.equals(important),
+              areaId);
       return new CreateGoalCommand(id, details, Weekday.toDomain(days), effectiveFrom);
     }
 
@@ -67,7 +70,9 @@ final class GoalInputs {
       ArgumentValue<String> unit,
       ArgumentValue<Integer> durationMinutes,
       ArgumentValue<Boolean> important,
-      ArgumentValue<LocalDate> restartedOn) {
+      ArgumentValue<UUID> areaId,
+      ArgumentValue<LocalDate> restartedOn,
+      Pause pause) {
 
     UpdateGoalCommand toCommand() {
       return new UpdateGoalCommand(
@@ -83,9 +88,11 @@ final class GoalInputs {
           change(unit),
           change(durationMinutes),
           change(important),
+          change(areaId),
           days.isOmitted() ? Change.keep() : Change.to(Weekday.toDomain(days.value())),
           effectiveFrom,
-          change(restartedOn));
+          change(restartedOn),
+          pause);
     }
 
     private static <T> Change<T> change(ArgumentValue<T> argument) {
