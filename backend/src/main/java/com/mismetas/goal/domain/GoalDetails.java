@@ -11,7 +11,8 @@ public record GoalDetails(
     String minimalVersion,
     UUID photoId,
     Measure measure,
-    boolean important) {
+    boolean important,
+    UUID areaId) {
 
   public GoalDetails {
     text = GoalText.required("text", text, GoalText.SHORT);
@@ -26,7 +27,7 @@ public record GoalDetails(
   /** Una meta que se marca de una vez. */
   public GoalDetails(
       String text, DayPart dayPart, String cue, String why, String minimalVersion, UUID photoId) {
-    this(text, dayPart, cue, why, minimalVersion, photoId, Measure.NONE, false);
+    this(text, dayPart, cue, why, minimalVersion, photoId, Measure.NONE, false, null);
   }
 
   @Override

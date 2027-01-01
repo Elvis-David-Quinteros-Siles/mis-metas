@@ -12,7 +12,7 @@
 
 "Las seis áreas de la app solo llegan si la persona las cambió o las quitó."
 type Area { id: ID! name: String! "De 0 a 11." style: Int! removed: Boolean! revision: Int! }
-"Quitar un área deja sin área sus metas."
+"Quitar un área no cambia sus metas: un areaId de un área quitada equivale a no tener."
 input AreaInput { id: ID! name: String! style: Int! removed: Boolean = false }
 type AreaPayload { area: Area errors: [UserError!]! }
 

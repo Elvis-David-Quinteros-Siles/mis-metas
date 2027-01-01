@@ -21,6 +21,7 @@ class JpaChangedKinds implements ChangedKindsPort {
           Kind.REST_DAY, "rest_days",
           Kind.REWARD, "rewards",
           Kind.CHALLENGE, "challenges",
+          Kind.AREA, "areas",
           Kind.GARDEN, "account_gardens",
           Kind.REMINDERS, "reminder_settings",
           Kind.PURGED_GOAL, "purged_goals");

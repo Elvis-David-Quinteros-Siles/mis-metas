@@ -119,7 +119,8 @@ class GoalWeekTest {
             minima,
             UUID.randomUUID(),
             medida,
-            importante);
+            importante,
+            null);
     return Goal.create(UUID.randomUUID(), ANA, detalles, dias, LUNES.minusDays(30), DOMINGO);
   }
 

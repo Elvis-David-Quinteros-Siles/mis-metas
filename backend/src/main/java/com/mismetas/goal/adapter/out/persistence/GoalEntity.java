@@ -62,6 +62,9 @@ class GoalEntity {
 
   private boolean important;
 
+  @Column(name = "area_id")
+  private UUID areaId;
+
   @Column(name = "created_on")
   private LocalDate createdOn;
 
@@ -94,6 +97,7 @@ class GoalEntity {
     unit = details.measure().unit();
     durationMinutes = details.measure().durationMinutes();
     important = details.important();
+    areaId = details.areaId();
     createdOn = goal.createdOn();
     deletedAt = goal.deletedAt();
     restartedOn = goal.restartedOn();
@@ -108,7 +112,8 @@ class GoalEntity {
   Goal toDomain() {
     var measure = new Measure(target, unit, durationMinutes);
     var details =
-        new GoalDetails(text, dayPart, cue, why, minimalVersion, photoId, measure, important);
+        new GoalDetails(
+            text, dayPart, cue, why, minimalVersion, photoId, measure, important, areaId);
     var ordered =
         schedules.stream()
             .map(ScheduleRow::toDomain)

@@ -31,7 +31,8 @@ final class GoalInputs {
       Integer target,
       String unit,
       Integer durationMinutes,
-      Boolean important) {
+      Boolean important,
+      UUID areaId) {
 
     CreateGoalCommand toCommand() {
       var details =
@@ -43,7 +44,8 @@ final class GoalInputs {
               minimalVersion,
               photoId,
               new Measure(target, unit, durationMinutes),
-              Boolean.TRUE.equals(important));
+              Boolean.TRUE.equals(important),
+              areaId);
       return new CreateGoalCommand(id, details, Weekday.toDomain(days), effectiveFrom);
     }
 
@@ -68,6 +70,7 @@ final class GoalInputs {
       ArgumentValue<String> unit,
       ArgumentValue<Integer> durationMinutes,
       ArgumentValue<Boolean> important,
+      ArgumentValue<UUID> areaId,
       ArgumentValue<LocalDate> restartedOn,
       Pause pause) {
 
@@ -85,6 +88,7 @@ final class GoalInputs {
           change(unit),
           change(durationMinutes),
           change(important),
+          change(areaId),
           days.isOmitted() ? Change.keep() : Change.to(Weekday.toDomain(days.value())),
           effectiveFrom,
           change(restartedOn),

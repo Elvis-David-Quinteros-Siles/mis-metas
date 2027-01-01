@@ -16,7 +16,7 @@
 - [x] **T172** Probar y crear la pausa en el dominio de la app y del servidor
   - 🧪 Con y sin fecha final, reanudar antes, borrar y recuperar en pausa, cambiar los días en pausa también desde la app 13 (S-119)
   - 🧪 Racha, rescate, porcentaje y retos no cambian durante la pausa
-- [ ] **T173** Crear las áreas en el servidor · V13
+- [x] **T173** Crear las áreas en el servidor · V13
   - 🧪 Área ajena, quitar un área con metas, área de la app cambiada en dos teléfonos
   - 🧪 Ningún nombre de área en los registros (RNF-15); la imagen publicada arranca con la base nueva
 - [ ] **T174** Crear el esquema 9 de Drift y la sincronización · RNF-13

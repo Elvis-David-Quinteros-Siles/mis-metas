@@ -14,7 +14,8 @@ public interface SyncLogPort {
     REMINDERS,
     REST_DAY,
     REWARD,
-    CHALLENGE
+    CHALLENGE,
+    AREA
   }
 
   /** Un descanso se reconoce por {@code entityDate}; todo lo demás, por {@code entityId}. */

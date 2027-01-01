@@ -20,6 +20,7 @@ public record UpdateGoalCommand(
     Change<String> unit,
     Change<Integer> durationMinutes,
     Change<Boolean> important,
+    Change<UUID> areaId,
     Change<Set<DayOfWeek>> days,
     LocalDate effectiveFrom,
     Change<LocalDate> restartedOn,

@@ -12,6 +12,7 @@ public interface ChangedKindsPort {
     REST_DAY,
     REWARD,
     CHALLENGE,
+    AREA,
     GARDEN,
     REMINDERS,
     PURGED_GOAL

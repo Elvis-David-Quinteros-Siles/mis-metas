@@ -174,7 +174,8 @@ class CompanionServiceTest {
   }
 
   private static Goal meta(String texto, String minima, Measure medida) {
-    var detalles = new GoalDetails(texto, DayPart.NIGHT, null, null, minima, null, medida, false);
+    var detalles =
+        new GoalDetails(texto, DayPart.NIGHT, null, null, minima, null, medida, false, null);
     return Goal.create(
         UUID.randomUUID(), ANA, detalles, EnumSet.of(DayOfWeek.FRIDAY), HOY.minusDays(9), HOY);
   }

@@ -60,6 +60,11 @@ class GoalFields {
   }
 
   @SchemaMapping
+  UUID areaId(Goal goal) {
+    return goal.details().areaId();
+  }
+
+  @SchemaMapping
   OffsetDateTime deletedAt(Goal goal) {
     return goal.deletedAt() == null ? null : goal.deletedAt().atOffset(ZoneOffset.UTC);
   }

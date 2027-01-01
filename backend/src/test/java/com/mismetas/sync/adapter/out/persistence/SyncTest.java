@@ -316,6 +316,7 @@ class SyncTest {
         Change.keep(),
         Change.keep(),
         Change.keep(),
+        Change.keep(),
         null,
         Change.keep(),
         null);

@@ -6,8 +6,10 @@ import com.mismetas.goal.application.port.in.GoalResult;
 import com.mismetas.goal.application.port.in.GoalUseCase;
 import com.mismetas.goal.application.port.in.RecordCheckInCommand;
 import com.mismetas.goal.application.port.in.UpdateGoalCommand;
+import com.mismetas.goal.application.port.out.AreaRepositoryPort;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
+import com.mismetas.goal.domain.Area;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
@@ -30,6 +32,7 @@ public class GoalService implements GoalUseCase {
 
   private final GoalRepositoryPort goals;
   private final CheckInRepositoryPort checkIns;
+  private final AreaRepositoryPort areas;
   private final SyncLogPort log;
   private final UserTimeZonePort timeZones;
   private final PhotoExistsPort photos;
@@ -38,12 +41,14 @@ public class GoalService implements GoalUseCase {
   public GoalService(
       GoalRepositoryPort goals,
       CheckInRepositoryPort checkIns,
+      AreaRepositoryPort areas,
       SyncLogPort log,
       UserTimeZonePort timeZones,
       PhotoExistsPort photos,
       ClockPort clock) {
     this.goals = goals;
     this.checkIns = checkIns;
+    this.areas = areas;
     this.log = log;
     this.timeZones = timeZones;
     this.photos = photos;
@@ -66,6 +71,7 @@ public class GoalService implements GoalUseCase {
       throw new InvalidGoalException("id");
     }
     requireExistingPhoto(userId, null, command.details().photoId());
+    requireExistingArea(userId, null, command.details().areaId());
     return save(
         operationId,
         Goal.create(
@@ -106,8 +112,10 @@ public class GoalService implements GoalUseCase {
                 command.target().or(old.measure().target()),
                 command.unit().or(old.measure().unit()),
                 command.durationMinutes().or(old.measure().durationMinutes())),
-            important(command.important().or(old.important())));
+            important(command.important().or(old.important())),
+            command.areaId().or(old.areaId()));
     requireExistingPhoto(userId, old.photoId(), details.photoId());
+    requireExistingArea(userId, old.areaId(), details.areaId());
     var updated = goal.withDetails(details);
     if (command.days().present()) {
       if (command.pause() != null) {
@@ -267,6 +275,16 @@ public class GoalService implements GoalUseCase {
       throw new InvalidGoalException("important");
     }
     return value;
+  }
+
+  /** También vale un área quitada: otro teléfono pudo quitarla sin que este lo supiera. */
+  private void requireExistingArea(UUID userId, UUID current, UUID wanted) {
+    if (wanted != null
+        && !wanted.equals(current)
+        && !Area.BUILT_IN.contains(wanted)
+        && areas.find(userId, wanted).isEmpty()) {
+      throw new InvalidGoalException("areaId");
+    }
   }
 
   private void requireExistingPhoto(UUID userId, UUID current, UUID wanted) {
