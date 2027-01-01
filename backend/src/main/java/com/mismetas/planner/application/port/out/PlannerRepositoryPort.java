@@ -23,6 +23,9 @@ public interface PlannerRepositoryPort {
 
   Optional<Task> findTask(UUID userId, UUID id);
 
+  /** De todas las personas, las que no se han quitado. */
+  List<Task> tasksDoneBefore(LocalDate limit);
+
   Optional<SpecialDate> findDate(UUID userId, UUID id);
 
   Optional<DayFocus> findFocus(UUID userId, LocalDate date);

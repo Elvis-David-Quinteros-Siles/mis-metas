@@ -19,10 +19,21 @@ public record Task(
     int revision)
     implements Planned {
 
+  /** Los que se conserva una tarea hecha (S-111). */
+  public static final int DAYS_DONE = 30;
+
   public Task {
     text = removed ? "" : GoalText.required("text", text, GoalText.SHORT);
     PlannerDates.optional("plannedOn", plannedOn);
     PlannerDates.optional("doneOn", doneOn);
+  }
+
+  public boolean wasDoneBefore(LocalDate limit) {
+    return doneOn != null && doneOn.isBefore(limit);
+  }
+
+  public Task withoutText() {
+    return new Task(id, userId, "", plannedOn, doneOn, true, revision);
   }
 
   @Override

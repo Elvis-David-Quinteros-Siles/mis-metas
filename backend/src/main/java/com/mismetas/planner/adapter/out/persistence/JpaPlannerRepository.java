@@ -60,6 +60,17 @@ class JpaPlannerRepository implements PlannerRepositoryPort {
   }
 
   @Override
+  public List<Task> tasksDoneBefore(LocalDate limit) {
+    return entities
+        .createQuery("from TaskEntity where doneOn < :limit and not removed", TaskEntity.class)
+        .setParameter("limit", limit)
+        .getResultList()
+        .stream()
+        .map(TaskEntity::toDomain)
+        .toList();
+  }
+
+  @Override
   public Optional<SpecialDate> findDate(UUID userId, UUID id) {
     return find(
         SpecialDateEntity.class,
