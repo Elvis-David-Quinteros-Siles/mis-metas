@@ -29,6 +29,7 @@ import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_page.dart';
 import 'package:mismetas/features/goals/presentation/goal_list_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_list_page.dart';
+import 'package:mismetas/features/goals/presentation/templates_page.dart';
 import 'package:mismetas/features/goals/presentation/trash_cubit.dart';
 import 'package:mismetas/features/goals/presentation/trash_page.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
@@ -37,6 +38,7 @@ import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/progress/presentation/celebration_page.dart';
 import 'package:mismetas/features/progress/presentation/plant_page.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
+import 'package:mismetas/features/settings/presentation/goal_limit_cubit.dart';
 import 'package:mismetas/features/settings/presentation/pause_all_cubit.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
 import 'package:mismetas/features/timer/presentation/focus_page.dart';
@@ -66,6 +68,7 @@ abstract final class Routes {
   static const week = '/sol/semana';
   static const order = '/sol/orden';
   static const newGoal = '/metas/nueva';
+  static const templates = '/metas/plantillas';
   static String goal(String id) => '/metas/$id';
   static String editGoal(String id) => '/metas/$id/editar';
 }
@@ -218,6 +221,13 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       ),
     ),
     GoRoute(
+      path: Routes.templates,
+      builder: (context, state) => BlocProvider(
+        create: (_) => AreasCubit(getIt(), getIt()),
+        child: const TemplatesPage(),
+      ),
+    ),
+    GoRoute(
       path: Routes.goal(':id'),
       builder: (context, state) => MultiBlocProvider(
         providers: [
@@ -258,6 +268,7 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
         providers: [
           BlocProvider(create: (_) => AreasCubit(getIt(), getIt())),
           BlocProvider(create: (_) => PauseAllCubit(getIt())),
+          BlocProvider(create: (_) => GoalLimitCubit(getIt())),
         ],
         child: const SettingsPage(),
       ),
@@ -271,9 +282,13 @@ Widget _goalForm(
 }) => MultiBlocProvider(
   providers: [
     BlocProvider(
-      create: (_) =>
-          GoalFormBloc(getIt(), getIt(), id, proposal: proposal)
-            ..add(const GoalFormStarted()),
+      create: (_) => GoalFormBloc(
+        getIt(),
+        getIt(),
+        id,
+        proposal: proposal,
+        limits: getIt(),
+      )..add(const GoalFormStarted()),
     ),
     BlocProvider(create: (_) => AreasCubit(getIt(), getIt())),
   ],

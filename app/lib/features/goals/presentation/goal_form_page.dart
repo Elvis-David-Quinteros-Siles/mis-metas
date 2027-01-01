@@ -92,6 +92,26 @@ class _FormState extends State<_Form> {
     _details.expand();
   }
 
+  Future<void> _startFromTemplate() async {
+    FocusScope.of(context).unfocus();
+    final template = await context.push<GoalDraft>(Routes.templates);
+    if (template == null || !mounted) return;
+    _text.text = template.text;
+    _cue.text = template.cue;
+    _minimal.text = template.minimalVersion;
+    _change(
+      (d) => d.copyWith(
+        text: template.text,
+        cue: template.cue,
+        minimalVersion: template.minimalVersion,
+        dayPart: template.dayPart,
+        areaId: () => template.areaId,
+      ),
+    );
+    // Todo lo que trae se ve antes de guardar.
+    _details.expand();
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -120,6 +140,12 @@ class _FormState extends State<_Form> {
               child: _Body(
                 header: header,
                 children: [
+                  if (widget.isNew) ...[
+                    _TemplateEntry(
+                      onTap: () => unawaited(_startFromTemplate()),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   _Field(
                     controller: _text,
                     label: texts.goalText,
@@ -290,6 +316,41 @@ class _Body extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Partir de una plantilla (RF-26.5).
+class _TemplateEntry extends StatelessWidget {
+  const _TemplateEntry({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.primaryContainer,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const Icon(Icons.dashboard_customize_outlined),
+        iconColor: theme.colorScheme.primary,
+        title: Text(texts.startFromTemplate),
+        titleTextStyle: theme.textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          fontVariations: const [FontVariation.weight(700)],
+        ),
+        subtitle: Text(texts.startFromTemplateHelp),
+        subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontSize: 14,
+          height: 20 / 14,
+        ),
+        trailing: Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
+        onTap: onTap,
+      ),
+    );
+  }
 }
 
 /// Ayuda opcional bajo el texto de la meta.

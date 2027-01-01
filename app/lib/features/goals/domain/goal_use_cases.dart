@@ -95,8 +95,7 @@ final class GoalDraft extends Equatable {
       minimalVersion.isNotEmpty ||
       photoId != null ||
       measure != null ||
-      important ||
-      areaId != null;
+      important;
 
   GoalDraft copyWith({
     String? text,
@@ -159,6 +158,8 @@ class GoalUseCases {
 
   /// Desde esta cantidad en un día se sugiere empezar con menos (RF-03.4).
   static const manyGoals = 6;
+  static const fewestManyGoals = 3;
+  static const mostManyGoals = 12;
 
   /// Metas importantes a la vez (RF-22.1).
   static const maxImportant = 3;
@@ -181,11 +182,15 @@ class GoalUseCases {
     return (left.inMinutes / Duration.minutesPerDay).ceil();
   }
 
-  /// Si con una meta más en [days], algún día llega a [manyGoals].
-  bool isCrowded(Set<int> days, List<TrackedGoal> others) => days.any(
+  /// Si con una meta más en [days], algún día llega a [limit].
+  bool isCrowded(
+    Set<int> days,
+    List<TrackedGoal> others, {
+    int limit = manyGoals,
+  }) => days.any(
     (day) =>
         others.where((g) => g.goal.daysOn(today).contains(day)).length + 1 >=
-        manyGoals,
+        limit,
   );
 
   /// Si se puede señalar una más. Otro teléfono puede haber dejado más de

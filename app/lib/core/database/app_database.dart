@@ -252,6 +252,9 @@ enum StateKey {
 
   /// El orden aceptado para una fecha (RF-23.6).
   dayPlan,
+
+  /// Desde cuántas metas al día se sugiere empezar con menos (RF-26.6).
+  goalLimit,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.

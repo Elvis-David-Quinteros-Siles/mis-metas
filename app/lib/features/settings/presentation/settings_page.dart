@@ -7,13 +7,16 @@ import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/option_switch.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
+import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/auth_texts.dart';
 import 'package:mismetas/features/goals/presentation/area_look.dart';
 import 'package:mismetas/features/goals/presentation/areas_cubit.dart';
 import 'package:mismetas/features/goals/presentation/pause_widgets.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
+import 'package:mismetas/features/settings/domain/goal_limit.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
+import 'package:mismetas/features/settings/presentation/goal_limit_cubit.dart';
 import 'package:mismetas/features/settings/presentation/pause_all_cubit.dart';
 import 'package:mismetas/features/settings/presentation/phrase_cubit.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
@@ -206,7 +209,68 @@ class _GoalSettings extends StatelessWidget {
           subtitle: pauses.canPause ? texts.pauseAllHelp : texts.resumeAllHelp,
           onTap: () => unawaited(_pauseAll(context, pauses)),
         ),
+      const _GoalLimitRow(),
     ]);
+  }
+}
+
+/// Desde cuántas metas se sugiere empezar con menos (RF-26.6).
+class _GoalLimitRow extends StatelessWidget {
+  const _GoalLimitRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final cubit = context.watch<GoalLimitCubit>();
+    final limit = cubit.state;
+    Widget button(IconData icon, String tooltip, int value) => IconButton(
+      tooltip: tooltip,
+      icon: Icon(icon, size: 20),
+      color: colors.primary,
+      style: IconButton.styleFrom(
+        backgroundColor: colors.surfaceContainerLow,
+        minimumSize: const Size.square(48),
+      ),
+      onPressed: GoalLimit.allows(value)
+          ? () => unawaited(cubit.choose(value))
+          : null,
+    );
+    final stepper = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        button(Icons.remove, texts.fewerGoals, limit - 1),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: ExcludeSemantics(
+            child: Text('$limit', style: theme.textTheme.titleMedium),
+          ),
+        ),
+        button(Icons.add, texts.moreGoals, limit + 1),
+      ],
+    );
+    final isLarge = isLargeText(context);
+    final tile = _Row(
+      icon: Icons.tune,
+      title: texts.goalLimit,
+      subtitle: texts.goalLimitHelp(limit),
+      trailing: isLarge ? const SizedBox.shrink() : stepper,
+    );
+    return Semantics(
+      liveRegion: true,
+      child: isLarge
+          ? Column(
+              children: [
+                tile,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: stepper,
+                ),
+              ],
+            )
+          : tile,
+    );
   }
 }
 
@@ -228,9 +292,13 @@ class _Row extends StatelessWidget {
   const _Row({
     required this.icon,
     required this.title,
-    required this.onTap,
+    this.onTap,
     this.subtitle,
+    this.trailing,
   });
+
+  /// En lugar de la flecha, si no abre nada.
+  final Widget? trailing;
 
   final IconData icon;
   final String title;
@@ -258,8 +326,10 @@ class _Row extends StatelessWidget {
         fontSize: 14,
         height: 20 / 14,
       ),
-      trailing: Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
-      enabled: onTap != null,
+      trailing:
+          trailing ??
+          Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
+      enabled: onTap != null || trailing != null,
       onTap: onTap,
     );
   }

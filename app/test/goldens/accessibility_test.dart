@@ -813,6 +813,10 @@ void main() {
 
       await tester.tap(find.byTooltip('Nueva meta'));
       await tester.pumpAndSettle();
+      await tocar(find.text('Partir de una plantilla'));
+      await revisar('plantillas_area');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
       await tocar(find.text('Para mí'));
       await revisar('formulario_area');
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
@@ -820,6 +824,8 @@ void main() {
 
       await tester.tap(find.byTooltip('Ajustes'));
       await tester.pumpAndSettle();
+      await scrollTo(tester, find.byTooltip('Más metas'));
+      await revisar('ajustes_metas');
       await tocar(find.text('Áreas'));
       await revisar('areas');
       await tocar(find.text('Salud'));

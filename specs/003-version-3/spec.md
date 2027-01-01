@@ -250,6 +250,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-122** Dos teléfonos sin internet pueden superar juntos las 12 áreas o los 30 pasos. Se muestran todos y la app no deja agregar hasta bajar del límite, como en S-78.
 - **S-123** Si la meta ya se cumplió hoy, la pausa empieza mañana, para que el día de hoy cuente. Lo mismo que S-26 hace al borrar.
 - **S-124** Diseño de la parte 3.0, aprobado por la persona. «Mis metas» se abre desde Hoy, con un ícono junto al de Ajustes. Al crear una meta, el área está a la vista, antes de los días. Áreas, «Pausar todas» y el límite de metas están en Ajustes.
+- **S-125** El límite de metas al día vive en el teléfono, como la frase del día, y empieza en 6. Las plantillas de un área que se quitó siguen disponibles, sin área.
 
 ## Siguiente paso
 

@@ -336,6 +336,59 @@
     }
   },
   "chooseTemplates": "Mientras tanto, estas metas sirven a muchas personas. Puedes cambiarlas antes de agregarlas.",
+  "templatesTitle": "Plantillas",
+  "templatesHelp": "Elige una y cámbiala antes de guardar.",
+  "startFromTemplate": "Partir de una plantilla",
+  "startFromTemplateHelp": "Ideas listas para cambiar",
+  "shortVersion": "Versión corta: {text}",
+  "@shortVersion": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "goalLimit": "Empezar con poco",
+  "goalLimitHelp": "Sugerirlo desde {count} metas al día",
+  "@goalLimitHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fewerGoals": "Menos metas",
+  "moreGoals": "Más metas",
+  "templateStretch": "Estirarme 10 minutos",
+  "templateStretchMinimal": "Estirarme 1 minuto",
+  "templateWords": "Aprender 5 palabras en otro idioma",
+  "templateWordsMinimal": "Aprender 1 palabra",
+  "templateCourse": "Avanzar en un curso 20 minutos",
+  "templateCourseMinimal": "Ver 5 minutos",
+  "templatePlanDay": "Elegir mis 3 tareas del día",
+  "templatePlanDayMinimal": "Elegir una tarea",
+  "templateInbox": "Ordenar mis mensajes 15 minutos",
+  "templateInboxMinimal": "Ordenar 5 mensajes",
+  "templateFocus": "Trabajar 25 minutos sin distracciones",
+  "templateFocusMinimal": "Trabajar 5 minutos",
+  "templateCall": "Llamar a alguien que quiero",
+  "templateCallMinimal": "Enviar un mensaje",
+  "templateDinner": "Cenar sin el teléfono",
+  "templateDinnerMinimal": "Dejar el teléfono 10 minutos",
+  "templatePlay": "Jugar 20 minutos en familia",
+  "templatePlayMinimal": "Jugar 5 minutos",
+  "templateTidy": "Ordenar 10 minutos",
+  "templateTidyMinimal": "Guardar 5 cosas",
+  "templateDishes": "Dejar la cocina limpia",
+  "templateDishesMinimal": "Lavar 3 platos",
+  "templatePlants": "Cuidar las plantas",
+  "templatePlantsMinimal": "Regar una planta",
+  "templateBreathe": "Respirar con calma 5 minutos",
+  "templateBreatheMinimal": "Respirar hondo 3 veces",
+  "templateThanks": "Escribir algo bueno del día",
+  "templateThanksMinimal": "Pensar en algo bueno",
+  "templateSleep": "Acostarme a la misma hora",
+  "templateSleepMinimal": "Apagar la pantalla 10 minutos antes",
   "templateWalk": "Caminar 10 minutos",
   "templateWalkMinimal": "Caminar 2 minutos",
   "templateRead": "Leer 5 páginas",

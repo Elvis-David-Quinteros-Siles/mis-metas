@@ -28,7 +28,7 @@
   - 🧪 Tildes, mayúsculas, filtros combinados, sin resultados, 200 metas en menos de 100 ms (RNF-17), lector de pantalla
 - [x] **T177** Crear áreas en Ajustes, el formulario y «Tu mes»; pausa en el detalle y para todas
   - 🧪 Contraste de los 12 colores en claro y oscuro; límite de 12
-- [ ] **T178** Crear las plantillas por área y el límite de metas elegible
+- [x] **T178** Crear las plantillas por área y el límite de metas elegible
   - 🧪 Sin internet; el límite sugiere y nunca impide guardar
 - [ ] **T179** Probar dos teléfonos, medir y publicar · 👤 autorizar
   - Antes, cerrar T138 y T161 con la lista del teléfono de la versión 2 (P-38)

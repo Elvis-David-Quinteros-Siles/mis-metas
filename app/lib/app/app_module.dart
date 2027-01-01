@@ -53,6 +53,7 @@ import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
 import 'package:mismetas/features/reminders/domain/reminders_repository.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/data/preferences_repository_impl.dart';
+import 'package:mismetas/features/settings/domain/goal_limit.dart';
 import 'package:mismetas/features/settings/domain/phrase_use_cases.dart';
 import 'package:mismetas/features/settings/domain/preferences_repository.dart';
 import 'package:mismetas/features/settings/domain/theme_use_cases.dart';
@@ -166,6 +167,10 @@ abstract class AppModule {
   @injectable
   ThemeCubit themeCubit(PreferencesRepository preferences) =>
       ThemeCubit(ThemeUseCases(preferences));
+
+  @lazySingleton
+  GoalLimit goalLimit(PreferencesRepository preferences) =>
+      GoalLimit(preferences);
 
   @injectable
   PhraseCubit phraseCubit(PreferencesRepository preferences) =>

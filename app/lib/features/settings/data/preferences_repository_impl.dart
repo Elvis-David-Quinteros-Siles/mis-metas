@@ -35,6 +35,14 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
       _database.writeState(StateKey.dailyPhrase, '$shown');
 
   @override
+  Future<int?> goalLimit() async =>
+      int.tryParse(await _database.readState(StateKey.goalLimit) ?? '');
+
+  @override
+  Future<void> saveGoalLimit(int limit) =>
+      _database.writeState(StateKey.goalLimit, '$limit');
+
+  @override
   Future<ThemeChoice?> theme() async =>
       ThemeChoice.values.asNameMap()[await _database.readState(StateKey.theme)];
 
