@@ -32,6 +32,9 @@
   - 🧪 Sin internet; el límite sugiere y nunca impide guardar
 - [ ] **T179** Probar dos teléfonos, medir y publicar · 👤 autorizar
   - Antes, cerrar T138 y T161 con la lista del teléfono de la versión 2 (P-38)
+  - Hecho el 2026-12-31: dos teléfonos contra la imagen del servidor, con áreas, pausa y cortes de conexión. Pasan las 11 pruebas con tres semillas
+  - Medido el 2026-12-31: `main` y la parte 3.0 alternadas en la misma máquina, en cuatro máquinas de GitHub. El percentil 95 cambió de media −9 % al bajar una página, −2 % al buscar cambios y −5 % al marcar: no hay retroceso. En ejecuciones sueltas, dos de tres pasaron de 300 ms por la máquina (P-31)
+  - Falta publicar
 
 **Revisión:** la persona encuentra una meta en segundos, pausa otra y su racha sigue igual al volver. Sin usar áreas, Hoy se ve como antes.
 
