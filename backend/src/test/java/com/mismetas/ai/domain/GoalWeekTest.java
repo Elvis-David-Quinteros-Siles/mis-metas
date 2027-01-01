@@ -8,6 +8,7 @@ import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.Measure;
+import com.mismetas.goal.domain.Rhythm;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -120,8 +121,11 @@ class GoalWeekTest {
             UUID.randomUUID(),
             medida,
             importante,
+            null,
+            false,
             null);
-    return Goal.create(UUID.randomUUID(), ANA, detalles, dias, LUNES.minusDays(30), DOMINGO);
+    return Goal.create(
+        UUID.randomUUID(), ANA, detalles, Rhythm.on(dias), LUNES.minusDays(30), DOMINGO);
   }
 
   private static CheckIn registro(Goal meta, LocalDate dia, CheckInStatus estado, boolean noPuedo) {

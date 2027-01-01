@@ -18,6 +18,7 @@ import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Rhythm;
 import com.mismetas.progress.application.port.in.ProgressUseCase;
 import com.mismetas.progress.application.port.in.ProgressUseCase.SaveRewardCommand;
 import com.mismetas.progress.application.port.in.ProgressUseCase.StartChallengeCommand;
@@ -298,7 +299,7 @@ class SyncTest {
 
   private static CreateGoalCommand nueva(UUID id) {
     var details = new GoalDetails("Leer", DayPart.NIGHT, null, null, null, null);
-    return new CreateGoalCommand(id, details, Set.of(DayOfWeek.MONDAY), CREADA);
+    return new CreateGoalCommand(id, details, Rhythm.on(Set.of(DayOfWeek.MONDAY)), CREADA);
   }
 
   private static UpdateGoalCommand texto(UUID id, int revision, String texto) {
@@ -306,6 +307,8 @@ class SyncTest {
         id,
         revision,
         Change.to(texto),
+        Change.keep(),
+        Change.keep(),
         Change.keep(),
         Change.keep(),
         Change.keep(),

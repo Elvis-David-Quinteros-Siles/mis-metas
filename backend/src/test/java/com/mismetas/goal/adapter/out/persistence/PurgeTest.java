@@ -14,6 +14,7 @@ import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Rhythm;
 import com.mismetas.progress.application.port.in.ProgressUseCase;
 import com.mismetas.progress.application.port.in.ProgressUseCase.StartChallengeCommand;
 import com.mismetas.sync.application.port.in.ChangesUseCase;
@@ -208,7 +209,7 @@ class PurgeTest {
     metas.create(
         ana,
         UUID.randomUUID(),
-        new CreateGoalCommand(id, details, Set.of(DayOfWeek.MONDAY), CREADA));
+        new CreateGoalCommand(id, details, Rhythm.on(Set.of(DayOfWeek.MONDAY)), CREADA));
   }
 
   private void envejecerOperaciones(String tiempo) {

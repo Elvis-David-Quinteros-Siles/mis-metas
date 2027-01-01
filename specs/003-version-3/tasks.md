@@ -43,7 +43,7 @@
 - [x] **T180** Probar y crear en la app la semana y la racha semanal
   - 🧪 Ejemplo de RF-27; semanas con descansos, pausa y creación a mitad; cambio de ritmo; historiales al azar contra una regla simple
   - 🧪 Las metas de días fijos dan lo mismo que antes
-- [ ] **T181** Crear veces por semana, «para dejar» y subida en el servidor · V14
+- [x] **T181** Crear veces por semana, «para dejar» y subida en el servidor · V14
   - 🧪 Días o cantidad cambiados desde la app 13; combinaciones no permitidas (RF-28.4)
 - [ ] **T182** Crear el esquema 10 de Drift y la sincronización
   - 🧪 Cambiar el ritmo en un teléfono y marcar en otro sin internet

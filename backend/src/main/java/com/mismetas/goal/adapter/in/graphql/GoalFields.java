@@ -2,6 +2,7 @@ package com.mismetas.goal.adapter.in.graphql;
 
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
+import com.mismetas.goal.domain.Ramp;
 import com.mismetas.goal.domain.Schedule;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -62,6 +63,16 @@ class GoalFields {
   @SchemaMapping
   UUID areaId(Goal goal) {
     return goal.details().areaId();
+  }
+
+  @SchemaMapping
+  boolean quitting(Goal goal) {
+    return goal.details().quitting();
+  }
+
+  @SchemaMapping
+  Ramp ramp(Goal goal) {
+    return goal.details().ramp();
   }
 
   @SchemaMapping

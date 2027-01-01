@@ -82,6 +82,46 @@ class CompatibilidadApp13Test extends AppPublicada {
   }
 
   @Test
+  void rnf14_cambiarLosDiasDeUnaMetaSemanalLaDejaEnDiasFijos() throws Exception {
+    nueva(Map.of("weeklyTimes", 3));
+    assertThat(leer(cambios(), "changes.goals[0].schedules[0].days")).asList().hasSize(7);
+    operar("updateGoal", Map.of("id", meta, "baseRevision", 1, "text", "Correr"));
+    assertThat(leer(ritmo(), "changes.goals[0].schedules[0].weeklyTimes")).isEqualTo(3);
+    operar(
+        "updateGoal",
+        Map.of("id", meta, "baseRevision", 2, "days", List.of("TUE"), "effectiveFrom", LUNES));
+    assertThat(leer(ritmo(), "changes.goals[0].schedules[0].weeklyTimes")).isNull();
+    assertThat(leer(ritmo(), "changes.goals[0].schedules[0].days")).isEqualTo(List.of("TUE"));
+  }
+
+  @Test
+  void rnf14_cambiarLaCantidadConservaLaSubidaSoloSiTieneSentido() throws Exception {
+    nueva(Map.of("durationMinutes", 10, "ramp", Map.of("to", 30, "by", 5, "since", LUNES)));
+    operar("updateGoal", Map.of("id", meta, "baseRevision", 1, "durationMinutes", 20));
+    assertThat(leer(ritmo(), "changes.goals[0].ramp.to")).isEqualTo(30);
+    operar("updateGoal", Map.of("id", meta, "baseRevision", 2, "durationMinutes", 30));
+    assertThat(leer(ritmo(), "changes.goals[0].ramp")).isNull();
+  }
+
+  /** Creada desde la app 14. */
+  private void nueva(Map<String, Object> datos) throws Exception {
+    var entrada = new HashMap<String, Object>(datos);
+    entrada.putAll(Map.of("id", meta, "text", "Leer", "effectiveFrom", LUNES));
+    entrada.put("days", List.of("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"));
+    var respuesta = peticion("/graphql", mutacion("createGoal", "CreateGoalInput", entrada));
+    assertThat(leer(respuesta, "createGoal.errors.length()")).isEqualTo(0);
+  }
+
+  private String ritmo() throws Exception {
+    var consulta =
+        """
+        { changes(sinceRevision: 0) {
+          goals { ramp { to } schedules { days weeklyTimes } } } }
+        """;
+    return peticion("/graphql", Map.of("query", consulta));
+  }
+
+  @Test
   void rnf14_susRetosPremiosYAvisosFuncionan() throws Exception {
     crear(Map.of("durationMinutes", 20));
     var reto = UUID.randomUUID().toString();

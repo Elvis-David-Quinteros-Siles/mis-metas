@@ -26,6 +26,7 @@ import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
 import com.mismetas.goal.domain.Measure;
+import com.mismetas.goal.domain.Rhythm;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -175,9 +176,15 @@ class CompanionServiceTest {
 
   private static Goal meta(String texto, String minima, Measure medida) {
     var detalles =
-        new GoalDetails(texto, DayPart.NIGHT, null, null, minima, null, medida, false, null);
+        new GoalDetails(
+            texto, DayPart.NIGHT, null, null, minima, null, medida, false, null, false, null);
     return Goal.create(
-        UUID.randomUUID(), ANA, detalles, EnumSet.of(DayOfWeek.FRIDAY), HOY.minusDays(9), HOY);
+        UUID.randomUUID(),
+        ANA,
+        detalles,
+        Rhythm.on(EnumSet.of(DayOfWeek.FRIDAY)),
+        HOY.minusDays(9),
+        HOY);
   }
 
   private class Ia implements CompanionPort {

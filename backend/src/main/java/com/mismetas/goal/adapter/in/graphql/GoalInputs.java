@@ -9,7 +9,10 @@ import com.mismetas.goal.application.port.in.UpdateGoalCommand.Pause;
 import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
+import com.mismetas.goal.domain.InvalidGoalException;
 import com.mismetas.goal.domain.Measure;
+import com.mismetas.goal.domain.Ramp;
+import com.mismetas.goal.domain.Rhythm;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -32,7 +35,10 @@ final class GoalInputs {
       String unit,
       Integer durationMinutes,
       Boolean important,
-      UUID areaId) {
+      UUID areaId,
+      Integer weeklyTimes,
+      Boolean quitting,
+      Ramp ramp) {
 
     CreateGoalCommand toCommand() {
       var details =
@@ -45,8 +51,11 @@ final class GoalInputs {
               photoId,
               new Measure(target, unit, durationMinutes),
               Boolean.TRUE.equals(important),
-              areaId);
-      return new CreateGoalCommand(id, details, Weekday.toDomain(days), effectiveFrom);
+              areaId,
+              Boolean.TRUE.equals(quitting),
+              ramp);
+      var rhythm = new Rhythm(Weekday.toDomain(days), weeklyTimes);
+      return new CreateGoalCommand(id, details, rhythm, effectiveFrom);
     }
 
     @Override
@@ -71,6 +80,9 @@ final class GoalInputs {
       ArgumentValue<Integer> durationMinutes,
       ArgumentValue<Boolean> important,
       ArgumentValue<UUID> areaId,
+      Integer weeklyTimes,
+      ArgumentValue<Boolean> quitting,
+      ArgumentValue<Ramp> ramp,
       ArgumentValue<LocalDate> restartedOn,
       Pause pause) {
 
@@ -89,10 +101,22 @@ final class GoalInputs {
           change(durationMinutes),
           change(important),
           change(areaId),
-          days.isOmitted() ? Change.keep() : Change.to(Weekday.toDomain(days.value())),
+          change(quitting),
+          change(ramp),
+          rhythm(),
           effectiveFrom,
           change(restartedOn),
           pause);
+    }
+
+    private Change<Rhythm> rhythm() {
+      if (!days.isOmitted()) {
+        return Change.to(new Rhythm(Weekday.toDomain(days.value()), weeklyTimes));
+      }
+      if (weeklyTimes != null) {
+        throw new InvalidGoalException("weeklyTimes");
+      }
+      return Change.keep();
     }
 
     private static <T> Change<T> change(ArgumentValue<T> argument) {

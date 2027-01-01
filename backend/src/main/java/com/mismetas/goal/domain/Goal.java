@@ -1,6 +1,5 @@
 package com.mismetas.goal.domain;
 
-import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,12 +36,11 @@ public record Goal(
       UUID id,
       UUID userId,
       GoalDetails details,
-      Set<DayOfWeek> days,
+      Rhythm rhythm,
       LocalDate createdOn,
       LocalDate latest) {
-    requireDays(days);
     requireDate("effectiveFrom", createdOn, EARLIEST, latest);
-    var schedules = List.of(new Schedule(createdOn, days));
+    var schedules = List.of(new Schedule(createdOn, rhythm));
     return new Goal(id, userId, details, schedules, createdOn, null, null, 0);
   }
 
@@ -60,21 +58,23 @@ public record Goal(
 
   /**
    * Lo que estaba previsto después de {@code today} deja de valer: cambiar los días de una meta en
-   * pausa la reanuda (S-119).
+   * pausa la reanuda (S-119). Lo que toque las veces por semana puede empezar el lunes siguiente
+   * (RF-27.7).
    */
   public Goal reschedule(
-      Set<DayOfWeek> days, LocalDate effectiveFrom, LocalDate today, LocalDate latest) {
-    requireDays(days);
-    requireDate("effectiveFrom", effectiveFrom, createdOn, latest);
+      Rhythm rhythm, LocalDate effectiveFrom, LocalDate today, LocalDate latest) {
     var byDate = schedulesByDate();
+    var current = byDate.floorEntry(today);
+    var canWait = rhythm.isWeekly() || current != null && current.getValue().weeklyTimes() != null;
+    requireDate("effectiveFrom", effectiveFrom, createdOn, canWait ? latest.plusDays(7) : latest);
     byDate.tailMap(today, false).clear();
-    byDate.put(effectiveFrom, new Schedule(effectiveFrom, days));
+    byDate.put(effectiveFrom, new Schedule(effectiveFrom, rhythm));
     return withSchedules(byDate, deletedAt);
   }
 
   /**
    * Sin días desde {@code from} hasta {@code until}, los dos incluidos (RF-26.1). Detrás queda un
-   * horario con los días que tenía, para no perderlos. Puede empezar mañana, si hoy ya se cumplió
+   * horario con el ritmo que tenía, para no perderlo. Puede empezar mañana, si hoy ya se cumplió
    * (S-123).
    *
    * @param until nulo si no tiene fecha final
@@ -85,20 +85,20 @@ public record Goal(
       requireDate("pause", until, from, from.plusYears(LONGEST_PAUSE_YEARS));
     }
     var byDate = schedulesByDate();
-    var days = plannedDays(byDate, from);
+    var rhythm = plannedRhythm(byDate);
     byDate.tailMap(from, true).clear();
     byDate.put(from, new Schedule(from, Set.of()));
     var back = until == null ? NEVER : until.plusDays(1);
-    byDate.put(back, new Schedule(back, days));
+    byDate.put(back, new Schedule(back, rhythm));
     return withSchedules(byDate, deletedAt);
   }
 
-  /** Los de esa fecha o, si está en pausa, los que tendrá al volver. */
-  private static Set<DayOfWeek> plannedDays(TreeMap<LocalDate, Schedule> byDate, LocalDate date) {
-    return byDate.tailMap(byDate.floorKey(date), true).values().stream()
-        .map(Schedule::days)
-        .filter(days -> !days.isEmpty())
+  /** El último elegido, aunque empiece el lunes o al terminar la pausa (S-126). */
+  private static Rhythm plannedRhythm(TreeMap<LocalDate, Schedule> byDate) {
+    return byDate.descendingMap().values().stream()
+        .filter(schedule -> !schedule.days().isEmpty())
         .findFirst()
+        .map(schedule -> new Rhythm(schedule.days(), schedule.weeklyTimes()))
         .orElseThrow(() -> new InvalidGoalException("pause"));
   }
 
@@ -138,10 +138,10 @@ public record Goal(
       pause = createdOn;
     }
     if (pause.isBefore(today)) {
-      var days = byDate.floorEntry(today).getValue().days();
+      var current = byDate.floorEntry(today).getValue();
       byDate.subMap(pause, true, today, true).clear();
       byDate.put(pause, new Schedule(pause, Set.of()));
-      byDate.put(today, new Schedule(today, days));
+      byDate.put(today, new Schedule(today, current.days(), current.weeklyTimes()));
     }
     return withSchedules(byDate, null);
   }
@@ -155,12 +155,6 @@ public record Goal(
   private Goal withSchedules(TreeMap<LocalDate, Schedule> byDate, Instant newDeletedAt) {
     var ordered = List.copyOf(byDate.values());
     return new Goal(id, userId, details, ordered, createdOn, newDeletedAt, restartedOn, revision);
-  }
-
-  private static void requireDays(Set<DayOfWeek> days) {
-    if (days == null || days.isEmpty()) {
-      throw new InvalidGoalException("days");
-    }
   }
 
   private static void requireDate(
