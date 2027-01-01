@@ -24,7 +24,7 @@
   - 🧪 Actualizar desde el esquema 8 con cambios sin enviar; una meta espera a su área
 - [x] **T175** Ajustar los avisos a la pausa
   - 🧪 Todas en pausa, con y sin fecha: tampoco llega el aviso general
-- [ ] **T176** 👤 Mostrar el diseño; después crear «Mis metas», con buscador y filtros
+- [x] **T176** 👤 Mostrar el diseño; después crear «Mis metas», con buscador y filtros
   - 🧪 Tildes, mayúsculas, filtros combinados, sin resultados, 200 metas en menos de 100 ms (RNF-17), lector de pantalla
 - [ ] **T177** Crear áreas en Ajustes, el formulario y «Tu mes»; pausa en el detalle y para todas
   - 🧪 Contraste de los 12 colores en claro y oscuro; límite de 12

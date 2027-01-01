@@ -12,6 +12,7 @@ import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/coach/domain/coach.dart';
 import 'package:mismetas/features/companion/domain/chat.dart';
 import 'package:mismetas/features/companion/domain/day_order.dart';
+import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
@@ -694,6 +695,54 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('borradas_$nombre.png'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 «Mis metas» es accesible: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          for (final (i, (meta, dias)) in [
+            ('Leer 10 páginas', everyDay),
+            ('Entrenar', const {1, 3, 5}),
+            ('Ahorrar 5 USD', everyDay),
+          ].indexed)
+            TrackedGoal(
+              goalOf(
+                id: 'l-$i',
+                text: meta,
+                days: dias,
+                areaId: i < 2 ? Area.builtIn[1 - i].id : null,
+              ),
+              const {},
+            ),
+          TrackedGoal(
+            goalOf(
+              id: 'l-p',
+              text: 'Estudiar inglés',
+              areaId: Area.builtIn[1].id,
+            ).paused(GoalPause(d('2026-12-25'), d('2027-01-10'))),
+            const {},
+          ),
+        ]),
+        preferences: FakePreferences()..choice = tema,
+      );
+      await tester.tap(find.byTooltip('Mis metas'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('mis_metas_$nombre.png'),
+      );
+      await tester.tap(find.text('Área'));
+      await tester.pumpAndSettle();
+      await cumpleLasGuias(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('mis_metas_areas_$nombre.png'),
       );
       handle.dispose();
     });

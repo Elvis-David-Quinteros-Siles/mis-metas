@@ -25,6 +25,8 @@ import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_page.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_page.dart';
+import 'package:mismetas/features/goals/presentation/goal_list_cubit.dart';
+import 'package:mismetas/features/goals/presentation/goal_list_page.dart';
 import 'package:mismetas/features/goals/presentation/trash_cubit.dart';
 import 'package:mismetas/features/goals/presentation/trash_page.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
@@ -54,6 +56,7 @@ abstract final class Routes {
   static const reminders = '/ajustes/avisos';
   static const trash = '/ajustes/borradas';
   static const focus = '/enfoque';
+  static const goalList = '/metas';
   static const ideas = '/ideas';
   static const sol = '/sol';
   static const week = '/sol/semana';
@@ -191,6 +194,13 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
           create: (_) => OrderCubit(getIt()),
           child: const OrderPage(),
         ),
+      ),
+    ),
+    GoRoute(
+      path: Routes.goalList,
+      builder: (context, state) => BlocProvider(
+        create: (_) => GoalListCubit(getIt(), getIt()),
+        child: const GoalListPage(),
       ),
     ),
     GoRoute(

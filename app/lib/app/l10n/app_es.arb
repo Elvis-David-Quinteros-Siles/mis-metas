@@ -352,6 +352,42 @@
   "writeMyGoal": "Escribir mi meta",
   "done": "Listo",
   "allDays": "Todos los días",
+  "goalListTitle": "Mis metas",
+  "searchGoal": "Buscar una meta",
+  "clearSearch": "Borrar la búsqueda",
+  "filterArea": "Área",
+  "filterDayPart": "Momento",
+  "filterStatus": "Estado",
+  "activeGoals": "Activas",
+  "pausedGoals": "En pausa",
+  "clearFilters": "Quitar filtros",
+  "goalCount": "{count, plural, =1{1 meta} other{{count} metas}}",
+  "@goalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalListEmpty": "Aquí verás todas tus metas. Empieza con una pequeña.",
+  "noGoalsFound": "No hay metas con esa búsqueda. Prueba con otra palabra o quita los filtros.",
+  "pausedNoDate": "En pausa",
+  "pausedFromTomorrow": "En pausa desde mañana",
+  "pausedUntil": "En pausa hasta el {date}",
+  "@pausedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noArea": "Sin área",
+  "areaHealth": "Salud",
+  "areaLearning": "Aprender",
+  "areaWork": "Trabajo",
+  "areaPeople": "Familia y amigos",
+  "areaHome": "Casa",
+  "areaMe": "Para mí",
   "improveWithAi": "Mejorar con IA",
   "yourGoal": "Tu meta",
   "proposedGoal": "Propuesta",
