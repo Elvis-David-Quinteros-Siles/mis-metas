@@ -22,7 +22,7 @@
   - 🧪 Ningún nombre de área en los registros (RNF-15); la imagen publicada arranca con la base nueva
 - [x] **T174** Crear el esquema 9 de Drift y la sincronización · RNF-13
   - 🧪 Actualizar desde el esquema 8 con cambios sin enviar; una meta espera a su área
-- [ ] **T175** Ajustar los avisos a la pausa
+- [x] **T175** Ajustar los avisos a la pausa
   - 🧪 Todas en pausa, con y sin fecha: tampoco llega el aviso general
 - [ ] **T176** 👤 Mostrar el diseño; después crear «Mis metas», con buscador y filtros
   - 🧪 Tildes, mayúsculas, filtros combinados, sin resultados, 200 metas en menos de 100 ms (RNF-17), lector de pantalla

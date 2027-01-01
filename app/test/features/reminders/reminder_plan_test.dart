@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/reminders/domain/reminder_plan.dart';
@@ -113,6 +114,50 @@ void main() {
       PlannedReminder(ReminderKind.morning, DateTime(2027, 1, 8, 7, 40), null),
       PlannedReminder(ReminderKind.evening, DateTime(2027, 1, 8, 20, 40), null),
     ]);
+  });
+
+  group('rf26.3 en pausa no llega ningún aviso', () {
+    TrackedGoal enPausa(String id, [LocalDate? hasta]) => TrackedGoal(
+      goalOf(id: id, text: id).paused(GoalPause(hoy, hasta)),
+      const {},
+    );
+    List<DateTime> generales(List<TrackedGoal> metas) => [
+      for (final r in planReminders(metas, horarios, temprano))
+        if (r.isGeneral) r.at,
+    ];
+
+    test('todas sin fecha final: tampoco el general', () {
+      expect(
+        planReminders([enPausa('a'), enPausa('b')], horarios, temprano),
+        isEmpty,
+      );
+    });
+
+    test('con una fecha lejana, el general empieza al volver', () {
+      final metas = [
+        enPausa('a'),
+        enPausa('b', d('2027-02-10')),
+        enPausa('c', d('2027-01-31')),
+      ];
+      expect(planReminders(metas, horarios, temprano), hasLength(2));
+      expect(generales(metas), [
+        DateTime(2027, 2, 1, 7, 40),
+        DateTime(2027, 2, 1, 20, 40),
+      ]);
+    });
+
+    test('si vuelve antes de 14 días, avisa desde ese día', () {
+      final metas = [enPausa('a', d('2026-12-27'))];
+      final plan = planReminders(metas, horarios, temprano);
+      expect(plan.first.at, DateTime(2026, 12, 28, 7, 40));
+      expect(generales(metas).first, DateTime(2027, 1, 8, 7, 40));
+    });
+
+    test('las que siguen activas avisan como siempre', () {
+      final metas = [enPausa('a'), meta(id: 'b')];
+      expect(planReminders(metas, horarios, temprano).first.goals, ['b']);
+      expect(generales(metas).first, DateTime(2027, 1, 8, 7, 40));
+    });
   });
 
   test('sin ninguna meta no hay avisos', () {
