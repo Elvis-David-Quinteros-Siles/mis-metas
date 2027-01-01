@@ -41,7 +41,7 @@ class _MonthPageState extends State<MonthPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    floatingActionButton: const NewGoalButton(),
+    floatingActionButton: const AddButton(),
     floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     bottomNavigationBar: const BottomBar(MainTab.month),
     body: SafeArea(

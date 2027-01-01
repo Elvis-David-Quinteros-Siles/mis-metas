@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
@@ -12,9 +13,12 @@ import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/presentation/area_look.dart';
 import 'package:mismetas/features/goals/presentation/areas_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/planner/domain/day_agenda.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/planner/presentation/planner_cubit.dart';
 import 'package:mismetas/features/planner/presentation/planner_look.dart';
+import 'package:mismetas/features/planner/presentation/task_widgets.dart';
+import 'package:mismetas/features/planner/presentation/tomorrow_page.dart';
 
 /// La pestaña «Planes» de «Mis metas» (S-136).
 class PlansView extends StatefulWidget {
@@ -26,6 +30,7 @@ class PlansView extends StatefulWidget {
 
 class _PlansViewState extends State<PlansView> {
   bool _showsFinished = false;
+  bool _showsDone = false;
 
   @override
   Widget build(BuildContext context) {
@@ -74,10 +79,25 @@ class _PlansViewState extends State<PlansView> {
                 onPressed: () => unawaited(context.push(Routes.newProject)),
               ),
             ),
+            const SizedBox(height: 16),
+            GroupTitle(Icons.check_box_outlined, texts.tasks),
+            const SizedBox(height: 10),
+            _Tasks(
+              planner.tasks,
+              today: today,
+              showsDone: _showsDone,
+              onToggleDone: () => setState(() => _showsDone = !_showsDone),
+            ),
+            const SizedBox(height: 16),
+            GroupTitle(Icons.card_giftcard, texts.specialDates),
+            const SizedBox(height: 10),
+            ..._dates(context, planner.dates, today),
+            const SizedBox(height: 16),
+            TomorrowCard(chosen: planner.focusOn(today.addDays(1)).length),
             if (finished.isNotEmpty) ...[
               const SizedBox(height: 12),
-              _FinishedToggle(
-                finished.length,
+              _FoldTitle(
+                texts.finishedGoals(finished.length),
                 isOpen: _showsFinished,
                 onTap: () => setState(() => _showsFinished = !_showsFinished),
               ),
@@ -96,6 +116,237 @@ class _PlansViewState extends State<PlansView> {
         );
       }(),
     };
+  }
+
+  /// La que llega antes, primero. Las que ya pasaron, al final (S-141).
+  List<Widget> _dates(
+    BuildContext context,
+    List<SpecialDate> dates,
+    LocalDate today,
+  ) {
+    final texts = AppLocalizations.of(context);
+    final sorted =
+        [for (final date in dates) (date, date.nextFrom(today) ?? date.date)]
+          ..sort((a, b) {
+            final (aPast, bPast) = (a.$2 < today, b.$2 < today);
+            return aPast != bPast ? (aPast ? 1 : -1) : a.$2.compareTo(b.$2);
+          });
+    return [
+      if (dates.isEmpty) Text(texts.specialDatesEmpty, style: soft(context)),
+      for (final (date, next) in sorted)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _DateCard(date, next: next, today: today),
+        ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          icon: const Icon(Icons.add),
+          label: Text(texts.addDate),
+          onPressed: () => unawaited(context.push(Routes.newDate)),
+        ),
+      ),
+    ];
+  }
+}
+
+/// Las tareas por día. Las hechas se guardan 30 días (S-111).
+class _Tasks extends StatelessWidget {
+  const _Tasks(
+    this.tasks, {
+    required this.today,
+    required this.showsDone,
+    required this.onToggleDone,
+  });
+
+  final List<Task> tasks;
+  final LocalDate today;
+  final bool showsDone;
+  final VoidCallback onToggleDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final tomorrow = today.addDays(1);
+    final pending = [
+      for (final task in tasks)
+        if (!task.isDone) task,
+    ];
+    final done = [
+      for (final task in tasks)
+        if (task.isDone) task,
+    ]..sort((a, b) => b.doneOn!.compareTo(a.doneOn!));
+    final groups = [
+      (
+        texts.dayToday,
+        pending.where((t) => t.plannedOn != null && t.plannedOn! <= today),
+      ),
+      (texts.dayTomorrow, pending.where((t) => t.plannedOn == tomorrow)),
+      (
+        texts.tasksLater,
+        pending
+            .where((t) => t.plannedOn != null && t.plannedOn! > tomorrow)
+            .toList()
+          ..sort((a, b) => a.plannedOn!.compareTo(b.plannedOn!)),
+      ),
+      (texts.daySomeday, pending.where((t) => t.plannedOn == null)),
+    ];
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (tasks.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+              child: Text(texts.tasksEmpty, style: soft(context)),
+            ),
+          for (final (title, group) in groups)
+            if (group.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: bold(soft(context))),
+                ),
+              ),
+              for (final task in group)
+                EntryRow(
+                  key: ValueKey(task.id),
+                  TaskEntry(task),
+                  today: today,
+                  detail: task.plannedOn != null && task.plannedOn! > tomorrow
+                      ? texts.longDate(task.plannedOn!, today)
+                      : null,
+                  trailing: task.plannedOn == null
+                      ? Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: TextButton(
+                            onPressed: () => unawaited(
+                              editTask(context, task, today: today),
+                            ),
+                            child: Text(texts.putDay),
+                          ),
+                        )
+                      : null,
+                ),
+            ],
+          if (done.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: _FoldTitle(
+                texts.tasksDone(done.length),
+                isOpen: showsDone,
+                onTap: onToggleDone,
+              ),
+            ),
+            if (showsDone)
+              for (final task in done)
+                EntryRow(
+                  key: ValueKey(task.id),
+                  TaskEntry(task),
+                  today: today,
+                  detail: texts.doneOnDay(texts.longDate(task.doneOn!, today)),
+                ),
+          ],
+          AddRow(
+            texts.addTask,
+            onTap: () => unawaited(addTask(context, today: today, day: today)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DateCard extends StatelessWidget {
+  const _DateCard(this.date, {required this.next, required this.today});
+
+  final SpecialDate date;
+  final LocalDate next;
+  final LocalDate today;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final when = texts.whenIs(next, today);
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: InkWell(
+        onTap: () => unawaited(context.push(Routes.editDate(date.id))),
+        child: Semantics(
+          button: true,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              children: [
+                _DayTile(next),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(date.name, style: theme.textTheme.bodyMedium),
+                      Text(
+                        date.yearly ? texts.everyYear(when) : when,
+                        style: soft(context),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «20 feb», sobre dorado.
+class _DayTile extends StatelessWidget {
+  const _DayTile(this.date);
+
+  final LocalDate date;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final locale = AppLocalizations.of(context).localeName;
+    return MediaQuery.withNoTextScaling(
+      child: Container(
+        width: 50,
+        height: 54,
+        decoration: BoxDecoration(
+          color: celebrationTint(context),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              '${date.midnight.day}',
+              style: theme.appBarTheme.titleTextStyle?.copyWith(
+                fontSize: 22,
+                height: 24 / 22,
+              ),
+            ),
+            Text(
+              DateFormat.MMM(locale).format(date.midnight),
+              style: bold(theme.textTheme.bodySmall),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -285,14 +536,10 @@ class _ProjectCard extends StatelessWidget {
   }
 }
 
-class _FinishedToggle extends StatelessWidget {
-  const _FinishedToggle(
-    this.count, {
-    required this.isOpen,
-    required this.onTap,
-  });
+class _FoldTitle extends StatelessWidget {
+  const _FoldTitle(this.text, {required this.isOpen, required this.onTap});
 
-  final int count;
+  final String text;
   final bool isOpen;
   final VoidCallback onTap;
 
@@ -307,12 +554,7 @@ class _FinishedToggle extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           children: [
-            Expanded(
-              child: GroupTitle(
-                Icons.check,
-                AppLocalizations.of(context).finishedGoals(count),
-              ),
-            ),
+            Expanded(child: GroupTitle(Icons.check, text)),
             Icon(
               isOpen ? Icons.expand_less : Icons.expand_more,
               color: Theme.of(context).colorScheme.onSurfaceVariant,

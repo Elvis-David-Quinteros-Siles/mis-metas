@@ -32,8 +32,8 @@ Future<LocalDate?> pickDay(
   return picked == null ? null : LocalDate.of(picked);
 }
 
-/// Escribe algo que se hace una vez, y cuándo. Lo usan los pasos.
-Future<void> showEntrySheet(
+/// Escribe algo que se hace una vez, y cuándo. Verdadero si se guardó.
+Future<bool> showEntrySheet(
   BuildContext context, {
   required String title,
   required LocalDate today,
@@ -43,23 +43,25 @@ Future<void> showEntrySheet(
   LocalDate? day,
   String? removeLabel,
   Future<bool> Function()? onRemove,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  backgroundColor: Theme.of(context).colorScheme.surface,
-  builder: (_) => _EntrySheet(
-    title: title,
-    today: today,
-    noDayHelp: noDayHelp,
-    onSave: onSave,
-    text: text,
-    day: day,
-    removeLabel: removeLabel,
-    onRemove: onRemove,
-  ),
-);
+}) async =>
+    await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (_) => _EntrySheet(
+        title: title,
+        today: today,
+        noDayHelp: noDayHelp,
+        onSave: onSave,
+        text: text,
+        day: day,
+        removeLabel: removeLabel,
+        onRemove: onRemove,
+      ),
+    ) ??
+    false;
 
 class _EntrySheet extends StatefulWidget {
   const _EntrySheet({
@@ -106,7 +108,7 @@ class _EntrySheetState extends State<_EntrySheet> {
     if (!mounted) return;
     switch (result) {
       case Ok():
-        Navigator.pop(context);
+        Navigator.pop(context, true);
       case Err(:final failure):
         setState(() {
           _failure = failure;

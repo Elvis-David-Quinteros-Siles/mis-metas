@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/planner/domain/day_agenda.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/planner/domain/planner_repository.dart';
 import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
@@ -28,6 +29,9 @@ final class PlannerReady extends PlannerState {
 
   final Planner planner;
   final LocalDate today;
+
+  DayAgenda agendaOn(LocalDate date) =>
+      DayAgenda.of(planner, date, today: today);
 
   /// Nulo si se eliminó, quizá en otro teléfono.
   TrackedProject? project(String id) =>
@@ -91,6 +95,40 @@ class PlannerCubit extends Cubit<PlannerState> {
 
   Future<PlannerResult> removeStep(ProjectStep step) =>
       _with(step.projectId, (tracked) => _planner.removeStep(tracked, step));
+
+  Future<PlannerResult> addTask(String text, LocalDate? day) =>
+      _planner.addTask(text, plannedOn: day);
+
+  Future<PlannerResult> editTask(Task task, String text, LocalDate? day) =>
+      _planner.editTask(task, text, plannedOn: day);
+
+  Future<PlannerResult> removeTask(Task task) => _planner.removeTask(task);
+
+  Future<PlannerResult> mark(AgendaEntry entry, {required bool done}) =>
+      switch (entry) {
+        TaskEntry(:final task) => _planner.markTask(task, done: done),
+        StepEntry(:final step) => markStep(step, done: done),
+      };
+
+  /// Sin [date], crea una.
+  Future<PlannerResult> saveDate(SpecialDate? date, DateDraft draft) =>
+      date == null ? _planner.addDate(draft) : _planner.editDate(date, draft);
+
+  Future<PlannerResult> removeDate(SpecialDate date) =>
+      _planner.removeDate(date);
+
+  LocalDate? nextReminder(
+    DateDraft draft, {
+    required int hour,
+    required int minute,
+  }) => _planner.nextReminder(draft, hour: hour, minute: minute);
+
+  /// Con la pantalla abierta pudo cambiar el día.
+  void refresh() {
+    if (state case PlannerReady(:final planner)) {
+      emit(PlannerReady(planner, _planner.today));
+    }
+  }
 
   /// Con la meta grande como está ahora, no como estaba al abrir la pantalla.
   Future<PlannerResult> _with(

@@ -33,8 +33,7 @@ void main() {
   }
 
   Future<void> nueva(WidgetTester tester, String texto) async {
-    await tester.tap(find.byTooltip('Nueva meta'));
-    await tester.pumpAndSettle();
+    await nuevaMeta(tester);
     await tester.enterText(find.byType(TextField).first, texto);
     await tester.pumpAndSettle();
   }
@@ -158,8 +157,7 @@ void main() {
     ) async {
       final repositorio = FakeGoalsRepository();
       await pumpApp(tester, repositorio);
-      await tester.tap(find.byTooltip('Nueva meta'));
-      await tester.pumpAndSettle();
+      await nuevaMeta(tester);
       expect(find.text(consejo), findsNothing);
       await tocar(tester, find.text('Dejar algo'));
       expect(find.text('¿Qué quieres dejar?'), findsOneWidget);

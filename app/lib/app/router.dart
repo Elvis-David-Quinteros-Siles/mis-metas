@@ -35,10 +35,13 @@ import 'package:mismetas/features/goals/presentation/trash_page.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_page.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
+import 'package:mismetas/features/planner/presentation/date_form_page.dart';
 import 'package:mismetas/features/planner/presentation/planner_cubit.dart';
 import 'package:mismetas/features/planner/presentation/project_done_page.dart';
 import 'package:mismetas/features/planner/presentation/project_form_page.dart';
 import 'package:mismetas/features/planner/presentation/project_page.dart';
+import 'package:mismetas/features/planner/presentation/tomorrow_cubit.dart';
+import 'package:mismetas/features/planner/presentation/tomorrow_page.dart';
 import 'package:mismetas/features/progress/presentation/celebration_page.dart';
 import 'package:mismetas/features/progress/presentation/plant_page.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
@@ -71,6 +74,9 @@ abstract final class Routes {
   static const sol = '/sol';
   static const week = '/sol/semana';
   static const order = '/sol/orden';
+  static const newDate = '/fechas/nueva';
+  static String editDate(String id) => '/fechas/$id';
+  static const tomorrow = '/maniana';
   static const newProject = '/planes/nueva';
   static String project(String id) => '/planes/$id';
   static String editProject(String id) => '/planes/$id/editar';
@@ -150,6 +156,7 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
           ),
           BlocProvider(create: (_) => getIt<GuideCubit>()),
           BlocProvider(create: (_) => DayOrderCubit(getIt())),
+          BlocProvider(create: (_) => PlannerCubit(getIt())),
         ],
         child: const TodayPage(),
       ),
@@ -159,8 +166,12 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       // Las dos pestañas están al mismo nivel: aparece en el mismo sitio.
       pageBuilder: (context, state) => NoTransitionPage(
         key: state.pageKey,
-        child: BlocProvider(
-          create: (_) => MonthCubit(getIt(), getIt()),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => MonthCubit(getIt(), getIt())),
+            // Solo se usa al agregar una tarea con «+».
+            BlocProvider(create: (_) => PlannerCubit(getIt())),
+          ],
           child: const MonthPage(),
         ),
       ),
@@ -216,6 +227,25 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       builder: (context, state) => BlocProvider(
         create: (_) => GoalListCubit(getIt(), getIt()),
         child: _planner(const GoalListPage()),
+      ),
+    ),
+    GoRoute(
+      path: Routes.newDate,
+      builder: (context, state) => _planner(const DateFormPage()),
+    ),
+    GoRoute(
+      path: Routes.editDate(':id'),
+      builder: (context, state) =>
+          _planner(DateFormPage(id: state.pathParameters['id'])),
+    ),
+    GoRoute(
+      path: Routes.tomorrow,
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => TomorrowCubit(getIt(), getIt())),
+          BlocProvider(create: (_) => PlannerCubit(getIt())),
+        ],
+        child: const TomorrowPage(),
       ),
     ),
     GoRoute(

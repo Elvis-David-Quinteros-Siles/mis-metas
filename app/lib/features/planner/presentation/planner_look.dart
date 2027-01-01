@@ -3,7 +3,9 @@ import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/goals/domain/area.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/presentation/area_look.dart';
+import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/planner/domain/planner_repository.dart';
 import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
 
@@ -53,6 +55,23 @@ TextStyle? bold(TextStyle? style) => style?.copyWith(
   fontWeight: FontWeight.w700,
   fontVariations: const [FontVariation.weight(700)],
 );
+
+/// El fondo dorado de una fecha especial.
+Color celebrationTint(BuildContext context) {
+  final theme = Theme.of(context);
+  return Color.alphaBlend(
+    const Color(0xFFFFC83D)
+        .withValues(alpha: theme.brightness == Brightness.light ? 0.3 : 0.2),
+    theme.colorScheme.surfaceContainerLow,
+  );
+}
+
+extension PlannerTexts on AppLocalizations {
+  /// «Hoy», «En 43 días» o «Fue el 3 de marzo».
+  String whenIs(LocalDate date, LocalDate today) => date < today
+      ? dateWasOn(longDate(date, today))
+      : inDays(today.daysUntil(date));
+}
 
 /// Texto secundario, un poco más grande que el pequeño de la app.
 TextStyle? soft(BuildContext context) {
@@ -140,7 +159,9 @@ class SquareCheck extends StatelessWidget {
   final String text;
   final bool isDone;
   final Color color;
-  final VoidCallback onTap;
+
+  /// Nulo si solo se lee.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

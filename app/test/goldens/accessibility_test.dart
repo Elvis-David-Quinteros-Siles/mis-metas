@@ -489,8 +489,7 @@ void main() {
       await ver(find.byTooltip('Ver «Correr»'));
       await imagen('hoy');
 
-      await tester.tap(find.byTooltip('Nueva meta'));
-      await tester.pumpAndSettle();
+      await nuevaMeta(tester);
       await tocar(find.text('Veces por semana'));
       await imagen('formulario_semana');
       await tocar(find.text('Más detalles'));
@@ -977,6 +976,105 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('rnf03 las tareas y las fechas son accesibles: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final hoy = d('2026-12-25');
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          for (final (id, momento) in [
+            ('Leer 10 páginas', DayPart.morning),
+            ('Meditar', DayPart.night),
+          ])
+            TrackedGoal(goalOf(id: id, text: id, dayPart: momento), {
+              for (var atras = 1; atras < 4; atras++)
+                hoy.addDays(-atras): CheckInStatus.done,
+            }),
+        ]),
+        planner: FakePlanner([
+          ..._planes().take(6),
+          Task(id: 'luz', text: 'Pagar la luz', plannedOn: hoy, doneOn: hoy),
+          Task(id: 'd', text: 'Llamar al dentista', plannedOn: hoy.addDays(1)),
+          const Task(id: 'f', text: 'Ordenar las fotos'),
+          SpecialDate(
+            id: 'mama',
+            name: 'Cumpleaños de mamá',
+            date: d('2020-12-25'),
+            yearly: true,
+          ),
+          SpecialDate(
+            id: 'boda',
+            name: 'Boda de Ana',
+            date: d('2027-02-20'),
+            yearly: false,
+            remindBefore: 1,
+          ),
+          DayFocus(hoy, const ['Leer 10 páginas']),
+          DayFocus(hoy.addDays(1), const ['Leer 10 páginas', 'd']),
+        ]),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> foto(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> verlo(Finder que, [int lista = 0]) async {
+        if (que.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            que,
+            100,
+            scrollable: find.byType(Scrollable).at(lista),
+          );
+        }
+        await Scrollable.ensureVisible(tester.element(que), alignment: 0.1);
+        await tester.pumpAndSettle();
+      }
+
+      await foto('planes_hoy');
+      await verlo(find.text('Tareas'));
+      await foto('planes_tareas');
+      await tester.tap(find.byTooltip('Agregar'));
+      await tester.pumpAndSettle();
+      await foto('agregar');
+      await verlo(find.text('Tarea'), 1);
+      await tester.tap(find.text('Tarea'));
+      await tester.pumpAndSettle();
+      await foto('tarea_nueva');
+      await tester.tapAt(const Offset(180, 5));
+      await tester.pumpAndSettle();
+      await verlo(find.text('Preparar mañana'));
+      await tester.tap(find.text('Preparar mañana'));
+      await tester.pumpAndSettle();
+      await foto('manana');
+      await tester.tap(find.text('Listo, a descansar'));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, 5000),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Mis metas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Planes'));
+      await tester.pumpAndSettle();
+      await verlo(find.text('Tareas'));
+      await foto('planes_pestana');
+      await verlo(find.text('Cumpleaños de mamá'));
+      await foto('planes_fechas');
+      await verlo(find.text('Boda de Ana'));
+      await tester.tap(find.text('Boda de Ana'));
+      await tester.pumpAndSettle();
+      await foto('fecha_especial');
+      handle.dispose();
+    });
+
     testWidgets('rnf03 las áreas y la pausa son accesibles: $nombre', (
       tester,
     ) async {
@@ -1041,8 +1139,7 @@ void main() {
       await tester.tap(find.text('Hoy'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Nueva meta'));
-      await tester.pumpAndSettle();
+      await nuevaMeta(tester);
       await tocar(find.text('Partir de una plantilla'));
       await revisar('plantillas_area');
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();

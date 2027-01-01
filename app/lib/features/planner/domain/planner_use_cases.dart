@@ -326,6 +326,18 @@ class PlannerUseCases {
   Future<PlannerResult> editDate(SpecialDate date, DateDraft draft) =>
       _saveDate(date.id, draft);
 
+  /// El próximo día en que llegaría el recuerdo de [draft], con el aviso de las
+  /// [hour]:[minute]. Nulo si no tiene o ya no llega a tiempo.
+  LocalDate? nextReminder(
+    DateDraft draft, {
+    required int hour,
+    required int minute,
+  }) {
+    final now = _now();
+    final isLate = now.hour * 60 + now.minute >= hour * 60 + minute;
+    return _date('', draft).nextReminder(isLate ? today.addDays(1) : today);
+  }
+
   Future<PlannerResult> removeDate(SpecialDate date) =>
       _repository.remove(date);
 
@@ -355,16 +367,16 @@ class PlannerUseCases {
     if (_checkText(name, SpecialDate.maxName) case final failure?) {
       return Err(failure);
     }
-    return _repository.save([
-      SpecialDate(
-        id: id,
-        name: name,
-        date: draft.date,
-        yearly: draft.yearly,
-        remindBefore: draft.remindBefore,
-      ),
-    ]);
+    return _repository.save([_date(id, draft)]);
   }
+
+  static SpecialDate _date(String id, DateDraft draft) => SpecialDate(
+    id: id,
+    name: draft.name.trim(),
+    date: draft.date,
+    yearly: draft.yearly,
+    remindBefore: draft.remindBefore,
+  );
 
   static Project _project(
     String id,

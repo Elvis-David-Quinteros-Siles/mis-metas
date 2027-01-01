@@ -157,8 +157,7 @@ void main() {
   group('rf10 mejorar', () {
     Future<void> escribir(WidgetTester tester) async {
       await pumpApp(tester, metas, coach: ia);
-      await tester.tap(find.byTooltip('Nueva meta'));
-      await tester.pumpAndSettle();
+      await nuevaMeta(tester);
       expect(find.text('Mejorar con IA'), findsNothing);
       await tester.enterText(find.byType(TextField).first, 'Inglés');
       await tester.pumpAndSettle();

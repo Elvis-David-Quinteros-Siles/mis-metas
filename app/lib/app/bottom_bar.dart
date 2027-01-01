@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
+import 'package:mismetas/features/planner/presentation/add_sheet.dart';
 
 enum MainTab { today, month }
 
@@ -100,13 +101,13 @@ class _Tab extends StatelessWidget {
 }
 
 /// El botón «+», a medias sobre [BottomBar].
-class NewGoalButton extends StatelessWidget {
-  const NewGoalButton({super.key});
+class AddButton extends StatelessWidget {
+  const AddButton({super.key});
 
   @override
   Widget build(BuildContext context) => FloatingActionButton(
-    tooltip: AppLocalizations.of(context).newGoal,
-    onPressed: () => unawaited(context.push(Routes.newGoal)),
+    tooltip: AppLocalizations.of(context).add,
+    onPressed: () => unawaited(showAddSheet(context)),
     child: const Icon(Icons.add),
   );
 }

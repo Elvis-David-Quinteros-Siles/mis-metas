@@ -193,7 +193,7 @@ class _BodyState extends State<_Body> {
     }
   }
 
-  Future<void> _add() {
+  Future<bool> _add() {
     final texts = AppLocalizations.of(context);
     final cubit = _cubit;
     return showEntrySheet(
@@ -205,7 +205,7 @@ class _BodyState extends State<_Body> {
     );
   }
 
-  Future<void> _edit(ProjectStep step) {
+  Future<bool> _edit(ProjectStep step) {
     final texts = AppLocalizations.of(context);
     final cubit = _cubit;
     final canRemove = _tracked.steps.length > 1;

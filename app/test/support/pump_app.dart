@@ -164,6 +164,14 @@ void useFakes({
     );
 }
 
+/// Abre el formulario de una meta desde «+».
+Future<void> nuevaMeta(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Agregar'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Meta'));
+  await tester.pumpAndSettle();
+}
+
 /// Baja por la pantalla hasta [what], aunque todavía no esté construido.
 Future<void> scrollTo(WidgetTester tester, Finder what) async {
   await tester.scrollUntilVisible(

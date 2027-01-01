@@ -112,8 +112,7 @@ void main() {
   ) async {
     final metas = FakeGoalsRepository();
     await pumpApp(tester, metas);
-    await tester.tap(find.byTooltip('Nueva meta'));
-    await tester.pumpAndSettle();
+    await nuevaMeta(tester);
     await tester.enterText(find.byType(TextField).first, 'Tocar');
     await tester.pumpAndSettle();
     await tocar(tester, find.text('Casa'));

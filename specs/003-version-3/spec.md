@@ -263,6 +263,10 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-135** El recuerdo de una fecha especial se programa con un año de antelación, no con 14 días: llega aunque la persona no abra la app, no tenga metas o las tenga en pausa. En un aviso sin nombres se dice solo que hay una fecha especial.
 - **S-136** Diseño de la parte 3.2, aprobado por la persona el 2027-01-01. «+» pregunta primero qué agregar: meta, tarea, meta grande o fecha especial. «Planes» es una pestaña de «Mis metas», con las metas grandes terminadas al final; pasan también a «Lo logré» cuando exista, en la parte 3.4. Los pasos se ordenan con el lápiz, que guarda juntos el nombre, el orden y lo que se quitó; la fecha de un paso se pone al tocarlo.
 - **S-137** Al terminar una meta grande sin desmarcar nada se celebra una sola vez. Volver a ponerla en marcha y terminarla otra vez la celebra de nuevo.
+- **S-138** En Hoy, la entrada a «Preparar mañana» se ve solo si la persona ya usa los planes, para cumplir RNF-16. En «Planes» está siempre. En un día de descanso no se ofrece en Hoy.
+- **S-139** Lo elegido va en «Lo primero», en el orden en que se eligió; una meta en rescate se queda arriba, y una tarea hecha no cambia de sitio. Si hay un orden aceptado con la IA, «Lo primero» no aparece y las tareas quedan en su sección (S-116).
+- **S-140** En un día anterior, las tareas hechas solo se leen: desmarcarlas ahí las haría saltar a hoy.
+- **S-141** Una fecha especial que no se repite y ya pasó sigue en «Planes», al final, hasta que la persona la elimine.
 
 ## Siguiente paso
 

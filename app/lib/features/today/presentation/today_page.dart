@@ -17,6 +17,10 @@ import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
+import 'package:mismetas/features/planner/domain/day_agenda.dart';
+import 'package:mismetas/features/planner/domain/planner.dart';
+import 'package:mismetas/features/planner/presentation/planner_cubit.dart';
+import 'package:mismetas/features/planner/presentation/tomorrow_page.dart';
 import 'package:mismetas/features/progress/presentation/plant_cards.dart';
 import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
@@ -24,9 +28,11 @@ import 'package:mismetas/features/sync/presentation/sync_cubit.dart';
 import 'package:mismetas/features/sync/presentation/sync_indicator.dart';
 import 'package:mismetas/features/timer/presentation/timer_actions.dart';
 import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
+import 'package:mismetas/features/today/domain/day_view.dart';
 import 'package:mismetas/features/today/presentation/amount_sheet.dart';
 import 'package:mismetas/features/today/presentation/daily_phrase.dart';
 import 'package:mismetas/features/today/presentation/goal_tile.dart';
+import 'package:mismetas/features/today/presentation/day_plans.dart';
 import 'package:mismetas/features/today/presentation/hard_day_sheet.dart';
 import 'package:mismetas/features/today/presentation/off_goal_tile.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
@@ -41,7 +47,10 @@ class TodayPage extends StatefulWidget {
 
 class _TodayPageState extends State<TodayPage> {
   late final _lifecycle = AppLifecycleListener(
-    onResume: () => context.read<TodayBloc>().add(const TodayResumed()),
+    onResume: () {
+      context.read<TodayBloc>().add(const TodayResumed());
+      context.read<PlannerCubit>().refresh();
+    },
   );
 
   @override
@@ -58,7 +67,7 @@ class _TodayPageState extends State<TodayPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    floatingActionButton: const NewGoalButton(),
+    floatingActionButton: const AddButton(),
     floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     bottomNavigationBar: const BottomBar(MainTab.today),
     body: MultiBlocListener(
@@ -122,12 +131,14 @@ class _TodayPageState extends State<TodayPage> {
       child: BlocBuilder<TodayBloc, TodayState>(
         builder: (context, state) => CustomScrollView(
           slivers: [
-            if (state is TodayEmpty)
+            // Sin metas todavía se pueden tener tareas.
+            if (state is TodayEmpty && !_hasPlans(context))
               const _NoGoals()
             else
               SliverToBoxAdapter(child: _Header(state: state)),
             switch (state) {
-              TodayLoading() || TodayEmpty() => const SliverToBoxAdapter(),
+              TodayLoading() => const SliverToBoxAdapter(),
+              TodayEmpty() => const _OnlyPlans(),
               TodayError() => _Message(AppLocalizations.of(context).loadFailed),
               TodayReady(:final suggestion?) => _WelcomeBack(
                 state: state,
@@ -139,6 +150,13 @@ class _TodayPageState extends State<TodayPage> {
         ),
       ),
     ),
+  );
+
+  static bool _hasPlans(BuildContext context) => context.select(
+    (PlannerCubit c) => switch (c.state) {
+      final PlannerReady ready => !ready.agendaOn(ready.today).isEmpty,
+      PlannerLoading() || PlannerError() => false,
+    },
   );
 
   /// Cambió lo cumplido del mismo día: la persona acaba de marcar.
@@ -522,6 +540,27 @@ class _NoGoals extends StatelessWidget {
   }
 }
 
+/// Hoy sin ninguna meta, pero con tareas o una fecha especial.
+class _OnlyPlans extends StatelessWidget {
+  const _OnlyPlans();
+
+  @override
+  Widget build(BuildContext context) =>
+      switch (context.watch<PlannerCubit>().state) {
+        final PlannerReady ready => () {
+          final agenda = ready.agendaOn(ready.today);
+          return SliverMainAxisGroup(
+            slivers: [
+              SpecialDatesToday(agenda.dates, isToday: true),
+              TasksOfDay(agenda.entries, today: ready.today, isToday: true),
+              const SliverToBoxAdapter(child: SizedBox(height: 56)),
+            ],
+          );
+        }(),
+        PlannerLoading() || PlannerError() => const SliverToBoxAdapter(),
+      };
+}
+
 class _Day extends StatelessWidget {
   const _Day({required this.state});
 
@@ -557,11 +596,29 @@ class _Day extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     final bloc = context.read<TodayBloc>();
     final plan = state.plan;
+    final plans = switch (context.watch<PlannerCubit>().state) {
+      // Sin esperar, lo elegido cambiaría las metas de sitio al abrir.
+      PlannerLoading() => null,
+      // Sin lo planeado, las metas se ven igual.
+      PlannerError() => const Planner(),
+      PlannerReady(:final planner) => planner,
+    };
+    if (plans == null) return const SliverToBoxAdapter();
+    final agenda = DayAgenda.of(plans, plan.date, today: state.today);
     final saved = context.watch<DayOrderCubit>().state;
     // Vale solo en su fecha: a medianoche deja de usarse (RF-23.6).
     final order = state.isToday && !plan.isRest && saved?.date == state.today
         ? saved
         : null;
+    final view = DayView.of(
+      plan,
+      agenda,
+      // Lo elegido vale solo ese día (RF-31.7), y el orden de la IA manda
+      // (S-116).
+      focus: state.isToday && order == null
+          ? plans.focusOn(state.today)
+          : const [],
+    );
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -578,16 +635,31 @@ class _Day extends StatelessWidget {
           SliverToBoxAdapter(child: DailyPhrase(state.today)),
         const SliverToBoxAdapter(child: PreviousAchievements()),
         const SliverToBoxAdapter(child: ReminderOffer()),
+        SpecialDatesToday(agenda.dates, isToday: state.isToday),
         if (plan.goals.isEmpty && plan.off.isEmpty)
           _Message(texts.noGoalsThatDay),
         if (order != null)
           _Ordered(order.arrange(plan.goals), state)
         else ...[
           SliverList.builder(
-            itemCount: plan.rescue.length,
-            itemBuilder: (context, index) => _tile(context, plan.rescue[index]),
+            itemCount: view.rescue.length,
+            itemBuilder: (context, index) => _tile(context, view.rescue[index]),
           ),
-          for (final section in plan.sections)
+          if (view.first.isNotEmpty) ...[
+            _SectionTitle(Icons.star_outline, texts.firstThings),
+            SliverList.builder(
+              itemCount: view.first.length,
+              itemBuilder: (context, index) => switch (view.first[index]) {
+                FirstGoal(:final goal) => _tile(context, goal),
+                FirstEntry(:final entry) => EntryCard(
+                  key: ValueKey(entry.id),
+                  entry,
+                  today: state.today,
+                ),
+              },
+            ),
+          ],
+          for (final section in view.sections)
             SliverMainAxisGroup(
               slivers: [
                 _SectionTitle(switch (section.part) {
@@ -626,6 +698,17 @@ class _Day extends StatelessWidget {
             itemBuilder: (context, index) => _off(context, plan.off[index]),
           ),
         ],
+        TasksOfDay(view.entries, today: state.today, isToday: state.isToday),
+        // Solo para quien ya usa los planes (S-138).
+        if (state.isToday && !plan.isRest && plans != const Planner())
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+              child: TomorrowCard(
+                chosen: plans.focusOn(state.today.addDays(1)).length,
+              ),
+            ),
+          ),
         if (state.isToday &&
             !plan.isRest &&
             order == null &&
