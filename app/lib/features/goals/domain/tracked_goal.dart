@@ -33,6 +33,7 @@ final class TrackedGoal extends Equatable {
     this.amounts = const {},
     this.skipped = const {},
     this.restDays = const {},
+    this.hours = const {},
   });
 
   final Goal goal;
@@ -46,6 +47,10 @@ final class TrackedGoal extends Equatable {
 
   /// Los días de descanso, que son los mismos para todas las metas (RF-16.1).
   final Set<LocalDate> restDays;
+
+  /// La hora local en que se cumplió, sin minutos (S-120). Solo los días que se
+  /// marcaron ese mismo día (RF-33.2).
+  final Map<LocalDate, int> hours;
 
   CheckInStatus statusOn(LocalDate date) =>
       statuses[date] ?? CheckInStatus.none;
@@ -127,6 +132,28 @@ final class TrackedGoal extends Equatable {
           : WeekProgress(done: done, asked: min(times, available)),
       hasFixedDays: hasFixedDays,
     );
+  }
+
+  static const _minDaysWithHour = 10;
+
+  /// La hora en que empieza la franja de dos horas en que más se cumple, de 0 a
+  /// 22. Nula con menos de 10 días con hora (RF-33.1). En un empate, la que
+  /// empieza con más días; después, la más temprana.
+  int? get bestHour {
+    final days = List.filled(24, 0);
+    for (final MapEntry(key: date, value: hour) in hours.entries) {
+      if (isFulfilledOn(date)) days[hour]++;
+    }
+    if (days.fold(0, (sum, n) => sum + n) < _minDaysWithHour) return null;
+    var best = 0;
+    for (var hour = 1; hour < 23; hour++) {
+      final difference =
+          days[hour] + days[hour + 1] - days[best] - days[best + 1];
+      if (difference > 0 || (difference == 0 && days[hour] > days[best])) {
+        best = hour;
+      }
+    }
+    return best;
   }
 
   /// El valor que se propone hoy, o nulo (RF-29.2). La versión mínima no cuenta:
@@ -264,7 +291,14 @@ final class TrackedGoal extends Equatable {
   }
 
   @override
-  List<Object?> get props => [goal, statuses, amounts, skipped, restDays];
+  List<Object?> get props => [
+    goal,
+    statuses,
+    amounts,
+    skipped,
+    restDays,
+    hours,
+  ];
 
   @override
   bool get stringify => false;

@@ -267,6 +267,9 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-139** Lo elegido va en «Lo primero», en el orden en que se eligió; una meta en rescate se queda arriba, y una tarea hecha no cambia de sitio. Si hay un orden aceptado con la IA, «Lo primero» no aparece y las tareas quedan en su sección (S-116).
 - **S-140** En un día anterior, las tareas hechas solo se leen: desmarcarlas ahí las haría saltar a hoy.
 - **S-141** Una fecha especial que no se repite y ya pasó sigue en «Planes», al final, hasta que la persona la elimine.
+- **S-142** La meta más constante es la de mayor porcentaje del mes entre las que tuvieron 4 días o veces por cumplir; con menos, un 100 % diría muy poco. Un hábito para dejar no tiene porcentaje y no entra.
+- **S-143** La comparación con el mes anterior aparece solo si entonces ya había alguna meta en los días que se comparan. La revisión de un mes sin nada cumplido ni anotado no se ofrece en Hoy, pero se puede abrir desde «Tu mes».
+- **S-144** Si la mejor hora empata, se muestra la franja que empieza más temprano.
 
 ## Siguiente paso
 

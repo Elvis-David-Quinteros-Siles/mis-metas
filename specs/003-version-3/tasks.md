@@ -84,7 +84,7 @@
 
 ## Parte 3.3: reflexión (RF-32, RF-33)
 
-- [ ] **T200** Probar y crear en la app mejor hora, comparación y revisión del mes
+- [x] **T200** Probar y crear en la app mejor hora, comparación y revisión del mes
   - 🧪 Menos de 10 días con hora, empate, mes en curso hasta el mismo día, primer mes sin anterior
 - [ ] **T201** Crear motivo y hora en `goal`, y el módulo `journal` con notas y revisiones · V16
   - 🧪 Conflicto de notas, desmarcar borra la hora, motivo sin «Hoy no puedo», registros limpios
