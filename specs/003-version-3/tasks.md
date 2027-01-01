@@ -105,7 +105,7 @@
 
 ## Parte 3.4: recuerdos (RF-34)
 
-- [ ] **T210** Probar y crear cartas, «Lo logré» y resumen del año en el dominio de la app
+- [x] **T210** Probar y crear cartas, «Lo logré» y resumen del año en el dominio de la app
   - 🧪 Límites de 7 días y 5 años, año con pocos datos, cambio de año
 - [ ] **T211** Agregar cartas y «Lo logré» a `journal` · V17
   - 🧪 Abrir antes de tiempo, abrir en dos teléfonos, texto vacío al quitar, registros limpios

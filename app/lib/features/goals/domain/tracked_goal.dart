@@ -231,12 +231,13 @@ final class TrackedGoal extends Equatable {
   }
 
   /// La serie más larga de todo el historial, sin mirar los reinicios (S-74).
-  /// Solo de los tramos con el ritmo actual.
-  int bestStreak(LocalDate today) {
-    if (goal.rhythmOn(today).isWeekly) return _bestWeeklyStreak(today);
+  /// Solo de los tramos con el ritmo actual. Con [from], desde ese día.
+  int bestStreak(LocalDate today, {LocalDate? from}) {
+    final first = from == null || from < goal.createdOn ? goal.createdOn : from;
+    if (goal.rhythmOn(today).isWeekly) return _bestWeeklyStreak(today, first);
     var best = 0;
     var count = 0;
-    for (var date = goal.createdOn; date <= today; date = date.addDays(1)) {
+    for (var date = first; date <= today; date = date.addDays(1)) {
       if (goal.weeklyTimesOn(date) != null) count = 0;
       if (!_isFixedOn(date)) continue;
       if (isFulfilledOn(date)) {
@@ -249,11 +250,14 @@ final class TrackedGoal extends Equatable {
     return best;
   }
 
-  int _bestWeeklyStreak(LocalDate today) {
+  /// Cada semana es del año de su lunes, como en los meses.
+  int _bestWeeklyStreak(LocalDate today, LocalDate first) {
     var best = 0;
     var count = 0;
     for (
-      var monday = goal.createdOn.monday;
+      var monday = first == goal.createdOn
+          ? first.monday
+          : first.addDays(-1).monday.addDays(7);
       monday <= today;
       monday = monday.addDays(7)
     ) {

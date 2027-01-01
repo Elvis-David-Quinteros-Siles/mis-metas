@@ -275,6 +275,9 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-147** La nota, el ánimo y «Preparar mañana» se juntan en «Cerrar el día». En Hoy se ve solo si la persona ya usa los planes o las notas (amplía S-138); la primera nota se escribe desde el día en «Tu mes». Un día de descanso también se puede cerrar, sin «Preparar mañana». Si una nota tiene dos versiones, ese acceso lleva primero a elegir.
 - **S-148** El motivo se ofrece en una hoja al usar «Hoy no puedo». El día ya quedó guardado: cerrarla sin elegir no cambia nada. Al corregir un día anterior no se pregunta.
 - **S-149** Hoy muestra una sola oferta a la vez. Si varias metas pueden subir, se pregunta por la primera y las demás esperan. La revisión del mes deja de ofrecerse al tocar «Ver» o «Ahora no», en ese teléfono.
+- **S-150** «Lo logré» no pide una fecha futura ni repite las metas grandes terminadas: se muestran juntas, de la más reciente a la más antigua, y cada una se elimina donde se creó.
+- **S-151** La mejor racha del año es la más larga de una sola meta, desde 2 días o semanas seguidas, contando solo los de ese año. Una racha en semanas se compara por los días que abarca. El resumen no incluye las metas de «Borradas», igual que «Tu mes».
+- **S-152** El resumen del año se ofrece una vez por año y por teléfono. Un año sin nada cumplido ni logrado no se ofrece, pero se puede abrir. Cinco años después de un 29 de febrero, una carta se puede abrir como máximo el 28.
 
 ## Siguiente paso
 
