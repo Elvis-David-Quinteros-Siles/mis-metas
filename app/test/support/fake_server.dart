@@ -211,7 +211,11 @@ class FakeServer {
             field: input[field],
           'photoId': null,
           'schedules': [
-            {'effectiveFrom': input['effectiveFrom'], 'days': input['days']},
+            {
+              'effectiveFrom': input['effectiveFrom'],
+              'days': input['days'],
+              'weeklyTimes': input['weeklyTimes'],
+            },
           ],
           'createdOn': input['effectiveFrom'],
           'deletedAt': null,
@@ -220,11 +224,21 @@ class FakeServer {
             field: input[field],
           'important': input['important'] ?? false,
           'areaId': input['areaId'],
+          'quitting': input['quitting'] ?? false,
+          'ramp': input['ramp'],
           'revision': ++revision,
         },
       );
     }
     if (goal == null) return payload(null, 'NOT_FOUND');
+    if ((input['quitting'] ?? goal['quitting']) == true &&
+        [
+          'target',
+          'durationMinutes',
+          'minimalVersion',
+        ].any((f) => (input.containsKey(f) ? input[f] : goal[f]) != null)) {
+      return payload(null, 'VALIDATION');
+    }
     if (isCheckIn) {
       final key = '${input['goalId']} ${input['localDate']}';
       if (!repeated) {
@@ -263,7 +277,11 @@ class FakeServer {
               final date = (s as Map)['effectiveFrom'] as String;
               return date == from || LocalDate.parse(date) > today;
             })
-            ..add({'effectiveFrom': from, 'days': input['days']});
+            ..add({
+              'effectiveFrom': from,
+              'days': input['days'],
+              'weeklyTimes': input['weeklyTimes'],
+            });
         }
         if (input['pause'] case final Map<String, dynamic> pause) {
           _pause(goal['schedules'] as List, pause);
@@ -281,8 +299,15 @@ class FakeServer {
           'durationMinutes',
           'important',
           'areaId',
+          'quitting',
+          'ramp',
         ]) {
           if (input.containsKey(field)) goal[field] = input[field];
+        }
+        final value = goal['target'] ?? goal['durationMinutes'];
+        if (goal['ramp'] case {'to': final int to}
+            when value == null || to <= (value as int)) {
+          goal['ramp'] = null;
         }
       case 'deleteGoal':
         goal['deletedAt'] ??= now().toUtc().toIso8601String();
@@ -406,14 +431,10 @@ class FakeServer {
     LocalDate dateOf(Object? s) =>
         LocalDate.parse((s! as Map)['effectiveFrom'] as String);
     List<dynamic> daysOf(Object? s) => (s! as Map)['days'] as List;
-    final current = schedules.lastWhere((s) => dateOf(s) <= from);
-    final days = daysOf(current).isNotEmpty
-        ? daysOf(current)
-        : daysOf(
-            schedules.firstWhere(
-              (s) => dateOf(s) > from && daysOf(s).isNotEmpty,
-            ),
-          );
+    final planned =
+        ([...schedules]..sort((a, b) => dateOf(a).compareTo(dateOf(b))))
+                .lastWhere((s) => daysOf(s).isNotEmpty)
+            as Map<String, dynamic>;
     final until = pause['until'] as String?;
     final back = until == null
         ? '9999-12-31'
@@ -421,6 +442,6 @@ class FakeServer {
     schedules
       ..removeWhere((s) => dateOf(s) >= from)
       ..add({'effectiveFrom': '$from', 'days': <String>[]})
-      ..add({'effectiveFrom': back, 'days': days});
+      ..add({...planned, 'effectiveFrom': back});
   }
 }

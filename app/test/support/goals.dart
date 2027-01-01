@@ -17,6 +17,8 @@ Goal goalOf({
   GoalMeasure? measure,
   bool important = false,
   String? areaId,
+  bool quitting = false,
+  Ramp? ramp,
 }) => Goal(
   id: id,
   details: GoalDetails(
@@ -28,6 +30,8 @@ Goal goalOf({
     measure: measure,
     important: important,
     areaId: areaId,
+    quitting: quitting,
+    ramp: ramp,
   ),
   schedules: [Schedule(d(createdOn), days, weeklyTimes)],
   createdOn: d(createdOn),

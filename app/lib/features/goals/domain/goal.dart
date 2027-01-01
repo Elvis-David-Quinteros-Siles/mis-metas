@@ -72,6 +72,9 @@ final class GoalPause extends Equatable {
 sealed class GoalMeasure extends Equatable {
   const GoalMeasure();
 
+  /// La cantidad o los minutos.
+  int get value;
+
   @override
   bool get stringify => false;
 }
@@ -84,6 +87,9 @@ final class Quantity extends GoalMeasure {
   final String? unit;
 
   @override
+  int get value => target;
+
+  @override
   List<Object?> get props => [target, unit];
 }
 
@@ -94,7 +100,32 @@ final class Minutes extends GoalMeasure {
   final int minutes;
 
   @override
+  int get value => minutes;
+
+  @override
   List<Object?> get props => [minutes];
+}
+
+/// Hasta dónde subir y de cuánto en cuánto: lo que elige la persona.
+typedef RampPlan = ({int to, int by});
+
+/// Subir poco a poco: «de 10 a 30 minutos, de 5 en 5» (RF-29.1).
+final class Ramp extends Equatable {
+  const Ramp({required this.to, required this.by, required this.since});
+
+  final int to;
+  final int by;
+
+  /// Desde cuándo se cuentan los 7 días cumplidos.
+  final LocalDate since;
+
+  RampPlan get plan => (to: to, by: by);
+
+  /// Queda algo por subir.
+  bool fits(GoalMeasure? measure) => measure != null && to > measure.value;
+
+  @override
+  List<Object?> get props => [to, by, since];
 }
 
 /// Lo que la persona escribe de una meta.
@@ -109,6 +140,8 @@ final class GoalDetails extends Equatable {
     this.measure,
     this.important = false,
     this.areaId,
+    this.quitting = false,
+    this.ramp,
   });
 
   final String text;
@@ -125,23 +158,36 @@ final class GoalDetails extends Equatable {
   /// Si esa área ya se quitó, equivale a no tener (RF-25.2).
   final String? areaId;
 
+  /// Hábito para dejar: se marca cada día logrado (RF-28).
+  final bool quitting;
+
+  /// Nulo si no sube poco a poco.
+  final Ramp? ramp;
+
   /// La cantidad por alcanzar en el día, si tiene.
   int? get target => switch (measure) {
     Quantity(:final target) => target,
     _ => null,
   };
 
-  GoalDetails withPhoto(String? photoId) => GoalDetails(
-    text: text,
-    dayPart: dayPart,
-    cue: cue,
-    why: why,
-    minimalVersion: minimalVersion,
-    photoId: photoId,
-    measure: measure,
-    important: important,
-    areaId: areaId,
-  );
+  GoalDetails withPhoto(String? photoId) => _copy(photoId: () => photoId);
+
+  GoalDetails withRamp(Ramp? ramp) => _copy(ramp: () => ramp);
+
+  GoalDetails _copy({String? Function()? photoId, Ramp? Function()? ramp}) =>
+      GoalDetails(
+        text: text,
+        dayPart: dayPart,
+        cue: cue,
+        why: why,
+        minimalVersion: minimalVersion,
+        photoId: photoId == null ? this.photoId : photoId(),
+        measure: measure,
+        important: important,
+        areaId: areaId,
+        quitting: quitting,
+        ramp: ramp == null ? this.ramp : ramp(),
+      );
 
   @override
   List<Object?> get props => [
@@ -154,6 +200,8 @@ final class GoalDetails extends Equatable {
     measure,
     important,
     areaId,
+    quitting,
+    ramp,
   ];
 
   @override

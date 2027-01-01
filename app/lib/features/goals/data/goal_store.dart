@@ -26,6 +26,7 @@ class GoalStore {
             goalId: goal.id,
             effectiveFrom: '${s.effectiveFrom}',
             daysMask: s.daysMask,
+            weeklyTimes: Value(s.weeklyTimes),
           ),
       ]),
     );

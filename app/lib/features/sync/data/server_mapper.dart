@@ -39,13 +39,22 @@ GoalDetails _details(Json json) => GoalDetails(
   ),
   important: json['important'] as bool,
   areaId: json['areaId'] as String?,
+  quitting: json['quitting'] as bool,
+  ramp: switch (json['ramp']) {
+    final Json ramp => rampOf(
+      ramp['to'] as int,
+      ramp['by'] as int,
+      ramp['since'] as String,
+    ),
+    _ => null,
+  },
 );
 
 Schedule _schedule(Json json) =>
     Schedule(LocalDate.parse(json['effectiveFrom'] as String), {
       for (final day in json['days'] as List)
         weekdayNames.indexOf(day as String) + 1,
-    });
+    }, json['weeklyTimes'] as int?);
 
 DayRecord recordOfJson(Json json) => DayRecord(
   status: enumOf(CheckInStatus.values, json['status'] as String),
@@ -87,19 +96,31 @@ extension Reapply on PendingOperation {
     final before = server.details;
     final restartedOn = _date(payload['restartedOn']);
     final base = restartedOn == null ? server : server.restarted(restartedOn);
+    final details = _details({
+      'text': before.text,
+      'dayPart': before.dayPart.wireName,
+      'cue': before.cue,
+      'why': before.why,
+      'minimalVersion': before.minimalVersion,
+      'photoId': before.photoId,
+      ...measureFields(before.measure),
+      'important': before.important,
+      'areaId': before.areaId,
+      'quitting': before.quitting,
+      ...payload,
+    });
+    // El servidor aplica la misma regla: una subida que ya no cabe se quita.
+    final ramp = payload.containsKey('ramp') ? details.ramp : before.ramp;
+    final isSameKind =
+        details.measure.runtimeType == before.measure.runtimeType;
     final goal = base.withDetails(
-      _details({
-        'text': before.text,
-        'dayPart': before.dayPart.wireName,
-        'cue': before.cue,
-        'why': before.why,
-        'minimalVersion': before.minimalVersion,
-        'photoId': before.photoId,
-        ...measureFields(before.measure),
-        'important': before.important,
-        'areaId': before.areaId,
-        ...payload,
-      }),
+      details.withRamp(
+        ramp != null &&
+                ramp.fits(details.measure) &&
+                (isSameKind || payload.containsKey('ramp'))
+            ? ramp
+            : null,
+      ),
     );
     if (payload['pause'] case final Json pause) {
       return goal.paused(

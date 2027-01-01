@@ -45,7 +45,7 @@
   - 🧪 Las metas de días fijos dan lo mismo que antes
 - [x] **T181** Crear veces por semana, «para dejar» y subida en el servidor · V14
   - 🧪 Días o cantidad cambiados desde la app 13; combinaciones no permitidas (RF-28.4)
-- [ ] **T182** Crear el esquema 10 de Drift y la sincronización
+- [x] **T182** Crear el esquema 10 de Drift y la sincronización
   - 🧪 Cambiar el ritmo en un teléfono y marcar en otro sin internet
 - [ ] **T183** Llevar el ritmo a avisos, «Tu mes», «día de sol» y datos para la IA
   - 🧪 El aviso de noche no cuenta las semanales (S-118); la IA no las ve como falladas (S-121); semana partida entre dos meses

@@ -39,6 +39,11 @@ Map<String, Object?> measureFields(GoalMeasure? measure) => {
   },
 };
 
+Ramp? rampOf(int? to, int? by, String? since) =>
+    to == null || by == null || since == null
+    ? null
+    : Ramp(to: to, by: by, since: LocalDate.parse(since));
+
 extension GoalToData on Goal {
   GoalsCompanion toRow() {
     final measure = measureFields(details.measure);
@@ -58,6 +63,10 @@ extension GoalToData on Goal {
       durationMinutes: Value(measure['durationMinutes'] as int?),
       important: Value(details.important),
       areaId: Value(details.areaId),
+      quitting: Value(details.quitting),
+      rampTo: Value(details.ramp?.to),
+      rampBy: Value(details.ramp?.by),
+      rampSince: Value(details.ramp?.since.toString()),
       revision: Value(revision),
     );
   }
@@ -74,11 +83,17 @@ extension GoalToData on Goal {
     if (details.measure != null) ...measureFields(details.measure),
     if (details.important) 'important': true,
     if (details.areaId != null) 'areaId': details.areaId,
+    if (details.quitting) 'quitting': true,
+    if (details.ramp != null) 'ramp': _rampInput(details.ramp),
   };
 
   /// Solo los campos que cambiaron desde [old].
   Map<String, Object?> toUpdateInput(Goal old, LocalDate today) {
     final before = old.details;
+    // Van juntas, por lo mismo que los campos de la medida.
+    final sameMeasure =
+        details.measure == before.measure && details.ramp == before.ramp;
+    final startsQuitting = details.quitting && !before.quitting;
     final sameDays =
         schedules.length == old.schedules.length &&
         schedules.every(old.schedules.contains);
@@ -97,15 +112,22 @@ extension GoalToData on Goal {
         'dayPart': details.dayPart.wireName,
       if (details.cue != before.cue) 'cue': details.cue,
       if (details.why != before.why) 'why': details.why,
-      if (details.minimalVersion != before.minimalVersion)
+      if (details.minimalVersion != before.minimalVersion || startsQuitting)
         'minimalVersion': details.minimalVersion,
       if (details.photoId == null && before.photoId != null) 'photoId': null,
       if (restartedOn != old.restartedOn) 'restartedOn': '$restartedOn',
-      if (details.measure != before.measure) ...measureFields(details.measure),
+      if (!sameMeasure || startsQuitting) ...measureFields(details.measure),
+      if (!sameMeasure && (details.ramp != null || before.ramp != null))
+        'ramp': _rampInput(details.ramp),
+      if (details.quitting != before.quitting) 'quitting': details.quitting,
       if (details.important != before.important) 'important': details.important,
       if (details.areaId != before.areaId) 'areaId': details.areaId,
     };
   }
+
+  static Map<String, Object?>? _rampInput(Ramp? ramp) => ramp == null
+      ? null
+      : {'to': ramp.to, 'by': ramp.by, 'since': '${ramp.since}'};
 
   static Map<String, Object?> _scheduleInput(Schedule schedule) => {
     'days': [
@@ -113,6 +135,7 @@ extension GoalToData on Goal {
         if (schedule.days.contains(day)) weekdayNames[day - 1],
     ],
     'effectiveFrom': '${schedule.effectiveFrom}',
+    if (schedule.weeklyTimes != null) 'weeklyTimes': schedule.weeklyTimes,
   };
 }
 
@@ -129,10 +152,16 @@ extension GoalFromData on GoalRow {
       measure: measureOf(target, unit, durationMinutes),
       important: important,
       areaId: areaId,
+      quitting: quitting,
+      ramp: rampOf(rampTo, rampBy, rampSince),
     ),
     schedules: [
       for (final s in schedules)
-        Schedule.ofMask(LocalDate.parse(s.effectiveFrom), s.daysMask),
+        Schedule.ofMask(
+          LocalDate.parse(s.effectiveFrom),
+          s.daysMask,
+          s.weeklyTimes,
+        ),
     ],
     createdOn: LocalDate.parse(createdOn),
     deletedAt: deletedAt == null

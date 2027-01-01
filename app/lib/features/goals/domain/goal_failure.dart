@@ -9,6 +9,7 @@ enum GoalFailure {
   targetNotAllowed,
   unitTooLong,
   minutesNotAllowed,
+  rampNotAllowed,
   photoUnusable,
   dateNotAllowed,
   notFound,

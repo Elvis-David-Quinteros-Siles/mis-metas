@@ -29,11 +29,8 @@ import 'fake_server.dart';
 /// Un teléfono con su base en memoria y su propia conexión.
 class Phone {
   Phone(Dio dio, this.now) {
-    goals = GoalUseCases(
-      GoalsRepositoryImpl(db, newUuidV7, now),
-      newUuidV7,
-      now,
-    );
+    goalsRepository = GoalsRepositoryImpl(db, newUuidV7, now);
+    goals = GoalUseCases(goalsRepository, newUuidV7, now);
     areas = AreaUseCases(AreasRepositoryImpl(db, newUuidV7), newUuidV7);
     progress = ProgressUseCases(
       ProgressRepositoryImpl(db, newUuidV7),
@@ -73,6 +70,7 @@ class Phone {
   late final FakeHttp http;
   final _folder = Directory.systemTemp.createTempSync('mismetas');
   late final files = PhotoFiles(() async => _folder);
+  late final GoalsRepositoryImpl goalsRepository;
   late final GoalUseCases goals;
   late final AreaUseCases areas;
   late final ProgressUseCases progress;

@@ -24,6 +24,7 @@ extension GoalTexts on AppLocalizations {
     GoalFailure.photoUnusable => photoUnusable,
     GoalFailure.noDays => goalNoDays,
     GoalFailure.weeklyTimesNotAllowed ||
+    GoalFailure.rampNotAllowed ||
     GoalFailure.dateNotAllowed ||
     GoalFailure.notFound ||
     GoalFailure.storage => notSaved,

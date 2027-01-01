@@ -21,6 +21,8 @@ final class GoalDraft extends Equatable {
     this.measure,
     this.important = false,
     this.areaId,
+    this.quitting = false,
+    this.ramp,
   });
 
   factory GoalDraft.of(Goal goal) {
@@ -37,6 +39,8 @@ final class GoalDraft extends Equatable {
       measure: details.measure,
       important: details.important,
       areaId: details.areaId,
+      quitting: details.quitting,
+      ramp: details.ramp?.plan,
     );
   }
 
@@ -54,6 +58,13 @@ final class GoalDraft extends Equatable {
   final bool important;
   final String? areaId;
 
+  /// Sin cantidad, duración ni versión mínima: lo escrito en ellas no cuenta
+  /// (RF-28.4).
+  final bool quitting;
+
+  /// Solo cuenta si hay cantidad o duración (RF-29.1).
+  final RampPlan? ramp;
+
   GoalFailure? get failure {
     if (text.trim().isEmpty) return GoalFailure.textRequired;
     if (_length(text) > shortText) return GoalFailure.textTooLong;
@@ -66,6 +77,12 @@ final class GoalDraft extends Equatable {
     if (_length(minimalVersion) > shortText) {
       return GoalFailure.minimalVersionTooLong;
     }
+    final isRampWrong = switch ((details.measure, ramp)) {
+      (final measure?, (:final to, :final by)) =>
+        by < 1 || to <= measure.value || to > _most(measure),
+      _ => false,
+    };
+    if (isRampWrong) return GoalFailure.rampNotAllowed;
     return switch (measure) {
       Quantity(:final target) when target < 2 || target > DayRecord.maxAmount =>
         GoalFailure.targetNotAllowed,
@@ -87,9 +104,10 @@ final class GoalDraft extends Equatable {
     dayPart: dayPart,
     cue: _optional(cue),
     why: _optional(why),
-    minimalVersion: _optional(minimalVersion),
+    minimalVersion: quitting ? null : _optional(minimalVersion),
     photoId: photoId,
     measure: switch (measure) {
+      _ when quitting => null,
       Quantity(:final target, :final unit) => Quantity(
         target,
         _optional(unit ?? ''),
@@ -98,7 +116,25 @@ final class GoalDraft extends Equatable {
     },
     important: important,
     areaId: areaId,
+    quitting: quitting,
   );
+
+  static int _most(GoalMeasure measure) => switch (measure) {
+    Quantity() => DayRecord.maxAmount,
+    Minutes() => maxMinutes,
+  };
+
+  /// Con la subida. Los 7 días se cuentan otra vez si cambió ella o la medida
+  /// (RF-29.2).
+  GoalDetails detailsOn(LocalDate today, {GoalDetails? before}) {
+    final plan = ramp;
+    if (plan == null || details.measure == null) return details;
+    final isSame =
+        before?.ramp?.plan == plan && before?.measure == details.measure;
+    return details.withRamp(
+      isSame ? before!.ramp : Ramp(to: plan.to, by: plan.by, since: today),
+    );
+  }
 
   /// Si hay algo escrito en «Más detalles».
   bool get hasExtras =>
@@ -122,6 +158,8 @@ final class GoalDraft extends Equatable {
     GoalMeasure? Function()? measure,
     bool? important,
     String? Function()? areaId,
+    bool? quitting,
+    RampPlan? Function()? ramp,
   }) => GoalDraft(
     text: text ?? this.text,
     days: days ?? this.days,
@@ -134,6 +172,8 @@ final class GoalDraft extends Equatable {
     measure: measure == null ? this.measure : measure(),
     important: important ?? this.important,
     areaId: areaId == null ? this.areaId : areaId(),
+    quitting: quitting ?? this.quitting,
+    ramp: ramp == null ? this.ramp : ramp(),
   );
 
   @override
@@ -149,6 +189,8 @@ final class GoalDraft extends Equatable {
     measure,
     important,
     areaId,
+    quitting,
+    ramp,
   ];
 
   @override
@@ -219,7 +261,7 @@ class GoalUseCases {
     if (draft.failure case final failure?) return Err(failure);
     final goal = Goal(
       id: _newId(),
-      details: draft.details,
+      details: draft.detailsOn(today),
       schedules: [Schedule.of(today, draft.rhythm)],
       createdOn: today,
     );
@@ -232,7 +274,9 @@ class GoalUseCases {
   Future<Result<void, GoalFailure>> edit(String id, GoalDraft draft) async {
     if (draft.failure case final failure?) return Err(failure);
     return _repository.update(id, GoalOperation.update, (current) {
-      final goal = current.goal.withDetails(draft.details);
+      final goal = current.goal.withDetails(
+        draft.detailsOn(today, before: current.goal.details),
+      );
       final rhythm = draft.rhythm;
       if (rhythm == goal.plannedRhythm) return goal;
       return goal.reschedule(rhythm, goal.startOf(rhythm, today), today: today);
