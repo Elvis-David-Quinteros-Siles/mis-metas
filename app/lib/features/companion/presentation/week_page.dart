@@ -126,7 +126,13 @@ class _Goals extends StatelessWidget {
                           Expanded(child: Text(goal.goal.details.text)),
                           const SizedBox(width: 12),
                           Text(
-                            AppLocalizations.of(context).weekCount(done, due),
+                            // Sin días fijos no hay un total que
+                            // comparar (S-121).
+                            goal.goal.details.quitting ||
+                                    goal.goal.plannedRhythm.isWeekly
+                                ? AppLocalizations.of(context).daysShort(done)
+                                : AppLocalizations.of(context)
+                                      .weekCount(done, due),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                               fontVariations: const [FontVariation.weight(800)],

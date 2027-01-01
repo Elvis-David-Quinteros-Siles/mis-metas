@@ -10,6 +10,7 @@ import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/goals/presentation/rhythm_cards.dart';
 
 /// Una meta del día. Un toque la marca o la desmarca; si tiene cantidad, suma
 /// uno (RF-20.2).
@@ -24,6 +25,7 @@ class GoalTile extends StatelessWidget {
     required this.onAmount,
     required this.onMinimal,
     required this.onOpen,
+    required this.onRaise,
     this.onTimer,
     this.clock,
     this.challenge,
@@ -59,6 +61,9 @@ class GoalTile extends StatelessWidget {
   final VoidCallback onMinimal;
   final VoidCallback onOpen;
 
+  /// Responde a la propuesta de subir (RF-29.2).
+  final void Function({required bool accepted}) onRaise;
+
   String? _minutes(AppLocalizations texts) =>
       switch (goal.goal.details.measure) {
         Minutes(:final minutes) => texts.minutesText(minutes),
@@ -74,7 +79,12 @@ class GoalTile extends StatelessWidget {
     final accent = palette.accent(max(0, order));
     final fulfilled = goal.isFulfilledOn(date);
     final isMinimal = goal.statusOn(date) == CheckInStatus.minimal;
-    final streak = goal.streak(today);
+    final streak = texts.streakText(goal, today);
+    final quitting = goal.goal.details.quitting;
+    final week = goal.goal.weeklyTimesOn(date) == null
+        ? null
+        : goal.weekOn(date);
+    final offer = date == today ? goal.raiseOffer(today) : null;
     final minimal = goal.goal.details.minimalVersion;
     final rescue = date == today && goal.needsRescue(today);
     final target = goal.targetOn(date, today);
@@ -84,6 +94,8 @@ class GoalTile extends StatelessWidget {
         target != null &&
         (amount >= target || goal.statusOn(date) != CheckInStatus.done);
     final details = [
+      if (quitting) texts.quitProgress(goal.fulfilledDays),
+      if (quitting && fulfilled) texts.oneMoreDay,
       ?(clock ?? _minutes(texts)),
       if (counts) texts.amountText(amount, target, goal.goal.details.measure),
       if (rescue) minimal == null ? texts.rescue : texts.rescueWithMinimal,
@@ -164,6 +176,7 @@ class GoalTile extends StatelessWidget {
                         ),
                         style: theme.textTheme.titleMedium,
                       ),
+                      if (week != null) _Week(week, accent),
                       for (final detail in details)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
@@ -175,7 +188,7 @@ class GoalTile extends StatelessWidget {
                           !rescue &&
                           minimal != null)
                         ShortVersion(minimal),
-                      if (streak > 1)
+                      if (streak != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Row(
@@ -186,12 +199,7 @@ class GoalTile extends StatelessWidget {
                                 color: accent,
                               ),
                               const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  texts.streak(streak),
-                                  style: secondary,
-                                ),
-                              ),
+                              Expanded(child: Text(streak, style: secondary)),
                             ],
                           ),
                         ),
@@ -277,6 +285,25 @@ class GoalTile extends StatelessWidget {
                   onPressed: onMinimal,
                   child: Text(texts.minimalShort),
                 ),
+              if (quitting && !fulfilled)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.primaryContainer,
+                      foregroundColor: colors.onPrimaryContainer,
+                    ),
+                    onPressed: onToggle,
+                    child: Text(
+                      date == today
+                          ? texts.achievedToday
+                          : texts.achievedThatDay,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              if (offer != null)
+                _Raise(goal.goal.details.measure!, offer, onAnswer: onRaise),
               if (rescue && minimal != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -295,6 +322,103 @@ class GoalTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// «2 de 3 esta semana» (RF-27.2).
+class _Week extends StatelessWidget {
+  const _Week(this.week, this.color);
+
+  final WeekProgress week;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final progress = texts.weekProgress(week.done, week.asked);
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          if (!week.isComplete) WeekDots(week, color: color),
+          Text(
+            week.isComplete ? texts.weekProgressExtra(progress) : progress,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// «¿Subimos a 15?». Nada cambia hasta que la persona responde.
+class _Raise extends StatelessWidget {
+  const _Raise(this.measure, this.value, {required this.onAnswer});
+
+  final GoalMeasure measure;
+  final int value;
+  final void Function({required bool accepted}) onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final later = TextButton(
+      onPressed: () => onAnswer(accepted: false),
+      child: Text(texts.notNow, textAlign: TextAlign.center),
+    );
+    final raise = FilledButton(
+      onPressed: () => onAnswer(accepted: true),
+      child: Text(texts.raiseTo(value), textAlign: TextAlign.center),
+    );
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.trending_up_rounded, color: colors.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${texts.raiseDone(texts.valueText(measure))} '
+                  '${texts.raiseQuestion(value)}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onPrimaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (isLargeText(context))
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [raise, later],
+            )
+          else
+            Row(
+              children: [
+                Expanded(child: later),
+                Expanded(child: raise),
+              ],
+            ),
+        ],
       ),
     );
   }

@@ -1,8 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/settings/domain/goal_limit.dart';
@@ -47,6 +49,7 @@ final class GoalFormEditing extends GoalFormState {
     this.canBeImportant = true,
     this.saving = false,
     this.failure,
+    this.startsOn,
   });
 
   final GoalDraft draft;
@@ -59,8 +62,18 @@ final class GoalFormEditing extends GoalFormState {
   final bool saving;
   final GoalFailure? failure;
 
+  /// Cuándo empieza el ritmo elegido, si no es hoy (RF-27.7).
+  final LocalDate? startsOn;
+
   @override
-  List<Object?> get props => [draft, crowded, canBeImportant, saving, failure];
+  List<Object?> get props => [
+    draft,
+    crowded,
+    canBeImportant,
+    saving,
+    failure,
+    startsOn,
+  ];
 }
 
 final class GoalFormSaved extends GoalFormState {
@@ -90,6 +103,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
         emit(const GoalFormGone());
         return;
       }
+      _current = current?.goal;
       emit(_editing(current == null ? proposal : GoalDraft.of(current.goal)));
     });
     on<GoalDraftChanged>((event, emit) {
@@ -111,6 +125,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
             GoalFormEditing(
               current.draft,
               crowded: current.crowded,
+              startsOn: current.startsOn,
               canBeImportant: current.canBeImportant,
               failure: GoalFailure.photoUnusable,
             ),
@@ -125,6 +140,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
         GoalFormEditing(
           draft,
           crowded: current.crowded,
+          startsOn: current.startsOn,
           canBeImportant: current.canBeImportant,
           saving: true,
         ),
@@ -137,6 +153,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
         Err(:final failure) => GoalFormEditing(
           draft,
           crowded: current.crowded,
+          startsOn: current.startsOn,
           canBeImportant: current.canBeImportant,
           failure: failure,
         ),
@@ -150,10 +167,19 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
   final GoalLimit? _limits;
   int _limit = GoalUseCases.manyGoals;
   List<TrackedGoal> _others = const [];
+  Goal? _current;
 
   GoalFormEditing _editing(GoalDraft draft) => GoalFormEditing(
     draft,
-    crowded: _goals.isCrowded(draft.days, _others, limit: _limit),
+    startsOn: _startsOn(draft.rhythm),
+    crowded: _goals.isCrowded(draft.rhythm.days, _others, limit: _limit),
     canBeImportant: GoalUseCases.canBeImportant(_others),
   );
+
+  LocalDate? _startsOn(Rhythm rhythm) {
+    final current = _current;
+    if (current == null || rhythm == current.plannedRhythm) return null;
+    final date = current.startOf(rhythm, _goals.today);
+    return date > _goals.today ? date : null;
+  }
 }

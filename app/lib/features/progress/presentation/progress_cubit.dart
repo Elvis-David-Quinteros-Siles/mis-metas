@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/progress/domain/achievement.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
@@ -38,6 +39,18 @@ final class ChallengeCelebration extends Celebration {
 
   @override
   List<Object?> get props => [challenge];
+}
+
+/// Llegó al valor final de «Subir poco a poco» (RF-29.5).
+final class RampCelebration extends Celebration {
+  const RampCelebration(this.goalId, this.measure);
+
+  @override
+  final String goalId;
+  final GoalMeasure measure;
+
+  @override
+  List<Object?> get props => [goalId, measure];
 }
 
 final class ProgressState extends Equatable {
@@ -113,6 +126,9 @@ class ProgressCubit extends Cubit<ProgressState> {
         _finishing.remove(challenge.id);
     }
   }
+
+  void celebrate(Celebration celebration) =>
+      _keep([...state.celebrations, celebration]);
 
   /// Pasa a la siguiente celebración.
   void celebrationSeen() => _keep(state.celebrations.skip(1));

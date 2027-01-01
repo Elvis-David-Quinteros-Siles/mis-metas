@@ -132,15 +132,18 @@ final class TrackedGoal extends Equatable {
   /// El valor que se propone hoy, o nulo (RF-29.2). La versión mínima no cuenta:
   /// no se hizo con el valor actual (S-130).
   int? raiseOffer(LocalDate today) {
-    final ramp = goal.details.ramp;
-    if (ramp == null || goal.pauseAt(today) != null) return null;
+    if (goal.pauseAt(today) != null) return null;
+    return raiseDays(today) < Ramp.daysToRaise ? null : goal.details.nextValue;
+  }
+
+  /// Los días hechos con el valor actual, hasta los que hacen falta.
+  int raiseDays(LocalDate today) {
+    final since = goal.details.ramp?.since;
+    if (since == null) return 0;
     final days = statuses.entries.where(
-      (e) =>
-          e.value == CheckInStatus.done &&
-          e.key >= ramp.since &&
-          e.key <= today,
+      (e) => e.value == CheckInStatus.done && e.key >= since && e.key <= today,
     );
-    return days.length < Ramp.daysToRaise ? null : goal.details.nextValue;
+    return min(days.length, Ramp.daysToRaise);
   }
 
   /// Desde cuándo cuentan los 7 días si algo cambia hoy. Lo de hoy, si ya se

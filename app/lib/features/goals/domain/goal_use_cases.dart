@@ -79,7 +79,7 @@ final class GoalDraft extends Equatable {
     }
     final isRampWrong = switch ((details.measure, ramp)) {
       (final measure?, (:final to, :final by)) =>
-        by < 1 || to <= measure.value || to > _most(measure),
+        by < 1 || to <= measure.value || to > mostOf(measure),
       _ => false,
     };
     if (isRampWrong) return GoalFailure.rampNotAllowed;
@@ -119,7 +119,7 @@ final class GoalDraft extends Equatable {
     quitting: quitting,
   );
 
-  static int _most(GoalMeasure measure) => switch (measure) {
+  static int mostOf(GoalMeasure measure) => switch (measure) {
     Quantity() => DayRecord.maxAmount,
     Minutes() => maxMinutes,
   };

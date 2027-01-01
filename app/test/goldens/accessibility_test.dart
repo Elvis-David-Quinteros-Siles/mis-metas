@@ -16,6 +16,7 @@ import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/progress/domain/plant.dart';
@@ -337,6 +338,132 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('de_nuevo_$nombre.png'),
       );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 los ritmos son accesibles: $nombre', (tester) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final hoy = d('2026-12-25');
+      Map<LocalDate, CheckInStatus> hechos(Iterable<int> atras) => {
+        for (final dias in atras) hoy.addDays(-dias): CheckInStatus.done,
+      };
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          TrackedGoal(
+            goalOf(
+              id: 'leer',
+              measure: const Minutes(10),
+              ramp: Ramp(to: 15, by: 5, since: d('2026-12-10')),
+            ),
+            hechos([1, 2, 3, 4, 5, 6, 7]),
+          ),
+          TrackedGoal(
+            goalOf(id: 'nadar', text: 'Nadar', weeklyTimes: 3),
+            hechos([2, 4, 8, 9, 10, 15, 16, 17]),
+          ),
+          TrackedGoal(
+            goalOf(id: 'dulces', text: 'Comer dulces', quitting: true),
+            hechos([1, 2, 3, 6, 7, 8, 9, 10, 11]),
+          ),
+          TrackedGoal(
+            goalOf(id: 'correr', text: 'Correr', weeklyTimes: 2),
+            hechos([1, 3]),
+          ),
+        ]),
+        preferences: FakePreferences()..choice = tema,
+      );
+
+      Future<void> imagen(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('ritmos_${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> ver(Finder que) async {
+        if (que.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            que,
+            150,
+            scrollable: find.byType(Scrollable).last,
+          );
+        }
+        await tester.ensureVisible(que);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tocar(Finder que) async {
+        await ver(que);
+        await tester.tap(que);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> detalle(String meta, String pantalla) async {
+        final boton = find.byTooltip('Ver «$meta»');
+        await tester.scrollUntilVisible(
+          boton,
+          150,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tocar(boton);
+        await imagen(pantalla);
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await tester.pumpAndSettle();
+      }
+
+      await tester.scrollUntilVisible(
+        find.text('Subir a 15'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await ver(find.text('Subir a 15'));
+      // Con la pregunta a la vista, no solo los botones.
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Subir a 15')),
+        alignment: 0.8,
+      );
+      await tester.pumpAndSettle();
+      await imagen('propuesta');
+      await detalle('Leer', 'detalle_subir');
+      await detalle('Nadar', 'detalle_semana');
+      await detalle('Comer dulces', 'detalle_dejar');
+      await tester.scrollUntilVisible(
+        find.byTooltip('Ver «Correr»'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await ver(find.byTooltip('Ver «Correr»'));
+      await imagen('hoy');
+
+      await tester.tap(find.byTooltip('Nueva meta'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Veces por semana'));
+      await imagen('formulario_semana');
+      await tocar(find.text('Más detalles'));
+      await tocar(find.text('Tiempo'));
+      await tocar(find.text('Subir poco a poco'));
+      await ver(find.byTooltip('Más: De cuánto en cuánto'));
+      await Scrollable.ensureVisible(
+        tester.element(find.byTooltip('Más: De cuánto en cuánto')),
+        alignment: 0.8,
+      );
+      await tester.pumpAndSettle();
+      await imagen('formulario_subir');
+      await tocar(find.text('Dejar algo'));
+      await imagen('formulario_dejar');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Subir a 15'),
+        -150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tocar(find.text('Subir a 15'));
+      await imagen('celebracion');
       handle.dispose();
     });
 

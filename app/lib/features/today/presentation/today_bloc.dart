@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mismetas/core/result.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
@@ -57,6 +58,13 @@ final class AmountSet extends TodayEvent {
   final int total;
 }
 
+/// La persona acepta la propuesta de subir, o dice «Ahora no» (RF-29.2).
+final class RaiseAnswered extends TodayEvent {
+  const RaiseAnswered(this.goalId, {required this.accepted});
+  final String goalId;
+  final bool accepted;
+}
+
 /// Toma o quita el descanso de una fecha (RF-16.1).
 final class RestChanged extends TodayEvent {
   const RestChanged(this.date, {required this.resting});
@@ -96,6 +104,15 @@ final class _GoalsFailed extends TodayEvent {
   const _GoalsFailed();
 }
 
+/// Lo que quedó tras responder a la propuesta de subir. [isFinal], si llegó al
+/// valor final.
+typedef RaiseResult = ({
+  String goalId,
+  GoalMeasure measure,
+  bool accepted,
+  bool isFinal,
+});
+
 sealed class TodayState extends Equatable {
   const TodayState();
 
@@ -125,6 +142,7 @@ final class TodayReady extends TodayState {
     this.restsTomorrow = false,
     this.suggestion,
     this.failure,
+    this.raised,
   });
 
   final LocalDate today;
@@ -145,6 +163,9 @@ final class TodayReady extends TodayState {
   /// Un cambio que no se pudo guardar. Dura un solo estado.
   final GoalFailure? failure;
 
+  /// También dura un solo estado.
+  final RaiseResult? raised;
+
   bool get isToday => plan.date == today;
 
   /// La meta que se ve en el día elegido, o nulo si ya no está.
@@ -160,6 +181,7 @@ final class TodayReady extends TodayState {
     restsTomorrow,
     suggestion,
     failure,
+    raised,
   ];
 }
 
@@ -219,6 +241,10 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
         _goals.setSkipped(event.goalId, _selected, skipped: event.skipped),
       ),
     );
+    on<RaiseAnswered>(
+      (event, emit) =>
+          _answerRaise(emit, event.goalId, accepted: event.accepted),
+    );
     on<AllGoalsRequested>((event, emit) {
       _returning = false;
       _show(emit);
@@ -271,7 +297,11 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
     return changed;
   }
 
-  void _show(Emitter<TodayState> emit, {GoalFailure? failure}) {
+  void _show(
+    Emitter<TodayState> emit, {
+    GoalFailure? failure,
+    RaiseResult? raised,
+  }) {
     final goals = _latest;
     if (goals == null) return;
     emit(
@@ -289,8 +319,41 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
                   ? WelcomeBack.suggestion(goals, _today)
                   : null,
               failure: failure,
+              raised: raised,
             ),
     );
+  }
+
+  Future<void> _answerRaise(
+    Emitter<TodayState> emit,
+    String id, {
+    required bool accepted,
+  }) async {
+    final goal = _latest?.where((g) => g.goal.id == id).firstOrNull;
+    final next = goal?.raiseOffer(_today);
+    if (goal == null || next == null) return;
+    final measure = goal.goal.details.measure!;
+    final result = accepted
+        ? await _goals.raise(id)
+        : switch (await _goals.postponeRaise(id)) {
+            Ok() => const Ok<bool, GoalFailure>(false),
+            Err(:final failure) => Err<bool, GoalFailure>(failure),
+          };
+    switch (result) {
+      case Ok(value: final isFinal):
+        _show(
+          emit,
+          raised: (
+            goalId: id,
+            measure: accepted ? measure.withValue(next) : measure,
+            accepted: accepted,
+            isFinal: isFinal,
+          ),
+        );
+      case Err(:final failure):
+        _show(emit, failure: failure);
+    }
+    _show(emit);
   }
 
   Future<void> _write(

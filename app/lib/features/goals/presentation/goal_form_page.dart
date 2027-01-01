@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/number_stepper.dart';
+import 'package:mismetas/app/option_switch.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_header.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
@@ -18,6 +20,7 @@ import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/goals/presentation/measure_field.dart';
+import 'package:mismetas/features/goals/presentation/ramp_field.dart';
 
 class GoalFormPage extends StatelessWidget {
   const GoalFormPage({required this.isNew, super.key});
@@ -116,7 +119,9 @@ class _FormState extends State<_Form> {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final GoalFormEditing(:draft, :failure, :crowded, :saving) = widget.state;
+    final GoalFormEditing(:draft, :failure, :crowded, :saving, :startsOn) =
+        widget.state;
+    final quitting = draft.quitting;
     final message = failure == null ? null : texts.goalFailure(failure);
     String? errorFor(Set<GoalFailure> own) =>
         own.contains(failure) ? message : null;
@@ -140,7 +145,22 @@ class _FormState extends State<_Form> {
               child: _Body(
                 header: header,
                 children: [
-                  if (widget.isNew) ...[
+                  OptionSwitch(
+                    options: {
+                      false: texts.doSomething,
+                      true: texts.quitSomething,
+                    },
+                    selected: quitting,
+                    // Para dejar algo solo hay días fijos (S-131).
+                    onSelected: (quitting) => _change(
+                      (d) => d.copyWith(
+                        quitting: quitting,
+                        weeklyTimes: quitting ? () => null : null,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (widget.isNew && !quitting) ...[
                     _TemplateEntry(
                       onTap: () => unawaited(_startFromTemplate()),
                     ),
@@ -148,7 +168,7 @@ class _FormState extends State<_Form> {
                   ],
                   _Field(
                     controller: _text,
-                    label: texts.goalText,
+                    label: quitting ? texts.quitText : texts.goalText,
                     maxLength: GoalDraft.shortText,
                     autofocus: widget.isNew && _initial.text.isEmpty,
                     error: errorFor({
@@ -157,7 +177,9 @@ class _FormState extends State<_Form> {
                     }),
                     onChanged: (v) => _change((d) => d.copyWith(text: v)),
                   ),
-                  if (draft.text.trim().isNotEmpty)
+                  if (quitting)
+                    const _QuitAdvice()
+                  else if (draft.text.trim().isNotEmpty)
                     _Help(
                       texts.improveWithAi,
                       onPressed: () => unawaited(_improve(draft)),
@@ -174,20 +196,47 @@ class _FormState extends State<_Form> {
                         _change((d) => d.copyWith(areaId: () => id)),
                   ),
                   const SizedBox(height: 16),
-                  Text(texts.whichDays, style: theme.textTheme.bodyMedium),
+                  Text(
+                    quitting ? texts.whichDays : texts.whenQuestion,
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 8),
-                  _Days(
-                    chosen: draft.days,
-                    onChanged: (day, {required chosen}) => _change(
-                      (d) => d.copyWith(
-                        days: chosen
-                            ? {...d.days, day}
-                            : d.days.difference({day}),
+                  if (!quitting) ...[
+                    OptionSwitch(
+                      options: {
+                        false: texts.fixedDays,
+                        true: texts.timesPerWeek,
+                      },
+                      selected: draft.weeklyTimes != null,
+                      onSelected: (weekly) => _change(
+                        (d) => d.copyWith(
+                          weeklyTimes: () => weekly ? d.weeklyTimes ?? 3 : null,
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (draft.weeklyTimes case final times?)
+                    _WeeklyTimes(
+                      times,
+                      onChanged: (times) =>
+                          _change((d) => d.copyWith(weeklyTimes: () => times)),
+                    )
+                  else
+                    _Days(
+                      chosen: draft.days,
+                      onChanged: (day, {required chosen}) => _change(
+                        (d) => d.copyWith(
+                          days: chosen
+                              ? {...d.days, day}
+                              : d.days.difference({day}),
+                        ),
+                      ),
+                    ),
                   if (errorFor({GoalFailure.noDays}) case final error?)
                     _Notice(error, isError: true),
+                  if (startsOn != null)
+                    _Notice(texts.startsOn(texts.weekdayDate(startsOn))),
                   if (crowded) _Notice(texts.startWithFewer),
                   const SizedBox(height: 16),
                   Text(texts.whichMoment, style: theme.textTheme.bodyMedium),
@@ -208,16 +257,28 @@ class _FormState extends State<_Form> {
                     maintainState: true,
                     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      MeasureField(
-                        measure: draft.measure,
-                        error: errorFor({
-                          GoalFailure.targetNotAllowed,
-                          GoalFailure.minutesNotAllowed,
-                        }),
-                        unitError: errorFor({GoalFailure.unitTooLong}),
-                        onChanged: (measure) =>
-                            _change((d) => d.copyWith(measure: () => measure)),
-                      ),
+                      if (!quitting)
+                        MeasureField(
+                          measure: draft.measure,
+                          error: errorFor({
+                            GoalFailure.targetNotAllowed,
+                            GoalFailure.minutesNotAllowed,
+                          }),
+                          unitError: errorFor({GoalFailure.unitTooLong}),
+                          onChanged: (measure) => _change(
+                            (d) => d.copyWith(measure: () => measure),
+                          ),
+                        ),
+                      if (draft.measure case final measure? when !quitting) ...[
+                        const SizedBox(height: 16),
+                        RampField(
+                          measure: measure,
+                          ramp: draft.ramp,
+                          error: errorFor({GoalFailure.rampNotAllowed}),
+                          onChanged: (ramp) =>
+                              _change((d) => d.copyWith(ramp: () => ramp)),
+                        ),
+                      ],
                       const SizedBox(height: 8),
                       _Important(
                         value: draft.important,
@@ -235,16 +296,18 @@ class _FormState extends State<_Form> {
                         error: errorFor({GoalFailure.cueTooLong}),
                         onChanged: (v) => _change((d) => d.copyWith(cue: v)),
                       ),
-                      const SizedBox(height: 16),
-                      _Field(
-                        controller: _minimal,
-                        label: texts.goalMinimal,
-                        help: texts.goalMinimalHelp,
-                        maxLength: GoalDraft.shortText,
-                        error: errorFor({GoalFailure.minimalVersionTooLong}),
-                        onChanged: (v) =>
-                            _change((d) => d.copyWith(minimalVersion: v)),
-                      ),
+                      if (!quitting) ...[
+                        const SizedBox(height: 16),
+                        _Field(
+                          controller: _minimal,
+                          label: texts.goalMinimal,
+                          help: texts.goalMinimalHelp,
+                          maxLength: GoalDraft.shortText,
+                          error: errorFor({GoalFailure.minimalVersionTooLong}),
+                          onChanged: (v) =>
+                              _change((d) => d.copyWith(minimalVersion: v)),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       _Field(
                         controller: _why,
@@ -369,6 +432,73 @@ class _Help extends StatelessWidget {
       onPressed: onPressed,
     ),
   );
+}
+
+/// Siempre se ve, sin mirar lo que escribe la persona (RF-28.5).
+class _QuitAdvice extends StatelessWidget {
+  const _QuitAdvice();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 4, bottom: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, color: colors.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context).quitAdvice,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeeklyTimes extends StatelessWidget {
+  const _WeeklyTimes(this.times, {required this.onChanged});
+
+  final int times;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NumberStepper(
+          label: texts.timesPerWeek,
+          text: texts.weeklyTimes(times),
+          onLess: times <= 1 ? null : () => onChanged(times - 1),
+          onMore: times >= GoalDraft.maxWeekly
+              ? null
+              : () => onChanged(times + 1),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          texts.weeklyHelp,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Los 7 días en una fila (S-38). Cada uno mide al menos 48 en una pantalla de

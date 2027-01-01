@@ -51,7 +51,7 @@
   - 🧪 El aviso de noche no cuenta las semanales (S-118); la IA no las ve como falladas (S-121); semana partida entre dos meses
 - [x] **T184** Probar y crear la propuesta de subir
   - 🧪 7 días no seguidos, «Ahora no», bajar, llegar al final, valor que se pasaría del final
-- [ ] **T185** 👤 Mostrar el diseño; después llevar los tres ritmos al formulario, a Hoy y al detalle
+- [x] **T185** 👤 Mostrar el diseño; después llevar los tres ritmos al formulario, a Hoy y al detalle
   - 🧪 «1 de 3 esta semana», grupo de completas, texto sobre sustancias siempre visible, lector de pantalla
 - [ ] **T186** Probar dos teléfonos, medir y publicar · 👤 autorizar
 
