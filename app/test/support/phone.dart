@@ -41,7 +41,11 @@ class Phone {
       newUuidV7,
       now,
     );
-    journal = JournalUseCases(JournalRepositoryImpl(db, newUuidV7), now);
+    journal = JournalUseCases(
+      JournalRepositoryImpl(db, newUuidV7),
+      newUuidV7,
+      now,
+    );
     progress = ProgressUseCases(
       ProgressRepositoryImpl(db, newUuidV7),
       newUuidV7,

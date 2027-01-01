@@ -215,7 +215,7 @@ abstract class AppModule {
 
   @lazySingleton
   JournalUseCases journalUseCases(JournalRepository repository) =>
-      JournalUseCases(repository, DateTime.now);
+      JournalUseCases(repository, newUuidV7, DateTime.now);
 
   @lazySingleton
   PlannerRepository plannerRepository(AppDatabase database) =>

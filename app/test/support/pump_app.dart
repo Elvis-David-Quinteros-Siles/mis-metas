@@ -136,7 +136,7 @@ void useFakes({
       PlannerUseCases(plans, () => 'plan-${++next}', now),
     )
     ..registerSingleton<JournalUseCases>(
-      JournalUseCases(journal ?? FakeJournal(), now),
+      JournalUseCases(journal ?? FakeJournal(), () => 'diario-${++next}', now),
     )
     ..registerSingleton<PhotoUseCases>(PhotoUseCases(photos ?? FakePhotos()))
     ..registerSingleton<CoachRepository>(coach ?? FakeCoach())

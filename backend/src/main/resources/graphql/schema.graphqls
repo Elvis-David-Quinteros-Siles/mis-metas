@@ -40,6 +40,12 @@ type Mutation {
   setDayFocus(operationId: ID!, input: DayFocusInput!): DayFocusPayload!
   saveDayNote(operationId: ID!, input: DayNoteInput!): DayNotePayload!
   saveMonthReview(operationId: ID!, input: MonthReviewInput!): MonthReviewPayload!
+  "Una carta escrita no cambia: repetir su id responde CONFLICT."
+  writeLetter(operationId: ID!, input: WriteLetterInput!): LetterPayload!
+  "Antes de openOn es VALIDATION."
+  openLetter(operationId: ID!, id: ID!, openedOn: Date!): LetterPayload!
+  removeLetter(operationId: ID!, id: ID!): LetterPayload!
+  saveWin(operationId: ID!, input: WinInput!): WinPayload!
   saveReward(operationId: ID!, input: RewardInput!): RewardPayload!
   startChallenge(operationId: ID!, input: StartChallengeInput!): ChallengePayload!
   "Un reto ya terminado no cambia (S-76)."
@@ -256,6 +262,8 @@ type ChangeSet {
   dayFocus: [DayFocus!]!
   dayNotes: [DayNote!]!
   monthReviews: [MonthReview!]!
+  letters: [Letter!]!
+  wins: [Win!]!
   "Nulo si no cambió."
   garden: Garden
   "Nulo si no cambió."
@@ -275,6 +283,24 @@ type DayNotePayload { note: DayNote errors: [UserError!]! }
 type MonthReview { month: Date! helped: String! change: String! revision: Int! }
 input MonthReviewInput { month: Date! helped: String! change: String! }
 type MonthReviewPayload { review: MonthReview errors: [UserError!]! }
+
+"El texto llega también antes de openOn, para abrirla sin internet: no mostrarlo es tarea de la app (S-113)."
+type Letter {
+  id: ID!
+  text: String!
+  writtenOn: Date!
+  openOn: Date!
+  openedOn: Date
+  removed: Boolean!
+  revision: Int!
+}
+"text hasta 2000 caracteres; openOn, de 7 días a 5 años después de writtenOn."
+input WriteLetterInput { id: ID! text: String! writtenOn: Date! openOn: Date! }
+type LetterPayload { letter: Letter errors: [UserError!]! }
+type Win { id: ID! text: String! date: Date! removed: Boolean! revision: Int! }
+"text hasta 200 caracteres; date, no futura."
+input WinInput { id: ID! text: String! date: Date! removed: Boolean = false }
+type WinPayload { win: Win errors: [UserError!]! }
 
 type GoalSuggestion {
   text: String!

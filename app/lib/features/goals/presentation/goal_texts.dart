@@ -105,6 +105,10 @@ extension GoalTexts on AppLocalizations {
               : DateFormat.yMMMMd(localeName))
           .format(date.midnight);
 
+  /// «8 de julio de 2026».
+  String dateWithYear(LocalDate date) =>
+      DateFormat.yMMMMd(localeName).format(date.midnight);
+
   /// «De 7 a 9 de la mañana»: las dos horas que empiezan en [hour].
   String bestHours(int hour) {
     final end = hour + 2;

@@ -3,11 +3,15 @@ package com.mismetas.journal.adapter.in.graphql;
 import com.mismetas.goal.domain.InvalidGoalException;
 import com.mismetas.journal.application.port.in.JournalUseCase;
 import com.mismetas.journal.domain.DayNote;
+import com.mismetas.journal.domain.Letter;
 import com.mismetas.journal.domain.MonthReview;
 import com.mismetas.journal.domain.Mood;
+import com.mismetas.journal.domain.Win;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,6 +25,12 @@ class JournalController {
 
     static final JournalError CONFLICT =
         new JournalError("CONFLICT", "La nota cambió en otro teléfono", null);
+
+    static final JournalError LETTER_CONFLICT =
+        new JournalError("CONFLICT", "Una carta escrita no cambia", null);
+
+    static final JournalError LETTER_NOT_FOUND =
+        new JournalError("NOT_FOUND", "No encontramos esa carta", null);
 
     static JournalError of(InvalidGoalException e) {
       return new JournalError("VALIDATION", "Revisa este dato", e.field());
@@ -42,6 +52,26 @@ class JournalController {
       return "[oculto]";
     }
   }
+
+  record WriteLetterInput(UUID id, String text, LocalDate writtenOn, LocalDate openOn) {
+
+    @Override
+    public String toString() {
+      return "[oculto]";
+    }
+  }
+
+  record WinInput(UUID id, String text, LocalDate date, boolean removed) {
+
+    @Override
+    public String toString() {
+      return "[oculto]";
+    }
+  }
+
+  record LetterPayload(Letter letter, List<JournalError> errors) {}
+
+  record WinPayload(Win win, List<JournalError> errors) {}
 
   record DayNotePayload(DayNote note, List<JournalError> errors) {}
 
@@ -78,6 +108,59 @@ class JournalController {
       return new MonthReviewPayload(journal.saveReview(operationId, review), List.of());
     } catch (InvalidGoalException e) {
       return new MonthReviewPayload(null, List.of(JournalError.of(e)));
+    }
+  }
+
+  @MutationMapping
+  LetterPayload writeLetter(
+      @AuthenticationPrincipal Jwt token,
+      @Argument UUID operationId,
+      @Argument WriteLetterInput input) {
+    try {
+      var letter =
+          Letter.closed(input.id(), userId(token), input.text(), input.writtenOn(), input.openOn());
+      var result = journal.writeLetter(operationId, letter);
+      return new LetterPayload(
+          result.letter(), result.isConflict() ? List.of(JournalError.LETTER_CONFLICT) : List.of());
+    } catch (InvalidGoalException e) {
+      return new LetterPayload(null, List.of(JournalError.of(e)));
+    }
+  }
+
+  @MutationMapping
+  LetterPayload openLetter(
+      @AuthenticationPrincipal Jwt token,
+      @Argument UUID operationId,
+      @Argument UUID id,
+      @Argument LocalDate openedOn) {
+    return letter(() -> journal.openLetter(userId(token), operationId, id, openedOn));
+  }
+
+  @MutationMapping
+  LetterPayload removeLetter(
+      @AuthenticationPrincipal Jwt token, @Argument UUID operationId, @Argument UUID id) {
+    return letter(() -> journal.removeLetter(userId(token), operationId, id));
+  }
+
+  @MutationMapping
+  WinPayload saveWin(
+      @AuthenticationPrincipal Jwt token, @Argument UUID operationId, @Argument WinInput input) {
+    try {
+      var win = new Win(input.id(), userId(token), input.text(), input.date(), input.removed(), 0);
+      return new WinPayload(journal.saveWin(operationId, win), List.of());
+    } catch (InvalidGoalException e) {
+      return new WinPayload(null, List.of(JournalError.of(e)));
+    }
+  }
+
+  private static LetterPayload letter(Supplier<Optional<Letter>> change) {
+    try {
+      return change
+          .get()
+          .map(letter -> new LetterPayload(letter, List.of()))
+          .orElseGet(() -> new LetterPayload(null, List.of(JournalError.LETTER_NOT_FOUND)));
+    } catch (InvalidGoalException e) {
+      return new LetterPayload(null, List.of(JournalError.of(e)));
     }
   }
 

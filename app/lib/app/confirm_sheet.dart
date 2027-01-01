@@ -9,6 +9,7 @@ Future<bool> showConfirmSheet(
   required String title,
   required String help,
   required String confirm,
+  String? cancel,
 }) async =>
     await showModalBottomSheet<bool>(
       context: context,
@@ -54,7 +55,7 @@ Future<bool> showConfirmSheet(
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text(AppLocalizations.of(context).notNow),
+                  child: Text(cancel ?? AppLocalizations.of(context).notNow),
                 ),
               ],
             ),

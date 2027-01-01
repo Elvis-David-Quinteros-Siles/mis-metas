@@ -8,6 +8,7 @@ import com.mismetas.IntegrationTest;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,12 +24,13 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
-/** RF-32 y RF-33 en la API: nota del día, ánimo, motivo, hora y revisión del mes. */
+/** RF-32, RF-33 y RF-34 en la API: notas, motivos, revisión del mes, cartas y «Lo logré». */
 @IntegrationTest
 @ExtendWith(OutputCaptureExtension.class)
 class JournalApiTest {
 
   private static final String DIA = "2026-01-05";
+  private static final String ABRE = "2026-01-12";
   private static final String NOTA =
       """
       mutation($op: ID!, $input: DayNoteInput!) { r: saveDayNote(operationId: $op, input: $input) {
@@ -38,6 +40,26 @@ class JournalApiTest {
       """
       mutation($op: ID!, $input: MonthReviewInput!) { r: saveMonthReview(operationId: $op, input: $input) {
         review { month helped change revision } errors { code field } } }
+      """;
+  private static final String CARTA =
+      """
+      mutation($op: ID!, $input: WriteLetterInput!) { r: writeLetter(operationId: $op, input: $input) {
+        letter { id text writtenOn openOn openedOn removed revision } errors { code field } } }
+      """;
+  private static final String ABRIR =
+      """
+      mutation($op: ID!, $id: ID!, $on: Date!) { r: openLetter(operationId: $op, id: $id, openedOn: $on) {
+        letter { text openedOn removed revision } errors { code field } } }
+      """;
+  private static final String QUITAR =
+      """
+      mutation($op: ID!, $id: ID!) { r: removeLetter(operationId: $op, id: $id) {
+        letter { text openedOn removed revision } errors { code field } } }
+      """;
+  private static final String LOGRO =
+      """
+      mutation($op: ID!, $input: WinInput!) { r: saveWin(operationId: $op, input: $input) {
+        win { id text date removed revision } errors { code field } } }
       """;
   private static final String CREAR =
       """
@@ -59,7 +81,9 @@ class JournalApiTest {
       query($since: Int!, $first: Int!) { r: changes(sinceRevision: $since, first: $first) {
         checkIns { status reason reasonText doneHour revision }
         dayNotes { localDate text mood revision }
-        monthReviews { month helped change revision } nextRevision hasMore } }
+        monthReviews { month helped change revision }
+        letters { id text writtenOn openOn openedOn removed revision }
+        wins { id text date removed revision } nextRevision hasMore } }
       """;
 
   @Autowired MockMvc mvc;
@@ -209,6 +233,136 @@ class JournalApiTest {
   }
 
   @Test
+  void rf34_1_unaCartaSeAbreEntre7DiasY5AnosDespues() throws Exception {
+    assertThat(leer(carta(nuevoId(), "a", DIA, "2026-01-11"), "errors[0].field"))
+        .isEqualTo("openOn");
+    assertThat(leer(carta(nuevoId(), "a", DIA, "2026-01-12"), "errors.length()")).isEqualTo(0);
+    assertThat(leer(carta(nuevoId(), "a", DIA, "2031-01-05"), "errors.length()")).isEqualTo(0);
+    assertThat(leer(carta(nuevoId(), "a", DIA, "2031-01-06"), "errors[0].field"))
+        .isEqualTo("openOn");
+    // Cinco años después de un 29 de febrero es el 28, como en la app.
+    assertThat(leer(carta(nuevoId(), "a", "2024-02-29", "2029-02-28"), "errors.length()"))
+        .isEqualTo(0);
+    assertThat(leer(carta(nuevoId(), "a", "2024-02-29", "2029-03-01"), "errors[0].field"))
+        .isEqualTo("openOn");
+    var texto = "a".repeat(2000);
+    assertThat(leer(carta(nuevoId(), texto, DIA, ABRE), "letter.text")).isEqualTo(texto);
+    assertThat(leer(carta(nuevoId(), texto + "a", DIA, ABRE), "errors[0].field")).isEqualTo("text");
+    assertThat(leer(carta(nuevoId(), " ", DIA, ABRE), "errors[0].field")).isEqualTo("text");
+    var lejos = LocalDate.now(ZoneOffset.ofHours(14)).plusDays(1);
+    assertThat(
+            leer(
+                carta(nuevoId(), "a", lejos.toString(), lejos.plusDays(30).toString()),
+                "errors[0].field"))
+        .isEqualTo("writtenOn");
+  }
+
+  @Test
+  void rf34_2_unaCartaEscritaNoCambia() throws Exception {
+    var id = nuevoId();
+    carta(id, "La primera", DIA, ABRE);
+    var otra = carta(id, "Otra", DIA, ABRE);
+    assertThat(leer(otra, "errors[0].code")).isEqualTo("CONFLICT");
+    assertThat(leer(otra, "letter.text")).isEqualTo("La primera");
+    assertThat(leer(cambios(ana), "letters[*].text")).isEqualTo(List.of("La primera"));
+  }
+
+  @Test
+  void rf34_2_noSeAbreAntesDeTiempo() throws Exception {
+    var id = nuevoId();
+    carta(id, "Hola", DIA, ABRE);
+    assertThat(leer(abrir(ana, id, "2026-01-11"), "errors[0].field")).isEqualTo("openedOn");
+    // Tampoco diciendo que ya es el día: todavía no lo es en ningún lugar.
+    var hoy = LocalDate.now(ZoneOffset.ofHours(14));
+    var futura = nuevoId();
+    carta(futura, "Hola", hoy.toString(), hoy.plusDays(7).toString());
+    assertThat(leer(abrir(ana, futura, hoy.plusDays(7).toString()), "errors[0].field"))
+        .isEqualTo("openedOn");
+    assertThat(leer(cambios(ana), "letters[*].openedOn")).isEqualTo(Arrays.asList(null, null));
+  }
+
+  @Test
+  void rf34_3_abiertaEnDosTelefonosQuedaLaPrimera() throws Exception {
+    var id = nuevoId();
+    carta(id, "Hola", DIA, ABRE);
+    assertThat(leer(abrir(ana, id, ABRE), "letter.openedOn")).isEqualTo(ABRE);
+    var antes = cambios(ana);
+    var despues = abrir(ana, id, "2026-01-20");
+    assertThat(leer(despues, "errors.length()")).isEqualTo(0);
+    assertThat(leer(despues, "letter.openedOn")).isEqualTo(ABRE);
+    assertThat(cambios(ana)).isEqualTo(antes);
+  }
+
+  @Test
+  void rf34_2_quitarlaVaciaSuTextoYNoTieneVueltaAtras() throws Exception {
+    var id = nuevoId();
+    carta(id, "Zanahoria", DIA, ABRE);
+    assertThat(leer(quitar(ana, id), "letter.removed")).isEqualTo(true);
+    var antes = cambios(ana);
+    assertThat(antes).doesNotContain("Zanahoria");
+    assertThat(leer(antes, "letters[0].removed")).isEqualTo(true);
+    // Otro teléfono que aún no lo sabía.
+    assertThat(leer(quitar(ana, id), "errors.length()")).isEqualTo(0);
+    assertThat(leer(abrir(ana, id, ABRE), "letter.removed")).isEqualTo(true);
+    assertThat(leer(carta(id, "Otra vez", DIA, ABRE), "errors[0].code")).isEqualTo("CONFLICT");
+    assertThat(cambios(ana)).isEqualTo(antes);
+  }
+
+  @Test
+  void rf34_4_loLogreSeAgregaSeCambiaYSeQuita() throws Exception {
+    var id = nuevoId();
+    logro(ana, id, " Aprobé ", "1995-06-01", false);
+    assertThat(leer(cambios(ana), "wins[0].text")).isEqualTo("Aprobé");
+    logro(ana, id, "Aprobé el examen", "2026-01-05", false);
+    assertThat(leer(cambios(ana), "wins[*].text")).isEqualTo(List.of("Aprobé el examen"));
+    logro(ana, id, "Aprobé el examen", "2026-01-05", true);
+    assertThat(leer(cambios(ana), "wins[0].removed")).isEqualTo(true);
+    assertThat(leer(cambios(ana), "wins[0].text")).isEqualTo("");
+    var lejos = LocalDate.now(ZoneOffset.ofHours(14)).plusDays(1).toString();
+    assertThat(leer(logro(ana, nuevoId(), "a", lejos, false), "errors[0].field")).isEqualTo("date");
+    assertThat(leer(logro(ana, nuevoId(), "", DIA, false), "errors[0].field")).isEqualTo("text");
+    assertThat(leer(logro(ana, nuevoId(), "a".repeat(201), DIA, false), "errors[0].field"))
+        .isEqualTo("text");
+    assertThat(leer(logro(ana, nuevoId(), "a".repeat(200), DIA, false), "errors.length()"))
+        .isEqualTo(0);
+  }
+
+  @Test
+  void rf12_1_repetirAbrirOQuitarNoRepiteElCambio() throws Exception {
+    var id = nuevoId();
+    carta(id, "Hola", DIA, ABRE);
+    for (var consulta : List.of(ABRIR, QUITAR)) {
+      var variables = de("op", nuevoId(), "id", id);
+      if (consulta.equals(ABRIR)) {
+        variables.put("on", ABRE);
+      }
+      var primera = graphql(ana, consulta, variables);
+      var antes = cambios(ana);
+      assertThat(graphql(ana, consulta, variables)).isEqualTo(primera);
+      assertThat(cambios(ana)).isEqualTo(antes);
+    }
+  }
+
+  @Test
+  void rf01_laCartaDeOtraPersonaNoExiste() throws Exception {
+    var luis = persona();
+    var id = nuevoId();
+    carta(id, "De Ana", DIA, ABRE);
+    for (var respuesta :
+        List.of(
+            abrir(luis, id, ABRE),
+            quitar(luis, id),
+            abrir(luis, nuevoId(), ABRE),
+            quitar(luis, nuevoId()))) {
+      assertThat(leer(respuesta, "errors[0].code")).isEqualTo("NOT_FOUND");
+      assertThat(leer(respuesta, "letter")).isNull();
+    }
+    logro(luis, id, "De Luis", DIA, false);
+    assertThat(leer(cambios(ana), "letters[*].text")).isEqualTo(List.of("De Ana"));
+    assertThat(leer(cambios(ana), "wins.length()")).isEqualTo(0);
+  }
+
+  @Test
   void rnf14_loQueDejaLaImagenAnteriorSeIgnora() throws Exception {
     var meta = meta(ana, null);
     marcar(meta, "DONE", de("doneHour", 7));
@@ -225,7 +379,9 @@ class JournalApiTest {
     var casos =
         Map.of(
             NOTA, de("localDate", DIA, "text", "a", "mood", null, "baseRevision", 0),
-            REVISION, de("month", "2026-01-01", "helped", "a", "change", ""));
+            REVISION, de("month", "2026-01-01", "helped", "a", "change", ""),
+            CARTA, de("id", nuevoId(), "text", "a", "writtenOn", DIA, "openOn", ABRE),
+            LOGRO, de("id", nuevoId(), "text", "a", "date", DIA));
     for (var caso : casos.entrySet()) {
       var operacion = nuevoId();
       var primera = operar(ana, caso.getKey(), operacion, caso.getValue());
@@ -236,6 +392,7 @@ class JournalApiTest {
       var otra = new HashMap<>(caso.getValue());
       otra.computeIfPresent("localDate", (campo, fecha) -> "2026-01-06");
       otra.computeIfPresent("month", (campo, fecha) -> "2025-12-01");
+      otra.computeIfPresent("id", (campo, id) -> nuevoId());
       assertThat(leer(operar(ana, caso.getKey(), operacion, otra), "errors[0].field"))
           .isEqualTo("operationId");
     }
@@ -255,7 +412,13 @@ class JournalApiTest {
   @Test
   void rnf15_losTextosNoAparecenEnLosRegistros(CapturedOutput salida) throws Exception {
     var meta = meta(ana, null);
-    for (var texto : List.of("Zanahoria", "Zanahoria".repeat(100))) {
+    for (var texto : List.of("Zanahoria", "Zanahoria".repeat(300))) {
+      var id = nuevoId();
+      carta(id, texto, DIA, ABRE);
+      carta(id, texto, DIA, ABRE);
+      abrir(ana, id, ABRE);
+      quitar(ana, id);
+      logro(ana, nuevoId(), texto, DIA, false);
       nota(ana, DIA, texto, "TOUGH", 0);
       revision(ana, "2026-01-01", texto, texto);
       marcar(meta, "NONE", de("skipped", true, "reason", "OTHER", "reasonText", texto));
@@ -268,6 +431,8 @@ class JournalApiTest {
     var clave = "Zanahoria " + nuevoId();
     nota(ana, DIA, clave, null, 0);
     revision(ana, "2026-01-01", clave, "");
+    carta(nuevoId(), clave, DIA, ABRE);
+    logro(ana, nuevoId(), clave, DIA, false);
     graphql(
         ana,
         "mutation($p: String!) { r: deleteAccount(password: $p) }",
@@ -277,6 +442,8 @@ class JournalApiTest {
                 """
                 select (select count(*) from day_notes where text = :clave)
                   + (select count(*) from month_reviews where helped = :clave)
+                  + (select count(*) from letters where text = :clave)
+                  + (select count(*) from wins where text = :clave)
                 """)
             .param("clave", clave);
     assertThat(quedan.query(Integer.class).single()).isZero();
@@ -290,6 +457,23 @@ class JournalApiTest {
 
   private String revision(String token, String mes, String ayudo, String cambiar) throws Exception {
     return operar(token, REVISION, de("month", mes, "helped", ayudo, "change", cambiar));
+  }
+
+  private String carta(String id, String texto, String escrita, String abre) throws Exception {
+    return operar(ana, CARTA, de("id", id, "text", texto, "writtenOn", escrita, "openOn", abre));
+  }
+
+  private String abrir(String token, String id, String dia) throws Exception {
+    return graphql(token, ABRIR, Map.of("op", nuevoId(), "id", id, "on", dia));
+  }
+
+  private String quitar(String token, String id) throws Exception {
+    return graphql(token, QUITAR, Map.of("op", nuevoId(), "id", id));
+  }
+
+  private String logro(String token, String id, String texto, String dia, boolean quitado)
+      throws Exception {
+    return operar(token, LOGRO, de("id", id, "text", texto, "date", dia, "removed", quitado));
   }
 
   private String meta(String token, Integer cantidad) throws Exception {

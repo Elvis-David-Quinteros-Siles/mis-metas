@@ -20,6 +20,8 @@ public interface ChangedKindsPort {
     DAY_FOCUS,
     DAY_NOTE,
     MONTH_REVIEW,
+    LETTER,
+    WIN,
     GARDEN,
     REMINDERS,
     PURGED_GOAL

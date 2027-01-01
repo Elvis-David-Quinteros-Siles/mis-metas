@@ -95,18 +95,22 @@
   - 🧪 Cerrar sin elegir, nunca se pide por un día sin cumplir (RF-32.5), solo lectura después de 6 días
 - [x] **T204** Crear mejor hora, comparación y revisión en el detalle y «Tu mes»
   - 🧪 Menos que el mes anterior: sin rojo, flechas ni comentarios; una sola oferta en Hoy
-- [ ] **T205** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T205** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2027-01-01: la política de privacidad menciona notas, ánimos, motivos, la hora y las revisiones, y se publicó antes que la app
+  - Dos teléfonos contra la imagen del servidor, con cortes de conexión. Pasan las 14 pruebas con tres semillas
+  - Medido el 2027-01-01 en GitHub, tres veces cada una: la parte 3.3 cumple RNF-02 en dos y `main` en tres. La que no, 315 ms, tocó la máquina más lenta; las otras dos dan cifras como las de `main` (P-31)
+  - Publicada el 2027-01-01: servidor con la migración V16 y app 0.3.3 (17), por enlace directo. La ficha del portafolio sigue en la 13
 
 **Revisión:** la persona anota su día en menos de 10 segundos y nada le recuerda lo que no hizo.
 
 ## Parte 3.4: recuerdos (RF-34)
 
-- [ ] **T210** Probar y crear cartas, «Lo logré» y resumen del año en el dominio de la app
+- [x] **T210** Probar y crear cartas, «Lo logré» y resumen del año en el dominio de la app
   - 🧪 Límites de 7 días y 5 años, año con pocos datos, cambio de año
-- [ ] **T211** Agregar cartas y «Lo logré» a `journal` · V17
+- [x] **T211** Agregar cartas y «Lo logré» a `journal` · V17
   - 🧪 Abrir antes de tiempo, abrir en dos teléfonos, texto vacío al quitar, registros limpios
-- [ ] **T212** Crear el esquema 13 de Drift y la sincronización
-- [ ] **T213** 👤 Mostrar el diseño; después crear «Recuerdos» y el resumen del año
+- [x] **T212** Crear el esquema 13 de Drift y la sincronización
+- [x] **T213** 👤 Mostrar el diseño; después crear «Recuerdos» y el resumen del año
   - 🧪 El lector de pantalla tampoco lee una carta cerrada; orden de las ofertas en Hoy
 - [ ] **T214** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
 

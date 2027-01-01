@@ -111,7 +111,11 @@ void main() {
     testWidgets('rf33.6 una sola oferta: subir poco a poco espera', (
       tester,
     ) async {
-      await abrir(tester, con: metas(subida: true));
+      await abrir(
+        tester,
+        con: metas(subida: true),
+        notas: FakeJournal(offeredYear: 2026),
+      );
       expect(find.text(oferta), findsOneWidget);
       expect(find.text('Subir a 12'), findsNothing);
       await tocar(tester, 'Ahora no');

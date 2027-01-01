@@ -189,6 +189,8 @@ class SyncRepositoryImpl implements SyncRepository {
       }
       await _saveNotes((page['dayNotes'] as List).cast<Json>());
       await _saveReviews((page['monthReviews'] as List).cast<Json>());
+      await _saveLetters((page['letters'] as List).cast<Json>());
+      await _saveWins((page['wins'] as List).cast<Json>());
       await _saveChallenges((page['challenges'] as List).cast<Json>());
       await _saveRewards((page['rewards'] as List).cast<Json>());
       // Se celebra al marcar en este teléfono, no lo que llega de otro (S-92).
@@ -226,6 +228,8 @@ class SyncRepositoryImpl implements SyncRepository {
     for (final o in rejected) {
       if (o.isNote) await _journal.deleteNote(o.row.entityId);
       if (o.isReview) await _journal.deleteReview(o.row.entityId);
+      if (o.isLetter) await _journal.deleteLetter(o.row.entityId);
+      if (o.isWin) await _journal.deleteWin(o.row.entityId);
     }
     // Áreas que el servidor nunca recibió: las metas que las usan van sin área.
     final rejectedAreas = [
@@ -361,7 +365,7 @@ class SyncRepositoryImpl implements SyncRepository {
     switch (answer.error) {
       case 'CONFLICT' when operation.isNote:
         await _keepBoth(answer.note!);
-      case 'CONFLICT' when !operation.isCreation:
+      case 'CONFLICT' when !operation.isCreation && !operation.isLetter:
         // Un conflicto no se guarda como aplicado (S-15).
         await _change(
           operation,
@@ -369,7 +373,7 @@ class SyncRepositoryImpl implements SyncRepository {
         );
         await _saveGoals([answer.goal!]);
         return SendOutcome.conflict;
-      // Crear una meta que ya existe es haberla creado (S-27). Si la meta ya
+      // Crear una meta o una carta que ya existe es haberla creado (S-27). Si la meta ya
       // fue eliminada, el cambio se descarta sin molestar (S-17).
       case null || 'CONFLICT' || 'NOT_FOUND':
         await _db.delete(_db.pendingOperations).delete(operation.row);
@@ -385,6 +389,8 @@ class SyncRepositoryImpl implements SyncRepository {
         }
         if (answer.note case final note?) await _noteSent(operation, note);
         if (answer.review case final review?) await _saveReviews([review]);
+        if (answer.letter case final letter?) await _saveLetters([letter]);
+        if (answer.win case final win?) await _saveWins([win]);
         if (answer.challenge case final challenge?) {
           if (operation.isChallengeStart) {
             await _adoptChallenge(operation.row.entityId, challenge);
@@ -619,6 +625,41 @@ class SyncRepositoryImpl implements SyncRepository {
     for (final json in reviews) {
       await _journal.writeReview(
         reviewOfJson(pending[json['month']] ?? json),
+        revision: json['revision'] as int,
+      );
+    }
+  }
+
+  /// Si falta enviar que se abrió o se quitó, sigue así.
+  Future<void> _saveLetters(List<Json> letters) async {
+    final pending = (await _pending()).where((o) => o.isLetter).toList();
+    for (final json in letters) {
+      final own = pending.where((o) => o.row.entityId == json['id']);
+      final openedOn = own
+          .map((o) => o.payload['openedOn'] as String?)
+          .nonNulls
+          .firstOrNull;
+      await _journal.writeLetter(
+        letterOfJson({...json, 'openedOn': json['openedOn'] ?? openedOn}),
+        removed:
+            json['removed'] == true ||
+            own.any((o) => o.row.type == 'removeLetter'),
+        revision: json['revision'] as int,
+      );
+    }
+  }
+
+  /// Si falta enviar un cambio de lo mismo, vale el de este teléfono.
+  Future<void> _saveWins(List<Json> wins) async {
+    final pending = {
+      for (final o in await _pending())
+        if (o.isWin) o.row.entityId: o.payload,
+    };
+    for (final json in wins) {
+      final current = pending[json['id']] ?? json;
+      await _journal.writeWin(
+        winOfJson(current),
+        removed: current['removed'] as bool,
         revision: json['revision'] as int,
       );
     }

@@ -11,6 +11,7 @@ import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/presentation/area_look.dart';
 import 'package:mismetas/features/journal/presentation/day_note_card.dart';
 import 'package:mismetas/features/month/domain/month.dart';
+import 'package:mismetas/features/month/presentation/look_back.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_texts.dart';
 import 'package:mismetas/features/month/presentation/month_wheel.dart';
@@ -54,6 +55,8 @@ class _MonthPageState extends State<MonthPage> {
           MonthEmpty() => _Message(
             AppLocalizations.of(context).monthWithoutGoals,
             SolMood.asleep,
+            // Las cartas y los logros no necesitan metas.
+            after: const MemoriesEntry(),
           ),
           MonthError() => _Message(
             AppLocalizations.of(context).loadFailed,
@@ -67,10 +70,11 @@ class _MonthPageState extends State<MonthPage> {
 }
 
 class _Message extends StatelessWidget {
-  const _Message(this.text, this.mood);
+  const _Message(this.text, this.mood, {this.after});
 
   final String text;
   final SolMood mood;
+  final Widget? after;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -90,6 +94,7 @@ class _Message extends StatelessWidget {
             textAlign: TextAlign.center,
             style: Theme.of(context).appBarTheme.titleTextStyle,
           ),
+          if (after case final after?) ...[const SizedBox(height: 32), after],
         ],
       ),
     ),
@@ -150,6 +155,16 @@ class _Month extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: DayNoteCard(summary.month.dayAt(day)),
           ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: Column(
+            spacing: 12,
+            children: [
+              YearEntry(state.year, isOver: state.isYearOver),
+              const MemoriesEntry(),
+            ],
+          ),
+        ),
       ],
     );
   }

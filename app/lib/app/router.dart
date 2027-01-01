@@ -21,6 +21,7 @@ import 'package:mismetas/features/companion/presentation/order_page.dart';
 import 'package:mismetas/features/companion/presentation/week_cubit.dart';
 import 'package:mismetas/features/companion/presentation/week_page.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/presentation/areas_cubit.dart';
 import 'package:mismetas/features/goals/presentation/areas_page.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
@@ -32,16 +33,20 @@ import 'package:mismetas/features/goals/presentation/goal_list_page.dart';
 import 'package:mismetas/features/goals/presentation/templates_page.dart';
 import 'package:mismetas/features/goals/presentation/trash_cubit.dart';
 import 'package:mismetas/features/goals/presentation/trash_page.dart';
-import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/journal/presentation/day_note_cubit.dart';
 import 'package:mismetas/features/journal/presentation/day_note_page.dart';
 import 'package:mismetas/features/journal/presentation/journal_cubit.dart';
+import 'package:mismetas/features/journal/presentation/letter_page.dart';
+import 'package:mismetas/features/journal/presentation/memories_cubit.dart';
+import 'package:mismetas/features/journal/presentation/memories_page.dart';
+import 'package:mismetas/features/journal/presentation/write_letter_page.dart';
 import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_page.dart';
 import 'package:mismetas/features/month/presentation/review_cubit.dart';
-import 'package:mismetas/features/month/presentation/review_offer_cubit.dart';
 import 'package:mismetas/features/month/presentation/review_page.dart';
+import 'package:mismetas/features/month/presentation/year_cubit.dart';
+import 'package:mismetas/features/month/presentation/year_page.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/planner/presentation/date_form_page.dart';
 import 'package:mismetas/features/planner/presentation/planner_cubit.dart';
@@ -58,6 +63,7 @@ import 'package:mismetas/features/settings/presentation/pause_all_cubit.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
 import 'package:mismetas/features/timer/presentation/focus_page.dart';
 import 'package:mismetas/features/timer/presentation/focus_sound_cubit.dart';
+import 'package:mismetas/features/today/presentation/offer_cubit.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/today_page.dart';
 
@@ -86,6 +92,10 @@ abstract final class Routes {
   static String editDate(String id) => '/fechas/$id';
   static const tomorrow = '/maniana';
   static String review(Month month) => '/mes/${month.dayAt(1)}';
+  static String year(int year) => '/anual/$year';
+  static const memories = '/recuerdos';
+  static const writeLetter = '/recuerdos/escribir';
+  static String letter(String id) => '/recuerdos/cartas/$id';
   static String day(LocalDate date) => '/dia/$date';
   static const newProject = '/planes/nueva';
   static String project(String id) => '/planes/$id';
@@ -168,7 +178,7 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
           BlocProvider(create: (_) => DayOrderCubit(getIt())),
           BlocProvider(create: (_) => PlannerCubit(getIt())),
           BlocProvider(create: (_) => JournalCubit(getIt())),
-          BlocProvider(create: (_) => ReviewOfferCubit(getIt(), getIt())),
+          BlocProvider(create: (_) => OfferCubit(getIt(), getIt(), getIt())),
         ],
         child: const TodayPage(),
       ),
@@ -273,6 +283,31 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       ),
     ),
     GoRoute(
+      path: '/anual/:numero',
+      builder: (context, state) => BlocProvider(
+        create: (_) => YearCubit(
+          getIt(),
+          getIt(),
+          getIt(),
+          int.parse(state.pathParameters['numero']!),
+        ),
+        child: const YearPage(),
+      ),
+    ),
+    GoRoute(
+      path: Routes.memories,
+      builder: (context, state) => _memories(const MemoriesPage()),
+    ),
+    GoRoute(
+      path: Routes.writeLetter,
+      builder: (context, state) => _memories(const WriteLetterPage()),
+    ),
+    GoRoute(
+      path: Routes.letter(':id'),
+      builder: (context, state) =>
+          _memories(LetterPage(state.pathParameters['id']!)),
+    ),
+    GoRoute(
       path: '/dia/:fecha',
       builder: (context, state) => MultiBlocProvider(
         providers: [
@@ -371,6 +406,9 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
     ),
   ],
 );
+
+Widget _memories(Widget child) =>
+    BlocProvider(create: (_) => MemoriesCubit(getIt(), getIt()), child: child);
 
 Widget _planner(Widget child) => MultiBlocProvider(
   providers: [

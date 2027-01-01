@@ -275,6 +275,13 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-147** La nota, el ánimo y «Preparar mañana» se juntan en «Cerrar el día». En Hoy se ve solo si la persona ya usa los planes o las notas (amplía S-138); la primera nota se escribe desde el día en «Tu mes». Un día de descanso también se puede cerrar, sin «Preparar mañana». Si una nota tiene dos versiones, ese acceso lleva primero a elegir.
 - **S-148** El motivo se ofrece en una hoja al usar «Hoy no puedo». El día ya quedó guardado: cerrarla sin elegir no cambia nada. Al corregir un día anterior no se pregunta.
 - **S-149** Hoy muestra una sola oferta a la vez. Si varias metas pueden subir, se pregunta por la primera y las demás esperan. La revisión del mes deja de ofrecerse al tocar «Ver» o «Ahora no», en ese teléfono.
+- **S-150** «Lo logré» no pide una fecha futura ni repite las metas grandes terminadas: se muestran juntas, de la más reciente a la más antigua, y cada una se elimina donde se creó.
+- **S-151** La mejor racha del año es la más larga de una sola meta, desde 2 días o semanas seguidas, contando solo los de ese año. Una racha en semanas se compara por los días que abarca. El resumen no incluye las metas de «Borradas», igual que «Tu mes».
+- **S-152** El resumen del año se ofrece una vez por año y por teléfono. Un año sin nada cumplido ni logrado no se ofrece, pero se puede abrir. Cinco años después de un 29 de febrero, una carta se puede abrir como máximo el 28.
+- **S-153** La persona aprobó el diseño de la 3.4 el 2027-01-01. A «Recuerdos» se entra al final de «Tu mes», también cuando no hay metas, y Hoy no cambia para quien no lo use.
+- **S-154** Hoy muestra una sola oferta, en este orden: carta, revisión del mes, resumen del año y subir poco a poco. La carta se queda hasta abrirla; las demás se ofrecen una vez.
+- **S-155** Una carta se ofrece para dentro de 1 mes, 6 meses, 1 año u otra fecha, con 6 meses ya elegido. Si ese mes no tiene el mismo día, vale su último día. Borrarla pide confirmar, y salir con una carta a medio escribir también.
+- **S-156** «Tu mes» abre el resumen del año que se mira. En el mes de enero en curso abre el del año anterior, si entonces había metas. Hasta el 25 de diciembre dice «Así va tu 2027»; después, «Así fue tu 2027».
 
 ## Siguiente paso
 

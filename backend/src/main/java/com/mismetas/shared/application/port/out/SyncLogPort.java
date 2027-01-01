@@ -22,7 +22,9 @@ public interface SyncLogPort {
     SPECIAL_DATE,
     DAY_FOCUS,
     DAY_NOTE,
-    MONTH_REVIEW
+    MONTH_REVIEW,
+    LETTER,
+    WIN
   }
 
   /**

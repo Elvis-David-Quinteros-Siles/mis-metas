@@ -26,6 +26,8 @@ class FakeServer {
   final dayFocus = <String, Map<String, dynamic>>{};
   final dayNotes = <String, Map<String, dynamic>>{};
   final monthReviews = <String, Map<String, dynamic>>{};
+  final letters = <String, Map<String, dynamic>>{};
+  final wins = <String, Map<String, dynamic>>{};
   final purged = <String, int>{};
   final challenges = <String, Map<String, dynamic>>{};
   final rewards = <String, Map<String, dynamic>>{};
@@ -195,6 +197,38 @@ class FakeServer {
       return {
         'data': {
           type: {'review': monthReviews[month], 'errors': <Object>[]},
+        },
+      };
+    }
+    if (type.endsWith('Letter')) {
+      final (letter, error) = _letter(
+        type,
+        input,
+        repeats: !_applied.add(operationId),
+      );
+      return {
+        'data': {
+          type: {
+            'letter': letter,
+            'errors': [
+              if (error != null) {'code': error},
+            ],
+          },
+        },
+      };
+    }
+    if (type == 'saveWin') {
+      final id = input['id'] as String;
+      if (_applied.add(operationId)) {
+        wins[id] = {
+          ...input,
+          if (input['removed'] == true) 'text': '',
+          'revision': ++revision,
+        };
+      }
+      return {
+        'data': {
+          type: {'win': wins[id], 'errors': <Object>[]},
         },
       };
     }
@@ -427,6 +461,45 @@ class FakeServer {
         : record.add(input['delta'] as int, target, hour: hour);
   }
 
+  /// Escribir no cambia una que ya existe; abrir y quitar no tienen vuelta atrás.
+  (Map<String, dynamic>?, String?) _letter(
+    String type,
+    Map<String, dynamic> input, {
+    required bool repeats,
+  }) {
+    final id = input['id'] as String;
+    final letter = letters[id];
+    if (type == 'writeLetter') {
+      if (letter != null) return (letter, repeats ? null : 'CONFLICT');
+      return (
+        letters[id] = {
+          ...input,
+          'openedOn': null,
+          'removed': false,
+          'revision': ++revision,
+        },
+        null,
+      );
+    }
+    if (letter == null) return (null, 'NOT_FOUND');
+    if (repeats || letter['removed'] == true) return (letter, null);
+    if (type == 'removeLetter') {
+      letter
+        ..['text'] = ''
+        ..['removed'] = true
+        ..['revision'] = ++revision;
+    } else if (letter['openedOn'] == null) {
+      final openedOn = input['openedOn'] as String;
+      if (openedOn.compareTo(letter['openOn'] as String) < 0) {
+        return (null, 'VALIDATION');
+      }
+      letter
+        ..['openedOn'] = openedOn
+        ..['revision'] = ++revision;
+    }
+    return (letter, null);
+  }
+
   static const _plannerTypes = {
     'saveProject': 'project',
     'saveProjectStep': 'step',
@@ -528,6 +601,8 @@ class FakeServer {
     'dayFocus': dayFocus,
     'dayNotes': dayNotes,
     'monthReviews': monthReviews,
+    'letters': letters,
+    'wins': wins,
   };
 
   Map<String, dynamic> _changes(int since) {

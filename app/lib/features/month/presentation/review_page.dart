@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/sol/sol_header.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
-import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/core/result.dart';
 import 'package:mismetas/features/journal/domain/day_note.dart';
@@ -15,6 +14,7 @@ import 'package:mismetas/features/journal/presentation/journal_texts.dart';
 import 'package:mismetas/features/journal/presentation/mood_sun.dart';
 import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/domain/month_review.dart';
+import 'package:mismetas/features/month/presentation/look_back.dart';
 import 'package:mismetas/features/month/presentation/month_texts.dart';
 import 'package:mismetas/features/month/presentation/review_cubit.dart';
 import 'package:mismetas/features/planner/presentation/planner_look.dart';
@@ -126,8 +126,8 @@ class _ReviewState extends State<_Review> {
                       style: Theme.of(context).textTheme.bodyMedium,
                     )
                   else
-                    _Figures([
-                      _Figure(
+                    Figures([
+                      Figure(
                         Icons.check_rounded,
                         month.fulfilled,
                         texts.reviewFulfilled(month.fulfilled),
@@ -135,7 +135,7 @@ class _ReviewState extends State<_Review> {
                       ),
                       // Lo que está en cero no se muestra (S-89).
                       if (sunny > 0)
-                        _Figure(
+                        Figure(
                           Icons.wb_sunny_outlined,
                           sunny,
                           texts.reviewSunny(sunny),
@@ -160,97 +160,6 @@ class _ReviewState extends State<_Review> {
       ),
     );
   }
-}
-
-/// Lado a lado; con letra grande, una debajo de otra.
-class _Figures extends StatelessWidget {
-  const _Figures(this.figures);
-
-  final List<Widget> figures;
-
-  @override
-  Widget build(BuildContext context) => isLargeText(context)
-      ? Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: figures,
-        )
-      : IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [for (final f in figures) Expanded(child: f)],
-          ),
-        );
-}
-
-class _Figure extends StatelessWidget {
-  const _Figure(this.icon, this.count, this.label, {required this.color});
-
-  final IconData icon;
-  final int count;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return MergeSemantics(
-      child: Card(
-        color: color,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 26),
-              const SizedBox(height: 4),
-              Text(
-                '$count',
-                style: theme.appBarTheme.titleTextStyle?.copyWith(
-                  fontSize: 26,
-                  height: 32 / 26,
-                ),
-              ),
-              Text(
-                label,
-                style: soft(context)
-                    ?.copyWith(color: theme.colorScheme.onSurface),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Box extends StatelessWidget {
-  const _Box(this.title, {required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: bold(Theme.of(context).textTheme.bodyMedium),
-            ),
-          ),
-          child,
-        ],
-      ),
-    ),
-  );
 }
 
 class _Steadiest extends StatelessWidget {
@@ -311,7 +220,7 @@ class _Moods extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    return _Box(
+    return TitledCard(
       texts.yourMoods,
       child: Wrap(
         spacing: 10,
@@ -360,7 +269,7 @@ class _NotesState extends State<_Notes> {
     final style = Theme.of(context).textTheme.bodyMedium;
     final notes = widget.notes;
     final hasMore = !_all && notes.length > _Notes._few;
-    return _Box(
+    return TitledCard(
       texts.yourNotes,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

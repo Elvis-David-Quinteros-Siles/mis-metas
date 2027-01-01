@@ -11,7 +11,9 @@ import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.RestDay;
 import com.mismetas.journal.application.port.out.JournalRepositoryPort;
 import com.mismetas.journal.domain.DayNote;
+import com.mismetas.journal.domain.Letter;
 import com.mismetas.journal.domain.MonthReview;
+import com.mismetas.journal.domain.Win;
 import com.mismetas.planner.application.port.out.PlannerRepositoryPort;
 import com.mismetas.planner.domain.DayFocus;
 import com.mismetas.planner.domain.Project;
@@ -106,6 +108,8 @@ public class ChangesService implements ChangesUseCase {
           List.of(),
           List.of(),
           List.of(),
+          List.of(),
+          List.of(),
           null,
           null,
           List.of(),
@@ -166,6 +170,14 @@ public class ChangesService implements ChangesUseCase {
         kinds.contains(Kind.MONTH_REVIEW)
             ? journal.reviewsSince(userId, sinceRevision, size + 1)
             : List.<MonthReview>of();
+    var changedLetters =
+        kinds.contains(Kind.LETTER)
+            ? journal.lettersSince(userId, sinceRevision, size + 1)
+            : List.<Letter>of();
+    var changedWins =
+        kinds.contains(Kind.WIN)
+            ? journal.winsSince(userId, sinceRevision, size + 1)
+            : List.<Win>of();
     var purged =
         kinds.contains(Kind.PURGED_GOAL)
             ? goals.purgedSince(userId, sinceRevision, size + 1)
@@ -192,6 +204,8 @@ public class ChangesService implements ChangesUseCase {
                 changedDayFocus.stream().map(DayFocus::revision),
                 changedDayNotes.stream().map(DayNote::revision),
                 changedMonthReviews.stream().map(MonthReview::revision),
+                changedLetters.stream().map(Letter::revision),
+                changedWins.stream().map(Win::revision),
                 purged.stream().map(PurgedGoal::revision),
                 changedReminders.stream().map(ReminderSettings::revision))
             .flatMap(Function.identity())
@@ -215,6 +229,8 @@ public class ChangesService implements ChangesUseCase {
         changedDayFocus.stream().filter(p -> p.revision() <= last).toList(),
         changedDayNotes.stream().filter(n -> n.revision() <= last).toList(),
         changedMonthReviews.stream().filter(r -> r.revision() <= last).toList(),
+        changedLetters.stream().filter(l -> l.revision() <= last).toList(),
+        changedWins.stream().filter(w -> w.revision() <= last).toList(),
         garden.filter(g -> g.revision() <= last).orElse(null),
         changedReminders.filter(r -> r.revision() <= last).orElse(null),
         purged.stream().filter(p -> p.revision() <= last).map(PurgedGoal::goalId).toList(),

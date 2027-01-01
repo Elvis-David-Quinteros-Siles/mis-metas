@@ -9,6 +9,7 @@ import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/domain/month_review.dart';
+import 'package:mismetas/features/month/domain/year_summary.dart';
 
 sealed class MonthState extends Equatable {
   const MonthState();
@@ -36,6 +37,8 @@ final class MonthReady extends MonthState {
     required this.focus,
     required this.canGoBack,
     required this.canGoForward,
+    required this.year,
+    required this.isYearOver,
     this.areas = const [],
     this.area,
     this.comparison,
@@ -57,6 +60,10 @@ final class MonthReady extends MonthState {
   /// El mes terminado que se puede revisar: el que se mira, o el anterior.
   final Month? reviewable;
 
+  /// El año cuyo resumen se puede abrir (RF-34.6).
+  final int year;
+  final bool isYearOver;
+
   @override
   List<Object?> get props => [
     summary,
@@ -67,6 +74,8 @@ final class MonthReady extends MonthState {
     area,
     comparison,
     reviewable,
+    year,
+    isYearOver,
   ];
 }
 
@@ -205,6 +214,7 @@ class MonthCubit extends Cubit<MonthState> {
       today: _goals.today,
       where: where,
     );
+    final year = yearOfMonth(_month, first: first, today: _goals.today);
     final finished = _month < _today ? _month : _month.previous;
     emit(
       MonthReady(
@@ -217,6 +227,8 @@ class MonthCubit extends Cubit<MonthState> {
         },
         canGoBack: first < _month,
         canGoForward: _month < _today,
+        year: year,
+        isYearOver: isYearOver(year, _goals.today),
         areas: areas,
         area: area,
         comparison: MonthComparison.of(

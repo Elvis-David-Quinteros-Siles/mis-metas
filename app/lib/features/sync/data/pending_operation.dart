@@ -36,6 +36,11 @@ class PendingOperation {
 
   bool get isReview => row.type == 'saveMonthReview';
 
+  /// Escribir, abrir o quitar una carta.
+  bool get isLetter => row.type.endsWith('Letter');
+
+  bool get isWin => row.type == 'saveWin';
+
   /// Nulo si no es algo planeado.
   PlannerKind? get planned =>
       PlannerKind.values.where((k) => k.operation == row.type).firstOrNull;
@@ -62,9 +67,9 @@ class PendingOperation {
   String? get areaId => payload['areaId'] as String?;
 
   /// Nulo en los horarios de los avisos, los descansos, las áreas, las notas, las
-  /// revisiones y lo planeado.
+  /// revisiones, las cartas, «Lo logré» y lo planeado.
   String? get goalId => switch (row.type) {
-    _ when planned != null => null,
+    _ when planned != null || isLetter || isWin => null,
     'recordCheckIn' ||
     'addAmount' ||
     'saveReward' ||

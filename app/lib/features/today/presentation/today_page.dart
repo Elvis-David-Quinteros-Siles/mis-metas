@@ -19,8 +19,6 @@ import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/journal/presentation/close_day_card.dart';
 import 'package:mismetas/features/journal/presentation/journal_texts.dart';
 import 'package:mismetas/features/journal/presentation/skip_reason_sheet.dart';
-import 'package:mismetas/features/month/presentation/review_cards.dart';
-import 'package:mismetas/features/month/presentation/review_offer_cubit.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/planner/domain/day_agenda.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
@@ -39,6 +37,8 @@ import 'package:mismetas/features/today/presentation/goal_tile.dart';
 import 'package:mismetas/features/today/presentation/day_plans.dart';
 import 'package:mismetas/features/today/presentation/hard_day_sheet.dart';
 import 'package:mismetas/features/today/presentation/off_goal_tile.dart';
+import 'package:mismetas/features/today/presentation/offer_cards.dart';
+import 'package:mismetas/features/today/presentation/offer_cubit.dart';
 import 'package:mismetas/features/today/presentation/today_bloc.dart';
 import 'package:mismetas/features/today/presentation/week_strip.dart';
 
@@ -54,7 +54,7 @@ class _TodayPageState extends State<TodayPage> {
     onResume: () {
       context.read<TodayBloc>().add(const TodayResumed());
       context.read<PlannerCubit>().refresh();
-      context.read<ReviewOfferCubit>().refresh();
+      context.read<OfferCubit>().refresh();
     },
   );
 
@@ -608,8 +608,8 @@ class _Day extends StatelessWidget {
       PlannerError() => const Planner(),
       PlannerReady(:final planner) => planner,
     };
-    final offer = context.watch<ReviewOfferCubit>().state;
-    if (plans == null || offer is ReviewOfferLoading) {
+    final offer = context.watch<OfferCubit>().state;
+    if (plans == null || offer is OfferLoading) {
       return const SliverToBoxAdapter();
     }
     final agenda = DayAgenda.of(plans, plan.date, today: state.today);
@@ -644,9 +644,11 @@ class _Day extends StatelessWidget {
         const SliverToBoxAdapter(child: PreviousAchievements()),
         // Una sola oferta a la vez.
         SliverToBoxAdapter(
-          child: offer is ReviewOffered && state.isToday
-              ? ReviewOfferCard(offer)
-              : const ReminderOffer(),
+          child: OfferCard(
+            state.isToday ? offer : const NoOffer(),
+            today: state.today,
+            otherwise: const ReminderOffer(),
+          ),
         ),
         SpecialDatesToday(agenda.dates, isToday: state.isToday),
         if (plan.goals.isEmpty && plan.off.isEmpty)
@@ -942,7 +944,7 @@ class _GoalRow extends StatelessWidget {
     final hasTime = goal.goal.details.measure is Minutes;
     return GoalTile(
       canOffer:
-          context.select((ReviewOfferCubit c) => c.state is! ReviewOffered) &&
+          context.select((OfferCubit c) => c.state is NoOffer) &&
           context.select((TodayBloc b) => _firstToRaise(b.state)) == id,
       goal: goal,
       order: order,
