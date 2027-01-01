@@ -32,6 +32,11 @@ class ReglasDetectanViolacionesTest {
     comprobar(ReglasDeCapas.HORA_SOLO_DESDE_EL_RELOJ, "ServicioConAdaptador");
   }
 
+  @Test
+  void p37_detectaIaQueUsaLoPlaneado() {
+    comprobar(ReglasDeCapas.IA_SIN_LO_PLANEADO, "IaConTareas");
+  }
+
   private static void comprobar(ArchRule regla, String claseIncorrecta) {
     var resultado = regla.evaluate(EJEMPLOS);
     assertThat(resultado.hasViolation()).isTrue();

@@ -53,23 +53,26 @@
   - 🧪 7 días no seguidos, «Ahora no», bajar, llegar al final, valor que se pasaría del final
 - [x] **T185** 👤 Mostrar el diseño; después llevar los tres ritmos al formulario, a Hoy y al detalle
   - 🧪 «1 de 3 esta semana», grupo de completas, texto sobre sustancias siempre visible, lector de pantalla
-- [ ] **T186** Probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T186** Probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2027-01-01: dos teléfonos contra la imagen del servidor, con los tres ritmos y cortes de conexión. Pasan las 12 pruebas con tres semillas
+  - Medido el 2027-01-01 en GitHub, tres veces cada una: la parte 3.1 cumple RNF-02 en dos y `main` en una. Alternadas en la misma máquina, el percentil 95 no empeora: no hay retroceso. Las demás pasaron de 300 ms por la máquina (P-31)
+  - Publicada el 2027-01-01: servidor con la migración V14 y app 0.3.1 (15), por enlace directo. La ficha del portafolio sigue en la 13
 
 **Revisión:** la persona crea una meta de 3 veces por semana y nunca la ve como atrasada.
 
 ## Parte 3.2: planes (RF-30, RF-31)
 
-- [ ] **T190** Probar y crear metas grandes, pasos, tareas y fechas en el dominio de la app
+- [x] **T190** Probar y crear metas grandes, pasos, tareas y fechas en el dominio de la app
   - 🧪 Tarea que pasa de día, 29 de febrero, paso siguiente, terminar y volver a abrir
-- [ ] **T191** Crear el módulo `planner` en el servidor · V15
+- [x] **T191** Crear el módulo `planner` en el servidor · V15
   - 🧪 Recurso ajeno, paso de una meta grande quitada, más de 3 elegidas, textos vacíos al quitar, registros limpios (RNF-15)
-- [ ] **T192** Quitar las tareas hechas hace 30 días en la limpieza diaria
-- [ ] **T193** Crear el esquema 11 de Drift y la sincronización
+- [x] **T192** Quitar las tareas hechas hace 30 días en la limpieza diaria
+- [x] **T193** Crear el esquema 11 de Drift y la sincronización
   - 🧪 Un paso espera a su meta grande; los dos teléfonos reordenan pasos
-- [ ] **T194** Agregar las fechas especiales al aviso de mañana
+- [x] **T194** Agregar las fechas especiales al aviso de mañana
   - 🧪 Día sin metas, aviso apagado, nombre oculto en la pantalla bloqueada (RF-06.8, S-117)
-- [ ] **T195** 👤 Mostrar el diseño; después crear metas grandes y sus pasos
-- [ ] **T196** Crear tareas, fechas y «Preparar mañana», y mostrarlos en Hoy
+- [x] **T195** 👤 Mostrar el diseño; después crear metas grandes y sus pasos
+- [x] **T196** Crear tareas, fechas y «Preparar mañana», y mostrarlos en Hoy
   - 🧪 Orden: rescate, elegidas, importantes; orden de la IA (S-116); imágenes de la versión 2 sin cambios (RNF-16)
 - [ ] **T197** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
 

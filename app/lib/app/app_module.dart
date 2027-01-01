@@ -42,6 +42,9 @@ import 'package:mismetas/features/goals/domain/goals_repository.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/onboarding/domain/guide.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
+import 'package:mismetas/features/planner/data/planner_repository_impl.dart';
+import 'package:mismetas/features/planner/domain/planner_repository.dart';
+import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
 import 'package:mismetas/features/progress/data/progress_repository_impl.dart';
 import 'package:mismetas/features/progress/domain/progress_repository.dart';
 import 'package:mismetas/features/progress/domain/progress_use_cases.dart';
@@ -204,6 +207,14 @@ abstract class AppModule {
       AreaUseCases(repository, newUuidV7);
 
   @lazySingleton
+  PlannerRepository plannerRepository(AppDatabase database) =>
+      PlannerRepositoryImpl(database, newUuidV7);
+
+  @lazySingleton
+  PlannerUseCases plannerUseCases(PlannerRepository repository) =>
+      PlannerUseCases(repository, newUuidV7, DateTime.now);
+
+  @lazySingleton
   CompanionRepository companionRepository(Dio secured) =>
       CompanionRepositoryImpl(secured);
 
@@ -289,8 +300,9 @@ abstract class AppModule {
   ReminderUseCases reminderUseCases(
     RemindersRepository repository,
     GoalsRepository goals,
+    PlannerRepository planner,
     PhoneReminders phone,
-  ) => ReminderUseCases(repository, goals, phone, DateTime.now);
+  ) => ReminderUseCases(repository, goals, planner, phone, DateTime.now);
 
   @injectable
   RemindersCubit remindersCubit(ReminderUseCases reminders) =>

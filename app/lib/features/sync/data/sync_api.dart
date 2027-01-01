@@ -14,6 +14,7 @@ typedef OperationAnswer = ({
   Json? reward,
   Json? challenge,
   Json? area,
+  Json? planned,
 });
 
 class SyncApi {
@@ -27,6 +28,14 @@ class SyncApi {
   static const _checkIn =
       'id goalId localDate status skipped amount target revision';
   static const _area = 'id name style removed revision';
+  static const _project =
+      'id name why areaId dueOn finishedOn removed revision';
+  static const _projectStep =
+      'id projectId text position plannedOn doneOn removed revision';
+  static const _task = 'id text plannedOn doneOn removed revision';
+  static const _specialDate =
+      'id name date yearly remindBefore removed revision';
+  static const _dayFocus = 'localDate itemIds revision';
   static const _restDay = 'localDate resting revision';
 
   static const _reward =
@@ -47,6 +56,11 @@ class SyncApi {
     'addAmount': ('AmountInput', 'checkIn { $_checkIn }'),
     'setRestDay': ('RestDayInput', 'restDay { $_restDay }'),
     'saveArea': ('AreaInput', 'area { $_area }'),
+    'saveProject': ('ProjectInput', 'project { $_project }'),
+    'saveProjectStep': ('ProjectStepInput', 'step { $_projectStep }'),
+    'saveTask': ('TaskInput', 'task { $_task }'),
+    'saveSpecialDate': ('SpecialDateInput', 'specialDate { $_specialDate }'),
+    'setDayFocus': ('DayFocusInput', 'dayFocus { $_dayFocus }'),
     'updateReminders': ('ReminderInput', 'reminders { $_reminders }'),
     'saveReward': ('RewardInput', 'reward { $_reward }'),
     'startChallenge': ('StartChallengeInput', 'challenge { $_challenge }'),
@@ -78,6 +92,7 @@ class SyncApi {
       reward: payload['reward'] as Json?,
       challenge: payload['challenge'] as Json?,
       area: payload['area'] as Json?,
+      planned: payload[operation.planned?.answer] as Json?,
     );
   }
 
@@ -103,6 +118,9 @@ class SyncApi {
       'query(\$since: Int!) { changes(sinceRevision: \$since) { '
       'goals { $_goal } checkIns { $_checkIn } '
       'restDays { $_restDay } areas { $_area } '
+      'projects { $_project } projectSteps { $_projectStep } '
+      'tasks { $_task } specialDates { $_specialDate } '
+      'dayFocus { $_dayFocus } '
       'challenges { $_challenge } rewards { $_reward } '
       'garden { purgedDays } '
       'reminders { $_reminders } '

@@ -54,5 +54,15 @@ final class ReglasDeCapas {
           .callMethod(System.class, "currentTimeMillis")
           .allowEmptyShould(true);
 
+  /** La IA no recibe tareas, pasos, fechas ni notas (P-37). */
+  static final ArchRule IA_SIN_LO_PLANEADO =
+      noClasses()
+          .that()
+          .resideInAPackage("..ai..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("..planner..", "..journal..")
+          .allowEmptyShould(true);
+
   private ReglasDeCapas() {}
 }

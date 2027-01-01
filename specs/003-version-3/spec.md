@@ -257,6 +257,16 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-129** En «Tu mes», una meta de veces por semana cuenta las veces que pedía cada semana; lo que pase de ahí se ve en la rueda y no sube el porcentaje. La semana actual cuenta solo lo cumplido, como hoy en S-52. A la IA no se le dice cuántas veces por semana pide ni que es un hábito para dejar: P-25 no lo incluye.
 - **S-130** Para proponer subir cuentan los días hechos con el valor actual, no los de versión mínima: proponer más después de una semana difícil sería lo contrario de ayudar. Al aceptar, el nuevo valor vale desde hoy. Una meta en pausa no recibe propuestas. Al aceptar el valor final se celebra y la subida termina.
 - **S-131** Diseño de la parte 3.1, aprobado por la persona el 2027-01-01 junto con S-128 y S-130. El formulario empieza por «Hacer algo» o «Dejar algo», y «¿Cuándo?» elige entre días fijos y veces por semana; al dejar algo solo hay días fijos. La propuesta de subir aparece en Hoy, dentro de la meta. El detalle muestra el avance de la semana, el total de días logrados o la subida, según la meta.
+- **S-132** Una tarea o un paso con fecha se ve en Hoy desde ese día hasta hacerse, y hecho, hasta terminar el día en que se marcó. Sin fecha no aparece en Hoy. En los días anteriores solo se ve lo que se hizo ese día.
+- **S-133** Solo se termina una meta grande con todos sus pasos hechos. Agregarle un paso o desmarcar uno la vuelve a poner en marcha. Siempre le queda al menos un paso. Eliminarla no tiene vuelta atrás: se van también sus pasos, y un cambio que llegue después de otro teléfono se descarta.
+- **S-134** Ordenar un paso cambia solo ese paso, para no deshacer lo que otro teléfono marcó en los demás.
+- **S-135** El recuerdo de una fecha especial se programa con un año de antelación, no con 14 días: llega aunque la persona no abra la app, no tenga metas o las tenga en pausa. En un aviso sin nombres se dice solo que hay una fecha especial.
+- **S-136** Diseño de la parte 3.2, aprobado por la persona el 2027-01-01. «+» pregunta primero qué agregar: meta, tarea, meta grande o fecha especial. «Planes» es una pestaña de «Mis metas», con las metas grandes terminadas al final; pasan también a «Lo logré» cuando exista, en la parte 3.4. Los pasos se ordenan con el lápiz, que guarda juntos el nombre, el orden y lo que se quitó; la fecha de un paso se pone al tocarlo.
+- **S-137** Al terminar una meta grande sin desmarcar nada se celebra una sola vez. Volver a ponerla en marcha y terminarla otra vez la celebra de nuevo.
+- **S-138** En Hoy, la entrada a «Preparar mañana» se ve solo si la persona ya usa los planes, para cumplir RNF-16. En «Planes» está siempre. En un día de descanso no se ofrece en Hoy.
+- **S-139** Lo elegido va en «Lo primero», en el orden en que se eligió; una meta en rescate se queda arriba, y una tarea hecha no cambia de sitio. Si hay un orden aceptado con la IA, «Lo primero» no aparece y las tareas quedan en su sección (S-116).
+- **S-140** En un día anterior, las tareas hechas solo se leen: desmarcarlas ahí las haría saltar a hoy.
+- **S-141** Una fecha especial que no se repite y ya pasó sigue en «Planes», al final, hasta que la persona la elimine.
 
 ## Siguiente paso
 

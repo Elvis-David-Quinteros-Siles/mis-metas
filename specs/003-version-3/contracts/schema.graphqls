@@ -141,7 +141,9 @@ input SpecialDateInput {
 type DayFocus { localDate: Date! itemIds: [ID!]! revision: Int! }
 input DayFocusInput { localDate: Date! itemIds: [ID!]! }
 
+"Una meta grande ya quitada no vuelve: responde cómo está, sin error (S-133)."
 type ProjectPayload { project: Project errors: [UserError!]! }
+"NOT_FOUND si su meta grande no existe o ya se quitó."
 type ProjectStepPayload { step: ProjectStep errors: [UserError!]! }
 type TaskPayload { task: Task errors: [UserError!]! }
 type SpecialDatePayload { specialDate: SpecialDate errors: [UserError!]! }

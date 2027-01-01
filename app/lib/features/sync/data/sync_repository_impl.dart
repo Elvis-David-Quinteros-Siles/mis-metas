@@ -11,6 +11,7 @@ import 'package:mismetas/features/goals/data/goal_mapper.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
 import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/planner/data/planner_store.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/sync/data/pending_operation.dart';
@@ -27,7 +28,8 @@ class SyncRepositoryImpl implements SyncRepository {
     required this._timeZone,
     required this._newId,
     required this._now,
-  }) : _goals = GoalStore(_db);
+  }) : _goals = GoalStore(_db),
+       _planner = PlannerStore(_db);
 
   final AppDatabase _db;
   final SyncApi _api;
@@ -37,6 +39,7 @@ class SyncRepositoryImpl implements SyncRepository {
   final String Function() _newId;
   final DateTime Function() _now;
   final GoalStore _goals;
+  final PlannerStore _planner;
 
   @override
   Stream<PendingChanges> watchPending() {
@@ -178,6 +181,9 @@ class SyncRepositoryImpl implements SyncRepository {
       await _saveCheckIns(checkIns);
       await _saveRestDays((page['restDays'] as List).cast<Json>());
       await _saveAreas((page['areas'] as List).cast<Json>());
+      for (final kind in PlannerKind.values) {
+        await _savePlanned(kind, (page[kind.changes] as List).cast<Json>());
+      }
       await _saveChallenges((page['challenges'] as List).cast<Json>());
       await _saveRewards((page['rewards'] as List).cast<Json>());
       // Se celebra al marcar en este teléfono, no lo que llega de otro (S-92).
@@ -211,6 +217,7 @@ class SyncRepositoryImpl implements SyncRepository {
     if (rejected.any((o) => o.isReminders)) {
       await _db.delete(_db.reminderRows).go();
     }
+    await _forgetPlanned(rejected);
     // Áreas que el servidor nunca recibió: las metas que las usan van sin área.
     final rejectedAreas = [
       for (final o in rejected)
@@ -359,6 +366,12 @@ class SyncRepositoryImpl implements SyncRepository {
         if (answer.checkIn case final checkIn?) await _saveCheckIns([checkIn]);
         if (answer.restDay case final restDay?) await _saveRestDays([restDay]);
         if (answer.area case final area?) await _saveAreas([area]);
+        if ((operation.planned, answer.planned) case (
+          final kind?,
+          final planned?,
+        )) {
+          await _savePlanned(kind, [planned]);
+        }
         if (answer.challenge case final challenge?) {
           if (operation.isChallengeStart) {
             await _adoptChallenge(operation.row.entityId, challenge);
@@ -486,6 +499,53 @@ class SyncRepositoryImpl implements SyncRepository {
             ),
       ]),
     );
+  }
+
+  /// Si falta enviar un cambio de lo mismo, vale el de este teléfono.
+  Future<void> _savePlanned(PlannerKind kind, List<Json> items) async {
+    if (items.isEmpty) return;
+    for (final json in items) {
+      if (kind != PlannerKind.project || json['removed'] != true) continue;
+      // Una meta grande quitada no vuelve, y lo suyo ya no se envía (S-133).
+      final id = json['id'] as String;
+      for (final o in await _pending()) {
+        if (o.projectId == id) {
+          await _db.delete(_db.pendingOperations).delete(o.row);
+        }
+      }
+      await _planner.removeStepsOf(id);
+    }
+    final pending = {
+      for (final o in await _pending())
+        if (o.planned == kind) o.row.entityId: o.payload,
+    };
+    for (final json in items) {
+      await _planner.write(
+        kind,
+        pending[json[kind.key]] ?? json,
+        revision: json['revision'] as int,
+      );
+    }
+  }
+
+  /// Quita lo planeado que el servidor no aceptó. Lo que sí esté en la cuenta
+  /// volverá a llegar. Los pasos de una meta grande que nunca llegó se van con
+  /// ella.
+  Future<void> _forgetPlanned(List<PendingOperation> rejected) async {
+    for (final o in rejected) {
+      final kind = o.planned;
+      if (kind == null) continue;
+      final id = o.row.entityId;
+      if (kind == PlannerKind.project && !await _planner.isProjectKnown(id)) {
+        for (final other in await _pending()) {
+          if (other.projectId == id) {
+            await _db.delete(_db.pendingOperations).delete(other.row);
+          }
+        }
+        await _planner.removeStepsOf(id);
+      }
+      await _planner.delete(kind, id);
+    }
   }
 
   /// Otro teléfono ya había empezado un reto en esa meta: el de aquí pasa a ser

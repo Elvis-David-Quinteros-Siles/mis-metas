@@ -191,12 +191,12 @@ class GoalsRepositoryImpl implements GoalsRepository {
         ),
       );
 
-  Stream<void> _onChange() => _db
-      .customSelect(
-        'select 1',
-        readsFrom: {_db.goals, _db.goalSchedules, _db.checkIns, _db.restDays},
-      )
-      .watch();
+  Stream<void> _onChange() => _db.watchTables({
+    _db.goals,
+    _db.goalSchedules,
+    _db.checkIns,
+    _db.restDays,
+  });
 
   Future<StoredGoal?> _find(String id) async {
     final goal = await _goals.find(id);

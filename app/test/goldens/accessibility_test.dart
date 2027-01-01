@@ -18,6 +18,7 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/progress/domain/plant.dart';
 import 'package:mismetas/features/progress/domain/reward.dart';
@@ -28,6 +29,7 @@ import '../support/fake_auth_repository.dart';
 import '../support/fake_coach.dart';
 import '../support/fake_companion.dart';
 import '../support/fake_goals_repository.dart';
+import '../support/fake_planner.dart';
 import '../support/fake_preferences.dart';
 import '../support/fake_progress_repository.dart';
 import '../support/fake_timer.dart';
@@ -130,6 +132,55 @@ FakeGoalsRepository _metas() {
     ),
   ]);
 }
+
+List<PlannerItem> _planes() => [
+  for (final (meta, nombre, area, fin, hechos, pasos) in [
+    (
+      'tesis',
+      'Escribir mi tesis',
+      1,
+      d('2026-12-20'),
+      3,
+      [
+        'Elegir el tema',
+        'Hablar con mi tutora',
+        'Buscar 10 libros',
+        'Reunir las notas',
+        'Escribir el primer capítulo',
+      ],
+    ),
+    (
+      'cuarto',
+      'Arreglar el cuarto',
+      4,
+      null,
+      1,
+      ['Ordenar', 'Elegir la pintura', 'Pintar', 'Poner las cortinas'],
+    ),
+    ('carnet', 'Sacar el carnet', null, null, 1, ['Inscribirme']),
+  ]) ...[
+    Project(
+      id: meta,
+      name: nombre,
+      areaId: area == null ? null : Area.builtIn[area].id,
+      dueOn: fin,
+      finishedOn: meta == 'carnet' ? d('2026-12-10') : null,
+    ),
+    for (final (i, paso) in pasos.indexed)
+      ProjectStep(
+        id: '$meta-$i',
+        projectId: meta,
+        text: paso,
+        position: (i + 1) * 1024,
+        plannedOn: switch (paso) {
+          'Reunir las notas' => d('2026-12-25'),
+          'Escribir el primer capítulo' => d('2027-01-15'),
+          _ => null,
+        },
+        doneOn: i < hechos ? d('2026-12-10') : null,
+      ),
+  ],
+];
 
 /// Ocho metas con algunos días sueltos sin marcar.
 FakeGoalsRepository _mes() {
@@ -438,8 +489,7 @@ void main() {
       await ver(find.byTooltip('Ver «Correr»'));
       await imagen('hoy');
 
-      await tester.tap(find.byTooltip('Nueva meta'));
-      await tester.pumpAndSettle();
+      await nuevaMeta(tester);
       await tocar(find.text('Veces por semana'));
       await imagen('formulario_semana');
       await tocar(find.text('Más detalles'));
@@ -874,6 +924,157 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('rnf03 las metas grandes son accesibles: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        FakeGoalsRepository(),
+        planner: FakePlanner(_planes()),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> foto(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> tocar(Finder que) async {
+        if (que.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            que,
+            100,
+            scrollable: find.byType(Scrollable).last,
+          );
+        }
+        await tester.ensureVisible(que);
+        await tester.pumpAndSettle();
+        await tester.tap(que);
+        await tester.pumpAndSettle();
+      }
+
+      await tocar(find.byTooltip('Mis metas'));
+      await tocar(find.text('Planes'));
+      await foto('planes');
+      await tocar(find.text('Escribir mi tesis'));
+      await foto('meta_grande');
+      await tocar(find.byTooltip('Editar'));
+      await foto('meta_grande_editar');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Ya lo hice'));
+      await tocar(find.text('Escribir el primer capítulo'));
+      await foto('paso');
+      await tocar(find.text('Guardar'));
+      await tocar(find.text('Ya lo hice'));
+      await tocar(find.text('Sí, ¡la logré!'));
+      await foto('lograda');
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 las tareas y las fechas son accesibles: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final hoy = d('2026-12-25');
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          for (final (id, momento) in [
+            ('Leer 10 páginas', DayPart.morning),
+            ('Meditar', DayPart.night),
+          ])
+            TrackedGoal(goalOf(id: id, text: id, dayPart: momento), {
+              for (var atras = 1; atras < 4; atras++)
+                hoy.addDays(-atras): CheckInStatus.done,
+            }),
+        ]),
+        planner: FakePlanner([
+          ..._planes().take(6),
+          Task(id: 'luz', text: 'Pagar la luz', plannedOn: hoy, doneOn: hoy),
+          Task(id: 'd', text: 'Llamar al dentista', plannedOn: hoy.addDays(1)),
+          const Task(id: 'f', text: 'Ordenar las fotos'),
+          SpecialDate(
+            id: 'mama',
+            name: 'Cumpleaños de mamá',
+            date: d('2020-12-25'),
+            yearly: true,
+          ),
+          SpecialDate(
+            id: 'boda',
+            name: 'Boda de Ana',
+            date: d('2027-02-20'),
+            yearly: false,
+            remindBefore: 1,
+          ),
+          DayFocus(hoy, const ['Leer 10 páginas']),
+          DayFocus(hoy.addDays(1), const ['Leer 10 páginas', 'd']),
+        ]),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> foto(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> verlo(Finder que, [int lista = 0]) async {
+        if (que.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            que,
+            100,
+            scrollable: find.byType(Scrollable).at(lista),
+          );
+        }
+        await Scrollable.ensureVisible(tester.element(que), alignment: 0.1);
+        await tester.pumpAndSettle();
+      }
+
+      await foto('planes_hoy');
+      await verlo(find.text('Tareas'));
+      await foto('planes_tareas');
+      await tester.tap(find.byTooltip('Agregar'));
+      await tester.pumpAndSettle();
+      await foto('agregar');
+      await verlo(find.text('Tarea'), 1);
+      await tester.tap(find.text('Tarea'));
+      await tester.pumpAndSettle();
+      await foto('tarea_nueva');
+      await tester.tapAt(const Offset(180, 5));
+      await tester.pumpAndSettle();
+      await verlo(find.text('Preparar mañana'));
+      await tester.tap(find.text('Preparar mañana'));
+      await tester.pumpAndSettle();
+      await foto('manana');
+      await tester.tap(find.text('Listo, a descansar'));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, 5000),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Mis metas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Planes'));
+      await tester.pumpAndSettle();
+      await verlo(find.text('Tareas'));
+      await foto('planes_pestana');
+      await verlo(find.text('Cumpleaños de mamá'));
+      await foto('planes_fechas');
+      await verlo(find.text('Boda de Ana'));
+      await tester.tap(find.text('Boda de Ana'));
+      await tester.pumpAndSettle();
+      await foto('fecha_especial');
+      handle.dispose();
+    });
+
     testWidgets('rnf03 las áreas y la pausa son accesibles: $nombre', (
       tester,
     ) async {
@@ -938,8 +1139,7 @@ void main() {
       await tester.tap(find.text('Hoy'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Nueva meta'));
-      await tester.pumpAndSettle();
+      await nuevaMeta(tester);
       await tocar(find.text('Partir de una plantilla'));
       await revisar('plantillas_area');
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();

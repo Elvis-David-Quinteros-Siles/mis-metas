@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
+import 'package:mismetas/app/option_switch.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
@@ -12,6 +13,7 @@ import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/presentation/area_look.dart';
 import 'package:mismetas/features/goals/presentation/goal_list_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/planner/presentation/plans_view.dart';
 
 enum _Filter { area, dayPart, status }
 
@@ -25,6 +27,7 @@ class GoalListPage extends StatefulWidget {
 class _GoalListPageState extends State<GoalListPage> {
   final _query = TextEditingController();
   _Filter? _open;
+  bool _showsPlans = false;
 
   @override
   void dispose() {
@@ -47,7 +50,28 @@ class _GoalListPageState extends State<GoalListPage> {
     final texts = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(texts.goalListTitle)),
-      body: BlocBuilder<GoalListCubit, GoalListState>(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+            child: OptionSwitch(
+              options: {false: texts.goalsTab, true: texts.plansTab},
+              selected: _showsPlans,
+              onSelected: (plans) {
+                FocusScope.of(context).unfocus();
+                setState(() => _showsPlans = plans);
+              },
+            ),
+          ),
+          Expanded(child: _showsPlans ? const PlansView() : _goals(texts)),
+        ],
+      ),
+    );
+  }
+
+  Widget _goals(AppLocalizations texts) =>
+      BlocBuilder<GoalListCubit, GoalListState>(
         builder: (context, state) => switch (state) {
           GoalListLoading() => const SizedBox.shrink(),
           GoalListError() => _Message(texts.loadFailed),
@@ -76,9 +100,7 @@ class _GoalListPageState extends State<GoalListPage> {
             ],
           ),
         },
-      ),
-    );
-  }
+      );
 
   Widget _search(AppLocalizations texts, GoalListReady state) {
     final filter = state.filter;

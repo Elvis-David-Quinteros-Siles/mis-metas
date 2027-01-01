@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:mismetas/core/database/app_database.dart';
+import 'package:mismetas/features/planner/data/planner_store.dart';
 
 /// Una operación de la cola, con sus datos ya leídos.
 class PendingOperation {
@@ -31,6 +32,17 @@ class PendingOperation {
 
   bool get isChallengeEnd => row.type == 'endChallenge';
 
+  /// Nulo si no es algo planeado.
+  PlannerKind? get planned =>
+      PlannerKind.values.where((k) => k.operation == row.type).firstOrNull;
+
+  /// La meta grande que esta operación cambia, o la de su paso.
+  String? get projectId => switch (planned) {
+    PlannerKind.project => row.entityId,
+    PlannerKind.step => payload['projectId'] as String,
+    _ => null,
+  };
+
   /// Si cambia la meta misma, y no algo suyo.
   bool get isGoal => row.type.endsWith('Goal');
 
@@ -38,14 +50,16 @@ class PendingOperation {
   String? get photoId => payload['photoId'] as String?;
 
   /// Lo que detiene si el servidor la rechaza: los cambios de la misma meta,
-  /// del mismo descanso, de la misma área o de los avisos.
-  String get subject => goalId ?? row.entityId;
+  /// de la misma meta grande, del mismo descanso, de la misma área o de los
+  /// avisos.
+  String get subject => goalId ?? projectId ?? row.entityId;
 
-  /// El área que esta operación pone en la meta.
+  /// El área que esta operación pone en la meta o en la meta grande.
   String? get areaId => payload['areaId'] as String?;
 
-  /// Nulo en los horarios de los avisos, los descansos y las áreas.
+  /// Nulo en los horarios de los avisos, los descansos, las áreas y lo planeado.
   String? get goalId => switch (row.type) {
+    _ when planned != null => null,
     'recordCheckIn' ||
     'addAmount' ||
     'saveReward' ||

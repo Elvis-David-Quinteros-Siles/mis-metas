@@ -1,9 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/core/ids.dart';
+import 'package:mismetas/features/planner/data/planner_repository_impl.dart';
+import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
+import 'package:mismetas/features/reminders/domain/reminder_use_cases.dart';
+import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 
+import '../../support/fake_reminders.dart';
 import '../../support/fake_server.dart';
+import '../../support/goals.dart';
 import '../../support/phone.dart';
 
 void main() {
@@ -36,6 +42,40 @@ void main() {
     await dos.sync.run();
     expect(await horario(dos), temprano);
     expect(await uno.queue, isEmpty);
+  });
+
+  test('rf31.5 una fecha guardada se programa sola', () async {
+    final telefono = FakePhoneReminders();
+    final cubit = RemindersCubit(
+      ReminderUseCases(
+        avisos(uno),
+        uno.goalsRepository,
+        PlannerRepositoryImpl(uno.db, newUuidV7),
+        telefono,
+        uno.now,
+      ),
+    )..start();
+    addTearDown(cubit.close);
+    Future<void> hasta(bool Function() listo) async {
+      for (var i = 0; i < 100 && !listo(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    await uno.planner.addDate(
+      DateDraft(
+        name: 'Mamá',
+        date: d('1960-12-28'),
+        yearly: true,
+        remindBefore: 1,
+      ),
+    );
+    await hasta(() => telefono.plan.isNotEmpty);
+    expect(telefono.plan.single.at, DateTime(2026, 12, 27, 7, 40));
+    final fecha = (await uno.planner.watch().first).dates.single;
+    await uno.planner.removeDate(fecha);
+    await hasta(() => telefono.plan.isEmpty);
+    expect(telefono.plan, isEmpty);
   });
 
   test('lo que falta enviar no se pierde al recibir', () async {

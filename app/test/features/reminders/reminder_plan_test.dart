@@ -3,6 +3,7 @@ import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/reminders/domain/reminder_plan.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
 
@@ -178,6 +179,99 @@ void main() {
   test('las horas se leen y se escriben como en el servidor', () {
     expect('${const ReminderTime(7, 5)}', '07:05');
     expect(ReminderTime.parse('20:40:00'), const ReminderTime(20, 40));
+  });
+
+  group('rf31.5 las fechas especiales', () {
+    SpecialDate fecha(String dia, int? antes, {bool cadaAnio = true}) =>
+        SpecialDate(
+          id: '$dia $antes',
+          name: dia,
+          date: d(dia),
+          yearly: cadaAnio,
+          remindBefore: antes,
+        );
+    List<PlannedReminder> conFechas(
+      List<SpecialDate> fechas, {
+      List<TrackedGoal> metas = const [],
+      ReminderSettings ajustes = horarios,
+      DateTime? ahora,
+    }) => [
+      for (final r in planReminders(
+        metas,
+        ajustes,
+        ahora ?? temprano,
+        dates: fechas,
+      ))
+        if (r.dates.isNotEmpty) r,
+    ];
+
+    test('van con el aviso de la mañana, con los días que faltan', () {
+      final plan = conFechas(
+        [
+          fecha('1960-12-25', 0),
+          fecha('1960-12-26', 1),
+          fecha('1961-01-01', 7),
+        ],
+        metas: [meta()],
+      );
+      expect(plan.first.kind, ReminderKind.morning);
+      expect(plan.first.at, DateTime(2026, 12, 25, 7, 40));
+      expect(plan.first.goals, ['a']);
+      expect(plan.first.dates, [
+        (name: '1960-12-25', daysLeft: 0),
+        (name: '1960-12-26', daysLeft: 1),
+        (name: '1961-01-01', daysLeft: 7),
+      ]);
+    });
+
+    test('s117 llegan también sin metas, o con todas en pausa', () {
+      final enPausa = TrackedGoal(goalOf().paused(GoalPause(hoy)), const {});
+      for (final metas in [
+        <TrackedGoal>[],
+        [enPausa],
+      ]) {
+        final plan = planReminders(
+          metas,
+          horarios,
+          temprano,
+          dates: [fecha('1960-12-28', 1)],
+        );
+        expect(plan, hasLength(1));
+        expect(plan.single.at, DateTime(2026, 12, 27, 7, 40));
+        expect(plan.single.goals, isEmpty);
+        expect(plan.single.isGeneral, isFalse);
+      }
+    });
+
+    test('s117 con el aviso de la mañana apagado no llegan', () {
+      final soloNoche = horarios.copyWith(morningEnabled: false);
+      expect(conFechas([fecha('1960-12-28', 1)], ajustes: soloNoche), isEmpty);
+    });
+
+    test('sin recuerdo, o si ya pasó, tampoco', () {
+      expect(conFechas([fecha('1960-12-28', null)]), isEmpty);
+      expect(conFechas([fecha('2026-12-24', 0, cadaAnio: false)]), isEmpty);
+      expect(
+        conFechas([
+          fecha('2026-12-25', 0, cadaAnio: false),
+        ], ahora: DateTime(2026, 12, 25, 9)),
+        isEmpty,
+      );
+    });
+
+    test('s135 se programan con un año de antelación', () {
+      final plan = conFechas([fecha('1960-06-10', 7)], metas: [meta()]);
+      expect(plan.single.at, DateTime(2027, 6, 3, 7, 40));
+      expect(plan.single.goals, isEmpty);
+      final todo = planReminders(
+        [meta()],
+        horarios,
+        temprano,
+        dates: [fecha('1960-06-10', 7)],
+      );
+      expect(todo, hasLength(31));
+      expect({for (final r in todo) r.id}, hasLength(31));
+    });
   });
 
   test('rf16.4 no hay avisos en un descanso, tampoco si es mañana', () {

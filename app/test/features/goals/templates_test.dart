@@ -44,8 +44,7 @@ void main() {
   testWidgets('rf26.5 se parte de una plantilla y se cambia', (tester) async {
     final metas = FakeGoalsRepository();
     await pumpApp(tester, metas);
-    await tester.tap(find.byTooltip('Nueva meta'));
-    await tester.pumpAndSettle();
+    await nuevaMeta(tester);
     await tocar(tester, 'Partir de una plantilla');
     await tocar(tester, 'Aprender');
     expect(find.text('Caminar 10 minutos'), findsNothing);
@@ -87,8 +86,7 @@ void main() {
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Nueva meta'));
-    await tester.pumpAndSettle();
+    await nuevaMeta(tester);
     expect(find.textContaining('Ya tienes varias metas'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Otra');
     await tester.pumpAndSettle();

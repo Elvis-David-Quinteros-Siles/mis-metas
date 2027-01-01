@@ -49,8 +49,7 @@ void main() {
 
   testWidgets('s56 el cielo y Sol muestran el momento elegido', (tester) async {
     await pumpApp(tester, FakeGoalsRepository());
-    await tester.tap(find.byTooltip('Nueva meta'));
-    await tester.pumpAndSettle();
+    await nuevaMeta(tester);
     SolScene escena() => tester.widget<SolScene>(find.byType(SolScene));
     final siempre = escena().stage;
     // Se ve sin abrir «Más detalles».
@@ -72,8 +71,7 @@ void main() {
       ..devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await pumpApp(tester, FakeGoalsRepository());
-    await tester.tap(find.byTooltip('Nueva meta'));
-    await tester.pumpAndSettle();
+    await nuevaMeta(tester);
     // S-38: ninguno queda solo en otra fila en una pantalla de 360.
     expect({
       for (var i = 0; i < 7; i++)

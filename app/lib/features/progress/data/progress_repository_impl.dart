@@ -22,20 +22,16 @@ class ProgressRepositoryImpl implements ProgressRepository {
 
   @override
   Stream<Progress> watch() => _db
-      .customSelect(
-        'select 1',
-        readsFrom: {
-          _db.goals,
-          _db.goalSchedules,
-          _db.checkIns,
-          _db.restDays,
-          _db.challenges,
-          _db.rewards,
-          _db.celebrations,
-          _db.appStates,
-        },
-      )
-      .watch()
+      .watchTables({
+        _db.goals,
+        _db.goalSchedules,
+        _db.checkIns,
+        _db.restDays,
+        _db.challenges,
+        _db.rewards,
+        _db.celebrations,
+        _db.appStates,
+      })
       .asyncMap((_) => _db.transaction(_read))
       .distinct();
 

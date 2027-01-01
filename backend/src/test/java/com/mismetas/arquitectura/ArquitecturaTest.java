@@ -12,4 +12,5 @@ class ArquitecturaTest {
   @ArchTest static final ArchRule aplicacion = ReglasDeCapas.APLICACION_SOLO_DOMINIO_Y_PUERTOS;
   @ArchTest static final ArchRule adaptadores = ReglasDeCapas.ADAPTADORES_INDEPENDIENTES;
   @ArchTest static final ArchRule reloj = ReglasDeCapas.HORA_SOLO_DESDE_EL_RELOJ;
+  @ArchTest static final ArchRule ia = ReglasDeCapas.IA_SIN_LO_PLANEADO;
 }

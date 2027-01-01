@@ -182,8 +182,7 @@ void main() {
   testWidgets('s45 no interrumpe a quien ya está escribiendo', (tester) async {
     servidor.firstDownload = true;
     await abrir(tester);
-    await tester.tap(find.byTooltip('Nueva meta'));
-    await tester.pumpAndSettle();
+    await nuevaMeta(tester);
     servidor.firstDownload = false;
     await tester.pumpAndSettle();
     expect(pregunta, findsNothing);

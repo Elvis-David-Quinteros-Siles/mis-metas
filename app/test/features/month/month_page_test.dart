@@ -46,8 +46,7 @@ void main() {
 
   testWidgets('s50 «+» crea una meta también desde Tu mes', (tester) async {
     await abrir(tester);
-    await tester.tap(find.byTooltip('Nueva meta'));
-    await tester.pumpAndSettle();
+    await nuevaMeta(tester);
     expect(find.text('¿Qué quieres hacer?'), findsOneWidget);
   });
 

@@ -21,6 +21,9 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/planner/domain/planner.dart';
+import 'package:mismetas/features/planner/domain/planner_repository.dart';
+import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
 import 'package:mismetas/features/progress/domain/progress.dart';
 import 'package:mismetas/features/reminders/data/reminders_repository_impl.dart';
 import 'package:mismetas/features/reminders/domain/reminder_settings.dart';
@@ -492,6 +495,106 @@ void main() {
       await esperarIguales();
     },
   );
+
+  test('rf30 rf31 lo planeado llega al otro teléfono, con cortes', () async {
+    for (final red in redes) {
+      red.cuts = true;
+    }
+    Future<Planner> ver(Phone telefono) => telefono.planner.watch().first;
+    void bien(PlannerResult resultado) =>
+        expect(resultado, isA<Ok<void, PlannerFailure>>());
+    final hoy = uno.planner.today;
+    final maniana = hoy.addDays(1);
+
+    final tesis = (await uno.planner.createProject(
+      ProjectDraft(name: 'Mi tesis 🎓', why: 'Para graduarme', dueOn: maniana),
+      ['Tema', 'Notas', 'Borrador'],
+    ) as Ok<Project, PlannerFailure>).value;
+    bien(await uno.planner.addTask('Pagar la luz', plannedOn: hoy));
+    bien(await uno.planner.addTask('Ordenar las fotos'));
+    bien(
+      await uno.planner.addDate(
+        DateDraft(
+          name: 'Boda de Ana',
+          date: hoy.addDays(40),
+          yearly: true,
+          remindBefore: 7,
+        ),
+      ),
+    );
+    final luz = (await ver(uno)).tasks
+        .singleWhere((t) => t.text == 'Pagar la luz');
+    bien(await uno.planner.choose(maniana, [luz.id, tesis.id]));
+    // Cada intento puede perder la petición o su respuesta.
+    for (var i = 0; i < 20; i++) {
+      await uno.sync.run();
+      await dos.sync.run();
+    }
+    for (final red in redes) {
+      red.cuts = false;
+    }
+    await sincronizar([uno, dos]);
+    await esperarIguales();
+    final recibido = await ver(dos);
+    expect(recibido, await ver(uno));
+    expect(recibido.projects.single.project, tesis);
+    expect(recibido.projects.single.steps, hasLength(3));
+    expect(recibido.tasks, hasLength(2));
+    expect(recibido.dates.single.remindBefore, 7);
+    expect(recibido.focusOn(maniana), [luz.id, tesis.id]);
+
+    // Sin conexión, uno marca un paso y el otro cambia el orden.
+    final pasos = recibido.projects.single.steps;
+    bien(
+      await uno.planner.markStep(
+        recibido.projects.single,
+        pasos.first,
+        done: true,
+      ),
+    );
+    bien(
+      await dos.planner.reviseProject(
+        recibido.projects.single,
+        ProjectDraft(name: 'Tesis', why: tesis.why, dueOn: tesis.dueOn),
+        [
+          for (final paso in [pasos[2], pasos[0], pasos[1]])
+            StepDraft(paso.text, id: paso.id),
+        ],
+        removed: const {},
+      ),
+    );
+    bien(await dos.planner.markTask(luz, done: true));
+    await sincronizar([uno, dos, uno]);
+    await esperarIguales();
+    final junto = await ver(uno);
+    expect(junto, await ver(dos));
+    expect(junto.projects.single.project.name, 'Tesis');
+    expect(
+      [for (final p in junto.projects.single.steps) p.text],
+      ['Borrador', 'Tema', 'Notas'],
+    );
+    expect(junto.projects.single.done, 1);
+    expect(junto.tasks.singleWhere((t) => t.id == luz.id).doneOn, hoy);
+
+    // Terminarla pide todos los pasos; después se quita todo.
+    for (final paso in junto.projects.single.steps.where((p) => !p.isDone)) {
+      bien(await uno.planner.markStep(junto.projects.single, paso, done: true));
+    }
+    bien(await uno.planner.finish((await ver(uno)).projects.single));
+    await sincronizar([uno, dos]);
+    expect((await ver(dos)).projects.single.project.finishedOn, hoy);
+    final todo = await ver(dos);
+    bien(await dos.planner.removeProject(todo.projects.single.project));
+    for (final tarea in todo.tasks) {
+      bien(await dos.planner.removeTask(tarea));
+    }
+    bien(await dos.planner.removeDate(todo.dates.single));
+    await sincronizar([dos, uno]);
+    await esperarIguales();
+    final vacio = await ver(uno);
+    expect(vacio, await ver(dos));
+    expect([vacio.projects, vacio.tasks, vacio.dates], everyElement(isEmpty));
+  });
 
   test('rf12.1 un cambio rechazado se aparta y se puede descartar', () async {
     desfase = const Duration(days: -5); // El teléfono tiene mal la fecha.

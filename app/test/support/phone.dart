@@ -17,6 +17,8 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/planner/data/planner_repository_impl.dart';
+import 'package:mismetas/features/planner/domain/planner_use_cases.dart';
 import 'package:mismetas/features/progress/data/progress_repository_impl.dart';
 import 'package:mismetas/features/progress/domain/progress_use_cases.dart';
 import 'package:mismetas/features/sync/data/sync_api.dart';
@@ -32,6 +34,11 @@ class Phone {
     goalsRepository = GoalsRepositoryImpl(db, newUuidV7, now);
     goals = GoalUseCases(goalsRepository, newUuidV7, now);
     areas = AreaUseCases(AreasRepositoryImpl(db, newUuidV7), newUuidV7);
+    planner = PlannerUseCases(
+      PlannerRepositoryImpl(db, newUuidV7),
+      newUuidV7,
+      now,
+    );
     progress = ProgressUseCases(
       ProgressRepositoryImpl(db, newUuidV7),
       newUuidV7,
@@ -73,6 +80,7 @@ class Phone {
   late final GoalsRepositoryImpl goalsRepository;
   late final GoalUseCases goals;
   late final AreaUseCases areas;
+  late final PlannerUseCases planner;
   late final ProgressUseCases progress;
   late final PhotosRepositoryImpl photos;
 

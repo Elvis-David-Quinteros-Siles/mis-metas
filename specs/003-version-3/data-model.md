@@ -47,7 +47,7 @@ Los tres campos `ramp_` van juntos o son nulos.
 
 | Campo | Tipo | Reglas |
 | --- | --- | --- |
-| `id` | uuid | Clave primaria, creada por la app |
+| `id` | uuid | Creado por la app. Clave primaria junto con `user_id`, como en `areas`: así un id ajeno no se distingue de uno nuevo |
 | `name` | text | De 1 a 120 caracteres |
 | `why` | text | Opcional, hasta 300 |
 | `area_id` | uuid | Como en `goals` |
@@ -58,10 +58,10 @@ Los tres campos `ramp_` van juntos o son nulos.
 
 | Campo | Tipo | Reglas |
 | --- | --- | --- |
-| `id` | uuid | Clave primaria, creada por la app |
+| `id` | uuid | Como en `projects` |
 | `project_id` | uuid | → `projects`, del mismo dueño |
 | `text` | text | De 1 a 120 caracteres |
-| `position` | integer | Orden. Si dos coinciden, decide el `id` |
+| `position` | integer | Orden, con espacio entre uno y otro para mover un solo paso (S-134). Si dos coinciden, decide el `id` |
 | `planned_on` | date | Opcional (RF-30.3) |
 | `done_on` | date | Nulo si falta |
 
@@ -69,7 +69,7 @@ Los tres campos `ramp_` van juntos o son nulos.
 
 | Campo | Tipo | Reglas |
 | --- | --- | --- |
-| `id` | uuid | Clave primaria, creada por la app |
+| `id` | uuid | Como en `projects` |
 | `text` | text | De 1 a 120 caracteres |
 | `planned_on` | date | Nulo: «Algún día» |
 | `done_on` | date | Nulo si falta. A los 30 días, la limpieza la quita |
@@ -78,7 +78,7 @@ Los tres campos `ramp_` van juntos o son nulos.
 
 | Campo | Tipo | Reglas |
 | --- | --- | --- |
-| `id` | uuid | Clave primaria, creada por la app |
+| `id` | uuid | Como en `projects` |
 | `name` | text | De 1 a 60 caracteres |
 | `on_date` | date | |
 | `yearly` | boolean | |

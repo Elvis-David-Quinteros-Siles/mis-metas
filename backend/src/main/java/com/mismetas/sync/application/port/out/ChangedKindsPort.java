@@ -13,6 +13,11 @@ public interface ChangedKindsPort {
     REWARD,
     CHALLENGE,
     AREA,
+    PROJECT,
+    PROJECT_STEP,
+    TASK,
+    SPECIAL_DATE,
+    DAY_FOCUS,
     GARDEN,
     REMINDERS,
     PURGED_GOAL

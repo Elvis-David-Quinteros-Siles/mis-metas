@@ -60,6 +60,45 @@ void main() {
     expect(datos(llamadas.last)['body'], 'Leer, Caminar');
   });
 
+  group('rf31.5 una fecha especial', () {
+    PlannedReminder aviso(List<String> metas, List<DateNotice> fechas) =>
+        PlannedReminder(ReminderKind.morning, manana.at, metas, dates: fechas);
+    const mama = (name: 'Cumpleaños de mamá', daysLeft: 1);
+    Future<Object?> texto(PlannedReminder aviso, {bool nombres = false}) async {
+      await avisos.replace([aviso], PhoneReminderOptions(showGoals: nombres));
+      return datos(llamadas.last)['body'];
+    }
+
+    test('rf06.8 no dice cuál es si la persona no lo activó', () async {
+      expect(
+        await texto(aviso(['Leer'], [mama])),
+        'Hoy tienes 1 meta. Y hay una fecha especial que recordar.',
+      );
+      expect(
+        await texto(aviso([], [mama])),
+        'Hay una fecha especial que recordar.',
+      );
+      expect('${llamadas.map((l) => l.arguments)}', isNot(contains('mamá')));
+    });
+
+    test('dice cuál es y cuánto falta si lo activó', () async {
+      expect(
+        await texto(aviso(['Leer', 'Caminar'], [mama]), nombres: true),
+        'Leer, Caminar\nMañana: Cumpleaños de mamá',
+      );
+      expect(
+        await texto(
+          aviso([], [
+            (name: 'Boda', daysLeft: 0),
+            (name: 'Viaje', daysLeft: 7),
+          ]),
+          nombres: true,
+        ),
+        'Hoy: Boda\nEn 7 días: Viaje',
+      );
+    });
+  });
+
   test('rf06.9 el general empieza en su día y se repite cada 24 h', () async {
     await avisos.replace([general], normal);
     final llamada = llamadas.last;
