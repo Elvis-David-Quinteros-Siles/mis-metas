@@ -62,7 +62,7 @@
 
 ## Parte 3.2: planes (RF-30, RF-31)
 
-- [ ] **T190** Probar y crear metas grandes, pasos, tareas y fechas en el dominio de la app
+- [x] **T190** Probar y crear metas grandes, pasos, tareas y fechas en el dominio de la app
   - 🧪 Tarea que pasa de día, 29 de febrero, paso siguiente, terminar y volver a abrir
 - [ ] **T191** Crear el módulo `planner` en el servidor · V15
   - 🧪 Recurso ajeno, paso de una meta grande quitada, más de 3 elegidas, textos vacíos al quitar, registros limpios (RNF-15)
