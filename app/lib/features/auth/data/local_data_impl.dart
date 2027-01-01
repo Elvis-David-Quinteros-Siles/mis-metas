@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/photo_files.dart';
 import 'package:mismetas/features/auth/domain/local_data.dart';
+import 'package:mismetas/features/planner/data/planner_store.dart';
 
 class LocalDataImpl implements LocalData {
   const LocalDataImpl(this._database, this._photos);
@@ -40,6 +41,7 @@ class LocalDataImpl implements LocalData {
     await _database.delete(_database.checkIns).go();
     await _database.delete(_database.restDays).go();
     await _database.delete(_database.areas).go();
+    await PlannerStore(_database).clear();
     await _database.delete(_database.challenges).go();
     await _database.delete(_database.rewards).go();
     await _database.delete(_database.celebrations).go();

@@ -67,7 +67,7 @@
 - [x] **T191** Crear el módulo `planner` en el servidor · V15
   - 🧪 Recurso ajeno, paso de una meta grande quitada, más de 3 elegidas, textos vacíos al quitar, registros limpios (RNF-15)
 - [ ] **T192** Quitar las tareas hechas hace 30 días en la limpieza diaria
-- [ ] **T193** Crear el esquema 11 de Drift y la sincronización
+- [x] **T193** Crear el esquema 11 de Drift y la sincronización
   - 🧪 Un paso espera a su meta grande; los dos teléfonos reordenan pasos
 - [ ] **T194** Agregar las fechas especiales al aviso de mañana
   - 🧪 Día sin metas, aviso apagado, nombre oculto en la pantalla bloqueada (RF-06.8, S-117)

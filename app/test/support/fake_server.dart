@@ -18,6 +18,11 @@ class FakeServer {
   final checkIns = <String, Map<String, dynamic>>{};
   final restDays = <String, Map<String, dynamic>>{};
   final areas = <String, Map<String, dynamic>>{};
+  final projects = <String, Map<String, dynamic>>{};
+  final projectSteps = <String, Map<String, dynamic>>{};
+  final tasks = <String, Map<String, dynamic>>{};
+  final specialDates = <String, Map<String, dynamic>>{};
+  final dayFocus = <String, Map<String, dynamic>>{};
   final purged = <String, int>{};
   final challenges = <String, Map<String, dynamic>>{};
   final rewards = <String, Map<String, dynamic>>{};
@@ -158,6 +163,19 @@ class FakeServer {
       return {
         'data': {
           type: {'area': areas[id], 'errors': <Object>[]},
+        },
+      };
+    }
+    if (_plannerTypes[type] case final name?) {
+      final entity = _planner(type, input, repeats: !_applied.add(operationId));
+      return {
+        'data': {
+          type: {
+            name: entity,
+            'errors': [
+              if (entity == null) {'code': 'NOT_FOUND'},
+            ],
+          },
         },
       };
     }
@@ -350,6 +368,58 @@ class FakeServer {
     return target == null ? null : record.add(input['delta'] as int, target);
   }
 
+  static const _plannerTypes = {
+    'saveProject': 'project',
+    'saveProjectStep': 'step',
+    'saveTask': 'task',
+    'saveSpecialDate': 'specialDate',
+    'setDayFocus': 'dayFocus',
+  };
+
+  Map<String, dynamic>? _planner(
+    String type,
+    Map<String, dynamic> input, {
+    required bool repeats,
+  }) {
+    final (table, field) = switch (type) {
+      'saveProject' => (projects, 'id'),
+      'saveProjectStep' => (projectSteps, 'id'),
+      'saveTask' => (tasks, 'id'),
+      'saveSpecialDate' => (specialDates, 'id'),
+      _ => (dayFocus, 'localDate'),
+    };
+    final key = input[field] as String;
+    // Una meta grande quitada no vuelve (S-133).
+    if (repeats || (type == 'saveProject' && table[key]?['removed'] == true)) {
+      return table[key];
+    }
+    if (type == 'saveProjectStep' &&
+        projects[input['projectId']]?['removed'] != false) {
+      return null;
+    }
+    Map<String, dynamic> emptied(Map<String, dynamic> row) => {
+      ...row,
+      if (row.containsKey('name')) 'name': '',
+      if (row.containsKey('why')) 'why': null,
+      if (row.containsKey('text')) 'text': '',
+    };
+    table[key] = {
+      if (input['removed'] == true) ...emptied(input) else ...input,
+      'revision': ++revision,
+    };
+    if (type == 'saveProject' && input['removed'] == true) {
+      for (final step in projectSteps.values.where(
+        (s) => s['projectId'] == key && s['removed'] == false,
+      )) {
+        step
+          ..['text'] = ''
+          ..['removed'] = true
+          ..['revision'] = ++revision;
+      }
+    }
+    return table[key];
+  }
+
   Map<String, dynamic>? _progress(
     String type,
     Map<String, dynamic> input, {
@@ -391,12 +461,22 @@ class FakeServer {
     };
   }
 
+  Map<String, Map<String, Map<String, dynamic>>> get _plannerTables => {
+    'projects': projects,
+    'projectSteps': projectSteps,
+    'tasks': tasks,
+    'specialDates': specialDates,
+    'dayFocus': dayFocus,
+  };
+
   Map<String, dynamic> _changes(int since) {
     final revisions = [
       ...goals.values.map((g) => g['revision'] as int),
       ...checkIns.values.map((c) => c['revision'] as int),
       ...restDays.values.map((r) => r['revision'] as int),
       ...areas.values.map((a) => a['revision'] as int),
+      for (final table in _plannerTables.values)
+        ...table.values.map((p) => p['revision'] as int),
       ...challenges.values.map((c) => c['revision'] as int),
       ...rewards.values.map((r) => r['revision'] as int),
       ...purged.values,
@@ -410,6 +490,8 @@ class FakeServer {
       'checkIns': [...checkIns.values.where((c) => isIn(c['revision'] as int))],
       'restDays': [...restDays.values.where((r) => isIn(r['revision'] as int))],
       'areas': [...areas.values.where((a) => isIn(a['revision'] as int))],
+      for (final MapEntry(:key, :value) in _plannerTables.entries)
+        key: [...value.values.where((p) => isIn(p['revision'] as int))],
       'challenges': [
         ...challenges.values.where((c) => isIn(c['revision'] as int)),
       ],

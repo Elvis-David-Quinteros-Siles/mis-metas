@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/core/database/app_database.dart';
 import 'package:mismetas/core/ids.dart';
 import 'package:mismetas/features/goals/data/goal_store.dart';
+import 'package:mismetas/features/planner/data/planner_repository_impl.dart';
+import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/progress/data/progress_repository_impl.dart';
 
 import 'support/goals.dart';
@@ -128,6 +130,10 @@ void main() {
       expect(meta.amounts[d('2026-12-25')]!.amount, 3);
       expect(meta.restDays, {d('2026-12-26')});
       expect(await base.select(base.areas).get(), isEmpty);
+      expect(
+        await PlannerRepositoryImpl(base, newUuidV7).watch().first,
+        Planner.of(const []),
+      );
       final pendiente = await base.select(base.pendingOperations).getSingle();
       expect(pendiente.operationId, 'o');
       expect(pendiente.payload, '{"id":"c","goalId":"m"}');

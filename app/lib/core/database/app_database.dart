@@ -150,6 +150,88 @@ class Celebrations extends Table {
   Set<Column<Object>> get primaryKey => {goalId, milestone};
 }
 
+/// Metas grandes. Quitar una borra sus textos y guarda `removed`; lo mismo en
+/// los pasos, las tareas y las fechas especiales.
+@DataClassName('ProjectRow')
+class Projects extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get why => text().nullable()();
+  TextColumn get areaId => text().nullable()();
+  TextColumn get dueOn => text().nullable()();
+
+  /// Nulo mientras está en marcha.
+  TextColumn get finishedOn => text().nullable()();
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Sin referencia: un paso puede llegar antes que su meta grande.
+@DataClassName('ProjectStepRow')
+class ProjectSteps extends Table {
+  TextColumn get id => text()();
+  TextColumn get projectId => text()();
+  TextColumn get content => text().named('text')();
+  IntColumn get position => integer()();
+  TextColumn get plannedOn => text().nullable()();
+  TextColumn get doneOn => text().nullable()();
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('TaskRow')
+class Tasks extends Table {
+  TextColumn get id => text()();
+  TextColumn get content => text().named('text')();
+
+  /// Nulo: «Algún día».
+  TextColumn get plannedOn => text().nullable()();
+  TextColumn get doneOn => text().nullable()();
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('SpecialDateRow')
+class SpecialDates extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get onDate => text()();
+  BoolColumn get yearly => boolean()();
+
+  /// 0, 1 o 7 días antes. Nulo: sin recuerdo.
+  IntColumn get remindBefore => integer().nullable()();
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Lo que va primero en una fecha.
+@DataClassName('DayFocusRow')
+class DayFocusRows extends Table {
+  TextColumn get localDate => text()();
+
+  /// Los ids, en orden y en JSON.
+  TextColumn get itemIds => text()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  String get tableName => 'day_focus';
+
+  @override
+  Set<Column<Object>> get primaryKey => {localDate};
+}
+
 /// Cambios que todavía no recibió el servidor, en orden.
 @DataClassName('PendingOperationRow')
 class PendingOperations extends Table {
@@ -157,7 +239,8 @@ class PendingOperations extends Table {
   TextColumn get operationId => text().unique()();
   TextColumn get type => text()();
 
-  /// En un descanso, su fecha. Al terminar un reto, el id de la meta.
+  /// En un descanso o en lo elegido para un día, su fecha. Al terminar un reto,
+  /// el id de la meta.
   TextColumn get entityId => text()();
 
   /// Datos de la operación, con los nombres del esquema GraphQL.
@@ -276,6 +359,11 @@ enum StateKey {
     CheckIns,
     RestDays,
     Areas,
+    Projects,
+    ProjectSteps,
+    Tasks,
+    SpecialDates,
+    DayFocusRows,
     Challenges,
     Rewards,
     Celebrations,
@@ -290,7 +378,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -343,6 +431,13 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(goals, goals.rampTo);
         await migrator.addColumn(goals, goals.rampBy);
         await migrator.addColumn(goals, goals.rampSince);
+      }
+      if (from < 11) {
+        await migrator.createTable(projects);
+        await migrator.createTable(projectSteps);
+        await migrator.createTable(tasks);
+        await migrator.createTable(specialDates);
+        await migrator.createTable(dayFocusRows);
       }
       // La versión anterior descartó lo que no conocía: se recibe de nuevo.
       await forgetRevision();
