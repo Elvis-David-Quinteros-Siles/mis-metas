@@ -25,7 +25,7 @@ void main() {
   group('la pausa en una meta', () {
     final meta = goalOf(days: {1, 3, 5});
 
-    test('rf26.1 con fecha final vuelve sola al día siguiente', () {
+    test('rf26.4 con fecha final vuelve sola al día siguiente', () {
       final pausa = GoalPause(hoy, d('2027-01-03'));
       final enPausa = meta.paused(pausa);
       expect(enPausa.pauseAt(hoy), pausa);

@@ -8,7 +8,7 @@ App Android para recordar y cumplir metas diarias en unos 10 segundos: abrir, ma
 - Versión 1: `specs/001-version-1/`. Sigue vigente en lo que la 2 no cambia
 - **Solo Android.** No se crea carpeta `ios/`, `web/` ni de escritorio.
 - Versión 2: `specs/002-version-2/`, con sus cuatro partes publicadas. Cada carpeta tiene `spec.md`, `plan.md`, `data-model.md`, `contracts/schema.graphqls`, `tasks.md` y `verificacion.md`, que dice cómo se comprobó cada requisito y qué falta
-- Versión 3: `specs/003-version-3/`, aprobada. Las partes se hacen de una en una; el avance está en `tasks.md`.
+- Versión 3: `specs/003-version-3/`, con sus cinco partes publicadas y su `verificacion.md`. Falta la lista del teléfono
 - La versión 4 no está autorizada, ni siquiera como preparación.
 
 ## Constitución
@@ -47,10 +47,10 @@ mis-metas/
 ├── specs/{001-version-1, 002-version-2, 003-version-3}/
 ├── backend/                    Spring Boot, paquete com.mismetas
 │   └── <módulo>/{domain, application/{port/in, port/out, service}, adapter/{in, out}}
-│                               módulos: goal progress auth media ai reminder sync shared
+│                               módulos: goal progress planner journal auth media ai reminder sync shared
 └── app/                        Flutter
     └── lib/{app, core, features/<función>/{domain, data, presentation}}
-                                funciones: auth onboarding today month goals progress reminders coach companion settings sync timer
+                                funciones: auth onboarding today month goals progress planner journal reminders coach companion settings sync timer
 ```
 
 ## Comandos

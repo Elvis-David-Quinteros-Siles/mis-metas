@@ -1,8 +1,10 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/journal/domain/day_note.dart';
+import 'package:mismetas/features/journal/presentation/mood_sun.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
 
 import '../../support/fake_goals_repository.dart';
@@ -108,6 +110,31 @@ void main() {
         DayNote(hoy, text: 'Cené en casa', mood: Mood.calm),
       );
       expect(find.text('Ya lo anotaste. Puedes cambiarlo.'), findsOneWidget);
+    });
+
+    testWidgets('rf32.2 los cinco tienen dibujo y nombre, sin rojo', (
+      tester,
+    ) async {
+      await abrir(tester, planes: tarea);
+      await tocar(tester, 'Cerrar el día');
+      expect(
+        tester.widgetList<MoodSun>(find.byType(MoodSun)).map((s) => s.mood),
+        containsAll(Mood.values),
+      );
+      for (final nombre in [
+        'Radiante',
+        'Feliz',
+        'En calma',
+        'Con cansancio',
+        'Un día duro',
+      ]) {
+        final texto = find.text(nombre);
+        expect(texto, findsOneWidget);
+        expect(
+          tester.renderObject<RenderParagraph>(texto).text.style?.color,
+          isNot(Theme.of(tester.element(texto)).colorScheme.error),
+        );
+      }
     });
 
     testWidgets('rf32.1 se puede cerrar sin elegir nada', (tester) async {

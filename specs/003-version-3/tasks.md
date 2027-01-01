@@ -112,12 +112,12 @@
 - [x] **T212** Crear el esquema 13 de Drift y la sincronización
 - [x] **T213** 👤 Mostrar el diseño; después crear «Recuerdos» y el resumen del año
   - 🧪 El lector de pantalla tampoco lee una carta cerrada; orden de las ofertas en Hoy
-- [ ] **T214** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T214** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
 
 **Revisión:** la persona escribe una carta y no puede leerla antes de su fecha.
 
 ## Cierre
 
-- [ ] **T220** Recorrer los criterios RF-25 a RF-34 y anotar en `verificacion.md` la prueba de cada uno
+- [x] **T220** Recorrer los criterios RF-25 a RF-34 y anotar en `verificacion.md` la prueba de cada uno
 - [ ] **T221** Comprobar RNF-01 a RNF-17 y la lista del teléfono · 👤
-- [ ] **T222** Actualizar `CLAUDE.md`, la guía y la restauración de copias con las tablas nuevas
+- [x] **T222** Actualizar `CLAUDE.md`, la guía y la restauración de copias con las tablas nuevas

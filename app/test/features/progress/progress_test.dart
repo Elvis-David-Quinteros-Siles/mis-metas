@@ -42,6 +42,23 @@ void main() {
       expect(const Plant(5000).daysToNext, isNull);
     });
 
+    test('rf27.6 una meta semanal suma para la planta, el logro y el reto', () {
+      // Cuatro días en una semana que pide tres: el extra también suma.
+      final semanal = TrackedGoal(goalOf(weeklyTimes: 3), {
+        for (final dia in ['07', '08', '10', '11', '14', '16', '18'])
+          d('2026-12-$dia'): CheckInStatus.done,
+      });
+      expect(Plant.of([semanal]).days, 7);
+      expect(Achievement.of(semanal).first.isReached, isTrue);
+      final reto = Challenge(
+        id: 'r',
+        goalId: semanal.goal.id,
+        days: 21,
+        startedOn: d('2026-12-08'),
+      );
+      expect(reto.progress(semanal), 6);
+    });
+
     test('rf18.2 un día sin cumplir no la encoge', () {
       final antes = cumplida(10);
       final despues = TrackedGoal(antes.goal, {
