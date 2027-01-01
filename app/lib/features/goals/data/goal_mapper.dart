@@ -75,16 +75,22 @@ extension GoalToData on Goal {
   };
 
   /// Solo los campos que cambiaron desde [old].
-  Map<String, Object?> toUpdateInput(Goal old) {
+  Map<String, Object?> toUpdateInput(Goal old, LocalDate today) {
     final before = old.details;
-    final schedule = schedules
-        .where((s) => !old.schedules.contains(s))
-        .firstOrNull;
+    final sameDays =
+        schedules.length == old.schedules.length &&
+        schedules.every(old.schedules.contains);
     return {
       'id': id,
       'baseRevision': old.revision,
       if (details.text != before.text) 'text': details.text,
-      if (schedule != null) ..._scheduleInput(schedule),
+      if (!sameDays)
+        ...switch (pauseAt(today)) {
+          null => _scheduleInput(schedules.last),
+          GoalPause(:final from, :final until) => {
+            'pause': {'from': '$from', 'until': until?.toString()},
+          },
+        },
       if (details.dayPart != before.dayPart)
         'dayPart': details.dayPart.wireName,
       if (details.cue != before.cue) 'cue': details.cue,

@@ -1,4 +1,4 @@
-# Los contratos de specs/001-version-1 y specs/002-version-2 juntos: allí se cambian primero.
+# Los contratos de specs/001-version-1, 002-version-2 y 003-version-3 juntos: allí se cambian primero.
 
 "Fecha local sin hora: 2026-12-25"
 scalar Date
@@ -72,7 +72,7 @@ type Goal {
   revision: Int!
 }
 
-"Días programados desde effectiveFrom hasta el siguiente Schedule. days vacío: la meta estaba en «Borradas» (RF-05.6)."
+"Días programados desde effectiveFrom hasta el siguiente Schedule. days vacío: la meta estaba en «Borradas» (RF-05.6) o en pausa (RF-26.3)."
 type Schedule { effectiveFrom: Date! days: [Weekday!]! }
 
 type CheckIn {
@@ -247,7 +247,15 @@ input UpdateGoalInput {
   unit: String
   durationMinutes: Int
   important: Boolean
+  "No va junto con days. Para reanudar se envía days con los días que tenía y effectiveFrom."
+  pause: PauseInput
 }
+
+"""
+La meta no toca desde from hasta until, los dos incluidos. until nulo: sin fecha final.
+Se guarda como un Schedule sin días, que la app 13 ya entiende.
+"""
+input PauseInput { from: Date! until: Date }
 
 input CheckInInput {
   id: ID!

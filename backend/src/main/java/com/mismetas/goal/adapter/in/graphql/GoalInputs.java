@@ -5,6 +5,7 @@ import com.mismetas.goal.application.port.in.Change;
 import com.mismetas.goal.application.port.in.CreateGoalCommand;
 import com.mismetas.goal.application.port.in.RecordCheckInCommand;
 import com.mismetas.goal.application.port.in.UpdateGoalCommand;
+import com.mismetas.goal.application.port.in.UpdateGoalCommand.Pause;
 import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
@@ -67,7 +68,8 @@ final class GoalInputs {
       ArgumentValue<String> unit,
       ArgumentValue<Integer> durationMinutes,
       ArgumentValue<Boolean> important,
-      ArgumentValue<LocalDate> restartedOn) {
+      ArgumentValue<LocalDate> restartedOn,
+      Pause pause) {
 
     UpdateGoalCommand toCommand() {
       return new UpdateGoalCommand(
@@ -85,7 +87,8 @@ final class GoalInputs {
           change(important),
           days.isOmitted() ? Change.keep() : Change.to(Weekday.toDomain(days.value())),
           effectiveFrom,
-          change(restartedOn));
+          change(restartedOn),
+          pause);
     }
 
     private static <T> Change<T> change(ArgumentValue<T> argument) {

@@ -317,7 +317,8 @@ class SyncTest {
         Change.keep(),
         Change.keep(),
         null,
-        Change.keep());
+        Change.keep(),
+        null);
   }
 
   private static RecordCheckInCommand marcar(Goal meta, UUID id, LocalDate fecha) {

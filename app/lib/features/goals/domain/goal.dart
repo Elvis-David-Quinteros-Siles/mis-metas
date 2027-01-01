@@ -6,7 +6,7 @@ enum DayPart { morning, afternoon, night, anytime }
 const everyDay = {1, 2, 3, 4, 5, 6, 7};
 
 /// Días programados desde una fecha, de 1 (lunes) a 7 (domingo). Sin días, la
-/// meta estaba en «Borradas» (RF-05.6).
+/// meta estaba en «Borradas» (RF-05.6) o en pausa (RF-26.3).
 final class Schedule extends Equatable {
   const Schedule(this.effectiveFrom, this.days);
 
@@ -24,6 +24,18 @@ final class Schedule extends Equatable {
 
   @override
   List<Object?> get props => [effectiveFrom, days];
+}
+
+/// Las fechas en que una meta no toca, las dos incluidas. [until] es nulo si no
+/// tiene fecha final (RF-26.1).
+final class GoalPause extends Equatable {
+  const GoalPause(this.from, [this.until]);
+
+  final LocalDate from;
+  final LocalDate? until;
+
+  @override
+  List<Object?> get props => [from, until];
 }
 
 /// Cómo se cuenta una meta que no se marca de una vez. Nunca tiene cantidad y
@@ -126,6 +138,9 @@ final class Goal extends Equatable {
 
   static const trashTime = Duration(days: 30);
 
+  /// Cuándo vuelve una meta en pausa sin fecha final. Igual que en el servidor.
+  static final never = LocalDate(9999, 12, 31);
+
   final String id;
   final GoalDetails details;
 
@@ -153,13 +168,55 @@ final class Goal extends Equatable {
 
   Goal restarted(LocalDate today) => _copy(restartedOn: today);
 
-  Goal reschedule(Set<int> days, LocalDate from) => _copy(
+  /// Los días de esa fecha o, si está en pausa, los que tendrá al volver.
+  Set<int> plannedDays(LocalDate date) => daysOn(date).isNotEmpty
+      ? daysOn(date)
+      : schedules
+                .where((s) => s.effectiveFrom > date && s.days.isNotEmpty)
+                .firstOrNull
+                ?.days ??
+            const {};
+
+  /// La pausa en curso o la que empieza después de [today].
+  GoalPause? pauseAt(LocalDate today) {
+    for (final (index, schedule) in schedules.indexed) {
+      if (schedule.days.isNotEmpty) continue;
+      final back = schedules.elementAtOrNull(index + 1)?.effectiveFrom ?? never;
+      if (back <= today) continue;
+      return GoalPause(
+        schedule.effectiveFrom,
+        back == never ? null : back.addDays(-1),
+      );
+    }
+    return null;
+  }
+
+  /// Lo previsto después de [today] deja de valer: cambiar los días de una meta
+  /// en pausa la reanuda (S-119).
+  Goal reschedule(Set<int> days, LocalDate from, {required LocalDate today}) =>
+      _copy(
+        schedules: [
+          ...schedules.where((s) => s.effectiveFrom < from),
+          Schedule(from, days),
+          ...schedules.where(
+            (s) => s.effectiveFrom > from && s.effectiveFrom <= today,
+          ),
+        ],
+      );
+
+  /// Detrás de la pausa queda un horario con los días que tenía, para no
+  /// perderlos. El servidor aplica la misma regla.
+  Goal paused(GoalPause pause) => _copy(
     schedules: [
-      ...schedules.where((s) => s.effectiveFrom < from),
-      Schedule(from, days),
-      ...schedules.where((s) => s.effectiveFrom > from),
+      ...schedules.where((s) => s.effectiveFrom < pause.from),
+      Schedule(pause.from, const {}),
+      Schedule(pause.until?.addDays(1) ?? never, plannedDays(pause.from)),
     ],
   );
+
+  Goal resumed(LocalDate today) => pauseAt(today) == null
+      ? this
+      : reschedule(plannedDays(today), today, today: today);
 
   Goal deleted(DateTime at) =>
       deletedAt == null ? _copy(deletedAt: () => at) : this;

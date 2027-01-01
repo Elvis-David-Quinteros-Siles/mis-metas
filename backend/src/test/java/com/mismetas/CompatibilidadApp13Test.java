@@ -63,6 +63,25 @@ class CompatibilidadApp13Test extends AppPublicada {
   }
 
   @Test
+  void rnf14_entiendeUnaPausaYAlCambiarLosDiasLaReanuda() throws Exception {
+    crear(Map.of());
+    var pausa = Map.of("id", meta, "baseRevision", 1, "pause", Map.of("from", LUNES));
+    peticion("/graphql", mutacion("updateGoal", "UpdateGoalInput", pausa));
+    assertThat(leer(cambios(), "changes.goals[0].schedules[0].days")).isEqualTo(List.of());
+    assertThat(leer(cambios(), "changes.goals[0].schedules[1].days"))
+        .isEqualTo(List.of("MON", "FRI"));
+
+    operar("updateGoal", Map.of("id", meta, "baseRevision", 2, "text", "Leer más"));
+    assertThat(leer(cambios(), "changes.goals[0].schedules.length()")).isEqualTo(2);
+    var dias = Map.of("id", meta, "baseRevision", 3, "days", List.of("TUE"));
+    var cambio = new HashMap<String, Object>(dias);
+    cambio.put("effectiveFrom", LUNES);
+    operar("updateGoal", cambio);
+    assertThat(leer(cambios(), "changes.goals[0].schedules.length()")).isEqualTo(1);
+    assertThat(leer(cambios(), "changes.goals[0].schedules[0].days")).isEqualTo(List.of("TUE"));
+  }
+
+  @Test
   void rnf14_susRetosPremiosYAvisosFuncionan() throws Exception {
     crear(Map.of("durationMinutes", 20));
     var reto = UUID.randomUUID().toString();

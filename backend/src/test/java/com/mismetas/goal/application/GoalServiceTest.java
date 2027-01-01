@@ -249,7 +249,8 @@ class GoalServiceTest {
         Change.keep(),
         dias,
         null,
-        Change.keep());
+        Change.keep(),
+        null);
   }
 
   private static RecordCheckInCommand marcar(long id, LocalDate fecha, CheckInStatus estado) {

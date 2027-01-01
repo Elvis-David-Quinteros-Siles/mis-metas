@@ -58,7 +58,7 @@ extension Reapply on PendingOperation {
   /// [local] es la meta como la ve ahora la persona.
   Goal over(Goal server, TrackedGoal? local, DateTime now) =>
       switch (row.type) {
-        'updateGoal' => _update(server),
+        'updateGoal' => _update(server, LocalDate.of(now)),
         'deleteGoal' => server.deleted(local?.goal.deletedAt ?? now),
         'restoreGoal' => _restore(server, local, now),
         _ => server,
@@ -82,7 +82,7 @@ extension Reapply on PendingOperation {
     );
   }
 
-  Goal _update(Goal server) {
+  Goal _update(Goal server, LocalDate today) {
     final before = server.details;
     final restartedOn = _date(payload['restartedOn']);
     final base = restartedOn == null ? server : server.restarted(restartedOn);
@@ -99,9 +99,17 @@ extension Reapply on PendingOperation {
         ...payload,
       }),
     );
+    if (payload['pause'] case final Json pause) {
+      return goal.paused(
+        GoalPause(
+          LocalDate.parse(pause['from'] as String),
+          _date(pause['until']),
+        ),
+      );
+    }
     if (!payload.containsKey('days')) return goal;
     final schedule = _schedule(payload);
-    return goal.reschedule(schedule.days, schedule.effectiveFrom);
+    return goal.reschedule(schedule.days, schedule.effectiveFrom, today: today);
   }
 
   static Goal _restore(Goal server, TrackedGoal? local, DateTime now) {

@@ -64,6 +64,23 @@ void main() {
     expect((await uno.only).skipped, isEmpty);
   });
 
+  test('rf26.1 una pausa sin internet llega al otro teléfono', () async {
+    final meta = await compartida();
+    await uno.goals.pause(meta.id, until: d('2027-01-03'));
+    // Mientras tanto, otro cambio en el segundo teléfono.
+    await dos.goals.edit(meta.id, const GoalDraft(text: 'Leer más'));
+    await sincronizar([dos, uno, dos]);
+    final recibida = (await dos.only).goal;
+    expect(recibida.details.text, 'Leer más');
+    expect(recibida.pauseAt(hoy), GoalPause(hoy, d('2027-01-03')));
+    expect(recibida, (await uno.only).goal);
+
+    await dos.goals.resume(meta.id);
+    await sincronizar([dos, uno]);
+    expect((await uno.only).goal.pauseAt(hoy), isNull);
+    expect((await uno.only).goal.daysOn(hoy), everyDay);
+  });
+
   test('rf16.2 marcar una meta quita «hoy no puedo»', () async {
     final meta = await compartida();
     await uno.goals.setSkipped(meta.id, hoy, skipped: true);

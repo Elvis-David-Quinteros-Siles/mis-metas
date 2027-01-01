@@ -248,6 +248,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-120** De la hora de cumplimiento se guarda solo la hora, sin minutos: alcanza para la franja de RF-33.1 y dice menos de la persona.
 - **S-121** Las metas en pausa no se envían a la IA. De una meta semanal se envían los días cumplidos, sin contar los demás como fallados. Un hábito para dejar no entra en «Ordenar mi día».
 - **S-122** Dos teléfonos sin internet pueden superar juntos las 12 áreas o los 30 pasos. Se muestran todos y la app no deja agregar hasta bajar del límite, como en S-78.
+- **S-123** Si la meta ya se cumplió hoy, la pausa empieza mañana, para que el día de hoy cuente. Lo mismo que S-26 hace al borrar.
 
 ## Siguiente paso
 

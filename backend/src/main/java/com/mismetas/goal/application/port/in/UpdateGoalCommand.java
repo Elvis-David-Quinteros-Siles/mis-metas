@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
 
-/** {@code effectiveFrom} solo se usa si cambian los días. */
+/** {@code effectiveFrom} solo se usa si cambian los días; {@code pause} es nulo si no se pausa. */
 public record UpdateGoalCommand(
     UUID id,
     int baseRevision,
@@ -22,4 +22,9 @@ public record UpdateGoalCommand(
     Change<Boolean> important,
     Change<Set<DayOfWeek>> days,
     LocalDate effectiveFrom,
-    Change<LocalDate> restartedOn) {}
+    Change<LocalDate> restartedOn,
+    Pause pause) {
+
+  /** {@code until} es nulo si no tiene fecha final (RF-26.1). */
+  public record Pause(LocalDate from, LocalDate until) {}
+}

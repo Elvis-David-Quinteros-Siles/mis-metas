@@ -110,8 +110,16 @@ public class GoalService implements GoalUseCase {
     requireExistingPhoto(userId, old.photoId(), details.photoId());
     var updated = goal.withDetails(details);
     if (command.days().present()) {
+      if (command.pause() != null) {
+        throw new InvalidGoalException("pause");
+      }
       updated =
-          updated.reschedule(command.days().value(), command.effectiveFrom(), clock.latestDate());
+          updated.reschedule(
+              command.days().value(), command.effectiveFrom(), today(userId), clock.latestDate());
+    }
+    if (command.pause() != null) {
+      var pause = command.pause();
+      updated = updated.paused(pause.from(), pause.until(), clock.latestDate());
     }
     if (command.restartedOn().present()) {
       updated = updated.restarted(command.restartedOn().value(), clock.latestDate());
@@ -195,9 +203,12 @@ public class GoalService implements GoalUseCase {
 
   /** Un día anterior conserva la cantidad que tenía (RF-20.6). */
   private Integer dayTarget(Goal goal, CheckIn day) {
-    var zone = timeZones.timeZone(goal.userId());
-    var isPast = day.localDate().isBefore(clock.now().atZone(zone).toLocalDate());
+    var isPast = day.localDate().isBefore(today(goal.userId()));
     return isPast && day.target() != null ? day.target() : goal.details().measure().target();
+  }
+
+  private LocalDate today(UUID userId) {
+    return clock.now().atZone(timeZones.timeZone(userId)).toLocalDate();
   }
 
   private GoalResult change(

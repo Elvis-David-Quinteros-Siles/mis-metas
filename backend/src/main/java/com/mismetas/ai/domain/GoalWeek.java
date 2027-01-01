@@ -13,14 +13,17 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-/** Las metas activas y los últimos 7 días, contando hoy. Decide qué se cuenta a la IA. */
+/**
+ * Las metas activas y los últimos 7 días, contando hoy. Decide qué se cuenta a la IA: las que están
+ * en pausa, no (S-121).
+ */
 public record GoalWeek(
     List<Goal> goals, List<CheckIn> checkIns, Set<LocalDate> restDays, LocalDate today) {
 
   public static final int DAYS = 7;
 
   public GoalWeek {
-    goals = List.copyOf(goals);
+    goals = goals.stream().filter(goal -> !currentDays(goal, today).isEmpty()).toList();
     checkIns = List.copyOf(checkIns);
     restDays = Set.copyOf(restDays);
   }
@@ -63,7 +66,7 @@ public record GoalWeek(
     return new CompanionGoal(
         number,
         goal.text(),
-        currentDays(goal),
+        currentDays(goal, today),
         details.dayPart(),
         (int) week(goal).filter(day -> fulfilled(goal, day)).count(),
         (int) week(goal).filter(day -> counts(goal, day)).count(),
@@ -88,7 +91,7 @@ public record GoalWeek(
         && !skipped(goal, day);
   }
 
-  private Set<DayOfWeek> currentDays(Goal goal) {
+  private static Set<DayOfWeek> currentDays(Goal goal, LocalDate today) {
     return goal.schedules().stream()
         .filter(schedule -> !schedule.effectiveFrom().isAfter(today))
         .reduce((_, last) -> last)

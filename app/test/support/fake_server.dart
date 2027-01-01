@@ -237,9 +237,16 @@ class FakeServer {
       case 'updateGoal':
         if (input.containsKey('days')) {
           final from = input['effectiveFrom'] as String;
+          final today = LocalDate.of(now());
           (goal['schedules'] as List)
-            ..removeWhere((s) => (s as Map)['effectiveFrom'] == from)
+            ..removeWhere((s) {
+              final date = (s as Map)['effectiveFrom'] as String;
+              return date == from || LocalDate.parse(date) > today;
+            })
             ..add({'effectiveFrom': from, 'days': input['days']});
+        }
+        if (input['pause'] case final Map<String, dynamic> pause) {
+          _pause(goal['schedules'] as List, pause);
         }
         for (final field in [
           'text',
@@ -368,5 +375,29 @@ class FakeServer {
       'nextRevision': last,
       'hasMore': revisions.length > pageSize,
     };
+  }
+
+  /// La misma regla que el servidor, con sus propias palabras.
+  static void _pause(List<dynamic> schedules, Map<String, dynamic> pause) {
+    final from = LocalDate.parse(pause['from'] as String);
+    LocalDate dateOf(Object? s) =>
+        LocalDate.parse((s! as Map)['effectiveFrom'] as String);
+    List<dynamic> daysOf(Object? s) => (s! as Map)['days'] as List;
+    final current = schedules.lastWhere((s) => dateOf(s) <= from);
+    final days = daysOf(current).isNotEmpty
+        ? daysOf(current)
+        : daysOf(
+            schedules.firstWhere(
+              (s) => dateOf(s) > from && daysOf(s).isNotEmpty,
+            ),
+          );
+    final until = pause['until'] as String?;
+    final back = until == null
+        ? '9999-12-31'
+        : '${LocalDate.parse(until).addDays(1)}';
+    schedules
+      ..removeWhere((s) => dateOf(s) >= from)
+      ..add({'effectiveFrom': '$from', 'days': <String>[]})
+      ..add({'effectiveFrom': back, 'days': days});
   }
 }

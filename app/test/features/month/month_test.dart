@@ -54,7 +54,8 @@ void main() {
 
   test('rf14.1 si cambian los días, cada fecha usa los que tenía', () {
     final meta = TrackedGoal(
-      goalOf(days: {1}).reschedule({2}, d('2026-12-10')),
+      goalOf(days: {1})
+          .reschedule({2}, d('2026-12-10'), today: d('2026-12-10')),
       const {},
     );
     final marcas = resumen([meta]).goals.single.marks;

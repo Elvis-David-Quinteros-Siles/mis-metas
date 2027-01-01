@@ -10,10 +10,10 @@
 
 - [x] **T170** Guardar las consultas y operaciones de la app 13, y probarlas en CI contra el servidor · RNF-14
   - 🧪 Falla si crece un tipo enumerado que esa app conoce. La prueba de la app 8 se conserva
-- [ ] **T171** Leer en `changes` solo las tablas con cambios
+- [x] **T171** Leer en `changes` solo las tablas con cambios
   - 🧪 Misma respuesta que antes en cuentas al azar; páginas cortadas a la mitad
   - Medir antes y después con el flujo «Rendimiento»
-- [ ] **T172** Probar y crear la pausa en el dominio de la app y del servidor
+- [x] **T172** Probar y crear la pausa en el dominio de la app y del servidor
   - 🧪 Con y sin fecha final, reanudar antes, borrar y recuperar en pausa, cambiar los días en pausa también desde la app 13 (S-119)
   - 🧪 Racha, rescate, porcentaje y retos no cambian durante la pausa
 - [ ] **T173** Crear las áreas en el servidor · V13

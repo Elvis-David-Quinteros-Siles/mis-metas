@@ -25,7 +25,7 @@ final class GoalDraft extends Equatable {
     final details = goal.details;
     return GoalDraft(
       text: details.text,
-      days: goal.daysOn(today),
+      days: goal.plannedDays(today),
       dayPart: details.dayPart,
       cue: details.cue ?? '',
       why: details.why ?? '',
@@ -203,12 +203,40 @@ class GoalUseCases {
     if (draft.failure case final failure?) return Err(failure);
     return _repository.update(id, GoalOperation.update, (current) {
       final goal = current.goal.withDetails(draft.details);
-      final days = goal.daysOn(today);
+      final days = goal.plannedDays(today);
       final sameDays =
           days.length == draft.days.length && days.containsAll(draft.days);
-      return sameDays ? goal : goal.reschedule(draft.days, today);
+      return sameDays ? goal : goal.reschedule(draft.days, today, today: today);
     });
   }
+
+  /// Desde hoy, o desde mañana si hoy ya se cumplió (S-123), hasta [until]
+  /// incluido.
+  Future<Result<void, GoalFailure>> pause(String id, {LocalDate? until}) async {
+    if (until != null && until <= today) {
+      return const Err(GoalFailure.dateNotAllowed);
+    }
+    return _repository.update(id, GoalOperation.update, (current) {
+      final from = current.isFulfilledOn(today) ? today.addDays(1) : today;
+      return current.goal.paused(GoalPause(from, until));
+    });
+  }
+
+  /// Las que ya estaban en pausa siguen como estaban (RF-26.2).
+  Future<Result<void, GoalFailure>> pauseAll({LocalDate? until}) async {
+    for (final tracked in await _repository.watchGoals().first) {
+      if (tracked.goal.pauseAt(today) != null) continue;
+      final result = await pause(tracked.goal.id, until: until);
+      if (result is Err<void, GoalFailure>) return result;
+    }
+    return const Ok(null);
+  }
+
+  Future<Result<void, GoalFailure>> resume(String id) => _repository.update(
+    id,
+    GoalOperation.update,
+    (current) => current.goal.resumed(today),
+  );
 
   Future<Result<void, GoalFailure>> delete(String id) => _repository.update(
     id,
