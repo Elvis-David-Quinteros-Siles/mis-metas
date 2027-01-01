@@ -57,6 +57,7 @@ extension GoalToData on Goal {
       unit: Value(measure['unit'] as String?),
       durationMinutes: Value(measure['durationMinutes'] as int?),
       important: Value(details.important),
+      areaId: Value(details.areaId),
       revision: Value(revision),
     );
   }
@@ -72,6 +73,7 @@ extension GoalToData on Goal {
     'minimalVersion': details.minimalVersion,
     if (details.measure != null) ...measureFields(details.measure),
     if (details.important) 'important': true,
+    if (details.areaId != null) 'areaId': details.areaId,
   };
 
   /// Solo los campos que cambiaron desde [old].
@@ -101,6 +103,7 @@ extension GoalToData on Goal {
       if (restartedOn != old.restartedOn) 'restartedOn': '$restartedOn',
       if (details.measure != before.measure) ...measureFields(details.measure),
       if (details.important != before.important) 'important': details.important,
+      if (details.areaId != before.areaId) 'areaId': details.areaId,
     };
   }
 
@@ -125,6 +128,7 @@ extension GoalFromData on GoalRow {
       photoId: photoId,
       measure: measureOf(target, unit, durationMinutes),
       important: important,
+      areaId: areaId,
     ),
     schedules: [
       for (final s in schedules)

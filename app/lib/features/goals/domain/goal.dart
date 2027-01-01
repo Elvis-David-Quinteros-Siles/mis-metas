@@ -79,6 +79,7 @@ final class GoalDetails extends Equatable {
     this.photoId,
     this.measure,
     this.important = false,
+    this.areaId,
   });
 
   final String text;
@@ -91,6 +92,9 @@ final class GoalDetails extends Equatable {
 
   /// Aparece primero dentro de su momento (RF-22.1).
   final bool important;
+
+  /// Si esa área ya se quitó, equivale a no tener (RF-25.2).
+  final String? areaId;
 
   /// La cantidad por alcanzar en el día, si tiene.
   int? get target => switch (measure) {
@@ -107,6 +111,7 @@ final class GoalDetails extends Equatable {
     photoId: photoId,
     measure: measure,
     important: important,
+    areaId: areaId,
   );
 
   @override
@@ -119,6 +124,7 @@ final class GoalDetails extends Equatable {
     photoId,
     measure,
     important,
+    areaId,
   ];
 
   @override

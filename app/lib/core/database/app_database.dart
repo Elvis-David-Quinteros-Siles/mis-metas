@@ -26,6 +26,9 @@ class Goals extends Table {
   TextColumn get unit => text().nullable()();
   IntColumn get durationMinutes => integer().nullable()();
   BoolColumn get important => boolean().withDefault(const Constant(false))();
+
+  /// Puede ser un área de la app, o una que ya se quitó.
+  TextColumn get areaId => text().nullable()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   @override
@@ -78,6 +81,20 @@ class RestDays extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {localDate};
+}
+
+/// Las de la app solo tienen fila si la persona las cambió o las quitó. Quitar
+/// una borra su nombre y guarda `removed`.
+@DataClassName('AreaRow')
+class Areas extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get style => integer()();
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }
 
 /// Sin referencia a la meta, como los registros. Nulos mientras está activo:
@@ -244,6 +261,7 @@ enum StateKey {
     GoalSchedules,
     CheckIns,
     RestDays,
+    Areas,
     Challenges,
     Rewards,
     Celebrations,
@@ -258,7 +276,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -301,6 +319,10 @@ class AppDatabase extends _$AppDatabase {
         }
       }
       if (from < 8) await migrator.createTable(chatMessages);
+      if (from < 9) {
+        await migrator.addColumn(goals, goals.areaId);
+        await migrator.createTable(areas);
+      }
       // La versión anterior descartó lo que no conocía: se recibe de nuevo.
       await forgetRevision();
     },

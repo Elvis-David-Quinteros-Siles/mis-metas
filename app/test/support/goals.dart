@@ -15,6 +15,7 @@ Goal goalOf({
   LocalDate? restartedOn,
   GoalMeasure? measure,
   bool important = false,
+  String? areaId,
 }) => Goal(
   id: id,
   details: GoalDetails(
@@ -25,6 +26,7 @@ Goal goalOf({
     minimalVersion: minimalVersion,
     measure: measure,
     important: important,
+    areaId: areaId,
   ),
   schedules: [Schedule(d(createdOn), days)],
   createdOn: d(createdOn),

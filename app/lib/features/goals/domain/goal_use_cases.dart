@@ -19,6 +19,7 @@ final class GoalDraft extends Equatable {
     this.photoId,
     this.measure,
     this.important = false,
+    this.areaId,
   });
 
   factory GoalDraft.of(Goal goal, LocalDate today) {
@@ -33,6 +34,7 @@ final class GoalDraft extends Equatable {
       photoId: details.photoId,
       measure: details.measure,
       important: details.important,
+      areaId: details.areaId,
     );
   }
 
@@ -45,6 +47,7 @@ final class GoalDraft extends Equatable {
   final String? photoId;
   final GoalMeasure? measure;
   final bool important;
+  final String? areaId;
 
   GoalFailure? get failure {
     if (text.trim().isEmpty) return GoalFailure.textRequired;
@@ -81,6 +84,7 @@ final class GoalDraft extends Equatable {
       final other => other,
     },
     important: important,
+    areaId: areaId,
   );
 
   /// Si hay algo escrito en «Más detalles».
@@ -91,7 +95,8 @@ final class GoalDraft extends Equatable {
       minimalVersion.isNotEmpty ||
       photoId != null ||
       measure != null ||
-      important;
+      important ||
+      areaId != null;
 
   GoalDraft copyWith({
     String? text,
@@ -103,6 +108,7 @@ final class GoalDraft extends Equatable {
     String? Function()? photoId,
     GoalMeasure? Function()? measure,
     bool? important,
+    String? Function()? areaId,
   }) => GoalDraft(
     text: text ?? this.text,
     days: days ?? this.days,
@@ -113,6 +119,7 @@ final class GoalDraft extends Equatable {
     photoId: photoId == null ? this.photoId : photoId(),
     measure: measure == null ? this.measure : measure(),
     important: important ?? this.important,
+    areaId: areaId == null ? this.areaId : areaId(),
   );
 
   @override
@@ -126,6 +133,7 @@ final class GoalDraft extends Equatable {
     photoId,
     measure,
     important,
+    areaId,
   ];
 
   @override

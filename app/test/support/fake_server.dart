@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 
@@ -16,6 +17,7 @@ class FakeServer {
   final goals = <String, Map<String, dynamic>>{};
   final checkIns = <String, Map<String, dynamic>>{};
   final restDays = <String, Map<String, dynamic>>{};
+  final areas = <String, Map<String, dynamic>>{};
   final purged = <String, int>{};
   final challenges = <String, Map<String, dynamic>>{};
   final rewards = <String, Map<String, dynamic>>{};
@@ -148,6 +150,17 @@ class FakeServer {
         },
       };
     }
+    if (type == 'saveArea') {
+      final id = input['id'] as String;
+      if (_applied.add(operationId)) {
+        areas[id] = {...input, 'revision': ++revision};
+      }
+      return {
+        'data': {
+          type: {'area': areas[id], 'errors': <Object>[]},
+        },
+      };
+    }
     if (const {'saveReward', 'startChallenge', 'endChallenge'}.contains(type)) {
       final isReward = type == 'saveReward';
       final entity = _progress(
@@ -182,6 +195,12 @@ class FakeServer {
         },
       },
     };
+    final areaId = input['areaId'] as String?;
+    if (areaId != null &&
+        !areas.containsKey(areaId) &&
+        !Area.builtIn.any((a) => a.id == areaId)) {
+      return payload(null, 'VALIDATION');
+    }
     if (type == 'createGoal' && goal == null) {
       _applied.add(operationId);
       return payload(
@@ -200,6 +219,7 @@ class FakeServer {
           for (final field in ['target', 'unit', 'durationMinutes'])
             field: input[field],
           'important': input['important'] ?? false,
+          'areaId': input['areaId'],
           'revision': ++revision,
         },
       );
@@ -260,6 +280,7 @@ class FakeServer {
           'unit',
           'durationMinutes',
           'important',
+          'areaId',
         ]) {
           if (input.containsKey(field)) goal[field] = input[field];
         }
@@ -350,6 +371,7 @@ class FakeServer {
       ...goals.values.map((g) => g['revision'] as int),
       ...checkIns.values.map((c) => c['revision'] as int),
       ...restDays.values.map((r) => r['revision'] as int),
+      ...areas.values.map((a) => a['revision'] as int),
       ...challenges.values.map((c) => c['revision'] as int),
       ...rewards.values.map((r) => r['revision'] as int),
       ...purged.values,
@@ -362,6 +384,7 @@ class FakeServer {
       'goals': [...goals.values.where((g) => isIn(g['revision'] as int))],
       'checkIns': [...checkIns.values.where((c) => isIn(c['revision'] as int))],
       'restDays': [...restDays.values.where((r) => isIn(r['revision'] as int))],
+      'areas': [...areas.values.where((a) => isIn(a['revision'] as int))],
       'challenges': [
         ...challenges.values.where((c) => isIn(c['revision'] as int)),
       ],

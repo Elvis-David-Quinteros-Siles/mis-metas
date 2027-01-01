@@ -38,6 +38,7 @@ GoalDetails _details(Json json) => GoalDetails(
     json['durationMinutes'] as int?,
   ),
   important: json['important'] as bool,
+  areaId: json['areaId'] as String?,
 );
 
 Schedule _schedule(Json json) =>
@@ -96,6 +97,7 @@ extension Reapply on PendingOperation {
         'photoId': before.photoId,
         ...measureFields(before.measure),
         'important': before.important,
+        'areaId': before.areaId,
         ...payload,
       }),
     );

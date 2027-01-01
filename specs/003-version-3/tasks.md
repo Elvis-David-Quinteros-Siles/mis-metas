@@ -13,13 +13,14 @@
 - [x] **T171** Leer en `changes` solo las tablas con cambios
   - 🧪 Misma respuesta que antes en cuentas al azar; páginas cortadas a la mitad
   - Medir antes y después con el flujo «Rendimiento»
+  - Medido tres veces cada versión: el percentil 95 de `changes` fue de 195 a 258 ms antes y de 195 a 318 ms después. La máquina varía más que el cambio, así que no se puede afirmar una mejora de tiempo. Lo que sí se comprueba es que no se leen las tablas sin cambios
 - [x] **T172** Probar y crear la pausa en el dominio de la app y del servidor
   - 🧪 Con y sin fecha final, reanudar antes, borrar y recuperar en pausa, cambiar los días en pausa también desde la app 13 (S-119)
   - 🧪 Racha, rescate, porcentaje y retos no cambian durante la pausa
 - [x] **T173** Crear las áreas en el servidor · V13
   - 🧪 Área ajena, quitar un área con metas, área de la app cambiada en dos teléfonos
   - 🧪 Ningún nombre de área en los registros (RNF-15); la imagen publicada arranca con la base nueva
-- [ ] **T174** Crear el esquema 9 de Drift y la sincronización · RNF-13
+- [x] **T174** Crear el esquema 9 de Drift y la sincronización · RNF-13
   - 🧪 Actualizar desde el esquema 8 con cambios sin enviar; una meta espera a su área
 - [ ] **T175** Ajustar los avisos a la pausa
   - 🧪 Todas en pausa, con y sin fecha: tampoco llega el aviso general
