@@ -1762,5 +1762,73 @@
     }
   },
   "remindLate": "Ese recuerdo ya no llega a tiempo. Puedes elegir otro.",
-  "removeDate": "Eliminar la fecha"
+  "removeDate": "Eliminar la fecha",
+  "closeDay": "Cerrar el día",
+  "closeDayHelp": "Cómo fue hoy y qué va primero mañana",
+  "closeRestDayHelp": "Cómo fue tu día de descanso",
+  "dayClosed": "Ya lo anotaste. Puedes cambiarlo.",
+  "howWasToday": "¿Cómo fue tu día?",
+  "howWasThatDay": "¿Cómo fue ese día?",
+  "moodHelp": "Toca uno, o ninguno.",
+  "moodChosen": "{mood}. Tócalo otra vez para quitarlo.",
+  "@moodChosen": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "writeSomething": "¿Quieres anotar algo?",
+  "writeTodayHint": "Algo que recordar de hoy",
+  "writeThatDayHint": "Algo que recordar",
+  "moodRadiant": "Radiante",
+  "moodHappy": "Feliz",
+  "moodCalm": "En calma",
+  "moodTired": "Con cansancio",
+  "moodTough": "Un día duro",
+  "noteOf": "Tu nota del {date}",
+  "@noteOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "twoNotes": "La escribiste en dos teléfonos. ¿Cuál dejamos?",
+  "twoNotesShort": "La escribiste en dos teléfonos",
+  "onThisPhone": "En este teléfono",
+  "onOtherPhone": "En el otro teléfono",
+  "keepThisNote": "Dejar esta",
+  "twoNotesLater": "Si no eliges ahora, guardamos las dos.",
+  "chooseNote": "Elegir",
+  "changeNote": "Cambiar",
+  "writeThisDay": "Anotar algo de este día",
+  "deleteNoteQuestion": "¿Borrar esta nota?",
+  "deleteNoteHelp": "Es de hace más de una semana: después no podrás escribirla otra vez.",
+  "deleteNote": "Borrar la nota",
+  "noteTooLong": "Escríbelo en 500 caracteres o menos.",
+  "notTodayTitle": "Está bien, hoy no",
+  "waitsForYou": "{goal} te espera la próxima vez.",
+  "@waitsForYou": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "whyNotToday": "¿Quieres anotar por qué? No hace falta.",
+  "reasonNoTime": "Sin tiempo",
+  "reasonTired": "Cansancio",
+  "reasonHealth": "Salud",
+  "reasonForgot": "Lo olvidé",
+  "reasonOther": "Otro",
+  "reasonOtherLabel": "Cuéntalo en pocas palabras",
+  "skippedBecause": "{reason}. La vemos la próxima vez.",
+  "@skippedBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -18,6 +18,7 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/journal/domain/day_note.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/progress/domain/plant.dart';
@@ -29,6 +30,7 @@ import '../support/fake_auth_repository.dart';
 import '../support/fake_coach.dart';
 import '../support/fake_companion.dart';
 import '../support/fake_goals_repository.dart';
+import '../support/fake_journal.dart';
 import '../support/fake_planner.dart';
 import '../support/fake_preferences.dart';
 import '../support/fake_progress_repository.dart';
@@ -367,6 +369,7 @@ void main() {
       await tocar('Quitar el descanso');
       await tocar('¿Un día difícil?');
       await tocar('Hoy no puedo');
+      await tocar('Listo');
       await tester.scrollUntilVisible(
         find.text('Hoy no'),
         200,
@@ -976,6 +979,85 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('rnf03 las notas y los motivos son accesibles: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final hoy = d('2026-12-25');
+      final ayer = hoy.addDays(-1);
+      await pumpApp(
+        tester,
+        _metas(),
+        journal: FakeJournal(
+          notes: [
+            DayNote(ayer, text: 'Cené con mi familia.', mood: Mood.calm),
+            DayNote(d('2026-12-10'), text: 'Llamé a mi hermana.'),
+          ],
+          conflicts: [
+            DayNote(
+              d('2026-12-10'),
+              text: 'Caminé por el parque y cené temprano.',
+              mood: Mood.tough,
+            ),
+          ],
+        ),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> foto(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> tocar(Finder que) async {
+        if (que.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            que,
+            100,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        await Scrollable.ensureVisible(tester.element(que), alignment: 0.4);
+        await tester.pumpAndSettle();
+        await tester.tap(que);
+        await tester.pumpAndSettle();
+      }
+
+      await tocar(find.text('Tu nota del 10 de diciembre'));
+      await foto('nota_dos');
+      await tocar(find.text('Dejar esta').first);
+      await tocar(find.text('Cerrar el día'));
+      await tocar(find.text('Con cansancio'));
+      await foto('cerrar_dia');
+      await tocar(find.text('Con cansancio'));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tocar(find.text('¿Un día difícil?'));
+      await tocar(find.text('Hoy no puedo').first);
+      await foto('motivo');
+      await tester.tapAt(const Offset(180, 5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tu mes'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Por día'));
+      await tocar(find.byTooltip('Día anterior'));
+      await tester.scrollUntilVisible(
+        find.text('Cambiar'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Cambiar')),
+        alignment: 0.7,
+      );
+      await tester.pumpAndSettle();
+      await foto('mes_nota');
+      handle.dispose();
+    });
+
     testWidgets('rnf03 las tareas y las fechas son accesibles: $nombre', (
       tester,
     ) async {
@@ -1049,11 +1131,16 @@ void main() {
       await foto('tarea_nueva');
       await tester.tapAt(const Offset(180, 5));
       await tester.pumpAndSettle();
+      await verlo(find.text('Cerrar el día'));
+      await tester.tap(find.text('Cerrar el día'));
+      await tester.pumpAndSettle();
       await verlo(find.text('Preparar mañana'));
       await tester.tap(find.text('Preparar mañana'));
       await tester.pumpAndSettle();
       await foto('manana');
       await tester.tap(find.text('Listo, a descansar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.drag(
         find.byType(CustomScrollView).first,

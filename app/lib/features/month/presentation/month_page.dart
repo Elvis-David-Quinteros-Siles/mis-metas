@@ -9,6 +9,7 @@ import 'package:mismetas/app/text_size.dart';
 import 'package:mismetas/app/theme.dart';
 import 'package:mismetas/features/goals/domain/area.dart';
 import 'package:mismetas/features/goals/presentation/area_look.dart';
+import 'package:mismetas/features/journal/presentation/day_note_card.dart';
 import 'package:mismetas/features/month/domain/month.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_texts.dart';
@@ -133,6 +134,11 @@ class _Month extends StatelessWidget {
         _Focus(summary, focus),
         const SizedBox(height: 8),
         _Goals(summary, focus),
+        if (focus case DayFocus(:final day))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: DayNoteCard(summary.month.dayAt(day)),
+          ),
       ],
     );
   }

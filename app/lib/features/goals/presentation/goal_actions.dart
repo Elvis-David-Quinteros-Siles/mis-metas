@@ -8,6 +8,7 @@ import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
+import 'package:mismetas/features/journal/presentation/skip_reason_sheet.dart';
 
 /// «Hoy no puedo» y «Empezar de nuevo», cuando sirven (RF-16.2, RF-16.6).
 class GoalActions extends StatelessWidget {
@@ -15,6 +16,18 @@ class GoalActions extends StatelessWidget {
 
   final TrackedGoal goal;
   final LocalDate today;
+
+  /// El día queda guardado antes de ofrecer el motivo (S-148).
+  Future<void> _skip(BuildContext context) async {
+    final texts = AppLocalizations.of(context);
+    final cubit = context.read<GoalDetailCubit>();
+    final saved = await cubit.setSkipped(skipped: true);
+    if (!context.mounted) return;
+    if (saved is Err) return _do(context, Future.value(saved), '');
+    final why = await showSkipReasonSheet(context, goal.goal.details.text);
+    if (why == null || !context.mounted) return;
+    await _do(context, cubit.setSkipReason(why), texts.skippedGoal);
+  }
 
   Future<void> _do(
     BuildContext context,
@@ -49,13 +62,8 @@ class GoalActions extends StatelessWidget {
             backgroundColor: colors.primaryContainer,
             foregroundColor: colors.onPrimaryContainer,
           ),
-          onPressed: () => skipped
-              ? cubit.setSkipped(skipped: false)
-              : _do(
-                  context,
-                  cubit.setSkipped(skipped: true),
-                  texts.skippedGoal,
-                ),
+          onPressed: () =>
+              skipped ? cubit.setSkipped(skipped: false) : _skip(context),
           child: Text(
             skipped ? texts.canToday : texts.cannotToday,
             textAlign: TextAlign.center,

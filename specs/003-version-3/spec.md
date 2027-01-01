@@ -271,6 +271,9 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-143** La comparación con el mes anterior aparece solo si entonces ya había alguna meta en los días que se comparan. La revisión de un mes sin nada cumplido ni anotado no se ofrece en Hoy, pero se puede abrir desde «Tu mes».
 - **S-144** Si la mejor hora empata, se muestra la franja que empieza más temprano.
 - **S-145** Si un teléfono borró la nota de un día y el otro la cambió, queda la que tiene algo escrito, sin preguntar. Mientras haya dos versiones por elegir, cerrar la sesión avisa como con los cambios sin enviar: la de este teléfono no está en la cuenta.
+- **S-146** Diseño de la 3.3 aprobado el 1 de enero de 2027. Los ánimos se llaman Radiante, Feliz, En calma, Con cansancio y Un día duro: no dependen del género, y en el último Sol acompaña con un corazón.
+- **S-147** La nota, el ánimo y «Preparar mañana» se juntan en «Cerrar el día». En Hoy se ve solo si la persona ya usa los planes o las notas (amplía S-138); la primera nota se escribe desde el día en «Tu mes». Un día de descanso también se puede cerrar, sin «Preparar mañana». Si una nota tiene dos versiones, ese acceso lleva primero a elegir.
+- **S-148** El motivo se ofrece en una hoja al usar «Hoy no puedo». El día ya quedó guardado: cerrarla sin elegir no cambia nada. Al corregir un día anterior no se pregunta.
 
 ## Siguiente paso
 

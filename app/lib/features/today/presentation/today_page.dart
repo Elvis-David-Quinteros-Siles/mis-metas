@@ -16,11 +16,13 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
+import 'package:mismetas/features/journal/presentation/close_day_card.dart';
+import 'package:mismetas/features/journal/presentation/journal_texts.dart';
+import 'package:mismetas/features/journal/presentation/skip_reason_sheet.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/planner/domain/day_agenda.dart';
 import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/planner/presentation/planner_cubit.dart';
-import 'package:mismetas/features/planner/presentation/tomorrow_page.dart';
 import 'package:mismetas/features/progress/presentation/plant_cards.dart';
 import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
@@ -581,7 +583,7 @@ class _Day extends StatelessWidget {
       key: ValueKey(id),
       text: goal.goal.details.text,
       detail: !state.plan.isRest
-          ? texts.skippedGoal
+          ? texts.skippedDetail(goal.reasons[state.plan.date])
           : texts.streakText(goal, state.today),
       onFulfill: () => bloc.add(GoalToggled(id)),
       onOpen: () => _GoalRow._open(context, id),
@@ -699,14 +701,12 @@ class _Day extends StatelessWidget {
           ),
         ],
         TasksOfDay(view.entries, today: state.today, isToday: state.isToday),
-        // Solo para quien ya usa los planes (S-138).
-        if (state.isToday && !plan.isRest && plans != const Planner())
+        if (state.isToday)
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
-              child: TomorrowCard(
-                chosen: plans.focusOn(state.today.addDays(1)).length,
-              ),
+            child: CloseDayCard(
+              state.today,
+              isRest: plan.isRest,
+              hasPlans: plans != const Planner(),
             ),
           ),
         if (state.isToday &&
@@ -807,7 +807,16 @@ class _HardDay extends StatelessWidget {
       label: Text(texts.hardDay),
       onPressed: () async {
         final choice = await showHardDaySheet(context, state);
-        if (choice != null && !bloc.isClosed) bloc.add(choice);
+        if (choice == null || bloc.isClosed) return;
+        bloc.add(choice);
+        if (choice case SkipChanged(:final goalId)
+            when state.isToday && context.mounted) {
+          final goal = state.goalOf(goalId)!.goal.details.text;
+          final why = await showSkipReasonSheet(context, goal);
+          if (why != null && !bloc.isClosed) {
+            bloc.add(SkipReasonChosen(goalId, why));
+          }
+        }
       },
     );
   }

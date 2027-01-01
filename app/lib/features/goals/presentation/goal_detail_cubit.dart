@@ -104,6 +104,10 @@ class GoalDetailCubit extends Cubit<GoalDetailState> {
   Future<Result<void, GoalFailure>> setSkipped({required bool skipped}) =>
       _goals.setSkipped(_id, _goals.today, skipped: skipped);
 
+  /// El motivo de hoy (RF-32.4).
+  Future<Result<void, GoalFailure>> setSkipReason(DayReason why) =>
+      _goals.setSkipReason(_id, _goals.today, why.reason, text: why.text);
+
   Future<Result<void, GoalFailure>> fulfillToday() =>
       _goals.mark(_id, _goals.today, CheckInStatus.done);
 
