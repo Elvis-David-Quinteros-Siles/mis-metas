@@ -112,7 +112,7 @@
 - [x] **T212** Crear el esquema 13 de Drift y la sincronización
 - [x] **T213** 👤 Mostrar el diseño; después crear «Recuerdos» y el resumen del año
   - 🧪 El lector de pantalla tampoco lee una carta cerrada; orden de las ofertas en Hoy
-- [ ] **T214** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T214** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
 
 **Revisión:** la persona escribe una carta y no puede leerla antes de su fecha.
 
