@@ -131,6 +131,6 @@ Con la versión 18 instalada. La lista de la versión 2 también sigue pendiente
 - [ ] RF-26.1: pausar una meta y reanudarla; la racha sigue igual
 - [ ] RF-27.2: marcar una meta de veces por semana y ver su avance
 - [ ] RF-30.2: ordenar los pasos de una meta grande con el dedo
-- [ ] RF-31.5: una fecha especial de mañana, con recuerdo 1 día antes creada hoy antes del aviso, llega con el aviso de la mañana
+- [ ] RF-31.5: crear una fecha especial para pasado mañana, con recuerdo 1 día antes; mañana llega con el aviso de la mañana
 - [ ] RF-32.1: «Cerrar el día» toma menos de 10 segundos
-- [ ] RF-34.3: una carta se ofrece en Hoy el día elegido, y no antes
+- [ ] RF-34.3: escribir una carta para dentro de 7 días, el mínimo; se ofrece en Hoy ese día, y no antes
