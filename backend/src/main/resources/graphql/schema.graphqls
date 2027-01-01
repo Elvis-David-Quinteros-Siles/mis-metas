@@ -30,6 +30,12 @@ type Mutation {
   "Gana la última recibida."
   setRestDay(operationId: ID!, input: RestDayInput!): RestDayPayload!
   saveArea(operationId: ID!, input: AreaInput!): AreaPayload!
+  "Quitarla quita también sus pasos."
+  saveProject(operationId: ID!, input: ProjectInput!): ProjectPayload!
+  saveProjectStep(operationId: ID!, input: ProjectStepInput!): ProjectStepPayload!
+  saveTask(operationId: ID!, input: TaskInput!): TaskPayload!
+  saveSpecialDate(operationId: ID!, input: SpecialDateInput!): SpecialDatePayload!
+  setDayFocus(operationId: ID!, input: DayFocusInput!): DayFocusPayload!
   saveReward(operationId: ID!, input: RewardInput!): RewardPayload!
   startChallenge(operationId: ID!, input: StartChallengeInput!): ChallengePayload!
   "Un reto ya terminado no cambia (S-76)."
@@ -114,6 +120,75 @@ persona las cambió o las quitó. Con removed, name está vacío.
 """
 type Area { id: ID! name: String! "De 0 a 11." style: Int! removed: Boolean! revision: Int! }
 
+"Meta grande (RF-30). Con removed, los textos están vacíos."
+type Project {
+  id: ID!
+  name: String!
+  why: String
+  areaId: ID
+  dueOn: Date
+  "Nulo mientras está en marcha."
+  finishedOn: Date
+  removed: Boolean!
+  revision: Int!
+}
+input ProjectInput {
+  id: ID!
+  name: String!
+  why: String
+  areaId: ID
+  dueOn: Date
+  finishedOn: Date
+  removed: Boolean = false
+}
+
+type ProjectStep {
+  id: ID!
+  projectId: ID!
+  text: String!
+  position: Int!
+  plannedOn: Date
+  doneOn: Date
+  removed: Boolean!
+  revision: Int!
+}
+input ProjectStepInput {
+  id: ID!
+  projectId: ID!
+  text: String!
+  position: Int!
+  plannedOn: Date
+  doneOn: Date
+  removed: Boolean = false
+}
+
+"plannedOn nulo: «Algún día». Una tarea sin hacer con fecha pasada se muestra hoy."
+type Task { id: ID! text: String! plannedOn: Date doneOn: Date removed: Boolean! revision: Int! }
+input TaskInput { id: ID! text: String! plannedOn: Date doneOn: Date removed: Boolean = false }
+
+type SpecialDate {
+  id: ID!
+  name: String!
+  date: Date!
+  yearly: Boolean!
+  "0, 1 o 7. Nulo: sin recuerdo."
+  remindBefore: Int
+  removed: Boolean!
+  revision: Int!
+}
+input SpecialDateInput {
+  id: ID!
+  name: String!
+  date: Date!
+  yearly: Boolean!
+  remindBefore: Int
+  removed: Boolean = false
+}
+
+"Hasta 3 metas o tareas que van primero ese día. Vacío: ninguna."
+type DayFocus { localDate: Date! itemIds: [ID!]! revision: Int! }
+input DayFocusInput { localDate: Date! itemIds: [ID!]! }
+
 "Una fecha sin metas. resting falso: se quitó el descanso; la fila no se borra."
 type RestDay { localDate: Date! resting: Boolean! revision: Int! }
 
@@ -164,6 +239,11 @@ type ChangeSet {
   rewards: [Reward!]!
   challenges: [Challenge!]!
   areas: [Area!]!
+  projects: [Project!]!
+  projectSteps: [ProjectStep!]!
+  tasks: [Task!]!
+  specialDates: [SpecialDate!]!
+  dayFocus: [DayFocus!]!
   "Nulo si no cambió."
   garden: Garden
   "Nulo si no cambió."
@@ -189,6 +269,13 @@ type GoalPayload { goal: Goal errors: [UserError!]! }
 "checkIn.id puede ser distinto del enviado si ya había un registro de esa meta y fecha (S-13)."
 type CheckInPayload { checkIn: CheckIn errors: [UserError!]! }
 type AreaPayload { area: Area errors: [UserError!]! }
+"Una meta grande ya quitada no vuelve: responde cómo está, sin error (S-133)."
+type ProjectPayload { project: Project errors: [UserError!]! }
+"NOT_FOUND si su meta grande no existe o ya se quitó."
+type ProjectStepPayload { step: ProjectStep errors: [UserError!]! }
+type TaskPayload { task: Task errors: [UserError!]! }
+type SpecialDatePayload { specialDate: SpecialDate errors: [UserError!]! }
+type DayFocusPayload { dayFocus: DayFocus errors: [UserError!]! }
 type RestDayPayload { restDay: RestDay errors: [UserError!]! }
 "reward.id puede ser distinto del enviado si ese logro o reto ya tenía premio."
 type RewardPayload { reward: Reward errors: [UserError!]! }

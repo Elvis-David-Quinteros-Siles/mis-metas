@@ -64,7 +64,7 @@
 
 - [x] **T190** Probar y crear metas grandes, pasos, tareas y fechas en el dominio de la app
   - 🧪 Tarea que pasa de día, 29 de febrero, paso siguiente, terminar y volver a abrir
-- [ ] **T191** Crear el módulo `planner` en el servidor · V15
+- [x] **T191** Crear el módulo `planner` en el servidor · V15
   - 🧪 Recurso ajeno, paso de una meta grande quitada, más de 3 elegidas, textos vacíos al quitar, registros limpios (RNF-15)
 - [ ] **T192** Quitar las tareas hechas hace 30 días en la limpieza diaria
 - [ ] **T193** Crear el esquema 11 de Drift y la sincronización

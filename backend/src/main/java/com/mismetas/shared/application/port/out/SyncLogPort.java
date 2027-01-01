@@ -15,10 +15,18 @@ public interface SyncLogPort {
     REST_DAY,
     REWARD,
     CHALLENGE,
-    AREA
+    AREA,
+    PROJECT,
+    PROJECT_STEP,
+    TASK,
+    SPECIAL_DATE,
+    DAY_FOCUS
   }
 
-  /** Un descanso se reconoce por {@code entityDate}; todo lo demás, por {@code entityId}. */
+  /**
+   * Un descanso y lo elegido para un día se reconocen por {@code entityDate}; lo demás, por {@code
+   * entityId}.
+   */
   record AppliedOperation(EntityType type, UUID entityId, LocalDate entityDate) {
 
     public AppliedOperation(EntityType type, UUID entityId) {

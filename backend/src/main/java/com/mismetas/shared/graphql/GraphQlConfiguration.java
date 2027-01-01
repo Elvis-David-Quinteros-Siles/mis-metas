@@ -12,7 +12,7 @@ class GraphQlConfiguration {
 
   private static final int MAX_DEPTH = 8;
 
-  /** La consulta más grande de la app ronda los 30 campos. */
+  /** La consulta más grande de la app, la de cambios, ronda los 110 campos. */
   private static final int MAX_COMPLEXITY = 200;
 
   @Bean

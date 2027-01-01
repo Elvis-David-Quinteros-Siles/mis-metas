@@ -15,16 +15,21 @@ import org.springframework.stereotype.Repository;
 class JpaChangedKinds implements ChangedKindsPort {
 
   private static final Map<Kind, String> TABLES =
-      Map.of(
-          Kind.GOAL, "goals",
-          Kind.CHECK_IN, "check_ins",
-          Kind.REST_DAY, "rest_days",
-          Kind.REWARD, "rewards",
-          Kind.CHALLENGE, "challenges",
-          Kind.AREA, "areas",
-          Kind.GARDEN, "account_gardens",
-          Kind.REMINDERS, "reminder_settings",
-          Kind.PURGED_GOAL, "purged_goals");
+      Map.ofEntries(
+          Map.entry(Kind.GOAL, "goals"),
+          Map.entry(Kind.CHECK_IN, "check_ins"),
+          Map.entry(Kind.REST_DAY, "rest_days"),
+          Map.entry(Kind.REWARD, "rewards"),
+          Map.entry(Kind.CHALLENGE, "challenges"),
+          Map.entry(Kind.AREA, "areas"),
+          Map.entry(Kind.PROJECT, "projects"),
+          Map.entry(Kind.PROJECT_STEP, "project_steps"),
+          Map.entry(Kind.TASK, "tasks"),
+          Map.entry(Kind.SPECIAL_DATE, "special_dates"),
+          Map.entry(Kind.DAY_FOCUS, "day_focus"),
+          Map.entry(Kind.GARDEN, "account_gardens"),
+          Map.entry(Kind.REMINDERS, "reminder_settings"),
+          Map.entry(Kind.PURGED_GOAL, "purged_goals"));
 
   private static final String QUERY =
       EnumSet.allOf(Kind.class).stream()

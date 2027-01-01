@@ -4,6 +4,11 @@ import com.mismetas.goal.domain.Area;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.RestDay;
+import com.mismetas.planner.domain.DayFocus;
+import com.mismetas.planner.domain.Project;
+import com.mismetas.planner.domain.ProjectStep;
+import com.mismetas.planner.domain.SpecialDate;
+import com.mismetas.planner.domain.Task;
 import com.mismetas.progress.domain.Challenge;
 import com.mismetas.progress.domain.Garden;
 import com.mismetas.progress.domain.Reward;
@@ -22,6 +27,11 @@ public record ChangeSet(
     List<Reward> rewards,
     List<Challenge> challenges,
     List<Area> areas,
+    List<Project> projects,
+    List<ProjectStep> projectSteps,
+    List<Task> tasks,
+    List<SpecialDate> specialDates,
+    List<DayFocus> dayFocus,
     Garden garden,
     ReminderSettings reminders,
     List<UUID> purgedGoalIds,
