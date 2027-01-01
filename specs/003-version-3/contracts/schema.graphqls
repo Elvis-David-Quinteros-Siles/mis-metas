@@ -179,9 +179,10 @@ extend type CheckIn {
 }
 
 extend input CheckInInput {
+  "Sin él, se conserva el que había mientras siga skipped: la app 13 no lo conoce."
   reason: SkipReason
   reasonText: String
-  "La app la envía solo al marcar el día de hoy (RF-33.2)."
+  "La app la envía solo al marcar el día de hoy (RF-33.2). Se conserva la primera."
   doneHour: Int
 }
 

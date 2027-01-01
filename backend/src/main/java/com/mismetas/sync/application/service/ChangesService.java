@@ -9,6 +9,9 @@ import com.mismetas.goal.domain.Area;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.RestDay;
+import com.mismetas.journal.application.port.out.JournalRepositoryPort;
+import com.mismetas.journal.domain.DayNote;
+import com.mismetas.journal.domain.MonthReview;
 import com.mismetas.planner.application.port.out.PlannerRepositoryPort;
 import com.mismetas.planner.domain.DayFocus;
 import com.mismetas.planner.domain.Project;
@@ -47,6 +50,7 @@ public class ChangesService implements ChangesUseCase {
   private final ChallengeRepositoryPort challenges;
   private final AreaRepositoryPort areas;
   private final PlannerRepositoryPort planner;
+  private final JournalRepositoryPort journal;
   private final GardenRepositoryPort gardens;
   private final ReminderRepositoryPort reminders;
   private final ChangedKindsPort changedKinds;
@@ -60,6 +64,7 @@ public class ChangesService implements ChangesUseCase {
       ChallengeRepositoryPort challenges,
       AreaRepositoryPort areas,
       PlannerRepositoryPort planner,
+      JournalRepositoryPort journal,
       GardenRepositoryPort gardens,
       ReminderRepositoryPort reminders,
       ChangedKindsPort changedKinds,
@@ -71,6 +76,7 @@ public class ChangesService implements ChangesUseCase {
     this.challenges = challenges;
     this.areas = areas;
     this.planner = planner;
+    this.journal = journal;
     this.gardens = gardens;
     this.reminders = reminders;
     this.changedKinds = changedKinds;
@@ -87,6 +93,8 @@ public class ChangesService implements ChangesUseCase {
     // Casi siempre no hay nada nuevo: se responde con una sola consulta (RNF-02).
     if (log.currentRevision(userId) <= sinceRevision) {
       return new ChangeSet(
+          List.of(),
+          List.of(),
           List.of(),
           List.of(),
           List.of(),
@@ -150,6 +158,14 @@ public class ChangesService implements ChangesUseCase {
         kinds.contains(Kind.DAY_FOCUS)
             ? planner.focusSince(userId, sinceRevision, size + 1)
             : List.<DayFocus>of();
+    var changedDayNotes =
+        kinds.contains(Kind.DAY_NOTE)
+            ? journal.notesSince(userId, sinceRevision, size + 1)
+            : List.<DayNote>of();
+    var changedMonthReviews =
+        kinds.contains(Kind.MONTH_REVIEW)
+            ? journal.reviewsSince(userId, sinceRevision, size + 1)
+            : List.<MonthReview>of();
     var purged =
         kinds.contains(Kind.PURGED_GOAL)
             ? goals.purgedSince(userId, sinceRevision, size + 1)
@@ -174,6 +190,8 @@ public class ChangesService implements ChangesUseCase {
                 changedTasks.stream().map(Task::revision),
                 changedSpecialDates.stream().map(SpecialDate::revision),
                 changedDayFocus.stream().map(DayFocus::revision),
+                changedDayNotes.stream().map(DayNote::revision),
+                changedMonthReviews.stream().map(MonthReview::revision),
                 purged.stream().map(PurgedGoal::revision),
                 changedReminders.stream().map(ReminderSettings::revision))
             .flatMap(Function.identity())
@@ -195,6 +213,8 @@ public class ChangesService implements ChangesUseCase {
         changedTasks.stream().filter(p -> p.revision() <= last).toList(),
         changedSpecialDates.stream().filter(p -> p.revision() <= last).toList(),
         changedDayFocus.stream().filter(p -> p.revision() <= last).toList(),
+        changedDayNotes.stream().filter(n -> n.revision() <= last).toList(),
+        changedMonthReviews.stream().filter(r -> r.revision() <= last).toList(),
         garden.filter(g -> g.revision() <= last).orElse(null),
         changedReminders.filter(r -> r.revision() <= last).orElse(null),
         purged.stream().filter(p -> p.revision() <= last).map(PurgedGoal::goalId).toList(),

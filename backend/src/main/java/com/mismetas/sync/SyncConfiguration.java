@@ -4,6 +4,7 @@ import com.mismetas.goal.application.port.out.AreaRepositoryPort;
 import com.mismetas.goal.application.port.out.CheckInRepositoryPort;
 import com.mismetas.goal.application.port.out.GoalRepositoryPort;
 import com.mismetas.goal.application.port.out.RestDayRepositoryPort;
+import com.mismetas.journal.application.port.out.JournalRepositoryPort;
 import com.mismetas.planner.application.port.out.PlannerRepositoryPort;
 import com.mismetas.progress.application.port.out.ChallengeRepositoryPort;
 import com.mismetas.progress.application.port.out.GardenRepositoryPort;
@@ -29,6 +30,7 @@ class SyncConfiguration {
       ChallengeRepositoryPort challenges,
       AreaRepositoryPort areas,
       PlannerRepositoryPort planner,
+      JournalRepositoryPort journal,
       GardenRepositoryPort gardens,
       ReminderRepositoryPort reminders,
       ChangedKindsPort changedKinds,
@@ -41,6 +43,7 @@ class SyncConfiguration {
         challenges,
         areas,
         planner,
+        journal,
         gardens,
         reminders,
         changedKinds,

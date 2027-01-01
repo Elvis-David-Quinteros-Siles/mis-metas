@@ -14,6 +14,7 @@ import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Mark;
 import com.mismetas.goal.domain.Rhythm;
 import com.mismetas.progress.application.port.in.ProgressUseCase;
 import com.mismetas.progress.application.port.in.ProgressUseCase.StartChallengeCommand;
@@ -193,7 +194,8 @@ class PurgeTest {
     metas.recordCheckIn(
         ana,
         UUID.randomUUID(),
-        new RecordCheckInCommand(UUID.randomUUID(), id, CREADA, CheckInStatus.DONE, false));
+        new RecordCheckInCommand(
+            UUID.randomUUID(), id, CREADA, new Mark(CheckInStatus.DONE, false, null, null, null)));
     metas.delete(ana, UUID.randomUUID(), id);
     // Con el reloj del servidor: el de la base puede ir unos milisegundos adelantado.
     jdbc.sql("update goals set deleted_at = ? - cast(? as interval) where id = ?")

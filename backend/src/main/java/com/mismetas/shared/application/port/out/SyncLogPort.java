@@ -20,12 +20,14 @@ public interface SyncLogPort {
     PROJECT_STEP,
     TASK,
     SPECIAL_DATE,
-    DAY_FOCUS
+    DAY_FOCUS,
+    DAY_NOTE,
+    MONTH_REVIEW
   }
 
   /**
-   * Un descanso y lo elegido para un día se reconocen por {@code entityDate}; lo demás, por {@code
-   * entityId}.
+   * Un descanso, lo elegido para un día, una nota y una revisión se reconocen por {@code
+   * entityDate}; lo demás, por {@code entityId}.
    */
   record AppliedOperation(EntityType type, UUID entityId, LocalDate entityDate) {
 

@@ -86,7 +86,7 @@
 
 - [x] **T200** Probar y crear en la app mejor hora, comparación y revisión del mes
   - 🧪 Menos de 10 días con hora, empate, mes en curso hasta el mismo día, primer mes sin anterior
-- [ ] **T201** Crear motivo y hora en `goal`, y el módulo `journal` con notas y revisiones · V16
+- [x] **T201** Crear motivo y hora en `goal`, y el módulo `journal` con notas y revisiones · V16
   - 🧪 Conflicto de notas, desmarcar borra la hora, motivo sin «Hoy no puedo», registros limpios
   - 🧪 Nada de esto sale hacia la IA (P-37)
 - [ ] **T202** Crear el esquema 12 de Drift y la sincronización

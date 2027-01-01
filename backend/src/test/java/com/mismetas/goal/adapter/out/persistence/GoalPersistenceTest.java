@@ -17,6 +17,7 @@ import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
+import com.mismetas.goal.domain.Mark;
 import com.mismetas.goal.domain.Rhythm;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -147,7 +148,9 @@ class GoalPersistenceTest {
   }
 
   private UUID marcar(UUID persona, Goal meta, CheckInStatus estado) {
-    var command = new RecordCheckInCommand(UUID.randomUUID(), meta.id(), CREADA, estado, false);
+    var command =
+        new RecordCheckInCommand(
+            UUID.randomUUID(), meta.id(), CREADA, new Mark(estado, false, null, null, null));
     return metas.recordCheckIn(persona, UUID.randomUUID(), command).orElseThrow().id();
   }
 

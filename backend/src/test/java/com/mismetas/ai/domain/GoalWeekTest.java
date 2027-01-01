@@ -9,6 +9,7 @@ import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.Measure;
 import com.mismetas.goal.domain.Rhythm;
+import com.mismetas.goal.domain.SkipReason;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -156,6 +157,48 @@ class GoalWeekTest {
         UUID.randomUUID(), ANA, detalles, Rhythm.on(dias), LUNES.minusDays(30), DOMINGO);
   }
 
+  @Test
+  void p37_elMotivoYLaHoraNoLleganALaIa() {
+    var id = UUID.randomUUID();
+    var conTodo =
+        List.of(
+            new CheckIn(
+                id,
+                leer.id(),
+                ANA,
+                LUNES,
+                CheckInStatus.NONE,
+                true,
+                SkipReason.OTHER,
+                "Zanahoria",
+                null,
+                0,
+                null,
+                1),
+            new CheckIn(
+                id,
+                leer.id(),
+                ANA,
+                DOMINGO.minusDays(1),
+                CheckInStatus.DONE,
+                false,
+                null,
+                null,
+                7,
+                0,
+                null,
+                2));
+    var sinNada =
+        List.of(
+            registro(leer, LUNES, CheckInStatus.NONE, true),
+            registro(leer, DOMINGO.minusDays(1), CheckInStatus.DONE, false));
+    var metas = List.of(leer);
+    assertThat(semana(metas, conTodo, Set.of()).conversation())
+        .isEqualTo(semana(metas, sinNada, Set.of()).conversation());
+    assertThat(semana(metas, conTodo, Set.of()).day())
+        .isEqualTo(semana(metas, sinNada, Set.of()).day());
+  }
+
   private static Goal conRitmo(Rhythm ritmo, boolean dejar) {
     var detalles =
         new GoalDetails(
@@ -164,6 +207,7 @@ class GoalWeekTest {
   }
 
   private static CheckIn registro(Goal meta, LocalDate dia, CheckInStatus estado, boolean noPuedo) {
-    return new CheckIn(UUID.randomUUID(), meta.id(), ANA, dia, estado, noPuedo, 0, null, 1);
+    return new CheckIn(
+        UUID.randomUUID(), meta.id(), ANA, dia, estado, noPuedo, null, null, null, 0, null, 1);
   }
 }

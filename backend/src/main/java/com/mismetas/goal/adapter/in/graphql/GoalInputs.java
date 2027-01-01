@@ -10,9 +10,11 @@ import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Mark;
 import com.mismetas.goal.domain.Measure;
 import com.mismetas.goal.domain.Ramp;
 import com.mismetas.goal.domain.Rhythm;
+import com.mismetas.goal.domain.SkipReason;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -130,17 +132,30 @@ final class GoalInputs {
   }
 
   record CheckInInput(
-      UUID id, UUID goalId, LocalDate localDate, CheckInStatus status, Boolean skipped) {
+      UUID id,
+      UUID goalId,
+      LocalDate localDate,
+      CheckInStatus status,
+      Boolean skipped,
+      SkipReason reason,
+      String reasonText,
+      Integer doneHour) {
 
     RecordCheckInCommand toCommand() {
-      return new RecordCheckInCommand(id, goalId, localDate, status, Boolean.TRUE.equals(skipped));
+      var mark = new Mark(status, Boolean.TRUE.equals(skipped), reason, reasonText, doneHour);
+      return new RecordCheckInCommand(id, goalId, localDate, mark);
+    }
+
+    @Override
+    public String toString() {
+      return "[oculto]";
     }
   }
 
-  record AmountInput(UUID id, UUID goalId, LocalDate localDate, int delta) {
+  record AmountInput(UUID id, UUID goalId, LocalDate localDate, int delta, Integer doneHour) {
 
     AddAmountCommand toCommand() {
-      return new AddAmountCommand(id, goalId, localDate, delta);
+      return new AddAmountCommand(id, goalId, localDate, delta, doneHour);
     }
   }
 

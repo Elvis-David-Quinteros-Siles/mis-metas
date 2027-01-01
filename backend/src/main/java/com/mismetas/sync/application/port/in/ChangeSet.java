@@ -4,6 +4,8 @@ import com.mismetas.goal.domain.Area;
 import com.mismetas.goal.domain.CheckIn;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.RestDay;
+import com.mismetas.journal.domain.DayNote;
+import com.mismetas.journal.domain.MonthReview;
 import com.mismetas.planner.domain.DayFocus;
 import com.mismetas.planner.domain.Project;
 import com.mismetas.planner.domain.ProjectStep;
@@ -32,6 +34,8 @@ public record ChangeSet(
     List<Task> tasks,
     List<SpecialDate> specialDates,
     List<DayFocus> dayFocus,
+    List<DayNote> dayNotes,
+    List<MonthReview> monthReviews,
     Garden garden,
     ReminderSettings reminders,
     List<UUID> purgedGoalIds,
