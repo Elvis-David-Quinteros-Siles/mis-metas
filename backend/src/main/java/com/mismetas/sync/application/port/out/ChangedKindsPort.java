@@ -1,0 +1,22 @@
+package com.mismetas.sync.application.port.out;
+
+import java.util.Set;
+import java.util.UUID;
+
+/** Dice qué leer, para no consultar tablas sin novedades (RNF-02). */
+public interface ChangedKindsPort {
+
+  enum Kind {
+    GOAL,
+    CHECK_IN,
+    REST_DAY,
+    REWARD,
+    CHALLENGE,
+    GARDEN,
+    REMINDERS,
+    PURGED_GOAL
+  }
+
+  /** Lo que tiene algún cambio con revisión mayor que {@code revision}. */
+  Set<Kind> changedSince(UUID userId, int revision);
+}

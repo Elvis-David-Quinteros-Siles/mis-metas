@@ -9,6 +9,7 @@ import com.mismetas.progress.application.port.out.RewardRepositoryPort;
 import com.mismetas.reminder.application.port.out.ReminderRepositoryPort;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.SyncLogPort;
+import com.mismetas.sync.application.port.out.ChangedKindsPort;
 import com.mismetas.sync.application.service.ChangesService;
 import com.mismetas.sync.application.service.OperationCleanupService;
 import org.springframework.context.annotation.Bean;
@@ -26,9 +27,10 @@ class SyncConfiguration {
       ChallengeRepositoryPort challenges,
       GardenRepositoryPort gardens,
       ReminderRepositoryPort reminders,
+      ChangedKindsPort changedKinds,
       SyncLogPort log) {
     return new ChangesService(
-        goals, checkIns, restDays, rewards, challenges, gardens, reminders, log);
+        goals, checkIns, restDays, rewards, challenges, gardens, reminders, changedKinds, log);
   }
 
   @Bean
