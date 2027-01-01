@@ -1436,5 +1436,183 @@
         "type": "String"
       }
     }
+  },
+  "goalsTab": "Metas",
+  "plansTab": "Planes",
+  "bigGoals": "Metas grandes",
+  "bigGoalsEmpty": "Una meta grande tiene final y se logra paso a paso: una mudanza, una tesis, un viaje.",
+  "newBigGoal": "Nueva meta grande",
+  "editBigGoal": "Editar meta grande",
+  "stepsDone": "{done} de {total}",
+  "@stepsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepsDoneLong": "{done} de {total} pasos",
+  "@stepsDoneLong": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "followingStep": "Sigue",
+  "markItem": "Marcar «{text}»",
+  "@markItem": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDone": "Hecho: {text}",
+  "@itemDone": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedGoals": "Terminadas ({count})",
+  "@finishedGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishedOn": "Lograda el {date}",
+  "@finishedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bigGoalName": "¿Qué quieres lograr?",
+  "bigGoalNameRequired": "Escribe qué quieres lograr.",
+  "bigGoalSteps": "Divídela en pasos pequeños",
+  "bigGoalStepsHelp": "Con uno basta. Después puedes agregar más.",
+  "bigGoalStepsOrder": "Arrastra el número para cambiar el orden.",
+  "stepsFull": "Ya tiene 30 pasos, el máximo.",
+  "stepLabel": "Paso {number}",
+  "@stepLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "stepRequired": "Escribe al menos un paso.",
+  "anotherStep": "Agregar otro paso",
+  "optionalThings": "Si quieres",
+  "areaOption": "Área",
+  "dueOption": "Fecha final",
+  "whyOption": "Por qué",
+  "chooseDueDate": "Elige la fecha final",
+  "removeDueDate": "Quitar la fecha final",
+  "removeBigGoal": "Eliminar la meta grande",
+  "removeBigGoalQuestion": "¿Eliminar «{name}»?",
+  "@removeBigGoalQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeBigGoalHelp": "Se van también sus pasos. No se puede deshacer.",
+  "doneSteps": "{count, plural, =1{1 paso hecho} other{{count} pasos hechos}}",
+  "@doneSteps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showDone": "Ver",
+  "hideDone": "Ocultar",
+  "unmarkLast": "Desmarcar el último",
+  "nowNext": "Ahora sigue",
+  "stepIsDone": "Ya lo hice",
+  "forToday": "Para hoy",
+  "addStep": "Agregar un paso",
+  "newStep": "Nuevo paso",
+  "editStep": "Cambiar el paso",
+  "removeStep": "Quitar el paso",
+  "removeItemQuestion": "¿Quitar «{text}»?",
+  "@removeItemQuestion": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "removeStepHelp": "Los demás pasos siguen igual.",
+  "removeItem": "Quitar «{text}»",
+  "@removeItem": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "whatToDo": "¿Qué hay que hacer?",
+  "whatToDoRequired": "Escribe qué hay que hacer.",
+  "dayToday": "Hoy",
+  "dayTomorrow": "Mañana",
+  "dayOther": "Otro día",
+  "daySomeday": "Algún día",
+  "dayChoose": "elegir",
+  "dayNone": "sin fecha",
+  "chooseDay": "Elige el día",
+  "dayHelpToday": "Aparecerá hoy, debajo de tus metas.",
+  "dayHelpTomorrow": "Aparecerá mañana, debajo de tus metas.",
+  "dayHelpOther": "Aparecerá el {day}, debajo de tus metas.",
+  "@dayHelpOther": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "stepNoDayHelp": "Te espera en su camino, sin prisa.",
+  "dueFor": "Para el {date}",
+  "@dueFor": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "duePassed": "Habías pensado terminar el {date}. ¿Ponemos otra fecha?",
+  "@duePassed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseAnother": "Elegir otra",
+  "withoutDate": "Seguir sin fecha",
+  "allStepsDone": "Hiciste todos los pasos. ¿Ya está terminada?",
+  "yesFinished": "Sí, ¡la logré!",
+  "orAddStep": "Si falta algo, agrega otro paso.",
+  "youDidIt": "¡Lo lograste!",
+  "youDidItHelp": "{count, plural, =1{Un paso a la vez} other{{count} pasos, uno por uno}}. ¡Qué bien se siente llegar!",
+  "@youDidItHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

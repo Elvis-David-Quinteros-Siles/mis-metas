@@ -98,6 +98,15 @@ final class ProjectStep extends PlannerItem {
     doneOn: on,
   );
 
+  ProjectStep renamed(String text) => ProjectStep(
+    id: id,
+    projectId: projectId,
+    text: text,
+    position: position,
+    plannedOn: plannedOn,
+    doneOn: doneOn,
+  );
+
   ProjectStep movedTo(int position) => ProjectStep(
     id: id,
     projectId: projectId,

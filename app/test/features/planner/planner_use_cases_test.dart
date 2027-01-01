@@ -23,13 +23,29 @@ void main() {
 
   TrackedProject meta() => guardado.planner.projects.single;
   List<String> pasos() => [for (final s in meta().steps) s.text];
-  PlannerFailure error(Result<void, PlannerFailure> r) =>
-      (r as Err<void, PlannerFailure>).failure;
-  Future<void> bien(Future<Result<void, PlannerFailure>> r) async =>
-      expect(await r, isA<Ok<void, PlannerFailure>>());
+  PlannerFailure error(Result<Object?, PlannerFailure> r) =>
+      (r as Err<Object?, PlannerFailure>).failure;
+  Future<void> bien(Future<Result<Object?, PlannerFailure>> r) async =>
+      expect(await r, isA<Ok<Object?, PlannerFailure>>());
 
   Future<void> crear([List<String> textos = const ['a', 'b', 'c']]) =>
       bien(planes.createProject(const ProjectDraft(name: 'Mudarme'), textos));
+
+  List<StepDraft> borrador() => [
+    for (final s in meta().steps) StepDraft(s.text, id: s.id),
+  ];
+
+  /// Lleva el paso del lugar [desde] al lugar [hasta].
+  Future<Result<void, PlannerFailure>> ordenar(int desde, int hasta) {
+    final pasos = borrador();
+    pasos.insert(hasta, pasos.removeAt(desde));
+    return planes.reviseProject(
+      meta(),
+      ProjectDraft.of(meta().project),
+      pasos,
+      removed: const {},
+    );
+  }
 
   group('metas grandes', () {
     test('rf30.1 se crea con sus pasos, todo junto', () async {
@@ -109,7 +125,7 @@ void main() {
       await crear(['a', 'b', 'c', 'd']);
       Future<void> mover(int desde, int hasta) async {
         guardado.saved.clear();
-        await bien(planes.moveStep(meta(), desde, hasta));
+        await bien(ordenar(desde, hasta));
       }
 
       await mover(3, 0);
@@ -124,12 +140,89 @@ void main() {
       expect(guardado.saved, isEmpty);
     });
 
+    test('rf30.2 el nombre y los pasos se cambian de una vez', () async {
+      await crear(['a', 'b', 'c']);
+      final [a, b, c] = borrador();
+      await bien(planes.markStep(meta(), meta().steps[1], done: true));
+      guardado.saved.clear();
+      await bien(
+        planes.reviseProject(
+          meta(),
+          const ProjectDraft(name: 'Otra casa'),
+          [c, const StepDraft(' d '), const StepDraft(' '), b.withText('B')],
+          removed: {a.id!},
+        ),
+      );
+      expect(meta().project.name, 'Otra casa');
+      expect(pasos(), ['c', 'd', 'B']);
+      expect(meta().steps.last.doneOn, hoy);
+      expect(guardado.saved, hasLength(1));
+    });
+
+    test('rf30.2 al cambiarla le queda al menos un paso', () async {
+      await crear(['a']);
+      final [a] = borrador();
+      Future<PlannerFailure> alCambiar(
+        List<StepDraft> pasos, [
+        Set<String> quitados = const {},
+      ]) async => error(
+        await planes.reviseProject(
+          meta(),
+          const ProjectDraft(name: 'a'),
+          pasos,
+          removed: quitados,
+        ),
+      );
+      expect(await alCambiar([], {a.id!}), PlannerFailure.stepRequired);
+      expect(await alCambiar([a.withText('')]), PlannerFailure.stepRequired);
+      expect(
+        await alCambiar([a, ...List.filled(30, const StepDraft('x'))]),
+        PlannerFailure.tooManySteps,
+      );
+      expect(pasos(), ['a']);
+    });
+
+    test('rf30.2 lo que llegó de otro teléfono no se pierde', () async {
+      await crear(['a', 'b']);
+      final vistos = borrador();
+      await bien(planes.addStep(meta(), 'c'));
+      await bien(planes.removeStep(meta(), meta().steps.first));
+      await bien(
+        planes.reviseProject(
+          meta(),
+          const ProjectDraft(name: 'a'),
+          vistos,
+          removed: const {},
+        ),
+      );
+      expect(pasos(), ['b', 'c']);
+    });
+
+    test('s133 agregar un paso al cambiarla la reabre', () async {
+      await crear(['a']);
+      await bien(planes.markStep(meta(), meta().steps.single, done: true));
+      await bien(planes.finish(meta()));
+      await bien(
+        planes.reviseProject(meta(), const ProjectDraft(name: 'a'), [
+          ...borrador(),
+        ], removed: const {}),
+      );
+      expect(meta().project.isFinished, isTrue);
+      await bien(
+        planes.reviseProject(meta(), const ProjectDraft(name: 'a'), [
+          ...borrador(),
+          const StepDraft('b'),
+        ], removed: const {}),
+      );
+      expect(meta().project.isFinished, isFalse);
+    });
+
     test('s134 sin espacio entre dos pasos, se vuelve a repartir', () async {
       await crear(['a', 'b', 'c']);
       for (var i = 0; i < 40; i++) {
         // El último pasa siempre al medio.
         final esperado = [pasos()[0], pasos()[2], pasos()[1]];
-        await bien(planes.moveStep(meta(), 2, 1));
+        await bien(ordenar(2, 1));
         expect(pasos(), esperado);
       }
       expect({for (final s in meta().steps) s.position}, hasLength(3));

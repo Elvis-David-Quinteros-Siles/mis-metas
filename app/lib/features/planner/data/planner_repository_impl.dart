@@ -21,20 +21,27 @@ class PlannerRepositoryImpl implements PlannerRepository {
       .distinct();
 
   @override
-  Future<Result<void, PlannerFailure>> save(Iterable<PlannerItem> items) =>
-      _write(() async {
-        for (final item in items) {
-          await _put(item, item.toInput());
-        }
-      });
+  Future<Result<void, PlannerFailure>> save(
+    Iterable<PlannerItem> items, {
+    Iterable<PlannerItem> removed = const [],
+  }) => _write(() async {
+    for (final item in items) {
+      await _put(item, item.toInput());
+    }
+    for (final item in removed) {
+      await _remove(item);
+    }
+  });
 
   @override
   Future<Result<void, PlannerFailure>> remove(PlannerItem item) =>
-      _write(() async {
-        await _put(item, item.toInput(removed: true));
-        // El servidor quita también sus pasos.
-        if (item is Project) await _store.removeStepsOf(item.id);
-      });
+      _write(() => _remove(item));
+
+  Future<void> _remove(PlannerItem item) async {
+    await _put(item, item.toInput(removed: true));
+    // El servidor quita también sus pasos.
+    if (item is Project) await _store.removeStepsOf(item.id);
+  }
 
   Future<void> _put(PlannerItem item, Map<String, Object?> input) async {
     final kind = PlannerKind.of(item);

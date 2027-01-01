@@ -18,6 +18,7 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
+import 'package:mismetas/features/planner/domain/planner.dart';
 import 'package:mismetas/features/progress/domain/challenge.dart';
 import 'package:mismetas/features/progress/domain/plant.dart';
 import 'package:mismetas/features/progress/domain/reward.dart';
@@ -28,6 +29,7 @@ import '../support/fake_auth_repository.dart';
 import '../support/fake_coach.dart';
 import '../support/fake_companion.dart';
 import '../support/fake_goals_repository.dart';
+import '../support/fake_planner.dart';
 import '../support/fake_preferences.dart';
 import '../support/fake_progress_repository.dart';
 import '../support/fake_timer.dart';
@@ -130,6 +132,55 @@ FakeGoalsRepository _metas() {
     ),
   ]);
 }
+
+List<PlannerItem> _planes() => [
+  for (final (meta, nombre, area, fin, hechos, pasos) in [
+    (
+      'tesis',
+      'Escribir mi tesis',
+      1,
+      d('2026-12-20'),
+      3,
+      [
+        'Elegir el tema',
+        'Hablar con mi tutora',
+        'Buscar 10 libros',
+        'Reunir las notas',
+        'Escribir el primer capítulo',
+      ],
+    ),
+    (
+      'cuarto',
+      'Arreglar el cuarto',
+      4,
+      null,
+      1,
+      ['Ordenar', 'Elegir la pintura', 'Pintar', 'Poner las cortinas'],
+    ),
+    ('carnet', 'Sacar el carnet', null, null, 1, ['Inscribirme']),
+  ]) ...[
+    Project(
+      id: meta,
+      name: nombre,
+      areaId: area == null ? null : Area.builtIn[area].id,
+      dueOn: fin,
+      finishedOn: meta == 'carnet' ? d('2026-12-10') : null,
+    ),
+    for (final (i, paso) in pasos.indexed)
+      ProjectStep(
+        id: '$meta-$i',
+        projectId: meta,
+        text: paso,
+        position: (i + 1) * 1024,
+        plannedOn: switch (paso) {
+          'Reunir las notas' => d('2026-12-25'),
+          'Escribir el primer capítulo' => d('2027-01-15'),
+          _ => null,
+        },
+        doneOn: i < hechos ? d('2026-12-10') : null,
+      ),
+  ],
+];
 
 /// Ocho metas con algunos días sueltos sin marcar.
 FakeGoalsRepository _mes() {
@@ -871,6 +922,58 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('mis_metas_areas_$nombre.png'),
       );
+      handle.dispose();
+    });
+
+    testWidgets('rnf03 las metas grandes son accesibles: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        FakeGoalsRepository(),
+        planner: FakePlanner(_planes()),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> foto(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      Future<void> tocar(Finder que) async {
+        if (que.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            que,
+            100,
+            scrollable: find.byType(Scrollable).last,
+          );
+        }
+        await tester.ensureVisible(que);
+        await tester.pumpAndSettle();
+        await tester.tap(que);
+        await tester.pumpAndSettle();
+      }
+
+      await tocar(find.byTooltip('Mis metas'));
+      await tocar(find.text('Planes'));
+      await foto('planes');
+      await tocar(find.text('Escribir mi tesis'));
+      await foto('meta_grande');
+      await tocar(find.byTooltip('Editar'));
+      await foto('meta_grande_editar');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Ya lo hice'));
+      await tocar(find.text('Escribir el primer capítulo'));
+      await foto('paso');
+      await tocar(find.text('Guardar'));
+      await tocar(find.text('Ya lo hice'));
+      await tocar(find.text('Sí, ¡la logré!'));
+      await foto('lograda');
       handle.dispose();
     });
 

@@ -35,6 +35,10 @@ import 'package:mismetas/features/goals/presentation/trash_page.dart';
 import 'package:mismetas/features/month/presentation/month_cubit.dart';
 import 'package:mismetas/features/month/presentation/month_page.dart';
 import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
+import 'package:mismetas/features/planner/presentation/planner_cubit.dart';
+import 'package:mismetas/features/planner/presentation/project_done_page.dart';
+import 'package:mismetas/features/planner/presentation/project_form_page.dart';
+import 'package:mismetas/features/planner/presentation/project_page.dart';
 import 'package:mismetas/features/progress/presentation/celebration_page.dart';
 import 'package:mismetas/features/progress/presentation/plant_page.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
@@ -67,6 +71,10 @@ abstract final class Routes {
   static const sol = '/sol';
   static const week = '/sol/semana';
   static const order = '/sol/orden';
+  static const newProject = '/planes/nueva';
+  static String project(String id) => '/planes/$id';
+  static String editProject(String id) => '/planes/$id/editar';
+  static String projectDone(String id) => '/planes/$id/lograda';
   static const newGoal = '/metas/nueva';
   static const templates = '/metas/plantillas';
   static String goal(String id) => '/metas/$id';
@@ -207,8 +215,27 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       path: Routes.goalList,
       builder: (context, state) => BlocProvider(
         create: (_) => GoalListCubit(getIt(), getIt()),
-        child: const GoalListPage(),
+        child: _planner(const GoalListPage()),
       ),
+    ),
+    GoRoute(
+      path: Routes.newProject,
+      builder: (context, state) => _planner(const ProjectFormPage()),
+    ),
+    GoRoute(
+      path: Routes.project(':id'),
+      builder: (context, state) =>
+          _planner(ProjectPage(state.pathParameters['id']!)),
+    ),
+    GoRoute(
+      path: Routes.editProject(':id'),
+      builder: (context, state) =>
+          _planner(ProjectFormPage(id: state.pathParameters['id'])),
+    ),
+    GoRoute(
+      path: Routes.projectDone(':id'),
+      builder: (context, state) =>
+          _planner(ProjectDonePage(state.pathParameters['id']!)),
     ),
     GoRoute(
       path: Routes.newGoal,
@@ -274,6 +301,14 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       ),
     ),
   ],
+);
+
+Widget _planner(Widget child) => MultiBlocProvider(
+  providers: [
+    BlocProvider(create: (_) => PlannerCubit(getIt())),
+    BlocProvider(create: (_) => AreasCubit(getIt(), getIt())),
+  ],
+  child: child,
 );
 
 Widget _goalForm(

@@ -35,8 +35,8 @@ void main() {
     }
   }
 
-  Future<void> bien(Future<Result<void, PlannerFailure>> r) async =>
-      expect(await r, isA<Ok<void, PlannerFailure>>());
+  Future<void> bien(Future<Result<Object?, PlannerFailure>> r) async =>
+      expect(await r, isA<Ok<Object?, PlannerFailure>>());
   Future<Planner> plan(Phone t) => t.planner.watch().first;
   Future<TrackedProject> meta(Phone t) async => (await plan(t)).projects.single;
   Future<List<String>> pasos(Phone t) async => [
@@ -45,6 +45,20 @@ void main() {
   Future<void> mudanza([List<String> textos = const ['a', 'b', 'c']]) => bien(
     uno.planner.createProject(const ProjectDraft(name: 'Mudarme'), textos),
   );
+
+  Future<void> mover(Phone t, int desde, int hasta) async {
+    final actual = await meta(t);
+    final pasos = [for (final s in actual.steps) StepDraft(s.text, id: s.id)];
+    pasos.insert(hasta, pasos.removeAt(desde));
+    await bien(
+      t.planner.reviseProject(
+        actual,
+        ProjectDraft.of(actual.project),
+        pasos,
+        removed: const {},
+      ),
+    );
+  }
 
   Map<String, dynamic> rechazo(String operacion, String que) => {
     'data': {
@@ -98,17 +112,40 @@ void main() {
         done: true,
       ),
     );
-    await bien(dos.planner.moveStep(await meta(dos), 2, 0));
+    await mover(dos, 2, 0);
     await sincronizar([uno, dos, uno]);
     expect(await pasos(uno), ['c', 'a', 'b']);
     expect(await meta(dos), await meta(uno));
     expect((await meta(dos)).done, 1);
     // Los dos mueven a la vez: cada uno el suyo.
-    await bien(uno.planner.moveStep(await meta(uno), 0, 2));
-    await bien(dos.planner.moveStep(await meta(dos), 1, 0));
+    await mover(uno, 0, 2);
+    await mover(dos, 1, 0);
     await sincronizar([uno, dos, uno]);
     expect(await pasos(uno), await pasos(dos));
     expect((await pasos(uno)).toSet(), {'a', 'b', 'c'});
+  });
+
+  test('rf30.2 lo cambiado de una vez llega junto al otro teléfono', () async {
+    await mudanza();
+    await sincronizar([uno, dos]);
+    final actual = await meta(uno);
+    final [a, b, c] = actual.steps;
+    await bien(
+      uno.planner.reviseProject(
+        actual,
+        const ProjectDraft(name: 'Otra casa'),
+        [
+          StepDraft('C', id: c.id),
+          const StepDraft('d'),
+          StepDraft(a.text, id: a.id),
+        ],
+        removed: {b.id},
+      ),
+    );
+    await sincronizar([uno, dos]);
+    expect(await pasos(dos), ['C', 'd', 'a']);
+    expect((await meta(dos)).project.name, 'Otra casa');
+    expect(await meta(dos), await meta(uno));
   });
 
   test('vale el cambio de este teléfono que falta enviar', () async {

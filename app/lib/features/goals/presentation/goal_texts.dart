@@ -99,7 +99,7 @@ extension GoalTexts on AppLocalizations {
 
   /// Con el año solo si no es evidente.
   String longDate(LocalDate date, LocalDate today) =>
-      (today.daysUntil(date) < 300
+      (today.daysUntil(date).abs() < 300
               ? DateFormat.MMMMd(localeName)
               : DateFormat.yMMMMd(localeName))
           .format(date.midnight);

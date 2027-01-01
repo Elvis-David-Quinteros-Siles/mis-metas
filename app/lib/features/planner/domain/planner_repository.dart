@@ -15,8 +15,11 @@ enum PlannerFailure {
 abstract interface class PlannerRepository {
   Stream<Planner> watch();
 
-  /// Guarda todos los cambios y sus operaciones pendientes juntos, o ninguno.
-  Future<Result<void, PlannerFailure>> save(Iterable<PlannerItem> items);
+  /// Guarda y quita todo lo que se pide, con sus operaciones pendientes, o nada.
+  Future<Result<void, PlannerFailure>> save(
+    Iterable<PlannerItem> items, {
+    Iterable<PlannerItem> removed,
+  });
 
   /// Una meta grande se va con sus pasos (S-133).
   Future<Result<void, PlannerFailure>> remove(PlannerItem item);

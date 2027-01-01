@@ -32,10 +32,16 @@ class FakePlanner implements PlannerRepository {
   });
 
   @override
-  Future<Result<void, PlannerFailure>> save(Iterable<PlannerItem> items) async {
+  Future<Result<void, PlannerFailure>> save(
+    Iterable<PlannerItem> items, {
+    Iterable<PlannerItem> removed = const [],
+  }) async {
     if (fails) return const Err(PlannerFailure.storage);
-    saved.add([...items]);
+    saved.add([...items, ...removed]);
     _put(items);
+    for (final item in removed) {
+      _items.remove(item.key);
+    }
     _changes.add(null);
     return const Ok(null);
   }
