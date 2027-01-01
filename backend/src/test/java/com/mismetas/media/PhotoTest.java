@@ -13,6 +13,7 @@ import com.mismetas.goal.application.port.in.GoalUseCase;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Rhythm;
 import com.mismetas.media.application.port.in.PhotoCleanupUseCase;
 import com.mismetas.media.application.port.out.FileStoragePort;
 import java.awt.Color;
@@ -204,7 +205,10 @@ class PhotoTest {
         ana,
         UUID.randomUUID(),
         new CreateGoalCommand(
-            UUID.randomUUID(), datos, Set.of(DayOfWeek.MONDAY), LocalDate.parse("2026-01-05")));
+            UUID.randomUUID(),
+            datos,
+            Rhythm.on(Set.of(DayOfWeek.MONDAY)),
+            LocalDate.parse("2026-01-05")));
   }
 
   private void envejecer(UUID foto) {

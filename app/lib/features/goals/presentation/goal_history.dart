@@ -26,10 +26,25 @@ class GoalHistory extends StatelessWidget {
     final GoalDetailReady(:goal, :today, :history, :month) = state;
     final streak = goal.streak(today);
     final best = goal.bestStreak(today);
+    final isWeekly = goal.goal.rhythmOn(today).isWeekly;
     // Lo que está en cero no se muestra (S-89).
     final figures = [
-      if (streak > 0) _Figure('$streak', texts.currentStreak),
-      if (best > 0) _Figure('$best', texts.longestStreak),
+      if (streak > 0)
+        if (goal.goal.details.quitting)
+          _Figure(texts.daysShort(streak), texts.inARow)
+        else
+          _Figure(
+            isWeekly ? texts.weeksShort(streak) : '$streak',
+            texts.currentStreak,
+          ),
+      if (best > 0)
+        if (goal.goal.details.quitting)
+          _Figure(texts.daysShort(best), texts.mostInARow)
+        else
+          _Figure(
+            isWeekly ? texts.weeksShort(best) : '$best',
+            texts.longestStreak,
+          ),
       if (history.percent case final percent? when percent > 0)
         _Figure(
           texts.progress(history.done, history.total),
@@ -237,7 +252,7 @@ class _Day extends StatelessWidget {
         colors.onSurface,
       ),
       DayMark.rest => (colors.primaryContainer, null, colors.primary),
-      DayMark.open => (null, null, colors.onSurface),
+      DayMark.open || DayMark.neutral => (null, null, colors.onSurface),
       DayMark.free ||
       DayMark.before ||
       DayMark.future => (null, null, colors.onSurfaceVariant),

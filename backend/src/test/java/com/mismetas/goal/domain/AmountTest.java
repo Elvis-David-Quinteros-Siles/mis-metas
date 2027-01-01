@@ -106,7 +106,7 @@ class AmountTest {
             new UUID(0, 1),
             new UUID(0, 2),
             new GoalDetails("Agua", DayPart.ANYTIME, null, null, null, null),
-            Set.of(DayOfWeek.MONDAY),
+            Rhythm.on(Set.of(DayOfWeek.MONDAY)),
             CREADA,
             CREADA);
     return CheckIn.empty(new UUID(0, 9), meta, CREADA, CREADA);

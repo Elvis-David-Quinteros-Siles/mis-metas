@@ -57,17 +57,22 @@ List<PlannedReminder> planReminders(
     );
   }
 
-  List<String> missing(LocalDate date) => [
+  // De noche no se nombra una meta de veces por semana: puede hacerse otro día
+  // (S-118).
+  List<String> missing(LocalDate date, ReminderKind kind) => [
     for (final g in goals)
-      if (g.isDueOn(date) && !g.isFulfilledOn(date)) g.goal.details.text,
+      if (g.isOpenOn(date) &&
+          (kind == ReminderKind.morning || g.goal.weeklyTimesOn(date) == null))
+        g.goal.details.text,
   ];
 
   final generalDay = _firstActiveDay(goals, today.addDays(plannedDays));
   return [
     for (var day = 0; day < plannedDays; day++)
-      if (missing(today.addDays(day)) case final texts when texts.isNotEmpty)
-        for (final MapEntry(:key, :value) in times.entries)
-          if (moment(day, value) case final at when at.isAfter(now))
+      for (final MapEntry(:key, :value) in times.entries)
+        if (moment(day, value) case final at when at.isAfter(now))
+          if (missing(today.addDays(day), key) case final texts
+              when texts.isNotEmpty)
             PlannedReminder(key, at, texts),
     if (generalDay != null)
       for (final MapEntry(:key, :value) in times.entries)

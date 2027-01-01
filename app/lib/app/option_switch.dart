@@ -27,7 +27,9 @@ class OptionSwitch<T> extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(3),
-        child: buttons.length > 2 && isLargeText(context)
+        child:
+            isLargeText(context) &&
+                (buttons.length > 2 || options.values.any((t) => t.length > 12))
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: buttons,

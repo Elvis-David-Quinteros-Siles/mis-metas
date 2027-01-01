@@ -12,6 +12,7 @@ final class GoalDraft extends Equatable {
   const GoalDraft({
     required this.text,
     this.days = everyDay,
+    this.weeklyTimes,
     this.dayPart = DayPart.anytime,
     this.cue = '',
     this.why = '',
@@ -20,13 +21,16 @@ final class GoalDraft extends Equatable {
     this.measure,
     this.important = false,
     this.areaId,
+    this.quitting = false,
+    this.ramp,
   });
 
-  factory GoalDraft.of(Goal goal, LocalDate today) {
+  factory GoalDraft.of(Goal goal) {
     final details = goal.details;
     return GoalDraft(
       text: details.text,
-      days: goal.plannedDays(today),
+      days: goal.plannedRhythm.days,
+      weeklyTimes: goal.plannedRhythm.weeklyTimes,
       dayPart: details.dayPart,
       cue: details.cue ?? '',
       why: details.why ?? '',
@@ -35,11 +39,16 @@ final class GoalDraft extends Equatable {
       measure: details.measure,
       important: details.important,
       areaId: details.areaId,
+      quitting: details.quitting,
+      ramp: details.ramp?.plan,
     );
   }
 
   final String text;
   final Set<int> days;
+
+  /// Si no es nulo, [days] no cuenta (RF-27.1).
+  final int? weeklyTimes;
   final DayPart dayPart;
   final String cue;
   final String why;
@@ -49,15 +58,31 @@ final class GoalDraft extends Equatable {
   final bool important;
   final String? areaId;
 
+  /// Sin cantidad, duración ni versión mínima: lo escrito en ellas no cuenta
+  /// (RF-28.4).
+  final bool quitting;
+
+  /// Solo cuenta si hay cantidad o duración (RF-29.1).
+  final RampPlan? ramp;
+
   GoalFailure? get failure {
     if (text.trim().isEmpty) return GoalFailure.textRequired;
     if (_length(text) > shortText) return GoalFailure.textTooLong;
-    if (days.isEmpty) return GoalFailure.noDays;
+    if (weeklyTimes case final times? when times < 1 || times > maxWeekly) {
+      return GoalFailure.weeklyTimesNotAllowed;
+    }
+    if (rhythm.days.isEmpty) return GoalFailure.noDays;
     if (_length(cue) > shortText) return GoalFailure.cueTooLong;
     if (_length(why) > longText) return GoalFailure.whyTooLong;
     if (_length(minimalVersion) > shortText) {
       return GoalFailure.minimalVersionTooLong;
     }
+    final isRampWrong = switch ((details.measure, ramp)) {
+      (final measure?, (:final to, :final by)) =>
+        by < 1 || to <= measure.value || to > mostOf(measure),
+      _ => false,
+    };
+    if (isRampWrong) return GoalFailure.rampNotAllowed;
     return switch (measure) {
       Quantity(:final target) when target < 2 || target > DayRecord.maxAmount =>
         GoalFailure.targetNotAllowed,
@@ -69,14 +94,20 @@ final class GoalDraft extends Equatable {
     };
   }
 
+  Rhythm get rhythm => switch (weeklyTimes) {
+    null => Rhythm(days),
+    final times => Rhythm.weekly(times),
+  };
+
   GoalDetails get details => GoalDetails(
     text: text.trim(),
     dayPart: dayPart,
     cue: _optional(cue),
     why: _optional(why),
-    minimalVersion: _optional(minimalVersion),
+    minimalVersion: quitting ? null : _optional(minimalVersion),
     photoId: photoId,
     measure: switch (measure) {
+      _ when quitting => null,
       Quantity(:final target, :final unit) => Quantity(
         target,
         _optional(unit ?? ''),
@@ -85,7 +116,25 @@ final class GoalDraft extends Equatable {
     },
     important: important,
     areaId: areaId,
+    quitting: quitting,
   );
+
+  static int mostOf(GoalMeasure measure) => switch (measure) {
+    Quantity() => DayRecord.maxAmount,
+    Minutes() => maxMinutes,
+  };
+
+  /// Con la subida. Los 7 días se cuentan desde [since] si cambió ella o la
+  /// medida (RF-29.2).
+  GoalDetails detailsOn(LocalDate since, {GoalDetails? before}) {
+    final plan = ramp;
+    if (plan == null || details.measure == null) return details;
+    final isSame =
+        before?.ramp?.plan == plan && before?.measure == details.measure;
+    return details.withRamp(
+      isSame ? before!.ramp : Ramp(to: plan.to, by: plan.by, since: since),
+    );
+  }
 
   /// Si hay algo escrito en «Más detalles».
   bool get hasExtras =>
@@ -100,6 +149,7 @@ final class GoalDraft extends Equatable {
   GoalDraft copyWith({
     String? text,
     Set<int>? days,
+    int? Function()? weeklyTimes,
     DayPart? dayPart,
     String? cue,
     String? why,
@@ -108,9 +158,12 @@ final class GoalDraft extends Equatable {
     GoalMeasure? Function()? measure,
     bool? important,
     String? Function()? areaId,
+    bool? quitting,
+    RampPlan? Function()? ramp,
   }) => GoalDraft(
     text: text ?? this.text,
     days: days ?? this.days,
+    weeklyTimes: weeklyTimes == null ? this.weeklyTimes : weeklyTimes(),
     dayPart: dayPart ?? this.dayPart,
     cue: cue ?? this.cue,
     why: why ?? this.why,
@@ -119,12 +172,15 @@ final class GoalDraft extends Equatable {
     measure: measure == null ? this.measure : measure(),
     important: important ?? this.important,
     areaId: areaId == null ? this.areaId : areaId(),
+    quitting: quitting ?? this.quitting,
+    ramp: ramp == null ? this.ramp : ramp(),
   );
 
   @override
   List<Object?> get props => [
     text,
     days,
+    weeklyTimes,
     dayPart,
     cue,
     why,
@@ -133,6 +189,8 @@ final class GoalDraft extends Equatable {
     measure,
     important,
     areaId,
+    quitting,
+    ramp,
   ];
 
   @override
@@ -142,6 +200,7 @@ final class GoalDraft extends Equatable {
   static const longText = 300;
   static const unitText = 20;
   static const maxMinutes = 180;
+  static const maxWeekly = 6;
 
   // El servidor cuenta igual: un emoji simple es un carácter.
   static int _length(String value) => value.trim().runes.length;
@@ -202,8 +261,8 @@ class GoalUseCases {
     if (draft.failure case final failure?) return Err(failure);
     final goal = Goal(
       id: _newId(),
-      details: draft.details,
-      schedules: [Schedule(today, draft.days)],
+      details: draft.detailsOn(today),
+      schedules: [Schedule.of(today, draft.rhythm)],
       createdOn: today,
     );
     return switch (await _repository.create(goal)) {
@@ -215,13 +274,70 @@ class GoalUseCases {
   Future<Result<void, GoalFailure>> edit(String id, GoalDraft draft) async {
     if (draft.failure case final failure?) return Err(failure);
     return _repository.update(id, GoalOperation.update, (current) {
-      final goal = current.goal.withDetails(draft.details);
-      final days = goal.plannedDays(today);
-      final sameDays =
-          days.length == draft.days.length && days.containsAll(draft.days);
-      return sameDays ? goal : goal.reschedule(draft.days, today, today: today);
+      final goal = current.goal.withDetails(
+        draft.detailsOn(
+          current.nextCountFrom(today),
+          before: current.goal.details,
+        ),
+      );
+      final rhythm = draft.rhythm;
+      if (rhythm == goal.plannedRhythm) return goal;
+      return goal.reschedule(rhythm, goal.startOf(rhythm, today), today: today);
     });
   }
+
+  /// Acepta la propuesta de subir (RF-29.2). Verdadero si llegó al valor final
+  /// (RF-29.5). Si ya no hay propuesta, no cambia nada.
+  Future<Result<bool, GoalFailure>> raise(String id) async {
+    var isFinal = false;
+    final result = await _changeDetails(id, (current) {
+      final value = current.raiseOffer(today);
+      if (value == null) return null;
+      final raised = current.goal.details.withValue(
+        value,
+        since: current.nextCountFrom(today),
+      );
+      isFinal = raised.ramp == null;
+      return raised;
+    });
+    return switch (result) {
+      Ok() => Ok(isFinal),
+      Err(:final failure) => Err(failure),
+    };
+  }
+
+  /// «Ahora no»: la propuesta vuelve después de otros 7 días (RF-29.3).
+  Future<Result<void, GoalFailure>> postponeRaise(String id) =>
+      _changeDetails(id, (current) {
+        final details = current.goal.details;
+        return switch (details.ramp) {
+          null => null,
+          final ramp => details.withRamp(
+            Ramp(to: ramp.to, by: ramp.by, since: current.nextCountFrom(today)),
+          ),
+        };
+      });
+
+  /// Baja un aumento, sin tocar los días anteriores (RF-29.4).
+  Future<Result<void, GoalFailure>> lower(String id) =>
+      _changeDetails(id, (current) {
+        final details = current.goal.details;
+        return switch (details.previousValue) {
+          null => null,
+          final value => details.withValue(
+            value,
+            since: current.nextCountFrom(today),
+          ),
+        };
+      });
+
+  Future<Result<void, GoalFailure>> _changeDetails(
+    String id,
+    GoalDetails? Function(TrackedGoal current) change,
+  ) => _repository.update(id, GoalOperation.update, (current) {
+    final details = change(current);
+    return details == null ? current.goal : current.goal.withDetails(details);
+  });
 
   /// Desde hoy, o desde mañana si hoy ya se cumplió (S-123), hasta [until]
   /// incluido.

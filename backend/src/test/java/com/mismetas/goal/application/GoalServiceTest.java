@@ -16,6 +16,7 @@ import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
+import com.mismetas.goal.domain.Rhythm;
 import com.mismetas.goal.domain.Schedule;
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -85,7 +86,7 @@ class GoalServiceTest {
   @Test
   void rf03_5_cambiarLosDiasExigeDesdeCuando() {
     crear(ANA, META);
-    var sinFecha = cambios(1, Change.keep(), Change.keep(), Change.to(Set.of(MONDAY)));
+    var sinFecha = cambios(1, Change.keep(), Change.keep(), Change.to(Rhythm.on(Set.of(MONDAY))));
     esInvalido("effectiveFrom", () -> metas.update(ANA, UUID.randomUUID(), sinFecha));
   }
 
@@ -223,23 +224,27 @@ class GoalServiceTest {
         "photoId",
         () ->
             metas.create(
-                ANA, UUID.randomUUID(), new CreateGoalCommand(META, details, DIAS, CREADA)));
+                ANA,
+                UUID.randomUUID(),
+                new CreateGoalCommand(META, details, Rhythm.on(DIAS), CREADA)));
   }
 
   private GoalResult crear(UUID persona, UUID id) {
     var details = new GoalDetails("Leer", DayPart.NIGHT, "La cena", "Me relaja", null, null);
     return metas.create(
-        persona, UUID.randomUUID(), new CreateGoalCommand(id, details, DIAS, CREADA));
+        persona, UUID.randomUUID(), new CreateGoalCommand(id, details, Rhythm.on(DIAS), CREADA));
   }
 
   private static UpdateGoalCommand cambios(
-      int revision, Change<String> texto, Change<String> rutina, Change<Set<DayOfWeek>> dias) {
+      int revision, Change<String> texto, Change<String> rutina, Change<Rhythm> dias) {
     return new UpdateGoalCommand(
         META,
         revision,
         texto,
         Change.keep(),
         rutina,
+        Change.keep(),
+        Change.keep(),
         Change.keep(),
         Change.keep(),
         Change.keep(),

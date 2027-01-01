@@ -6,8 +6,12 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Días programados desde una fecha. Sin días, la meta estaba en «Borradas» (RF-05.6). */
-public record Schedule(LocalDate effectiveFrom, Set<DayOfWeek> days) {
+/**
+ * Días programados desde una fecha. Sin días, la meta estaba en «Borradas» (RF-05.6) o en pausa.
+ *
+ * @param weeklyTimes nulo con días fijos o sin días
+ */
+public record Schedule(LocalDate effectiveFrom, Set<DayOfWeek> days, Integer weeklyTimes) {
 
   private static final int ALL_DAYS = 127;
 
@@ -17,8 +21,16 @@ public record Schedule(LocalDate effectiveFrom, Set<DayOfWeek> days) {
     days = Collections.unmodifiableSet(ordered);
   }
 
+  public Schedule(LocalDate effectiveFrom, Set<DayOfWeek> days) {
+    this(effectiveFrom, days, null);
+  }
+
+  Schedule(LocalDate effectiveFrom, Rhythm rhythm) {
+    this(effectiveFrom, rhythm.days(), rhythm.weeklyTimes());
+  }
+
   /** Bit 0 = lunes … bit 6 = domingo. */
-  public static Schedule ofMask(LocalDate effectiveFrom, int mask) {
+  public static Schedule ofMask(LocalDate effectiveFrom, int mask, Integer weeklyTimes) {
     if (mask < 0 || mask > ALL_DAYS) {
       throw new IllegalArgumentException("Máscara de días imposible");
     }
@@ -28,7 +40,7 @@ public record Schedule(LocalDate effectiveFrom, Set<DayOfWeek> days) {
         days.add(day);
       }
     }
-    return new Schedule(effectiveFrom, days);
+    return new Schedule(effectiveFrom, days, weeklyTimes);
   }
 
   public int daysMask() {

@@ -27,16 +27,16 @@ class ScheduleTest {
   @Test
   void rf03_2_laMascaraSeConvierteEnLosMismosDias() {
     for (int mask = 0; mask <= 127; mask++) {
-      assertThat(Schedule.ofMask(FECHA, mask).daysMask()).isEqualTo(mask);
+      assertThat(Schedule.ofMask(FECHA, mask, null).daysMask()).isEqualTo(mask);
     }
-    assertThat(Schedule.ofMask(FECHA, 17).days()).containsExactly(MONDAY, FRIDAY);
+    assertThat(Schedule.ofMask(FECHA, 17, null).days()).containsExactly(MONDAY, FRIDAY);
   }
 
   @Test
   void rf03_2_rechazaMascarasImposibles() {
-    assertThatThrownBy(() -> Schedule.ofMask(FECHA, 128))
+    assertThatThrownBy(() -> Schedule.ofMask(FECHA, 128, null))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> Schedule.ofMask(FECHA, -1))
+    assertThatThrownBy(() -> Schedule.ofMask(FECHA, -1, null))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

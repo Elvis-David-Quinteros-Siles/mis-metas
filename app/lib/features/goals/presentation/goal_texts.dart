@@ -3,6 +3,7 @@ import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/local_date.dart';
+import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 
 extension GoalTexts on AppLocalizations {
   String dayPart(DayPart part) => switch (part) {
@@ -23,6 +24,8 @@ extension GoalTexts on AppLocalizations {
     GoalFailure.minutesNotAllowed => minutesNotAllowed,
     GoalFailure.photoUnusable => photoUnusable,
     GoalFailure.noDays => goalNoDays,
+    GoalFailure.rampNotAllowed => rampNotAllowed,
+    GoalFailure.weeklyTimesNotAllowed ||
     GoalFailure.dateNotAllowed ||
     GoalFailure.notFound ||
     GoalFailure.storage => notSaved,
@@ -46,6 +49,29 @@ extension GoalTexts on AppLocalizations {
     Quantity(:final target, :final unit?) => perDay(target, unit),
     Quantity(:final target) => perDayTimes(target),
     Minutes(:final minutes) => minutesText(minutes),
+  };
+
+  /// «20 minutos», «8 vasos» u «8».
+  String valueText(GoalMeasure measure) => switch (measure) {
+    Quantity(:final target, :final unit?) => valueOfUnit(target, unit),
+    Quantity(:final target) => '$target',
+    Minutes(:final minutes) => minutesText(minutes),
+  };
+
+  /// «3 veces por semana» o los días.
+  String rhythmText(Rhythm rhythm) => switch (rhythm.weeklyTimes) {
+    null => daysSummary(rhythm.days),
+    final times => weeklyTimes(times),
+  };
+
+  /// «5 días seguidos» o «2 semanas seguidas». Nulo si no dice nada nuevo.
+  String? streakText(TrackedGoal goal, LocalDate today) => switch (goal.streak(
+    today,
+  )) {
+    < 2 => null,
+    _ when goal.goal.details.quitting => null,
+    final weeks when goal.goal.rhythmOn(today).isWeekly => weeksStreak(weeks),
+    final days => streak(days),
   };
 
   /// «Todos los días» o «Lun, mié».

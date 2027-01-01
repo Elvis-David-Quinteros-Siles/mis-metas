@@ -17,6 +17,7 @@ import com.mismetas.goal.domain.CheckInStatus;
 import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
+import com.mismetas.goal.domain.Rhythm;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.Set;
@@ -63,7 +64,9 @@ class GoalPersistenceTest {
                     Change.keep(),
                     Change.keep(),
                     Change.keep(),
-                    Change.to(Set.of(DayOfWeek.SUNDAY)),
+                    Change.keep(),
+                    Change.keep(),
+                    Change.to(Rhythm.on(Set.of(DayOfWeek.SUNDAY))),
                     CREADA.plusDays(10),
                     Change.keep(),
                     null)));
@@ -140,7 +143,7 @@ class GoalPersistenceTest {
         metas.create(
             persona,
             UUID.randomUUID(),
-            new CreateGoalCommand(UUID.randomUUID(), details, dias, CREADA)));
+            new CreateGoalCommand(UUID.randomUUID(), details, Rhythm.on(dias), CREADA)));
   }
 
   private UUID marcar(UUID persona, Goal meta, CheckInStatus estado) {

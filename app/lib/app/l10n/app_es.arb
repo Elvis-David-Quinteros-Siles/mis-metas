@@ -1169,5 +1169,242 @@
         "type": "String"
       }
     }
+  },
+  "lessOf": "Menos: {what}",
+  "@lessOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "moreOf": "Más: {what}",
+  "@moreOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "doSomething": "Hacer algo",
+  "quitSomething": "Dejar algo",
+  "quitText": "¿Qué quieres dejar?",
+  "quitAdvice": "Si quieres dejar el alcohol, una medicina u otra sustancia, hazlo con un profesional de la salud. Así es más seguro.",
+  "whenQuestion": "¿Cuándo?",
+  "fixedDays": "Días fijos",
+  "timesPerWeek": "Veces por semana",
+  "weeklyTimes": "{times, plural, =1{1 vez por semana} other{{times} veces por semana}}",
+  "@weeklyTimes": {
+    "placeholders": {
+      "times": {
+        "type": "int"
+      }
+    }
+  },
+  "weeklyHelp": "Cualquier día te sirve. La semana empieza el lunes.",
+  "startsOn": "El cambio empieza el {date}. Hasta entonces sigue como está.",
+  "@startsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weekProgress": "{done} de {asked} esta semana",
+  "@weekProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "asked": {
+        "type": "int"
+      }
+    }
+  },
+  "weekProgressExtra": "{progress}. Puedes seguir si quieres.",
+  "@weekProgressExtra": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "weekOpenHelp": "Cualquier día hasta el domingo te sirve.",
+  "weekReadyHelp": "Ya está lista. Puedes seguir si quieres.",
+  "readyThisWeek": "Listas esta semana",
+  "weeksStreak": "{weeks, plural, =1{1 semana seguida} other{{weeks} semanas seguidas}}",
+  "@weeksStreak": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksShort": "{weeks, plural, =1{1 semana} other{{weeks} semanas}}",
+  "@weeksShort": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "daysShort": "{days, plural, =1{1 día} other{{days} días}}",
+  "@daysShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "quitHabit": "Hábito para dejar",
+  "quitProgress": "{days, plural, =0{Para dejar} =1{Para dejar · 1 día logrado} other{Para dejar · {days} días logrados}}",
+  "@quitProgress": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "achievedToday": "Hoy lo logré",
+  "achievedThatDay": "Ese día lo logré",
+  "achievedCaption": "{days, plural, =1{día logrado} other{días logrados}}",
+  "@achievedCaption": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "inARow": "Seguidos",
+  "mostInARow": "Lo más seguido",
+  "blankDays": "Un día sin marcar no dice nada malo: solo queda en blanco.",
+  "ramp": "Subir poco a poco",
+  "rampHelp": "Te lo proponemos. Tú decides.",
+  "rampTo": "Hasta",
+  "rampBy": "De cuánto en cuánto",
+  "rampSummary": "De {from} a {to}, de {by} en {by}. Cada 7 días cumplidos te preguntamos si quieres subir.",
+  "@rampSummary": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      },
+      "by": {
+        "type": "int"
+      }
+    }
+  },
+  "rampNotAllowed": "Elige un final mayor que el valor de ahora.",
+  "raiseDone": "Ya cumpliste 7 días con {value}.",
+  "@raiseDone": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "raiseQuestion": "¿Subimos a {value}?",
+  "@raiseQuestion": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "raiseTo": "Subir a {value}",
+  "@raiseTo": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "valueChanged": "Desde hoy son {value}.",
+  "@valueChanged": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueKept": "Seguimos con {value}.",
+  "@valueKept": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMoreDay": "Un día más. ¡Bien!",
+  "valuePerDay": "{value} al día",
+  "@valuePerDay": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rampWaiting": "{days} de {total} días cumplidos. Después te proponemos {value}.",
+  "@rampWaiting": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rampReady": "Ya puedes subir a {value}. Te lo preguntamos en Hoy.",
+  "@rampReady": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rampPlan": "Hasta {to}, de {by} en {by}.",
+  "@rampPlan": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      },
+      "by": {
+        "type": "int"
+      }
+    }
+  },
+  "lowerTo": "Bajar a {value}",
+  "@lowerTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rampFinished": "¡Llegaste a {value}!",
+  "@rampFinished": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rampFinishedHelp": "Subiste a tu ritmo, paso a paso. Aquí te quedas.",
+  "valueOfUnit": "{value} {unit}",
+  "@valueOfUnit": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
   }
 }

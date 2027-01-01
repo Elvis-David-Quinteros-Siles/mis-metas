@@ -38,12 +38,12 @@ void main() {
     test('rf26.1 sin fecha final conserva los días, también el primero', () {
       final nueva = goalOf(days: {2}, createdOn: '$hoy');
       for (final m in [
-        meta.reschedule({2}, hoy, today: hoy),
+        meta.reschedule(const Rhythm({2}), hoy, today: hoy),
         nueva,
       ]) {
         final enPausa = m.paused(GoalPause(hoy));
         expect(enPausa.pauseAt(hoy), GoalPause(hoy));
-        expect(enPausa.plannedDays(hoy), {2});
+        expect(enPausa.rhythmOn(hoy).days, {2});
         expect(enPausa.resumed(hoy).daysOn(hoy), {2});
       }
     });
@@ -70,7 +70,7 @@ void main() {
             today: hoy,
           );
       expect(recuperada.pauseAt(hoy), isNotNull);
-      expect(recuperada.plannedDays(hoy), {1, 3, 5});
+      expect(recuperada.rhythmOn(hoy).days, {1, 3, 5});
     });
 
     test('rf05.6 el tiempo en «Borradas» no se confunde con una pausa', () {
@@ -200,7 +200,7 @@ void main() {
     test('s119 editar el texto en pausa no la reanuda; los días, sí', () async {
       final id = await crear();
       await metas.pause(id);
-      final borrador = GoalDraft.of((await leer(id)).goal, hoy);
+      final borrador = GoalDraft.of((await leer(id)).goal);
       expect(borrador.days, {1, 5});
       await metas.edit(id, borrador.copyWith(text: 'Leer más'));
       expect((await leer(id)).goal.pauseAt(hoy), isNotNull);

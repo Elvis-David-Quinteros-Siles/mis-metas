@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
@@ -42,6 +44,10 @@ enum DayMark {
   /// No le tocaba.
   free,
 
+  /// Sin marcar, y no se esperaba ese día: una meta de veces por semana o un
+  /// hábito para dejar.
+  neutral,
+
   /// Descanso o «Hoy no puedo».
   rest,
 
@@ -56,7 +62,14 @@ enum DayMark {
 
 /// El recorrido de una meta en un mes.
 final class GoalMonth extends Equatable {
-  const GoalMonth(this.goal, this.order, this.marks, this._today);
+  const GoalMonth(
+    this.goal,
+    this.order,
+    this.marks,
+    this._today, {
+    this._weeks = const [],
+    this.weeklyDays = const {},
+  });
 
   factory GoalMonth.of(
     TrackedGoal tracked,
@@ -68,7 +81,8 @@ final class GoalMonth extends Equatable {
       if (date > today) return DayMark.future;
       if (date < tracked.goal.createdOn) return DayMark.before;
       if (tracked.isOffOn(date)) return DayMark.rest;
-      if (!tracked.isDueOn(date)) return DayMark.free;
+      if (!tracked.isAvailableOn(date)) return DayMark.free;
+      if (!tracked.isDueOn(date)) return DayMark.neutral;
       return switch (tracked.statusOn(date)) {
         CheckInStatus.done => DayMark.done,
         CheckInStatus.minimal => DayMark.minimal,
@@ -76,9 +90,34 @@ final class GoalMonth extends Equatable {
       };
     }
 
-    return GoalMonth(tracked.goal, order, [
-      for (var day = 1; day <= month.days; day++) markOn(month.dayAt(day)),
-    ], Month.of(today) == month ? today.day : null);
+    // Cada semana es del mes de su lunes, para no contarla dos veces.
+    Iterable<WeekProgress> weeks() sync* {
+      for (var day = 1; day <= month.days; day++) {
+        final date = month.dayAt(day);
+        if (date != date.monday || date > today) continue;
+        if (tracked.weekOn(date) case final week? when week.asked > 0) {
+          yield WeekProgress(
+            done: min(week.done, week.asked),
+            // Lo que falta de esta semana todavía no cuenta, como hoy (S-52).
+            asked: date == today.monday
+                ? min(week.done, week.asked)
+                : week.asked,
+          );
+        }
+      }
+    }
+
+    return GoalMonth(
+      tracked.goal,
+      order,
+      [for (var day = 1; day <= month.days; day++) markOn(month.dayAt(day))],
+      Month.of(today) == month ? today.day : null,
+      weeks: [...weeks()],
+      weeklyDays: {
+        for (var day = 1; day <= month.days; day++)
+          if (tracked.goal.weeklyTimesOn(month.dayAt(day)) != null) day,
+      },
+    );
   }
 
   final Goal goal;
@@ -89,22 +128,46 @@ final class GoalMonth extends Equatable {
   /// Uno por día del mes.
   final List<DayMark> marks;
   final int? _today;
+  final List<WeekProgress> _weeks;
 
-  int get done => marks.where((m) => m.isFulfilled).length;
+  /// Los días en que pedía veces por semana.
+  final Set<int> weeklyDays;
+
+  bool get isWeekly => weeklyDays.isNotEmpty;
+
+  /// Los días marcados del mes, sin importar el ritmo.
+  int get fulfilled => marks.where((m) => m.isFulfilled).length;
+
+  Iterable<DayMark> get _fixed => marks.indexed
+      .where((m) => !weeklyDays.contains(m.$1 + 1))
+      .map((m) => m.$2);
+
+  /// De una meta de veces por semana, las veces que pedía cada semana.
+  int get done =>
+      _fixed.where((m) => m.isFulfilled).length +
+      _weeks.fold(0, (sum, w) => sum + w.done);
 
   /// Los días que le tocaba. Hoy cuenta cuando se marca (S-52).
-  int get total => marks.where((m) => m.isDue).length - (_isWaiting ? 1 : 0);
+  int get total =>
+      _fixed.where((m) => m.isDue).length -
+      (_isWaiting ? 1 : 0) +
+      _weeks.fold(0, (sum, w) => sum + w.asked);
 
-  int? get percent => _percentOf(done, total);
+  /// Nulo también en un hábito para dejar: un día sin marcar no se supone
+  /// (RF-28.2).
+  int? get percent => goal.details.quitting ? null : _percentOf(done, total);
 
+  /// En días. Cero si pedía veces por semana: su racha son semanas.
   int get bestStreak {
+    if (isWeekly) return 0;
     var best = 0;
     var streak = 0;
     for (final (index, mark) in marks.indexed) {
       if (mark.isFulfilled) {
         streak++;
         if (streak > best) best = streak;
-      } else if (mark == DayMark.open && index + 1 != _today) {
+      } else if ((mark == DayMark.open || mark == DayMark.neutral) &&
+          index + 1 != _today) {
         streak = 0;
       }
     }
@@ -114,7 +177,7 @@ final class GoalMonth extends Equatable {
   bool get _isWaiting => _today != null && marks[_today - 1] == DayMark.open;
 
   @override
-  List<Object?> get props => [goal, order, marks, _today];
+  List<Object?> get props => [goal, order, marks, _today, _weeks, weeklyDays];
 }
 
 /// Hacia abajo, para no decir 100 si falta algo. Nulo si no tocaba nada.
@@ -168,6 +231,8 @@ final class MonthSummary extends Equatable {
   bool get isFiltered => _whole != null;
 
   Iterable<GoalMonth> get onWheel => goals.take(_rings);
+
+  int get fulfilled => goals.fold(0, (sum, g) => sum + g.fulfilled);
 
   int get done => goals.fold(0, (sum, g) => sum + g.done);
 

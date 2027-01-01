@@ -320,7 +320,7 @@ class _GoalRow extends StatelessWidget {
                             child: Text(
                               pause == null
                                   ? '${texts.dayPart(goal.details.dayPart)} · '
-                                        '${texts.daysSummary(goal.daysOn(today))}'
+                                        '${texts.rhythmText(goal.rhythmOn(today))}'
                                   : texts.pauseText(pause, today),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: muted,

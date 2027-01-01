@@ -72,11 +72,27 @@ type Goal {
   important: Boolean!
   "Si esa área ya se quitó, equivale a no tener."
   areaId: ID
+  "Hábito para dejar (RF-28). Sin cantidad, duración ni versión mínima."
+  quitting: Boolean!
+  ramp: Ramp
   revision: Int!
 }
 
 "Días programados desde effectiveFrom hasta el siguiente Schedule. days vacío: la meta estaba en «Borradas» (RF-05.6) o en pausa (RF-26.3)."
-type Schedule { effectiveFrom: Date! days: [Weekday!]! }
+type Schedule {
+  effectiveFrom: Date!
+  days: [Weekday!]!
+  "De 1 a 6 veces por semana. Entonces days trae los siete días, para la app 13."
+  weeklyTimes: Int
+}
+
+"Aumento por pasos de la cantidad o la duración (RF-29)."
+type Ramp {
+  to: Int!
+  by: Int!
+  "Los 7 días cumplidos se cuentan desde aquí."
+  since: Date!
+}
 
 type CheckIn {
   id: ID!
@@ -235,7 +251,13 @@ input CreateGoalInput {
   durationMinutes: Int
   important: Boolean = false
   areaId: ID
+  "Con los siete días en days."
+  weeklyTimes: Int
+  quitting: Boolean = false
+  ramp: RampInput
 }
+
+input RampInput { to: Int! by: Int! since: Date! }
 
 """
 Un campo ausente no cambia; un campo null se borra.
@@ -263,6 +285,15 @@ input UpdateGoalInput {
   areaId: ID
   "No va junto con days. Para reanudar se envía days con los días que tenía y effectiveFrom."
   pause: PauseInput
+  """
+  Solo junto con days y effectiveFrom, que entonces puede ser el lunes siguiente.
+  days sin weeklyTimes: vuelve a días fijos.
+  """
+  weeklyTimes: Int
+  "No admite null."
+  quitting: Boolean
+  "Admite null. Se quita sola si la cantidad o la duración llega a su valor final."
+  ramp: RampInput
 }
 
 """

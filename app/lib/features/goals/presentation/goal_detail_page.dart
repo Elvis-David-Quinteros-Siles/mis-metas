@@ -16,6 +16,7 @@ import 'package:mismetas/features/goals/presentation/goal_history.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
 import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/goals/presentation/pause_widgets.dart';
+import 'package:mismetas/features/goals/presentation/rhythm_cards.dart';
 import 'package:mismetas/features/progress/presentation/challenge_card.dart';
 import 'package:mismetas/features/timer/presentation/timer_actions.dart';
 import 'package:mismetas/features/timer/presentation/timer_bloc.dart';
@@ -42,7 +43,9 @@ class GoalDetailPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                   child: PauseCard(state.goal.goal, pause, state.today),
-                ),
+                )
+              else
+                RhythmCards(state),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: GoalHistory(
@@ -53,6 +56,11 @@ class GoalDetailPage extends StatelessWidget {
                   ),
                 ),
               ),
+              if (state.goal.goal.details.quitting)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: AchievedToday(state),
+                ),
               if (state.goal.goal.details.measure case Minutes(:final minutes)
                   when state.pause == null)
                 Padding(
@@ -144,6 +152,10 @@ class _Header extends StatelessWidget {
                     Text(
                       state.pause != null
                           ? texts.pausedGoals
+                          : goal.goal.details.quitting
+                          ? texts.quitHabit
+                          : goal.goal.rhythmOn(state.today).isWeekly
+                          ? texts.rhythmText(goal.goal.rhythmOn(state.today))
                           : days == 0
                           ? texts.noHistory
                           : texts.fulfilledDays(days),
@@ -234,7 +246,7 @@ class _About extends StatelessWidget {
           (
             Icons.event_outlined,
             texts.yourDays,
-            '${texts.daysSummary(goal.goal.schedules.last.days)}'
+            '${texts.rhythmText(goal.goal.plannedRhythm)}'
                 ' · ${texts.dayPart(details.dayPart)}',
           ),
         ])

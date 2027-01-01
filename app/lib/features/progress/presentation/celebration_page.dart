@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
+import 'package:mismetas/features/goals/presentation/goal_texts.dart';
 import 'package:mismetas/features/progress/domain/plant.dart';
 import 'package:mismetas/features/progress/presentation/plant_painter.dart';
 import 'package:mismetas/features/progress/presentation/progress_cubit.dart';
@@ -62,6 +63,11 @@ class _CelebrationPageState extends State<CelebrationPage> {
         texts.challengeDone,
         texts.challengeDoneHelp(challenge.days),
         progress.rewardOfChallenge(challenge.id),
+      ),
+      RampCelebration(:final measure) => (
+        texts.rampFinished(texts.valueText(measure)),
+        texts.rampFinishedHelp,
+        null,
       ),
     };
     final theme = Theme.of(context);
@@ -129,6 +135,12 @@ class _CelebrationPageState extends State<CelebrationPage> {
                                 onPressed: _seePlant,
                                 child: Text(texts.seePlant),
                               ),
+                          ],
+                          RampCelebration() => [
+                            FilledButton(
+                              onPressed: _next,
+                              child: Text(texts.keepGoing),
+                            ),
                           ],
                           ChallengeCelebration(:final goalId) => [
                             // Si la meta ya no está, no hay otro reto posible.

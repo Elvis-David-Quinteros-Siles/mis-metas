@@ -30,28 +30,28 @@
   - 🧪 Contraste de los 12 colores en claro y oscuro; límite de 12
 - [x] **T178** Crear las plantillas por área y el límite de metas elegible
   - 🧪 Sin internet; el límite sugiere y nunca impide guardar
-- [ ] **T179** Probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T179** Probar dos teléfonos, medir y publicar · 👤 autorizar
   - T138 y T161 siguen pendientes: la persona pidió publicar sin esperar la lista (P-38)
   - Hecho el 2026-12-31: dos teléfonos contra la imagen del servidor, con áreas, pausa y cortes de conexión. Pasan las 11 pruebas con tres semillas
   - Medido el 2026-12-31: `main` y la parte 3.0 alternadas en la misma máquina, en cuatro máquinas de GitHub. El percentil 95 cambió de media −9 % al bajar una página, −2 % al buscar cambios y −5 % al marcar: no hay retroceso. En ejecuciones sueltas, dos de tres pasaron de 300 ms por la máquina (P-31)
-  - Falta publicar
+  - Publicada el 2026-12-31: servidor con la migración V13 y app 0.3.0 (14), por enlace directo. La ficha del portafolio sigue en la 13
 
 **Revisión:** la persona encuentra una meta en segundos, pausa otra y su racha sigue igual al volver. Sin usar áreas, Hoy se ve como antes.
 
 ## Parte 3.1: otros ritmos (RF-27 a RF-29)
 
-- [ ] **T180** Probar y crear en la app la semana y la racha semanal
+- [x] **T180** Probar y crear en la app la semana y la racha semanal
   - 🧪 Ejemplo de RF-27; semanas con descansos, pausa y creación a mitad; cambio de ritmo; historiales al azar contra una regla simple
   - 🧪 Las metas de días fijos dan lo mismo que antes
-- [ ] **T181** Crear veces por semana, «para dejar» y subida en el servidor · V14
+- [x] **T181** Crear veces por semana, «para dejar» y subida en el servidor · V14
   - 🧪 Días o cantidad cambiados desde la app 13; combinaciones no permitidas (RF-28.4)
-- [ ] **T182** Crear el esquema 10 de Drift y la sincronización
+- [x] **T182** Crear el esquema 10 de Drift y la sincronización
   - 🧪 Cambiar el ritmo en un teléfono y marcar en otro sin internet
-- [ ] **T183** Llevar el ritmo a avisos, «Tu mes», «día de sol» y datos para la IA
+- [x] **T183** Llevar el ritmo a avisos, «Tu mes», «día de sol» y datos para la IA
   - 🧪 El aviso de noche no cuenta las semanales (S-118); la IA no las ve como falladas (S-121); semana partida entre dos meses
-- [ ] **T184** Probar y crear la propuesta de subir
+- [x] **T184** Probar y crear la propuesta de subir
   - 🧪 7 días no seguidos, «Ahora no», bajar, llegar al final, valor que se pasaría del final
-- [ ] **T185** 👤 Mostrar el diseño; después llevar los tres ritmos al formulario, a Hoy y al detalle
+- [x] **T185** 👤 Mostrar el diseño; después llevar los tres ritmos al formulario, a Hoy y al detalle
   - 🧪 «1 de 3 esta semana», grupo de completas, texto sobre sustancias siempre visible, lector de pantalla
 - [ ] **T186** Probar dos teléfonos, medir y publicar · 👤 autorizar
 

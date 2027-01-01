@@ -12,6 +12,10 @@ void main() {
             day_part text not null, cue text, why text, minimal_version text,
             created_on text not null, deleted_at integer,
             revision integer not null default 0);
+          create table goal_schedules (
+            goal_id text not null references goals (id) on delete cascade,
+            effective_from text not null, days_mask integer not null,
+            primary key (goal_id, effective_from));
           create table check_ins (id text not null primary key,
             goal_id text not null references goals (id) on delete cascade,
             local_date text not null, status text not null,

@@ -21,8 +21,9 @@ class SyncApi {
 
   static const _goal =
       'id text dayPart cue why minimalVersion photoId '
-      'schedules { effectiveFrom days } createdOn deletedAt restartedOn '
-      'target unit durationMinutes important areaId revision';
+      'schedules { effectiveFrom days weeklyTimes } createdOn deletedAt restartedOn '
+      'target unit durationMinutes important areaId '
+      'quitting ramp { to by since } revision';
   static const _checkIn =
       'id goalId localDate status skipped amount target revision';
   static const _area = 'id name style removed revision';

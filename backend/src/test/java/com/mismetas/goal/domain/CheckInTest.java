@@ -19,7 +19,7 @@ class CheckInTest {
           new UUID(0, 1),
           new UUID(0, 2),
           new GoalDetails("Leer", DayPart.ANYTIME, null, null, null, null),
-          Set.of(DayOfWeek.MONDAY),
+          Rhythm.on(Set.of(DayOfWeek.MONDAY)),
           CREADA,
           LIMITE);
 

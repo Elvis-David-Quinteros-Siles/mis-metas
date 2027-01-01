@@ -122,6 +122,9 @@ void main() {
       final meta = (await GoalStore(base).find('m'))!.$1;
       expect(meta.goal.details.text, 'Leer');
       expect(meta.goal.details.areaId, isNull);
+      expect(meta.goal.details.quitting, isFalse);
+      expect(meta.goal.details.ramp, isNull);
+      expect(meta.goal.schedules.single.weeklyTimes, isNull);
       expect(meta.amounts[d('2026-12-25')]!.amount, 3);
       expect(meta.restDays, {d('2026-12-26')});
       expect(await base.select(base.areas).get(), isEmpty);

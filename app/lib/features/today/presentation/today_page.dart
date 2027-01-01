@@ -92,6 +92,27 @@ class _TodayPageState extends State<TodayPage> {
           ),
         ),
         BlocListener<TodayBloc, TodayState>(
+          listenWhen: (_, state) => state is TodayReady && state.raised != null,
+          listener: (context, state) {
+            final raised = (state as TodayReady).raised!;
+            if (raised.isFinal) {
+              return context.read<ProgressCubit>().celebrate(
+                RampCelebration(raised.goalId, raised.measure),
+              );
+            }
+            final texts = AppLocalizations.of(context);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  raised.accepted
+                      ? texts.valueChanged(texts.valueText(raised.measure))
+                      : texts.valueKept(texts.valueText(raised.measure)),
+                ),
+              ),
+            );
+          },
+        ),
+        BlocListener<TodayBloc, TodayState>(
           listenWhen: _isMark,
           listener: (_, state) => (state as TodayReady).plan.isComplete
               ? HapticFeedback.mediumImpact()
@@ -125,7 +146,7 @@ class _TodayPageState extends State<TodayPage> {
       before is TodayReady &&
       after is TodayReady &&
       before.plan.date == after.plan.date &&
-      before.plan.total == after.plan.total &&
+      before.plan.goals.length == after.plan.goals.length &&
       before.plan.done != after.plan.done;
 }
 
@@ -158,6 +179,8 @@ class _Header extends StatelessWidget {
     final cheer = switch (state) {
       TodayReady(isToday: true) when resting => texts.restCheer,
       TodayReady(isToday: true) when total > 0 => _cheer(texts, done, total),
+      TodayReady(isToday: true) when plan?.goals.isNotEmpty ?? false =>
+        texts.cheerStart,
       _ => null,
     };
     final color = theme.extension<SkyColors>()!.stages[stage].text;
@@ -515,15 +538,12 @@ class _Day extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     final bloc = context.read<TodayBloc>();
     final id = goal.goal.id;
-    final streak = goal.streak(state.today);
     return OffGoalTile(
       key: ValueKey(id),
       text: goal.goal.details.text,
       detail: !state.plan.isRest
           ? texts.skippedGoal
-          : streak > 1
-          ? texts.streak(streak)
-          : null,
+          : texts.streakText(goal, state.today),
       onFulfill: () => bloc.add(GoalToggled(id)),
       onOpen: () => _GoalRow._open(context, id),
       onUndo: state.plan.isRest
@@ -558,9 +578,10 @@ class _Day extends StatelessWidget {
           SliverToBoxAdapter(child: DailyPhrase(state.today)),
         const SliverToBoxAdapter(child: PreviousAchievements()),
         const SliverToBoxAdapter(child: ReminderOffer()),
-        if (plan.total == 0 && plan.off.isEmpty) _Message(texts.noGoalsThatDay),
+        if (plan.goals.isEmpty && plan.off.isEmpty)
+          _Message(texts.noGoalsThatDay),
         if (order != null)
-          _Ordered(order.arrange(plan.due), state)
+          _Ordered(order.arrange(plan.goals), state)
         else ...[
           SliverList.builder(
             itemCount: plan.rescue.length,
@@ -582,6 +603,14 @@ class _Day extends StatelessWidget {
                 ),
               ],
             ),
+        ],
+        if (order == null && plan.completed.isNotEmpty) ...[
+          _SectionTitle(Icons.check_rounded, texts.readyThisWeek),
+          SliverList.builder(
+            itemCount: plan.completed.length,
+            itemBuilder: (context, index) =>
+                _tile(context, plan.completed[index]),
+          ),
         ],
         if (plan.off.isNotEmpty) ...[
           _SectionTitle(
@@ -825,6 +854,8 @@ class _GoalRow extends StatelessWidget {
           ? () => openTimer(context, goal)
           : null,
       onMinimal: () => bloc.add(MinimalRecorded(id)),
+      onRaise: ({required accepted}) =>
+          bloc.add(RaiseAnswered(id, accepted: accepted)),
       onOpen: () => _open(context, id),
     );
   }

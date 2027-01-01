@@ -424,6 +424,75 @@ void main() {
     await esperarIguales();
   });
 
+  test(
+    'rf27 rf28 rf29 los ritmos llegan al otro teléfono, con cortes',
+    () async {
+      for (final red in redes) {
+        red.cuts = true;
+      }
+      desfase = const Duration(days: 6);
+      final nadar = await uno.create(
+        const GoalDraft(text: 'Nadar', weeklyTimes: 3),
+      );
+      final dulces = await uno.create(
+        const GoalDraft(text: 'Dulces', quitting: true),
+      );
+      final leer = await uno.create(
+        const GoalDraft(
+          text: 'Leer',
+          measure: Minutes(10),
+          ramp: (to: 30, by: 5),
+        ),
+      );
+      for (var atras = 6; atras >= 0; atras--) {
+        desfase = Duration(days: atras);
+        await uno.goals.mark(leer.id, uno.goals.today, CheckInStatus.done);
+      }
+      desfase = Duration.zero;
+      final hoy = uno.goals.today;
+      await uno.goals.toggle(nadar.id, hoy);
+      await uno.goals.toggle(dulces.id, hoy);
+      // Cada intento puede perder la petición o su respuesta.
+      for (var i = 0; i < 20; i++) {
+        await uno.sync.run();
+        await dos.sync.run();
+      }
+      for (final red in redes) {
+        red.cuts = false;
+      }
+      await sincronizar([uno, dos]);
+      await esperarIguales();
+
+      Future<TrackedGoal> ver(Phone telefono, String id) async =>
+          (await telefono.active).singleWhere((g) => g.goal.id == id);
+      expect((await ver(dos, nadar.id)).goal.weeklyTimesOn(hoy), 3);
+      expect((await ver(dos, nadar.id)).weekOn(hoy)?.done, 1);
+      expect((await ver(dos, dulces.id)).goal.details.quitting, isTrue);
+      expect((await ver(dos, leer.id)).raiseOffer(hoy), 15);
+
+      // El otro teléfono acepta subir y cambia el ritmo desde el lunes.
+      expect(
+        await dos.goals.raise(leer.id),
+        isA<Ok<bool, Object?>>().having((r) => r.value, 'es el final', isFalse),
+      );
+      await dos.edit(nadar.id, (b) => b.copyWith(weeklyTimes: () => null));
+      await sincronizar([dos, uno]);
+      await esperarIguales();
+      final subida = await ver(uno, leer.id);
+      expect(subida.goal.details.measure, const Minutes(15));
+      expect(subida.raiseOffer(hoy), isNull);
+      expect(subida.streak(hoy), 7);
+      expect((await ver(uno, nadar.id)).goal.plannedRhythm.isWeekly, isFalse);
+
+      await uno.goals.lower(leer.id);
+      for (final meta in [nadar, dulces, leer]) {
+        await uno.goals.delete(meta.id);
+      }
+      await sincronizar([uno, dos]);
+      await esperarIguales();
+    },
+  );
+
   test('rf12.1 un cambio rechazado se aparta y se puede descartar', () async {
     desfase = const Duration(days: -5); // El teléfono tiene mal la fecha.
     await uno.create(const GoalDraft(text: 'Del futuro'));

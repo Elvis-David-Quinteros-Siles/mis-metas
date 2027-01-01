@@ -1,12 +1,12 @@
 package com.mismetas.goal.application.port.in;
 
 import com.mismetas.goal.domain.DayPart;
-import java.time.DayOfWeek;
+import com.mismetas.goal.domain.Ramp;
+import com.mismetas.goal.domain.Rhythm;
 import java.time.LocalDate;
-import java.util.Set;
 import java.util.UUID;
 
-/** {@code effectiveFrom} solo se usa si cambian los días; {@code pause} es nulo si no se pausa. */
+/** {@code effectiveFrom} solo se usa si cambia el ritmo; {@code pause} es nulo si no se pausa. */
 public record UpdateGoalCommand(
     UUID id,
     int baseRevision,
@@ -21,7 +21,9 @@ public record UpdateGoalCommand(
     Change<Integer> durationMinutes,
     Change<Boolean> important,
     Change<UUID> areaId,
-    Change<Set<DayOfWeek>> days,
+    Change<Boolean> quitting,
+    Change<Ramp> ramp,
+    Change<Rhythm> rhythm,
     LocalDate effectiveFrom,
     Change<LocalDate> restartedOn,
     Pause pause) {

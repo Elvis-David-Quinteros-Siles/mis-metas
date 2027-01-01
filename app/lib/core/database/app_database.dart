@@ -29,6 +29,14 @@ class Goals extends Table {
 
   /// Puede ser un área de la app, o una que ya se quitó.
   TextColumn get areaId => text().nullable()();
+
+  /// Hábito para dejar (RF-28).
+  BoolColumn get quitting => boolean().withDefault(const Constant(false))();
+
+  /// Subir poco a poco (RF-29). Los tres van juntos o son nulos.
+  IntColumn get rampTo => integer().nullable()();
+  IntColumn get rampBy => integer().nullable()();
+  TextColumn get rampSince => text().nullable()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   @override
@@ -41,6 +49,9 @@ class GoalSchedules extends Table {
       text().references(Goals, #id, onDelete: KeyAction.cascade)();
   TextColumn get effectiveFrom => text()();
   IntColumn get daysMask => integer()();
+
+  /// Veces por semana; nulo con días fijos.
+  IntColumn get weeklyTimes => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {goalId, effectiveFrom};
@@ -279,7 +290,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -325,6 +336,13 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         await migrator.addColumn(goals, goals.areaId);
         await migrator.createTable(areas);
+      }
+      if (from < 10) {
+        await migrator.addColumn(goalSchedules, goalSchedules.weeklyTimes);
+        await migrator.addColumn(goals, goals.quitting);
+        await migrator.addColumn(goals, goals.rampTo);
+        await migrator.addColumn(goals, goals.rampBy);
+        await migrator.addColumn(goals, goals.rampSince);
       }
       // La versión anterior descartó lo que no conocía: se recibe de nuevo.
       await forgetRevision();

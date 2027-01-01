@@ -57,7 +57,7 @@ class GoalTest {
   @Test
   void rf03_3_losDetallesTienenLimiteYEnBlancoQuedanVacios() {
     var details = new GoalDetails("Leer", DayPart.NIGHT, " cena ", " ", "1 página", null);
-    var creada = Goal.create(ID, USUARIO, details, DIAS, LUNES, LIMITE);
+    var creada = Goal.create(ID, USUARIO, details, Rhythm.on(DIAS), LUNES, LIMITE);
     assertThat(creada.details().cue()).isEqualTo("cena");
     assertThat(creada.details().why()).isNull();
     assertThat(creada.details().minimalVersion()).isEqualTo("1 página");
@@ -81,7 +81,7 @@ class GoalTest {
   @Test
   void rf05_5_cadaFechaUsaElHorarioVigenteEseDia() {
     var martes = LocalDate.parse("2026-12-15");
-    var cambiada = meta.reschedule(Set.of(TUESDAY), martes, HOY, LIMITE);
+    var cambiada = meta.reschedule(Rhythm.on(Set.of(TUESDAY)), martes, HOY, LIMITE);
 
     assertThat(cambiada.isScheduledOn(LUNES)).isTrue();
     assertThat(cambiada.isScheduledOn(martes.minusDays(1))).isTrue();
@@ -93,18 +93,20 @@ class GoalTest {
   @Test
   void rf05_5_dosCambiosElMismoDiaDejanElUltimo() {
     var cambiada =
-        meta.reschedule(Set.of(TUESDAY), HOY, HOY, LIMITE)
-            .reschedule(Set.of(FRIDAY), HOY, HOY, LIMITE);
+        meta.reschedule(Rhythm.on(Set.of(TUESDAY)), HOY, HOY, LIMITE)
+            .reschedule(Rhythm.on(Set.of(FRIDAY)), HOY, HOY, LIMITE);
     assertThat(cambiada.schedules())
         .containsExactly(new Schedule(LUNES, DIAS), new Schedule(HOY, Set.of(FRIDAY)));
   }
 
   @Test
   void rf03_5_losDiasNoCambianAntesDeLaCreacionNiEnElFuturo() {
-    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, LUNES.minusDays(1), HOY, LIMITE));
-    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, LIMITE.plusDays(1), HOY, LIMITE));
-    esInvalido("effectiveFrom", () -> meta.reschedule(DIAS, null, HOY, LIMITE));
-    esInvalido("days", () -> meta.reschedule(Set.of(), HOY, HOY, LIMITE));
+    esInvalido(
+        "effectiveFrom", () -> meta.reschedule(Rhythm.on(DIAS), LUNES.minusDays(1), HOY, LIMITE));
+    esInvalido(
+        "effectiveFrom", () -> meta.reschedule(Rhythm.on(DIAS), LIMITE.plusDays(1), HOY, LIMITE));
+    esInvalido("effectiveFrom", () -> meta.reschedule(Rhythm.on(DIAS), null, HOY, LIMITE));
+    esInvalido("days", () -> meta.reschedule(Rhythm.on(Set.of()), HOY, HOY, LIMITE));
   }
 
   @Test
@@ -159,7 +161,7 @@ class GoalTest {
     var borrado = LocalDate.parse("2026-12-14");
     var recuperada =
         meta.deleted(AHORA)
-            .reschedule(Set.of(TUESDAY), LocalDate.parse("2026-12-16"), HOY, LIMITE)
+            .reschedule(Rhythm.on(Set.of(TUESDAY)), LocalDate.parse("2026-12-16"), HOY, LIMITE)
             .restored(borrado, false, HOY);
     assertThat(recuperada.schedules())
         .containsExactly(
@@ -189,7 +191,7 @@ class GoalTest {
   @Test
   void rf26_1_laPausaSinFechaFinalConservaLosDias() {
     // También si los días cambiaron hoy mismo, o si la meta se creó hoy.
-    var cambiada = meta.reschedule(Set.of(TUESDAY), HOY, HOY, LIMITE);
+    var cambiada = meta.reschedule(Rhythm.on(Set.of(TUESDAY)), HOY, HOY, LIMITE);
     assertThat(cambiada.paused(HOY, null, LIMITE).schedules())
         .containsExactly(
             new Schedule(LUNES, DIAS),
@@ -209,7 +211,8 @@ class GoalTest {
   @Test
   void s119_cambiarLosDiasReanudaLaMeta() {
     var reanudada =
-        meta.paused(HOY.minusDays(7), HOY.plusDays(1), LIMITE).reschedule(DIAS, HOY, HOY, LIMITE);
+        meta.paused(HOY.minusDays(7), HOY.plusDays(1), LIMITE)
+            .reschedule(Rhythm.on(DIAS), HOY, HOY, LIMITE);
     assertThat(reanudada.schedules().getLast()).isEqualTo(new Schedule(HOY, DIAS));
   }
 
@@ -246,7 +249,7 @@ class GoalTest {
 
   private static Goal crear(String texto, Set<DayOfWeek> dias, LocalDate desde) {
     var details = new GoalDetails(texto, DayPart.ANYTIME, null, null, null, null);
-    return Goal.create(ID, USUARIO, details, dias, desde, LIMITE);
+    return Goal.create(ID, USUARIO, details, Rhythm.on(dias), desde, LIMITE);
   }
 
   private static void esInvalido(String campo, ThrowingCallable accion) {

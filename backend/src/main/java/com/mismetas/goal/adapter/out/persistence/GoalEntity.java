@@ -5,6 +5,7 @@ import com.mismetas.goal.domain.DayPart;
 import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.Measure;
+import com.mismetas.goal.domain.Ramp;
 import com.mismetas.goal.domain.Schedule;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -65,6 +66,19 @@ class GoalEntity {
   @Column(name = "area_id")
   private UUID areaId;
 
+  private boolean quitting;
+
+  @JdbcTypeCode(SqlTypes.SMALLINT)
+  @Column(name = "ramp_to")
+  private Integer rampTo;
+
+  @JdbcTypeCode(SqlTypes.SMALLINT)
+  @Column(name = "ramp_by")
+  private Integer rampBy;
+
+  @Column(name = "ramp_since")
+  private LocalDate rampSince;
+
   @Column(name = "created_on")
   private LocalDate createdOn;
 
@@ -98,6 +112,12 @@ class GoalEntity {
     durationMinutes = details.measure().durationMinutes();
     important = details.important();
     areaId = details.areaId();
+    quitting = details.quitting();
+    if (details.ramp() != null) {
+      rampTo = details.ramp().to();
+      rampBy = details.ramp().by();
+      rampSince = details.ramp().since();
+    }
     createdOn = goal.createdOn();
     deletedAt = goal.deletedAt();
     restartedOn = goal.restartedOn();
@@ -109,11 +129,27 @@ class GoalEntity {
     return new ExpiredGoal(userId, id);
   }
 
+  /** La imagen anterior del servidor puede haber cambiado la cantidad sin saber de la subida. */
+  private Ramp rampFor(Measure measure) {
+    var ramp = rampTo == null ? null : new Ramp(rampTo, rampBy, rampSince);
+    return ramp != null && ramp.fits(measure) ? ramp : null;
+  }
+
   Goal toDomain() {
     var measure = new Measure(target, unit, durationMinutes);
     var details =
         new GoalDetails(
-            text, dayPart, cue, why, minimalVersion, photoId, measure, important, areaId);
+            text,
+            dayPart,
+            cue,
+            why,
+            minimalVersion,
+            photoId,
+            measure,
+            important,
+            areaId,
+            quitting,
+            rampFor(measure));
     var ordered =
         schedules.stream()
             .map(ScheduleRow::toDomain)

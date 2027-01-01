@@ -15,6 +15,7 @@ import com.mismetas.goal.domain.Goal;
 import com.mismetas.goal.domain.GoalDetails;
 import com.mismetas.goal.domain.InvalidGoalException;
 import com.mismetas.goal.domain.Measure;
+import com.mismetas.goal.domain.Ramp;
 import com.mismetas.shared.application.port.out.ClockPort;
 import com.mismetas.shared.application.port.out.PhotoExistsPort;
 import com.mismetas.shared.application.port.out.SyncLogPort;
@@ -72,13 +73,14 @@ public class GoalService implements GoalUseCase {
     }
     requireExistingPhoto(userId, null, command.details().photoId());
     requireExistingArea(userId, null, command.details().areaId());
+    requireNearRamp(command.details().ramp());
     return save(
         operationId,
         Goal.create(
             command.id(),
             userId,
             command.details(),
-            command.days(),
+            command.rhythm(),
             command.effectiveFrom(),
             clock.latestDate()));
   }
@@ -100,6 +102,11 @@ public class GoalService implements GoalUseCase {
       return new GoalResult.Conflict(goal);
     }
     var old = goal.details();
+    var measure =
+        new Measure(
+            command.target().or(old.measure().target()),
+            command.unit().or(old.measure().unit()),
+            command.durationMinutes().or(old.measure().durationMinutes()));
     var details =
         new GoalDetails(
             command.text().or(old.text()),
@@ -108,22 +115,22 @@ public class GoalService implements GoalUseCase {
             command.why().or(old.why()),
             command.minimalVersion().or(old.minimalVersion()),
             command.photoId().or(old.photoId()),
-            new Measure(
-                command.target().or(old.measure().target()),
-                command.unit().or(old.measure().unit()),
-                command.durationMinutes().or(old.measure().durationMinutes())),
-            important(command.important().or(old.important())),
-            command.areaId().or(old.areaId()));
+            measure,
+            required("important", command.important().or(old.important())),
+            command.areaId().or(old.areaId()),
+            required("quitting", command.quitting().or(old.quitting())),
+            ramp(command, old, measure));
+    requireNearRamp(details.ramp());
     requireExistingPhoto(userId, old.photoId(), details.photoId());
     requireExistingArea(userId, old.areaId(), details.areaId());
     var updated = goal.withDetails(details);
-    if (command.days().present()) {
+    if (command.rhythm().present()) {
       if (command.pause() != null) {
         throw new InvalidGoalException("pause");
       }
       updated =
           updated.reschedule(
-              command.days().value(), command.effectiveFrom(), today(userId), clock.latestDate());
+              command.rhythm().value(), command.effectiveFrom(), today(userId), clock.latestDate());
     }
     if (command.pause() != null) {
       var pause = command.pause();
@@ -270,9 +277,28 @@ public class GoalService implements GoalUseCase {
     return goals.find(userId, goalId).filter(goal -> !goal.isExpired(clock.now()));
   }
 
-  private static boolean important(Boolean value) {
+  /**
+   * La app 13 puede cambiar la cantidad sin saber de la subida: si ya no tiene sentido, se quita
+   * (RNF-14).
+   */
+  private static Ramp ramp(UpdateGoalCommand command, GoalDetails old, Measure measure) {
+    if (command.ramp().present()) {
+      return command.ramp().value();
+    }
+    var ramp = old.ramp();
+    return ramp != null && measure.isSameKind(old.measure()) && ramp.fits(measure) ? ramp : null;
+  }
+
+  /** Los 7 días pueden contarse desde mañana, si hoy ya se cumplió con el valor anterior. */
+  private void requireNearRamp(Ramp ramp) {
+    if (ramp != null && ramp.since().isAfter(clock.latestDate().plusDays(1))) {
+      throw new InvalidGoalException("ramp");
+    }
+  }
+
+  private static boolean required(String field, Boolean value) {
     if (value == null) {
-      throw new InvalidGoalException("important");
+      throw new InvalidGoalException(field);
     }
     return value;
   }

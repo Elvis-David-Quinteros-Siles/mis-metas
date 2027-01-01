@@ -37,7 +37,7 @@ Las seis áreas de la app solo tienen fila si la persona las cambió o las quit�
 | `goals` | `quitting` | boolean | Falso por defecto. Si es verdadero, sin cantidad, duración ni versión mínima (RF-28.4) |
 | `goals` | `ramp_to` | smallint | Valor final. Mayor que la cantidad o duración actual |
 | `goals` | `ramp_by` | smallint | Aumento, desde 1 |
-| `goals` | `ramp_since` | date | Desde cuándo se cuentan los 7 días. Cambia al subir, al bajar y con «Ahora no» |
+| `goals` | `ramp_since` | date | Desde cuándo se cuentan los 7 días. Cambia al subir, al bajar y con «Ahora no»; es mañana si hoy ya se cumplió |
 
 Los tres campos `ramp_` van juntos o son nulos.
 
