@@ -69,6 +69,7 @@ void main() {
     await pumpApp(tester, FakeGoalsRepository(), local: local);
     await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Cerrar sesión'));
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     expect(find.text('¿Cerrar sesión?'), findsOneWidget);
@@ -76,6 +77,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(local.pending, isTrue);
 
+    await scrollTo(tester, find.text('Cerrar sesión'));
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Cerrar sesión'));

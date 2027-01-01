@@ -240,6 +240,15 @@ class GoalUseCases {
     return const Ok(null);
   }
 
+  Future<Result<void, GoalFailure>> resumeAll() async {
+    for (final tracked in await _repository.watchGoals().first) {
+      if (tracked.goal.pauseAt(today) == null) continue;
+      final result = await resume(tracked.goal.id);
+      if (result is Err<void, GoalFailure>) return result;
+    }
+    return const Ok(null);
+  }
+
   Future<Result<void, GoalFailure>> resume(String id) => _repository.update(
     id,
     GoalOperation.update,

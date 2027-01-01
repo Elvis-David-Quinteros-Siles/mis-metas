@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
+import 'package:mismetas/features/goals/domain/local_date.dart';
 
 extension GoalTexts on AppLocalizations {
   String dayPart(DayPart part) => switch (part) {
@@ -63,4 +64,21 @@ extension GoalTexts on AppLocalizations {
 
   String weekdayName(int weekday) =>
       DateFormat.EEEE(localeName).format(DateTime(2026, 12, 6 + weekday));
+
+  String pauseText(GoalPause pause, LocalDate today) => switch (pause.until) {
+    final until? => pausedUntil(longDate(until, today)),
+    null when pause.from > today => pausedFromTomorrow,
+    null => pausedNoDate,
+  };
+
+  /// Con el año solo si no es evidente.
+  String longDate(LocalDate date, LocalDate today) =>
+      (today.daysUntil(date) < 300
+              ? DateFormat.MMMMd(localeName)
+              : DateFormat.yMMMMd(localeName))
+          .format(date.midnight);
+
+  /// «lunes 11 de enero».
+  String weekdayDate(LocalDate date) =>
+      DateFormat("EEEE d 'de' MMMM", localeName).format(date.midnight);
 }

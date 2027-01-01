@@ -747,6 +747,86 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('rnf03 las áreas y la pausa son accesibles: $nombre', (
+      tester,
+    ) async {
+      pantallaPequena(tester, texto);
+      final handle = tester.ensureSemantics();
+      final hoy = d('2026-12-25');
+      await pumpApp(
+        tester,
+        FakeGoalsRepository([
+          for (final (i, meta) in ['Leer 10 páginas', 'Entrenar'].indexed)
+            TrackedGoal(
+              goalOf(id: 'm-$i', text: meta, areaId: Area.builtIn[1 - i].id),
+              {for (var n = 1; n < 9; n++) hoy.addDays(-n): CheckInStatus.done},
+            ),
+        ]),
+        preferences: FakePreferences()..choice = tema,
+      );
+      Future<void> tocar(Finder que) async {
+        await tester.ensureVisible(que);
+        await tester.pumpAndSettle();
+        await tester.tap(que);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> revisar(String pantalla) async {
+        await cumpleLasGuias(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('${pantalla}_$nombre.png'),
+        );
+      }
+
+      await tester.tap(find.byTooltip('Mis metas'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Leer 10 páginas'));
+      await tester.scrollUntilVisible(
+        find.text('Pausar'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tocar(find.text('Pausar'));
+      await revisar('pausar');
+      await tocar(find.text('Pausar').last);
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+          .clearSnackBars();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Reanudar hoy'),
+        -300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await revisar('en_pausa');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Tu mes'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Salud'));
+      await revisar('mes_area');
+      await tester.tap(find.text('Hoy'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Nueva meta'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Para mí'));
+      await revisar('formulario_area');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Ajustes'));
+      await tester.pumpAndSettle();
+      await tocar(find.text('Áreas'));
+      await revisar('areas');
+      await tocar(find.text('Salud'));
+      await revisar('editar_area');
+      handle.dispose();
+    });
+
     testWidgets('rnf03 la ayuda de la IA es accesible: $nombre', (
       tester,
     ) async {

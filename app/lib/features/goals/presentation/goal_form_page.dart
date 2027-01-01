@@ -12,6 +12,7 @@ import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/goal_failure.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
 import 'package:mismetas/features/goals/domain/photos.dart';
+import 'package:mismetas/features/goals/presentation/area_field.dart';
 import 'package:mismetas/features/goals/presentation/day_part_picker.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
 import 'package:mismetas/features/goals/presentation/goal_photo.dart';
@@ -141,6 +142,12 @@ class _FormState extends State<_Form> {
                       onPressed: () => context.pushReplacement(Routes.ideas),
                     ),
                   const SizedBox(height: 8),
+                  AreaField(
+                    chosen: draft.areaId,
+                    onChanged: (id) =>
+                        _change((d) => d.copyWith(areaId: () => id)),
+                  ),
+                  const SizedBox(height: 16),
                   Text(texts.whichDays, style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 8),
                   _Days(

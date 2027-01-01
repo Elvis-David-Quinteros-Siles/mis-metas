@@ -126,20 +126,26 @@ final class MonthSummary extends Equatable {
     required this.month,
     required this.lastDay,
     required this.goals,
+    this._whole,
   });
 
+  /// Con [where], solo esas metas; su orden y los días de sol siguen siendo los
+  /// de todas (RF-25.6).
   factory MonthSummary.of(
     List<TrackedGoal> goals,
     Month month, {
     required LocalDate today,
+    bool Function(Goal goal)? where,
   }) => MonthSummary(
     month: month,
     lastDay: Month.of(today) == month ? today.day : month.days,
     goals: [
       for (final (order, tracked) in goals.indexed)
-        if (tracked.goal.createdOn <= month.dayAt(month.days))
+        if (tracked.goal.createdOn <= month.dayAt(month.days) &&
+            (where == null || where(tracked.goal)))
           GoalMonth.of(tracked, order, month, today),
     ],
+    whole: where == null ? null : MonthSummary.of(goals, month, today: today),
   );
 
   /// Cuántos anillos caben en la rueda (RF-14.4).
@@ -155,6 +161,11 @@ final class MonthSummary extends Equatable {
   /// El último día que ya llegó: hoy, o el fin de un mes pasado.
   final int lastDay;
   final List<GoalMonth> goals;
+
+  /// Nulo si ya están todas.
+  final MonthSummary? _whole;
+
+  bool get isFiltered => _whole != null;
 
   Iterable<GoalMonth> get onWheel => goals.take(_rings);
 
@@ -174,7 +185,8 @@ final class MonthSummary extends Equatable {
   int doneOn(int day) =>
       goals.where((g) => g.marks[day - 1].isFulfilled).length;
 
-  bool isSunny(int day) => dueOn(day) > 0 && doneOn(day) == dueOn(day);
+  bool isSunny(int day) =>
+      _whole?.isSunny(day) ?? (dueOn(day) > 0 && doneOn(day) == dueOn(day));
 
   /// Los días con algo cumplido y nada pendiente.
   List<int> get sunnyDays => [
@@ -183,5 +195,5 @@ final class MonthSummary extends Equatable {
   ];
 
   @override
-  List<Object?> get props => [month, lastDay, goals];
+  List<Object?> get props => [month, lastDay, goals, _whole];
 }

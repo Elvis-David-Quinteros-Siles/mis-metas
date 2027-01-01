@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/l10n/app_localizations.dart';
 import 'package:mismetas/app/router.dart';
@@ -341,19 +340,4 @@ class _GoalRow extends StatelessWidget {
       ),
     );
   }
-}
-
-extension PauseTexts on AppLocalizations {
-  String pauseText(GoalPause pause, LocalDate today) => switch (pause.until) {
-    final until? => pausedUntil(longDate(until, today)),
-    null when pause.from > today => pausedFromTomorrow,
-    null => pausedNoDate,
-  };
-
-  /// Con el año solo si no es evidente.
-  String longDate(LocalDate date, LocalDate today) =>
-      (today.daysUntil(date) < 300
-              ? DateFormat.MMMMd(localeName)
-              : DateFormat.yMMMMd(localeName))
-          .format(date.midnight);
 }

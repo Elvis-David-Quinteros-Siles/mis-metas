@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mismetas/app/app.dart';
 import 'package:mismetas/app/injection.dart';
 import 'package:mismetas/features/auth/domain/auth_repository.dart';
@@ -151,4 +152,15 @@ void useFakes({
     ..registerFactory<TodayBloc>(
       () => TodayBloc(getIt(), WelcomeBack(phone), now),
     );
+}
+
+/// Baja por la pantalla hasta [what], aunque todavía no esté construido.
+Future<void> scrollTo(WidgetTester tester, Finder what) async {
+  await tester.scrollUntilVisible(
+    what,
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.ensureVisible(what);
+  await tester.pumpAndSettle();
 }

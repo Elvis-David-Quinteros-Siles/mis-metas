@@ -388,6 +388,129 @@
   "areaPeople": "Familia y amigos",
   "areaHome": "Casa",
   "areaMe": "Para mí",
+  "areas": "Áreas",
+  "addArea": "Agregar un área",
+  "newArea": "Nueva",
+  "newAreaTitle": "Área nueva",
+  "editAreaTitle": "Cambiar el área",
+  "areaNameLabel": "Nombre",
+  "areaLook": "Color e ícono",
+  "areaStyle": "Estilo {number}",
+  "@areaStyle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "areaNameRequired": "Escribe un nombre.",
+  "areaTooMany": "Ya tienes 12 áreas. Quita una para agregar otra.",
+  "areaCount": "{count} de {max} áreas",
+  "@areaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "areaGoals": "{count, plural, =0{Sin metas} =1{1 meta} other{{count} metas}}",
+  "@areaGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeArea": "Quitar el área",
+  "removeAreaQuestion": "¿Quitar «{name}»?",
+  "@removeAreaQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAreaHelp": "Sus metas siguen, sin área.",
+  "whichArea": "¿De qué parte de tu vida es?",
+  "whichAreaHelp": "Es opcional. Toca otra vez para dejarla sin área.",
+  "areasAndMore": "{names} y {count} más",
+  "@areasAndMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pause": "Pausar",
+  "pauseTitle": "Pausar «{goal}»",
+  "@pauseTitle": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "pauseHelp": "Tu racha te espera: los días en pausa no cuentan.",
+  "pauseWeek": "Una semana",
+  "pauseUntilDate": "Hasta una fecha",
+  "pauseOpen": "Hasta que yo la reanude",
+  "pauseAllOpen": "Hasta que yo las reanude",
+  "chooseDate": "Elige el último día de descanso",
+  "comesBack": "Vuelve el {date}",
+  "@comesBack": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restsUntil": "Descansa hasta el {date}",
+  "@restsUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "comesBackAlone": "Vuelve sola el {date}. Tu racha te espera.",
+  "@comesBackAlone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeWhenever": "Reanúdala cuando quieras. Tu racha te espera.",
+  "resumeToday": "Reanudar hoy",
+  "changePauseDate": "Cambiar la fecha",
+  "pauseDone": "En pausa. Tu racha te espera.",
+  "resumeDone": "¡Qué bueno retomarla!",
+  "pauseAll": "Pausar todas",
+  "pauseAllTitle": "Pausar todas tus metas",
+  "pauseAllHelp": "Por ejemplo, en vacaciones",
+  "pauseAllDone": "Tus metas descansan. Tus rachas te esperan.",
+  "resumeAll": "Reanudar todas",
+  "resumeAllHelp": "Ahora todas están en pausa",
+  "resumeAllDone": "¡Qué bueno verte de vuelta!",
+  "everyArea": "Todas",
+  "percentOfArea": "{percent} % de tus metas de {area}",
+  "@percentOfArea": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "wholePlant": "Tu planta y los días de sol siguen contando todas tus metas.",
   "improveWithAi": "Mejorar con IA",
   "yourGoal": "Tu meta",
   "proposedGoal": "Propuesta",

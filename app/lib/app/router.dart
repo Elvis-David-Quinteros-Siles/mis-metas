@@ -21,6 +21,8 @@ import 'package:mismetas/features/companion/presentation/order_page.dart';
 import 'package:mismetas/features/companion/presentation/week_cubit.dart';
 import 'package:mismetas/features/companion/presentation/week_page.dart';
 import 'package:mismetas/features/goals/domain/goal_use_cases.dart';
+import 'package:mismetas/features/goals/presentation/areas_cubit.dart';
+import 'package:mismetas/features/goals/presentation/areas_page.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_cubit.dart';
 import 'package:mismetas/features/goals/presentation/goal_detail_page.dart';
 import 'package:mismetas/features/goals/presentation/goal_form_bloc.dart';
@@ -35,6 +37,7 @@ import 'package:mismetas/features/onboarding/presentation/guide_cubit.dart';
 import 'package:mismetas/features/progress/presentation/celebration_page.dart';
 import 'package:mismetas/features/progress/presentation/plant_page.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_page.dart';
+import 'package:mismetas/features/settings/presentation/pause_all_cubit.dart';
 import 'package:mismetas/features/settings/presentation/settings_page.dart';
 import 'package:mismetas/features/timer/presentation/focus_page.dart';
 import 'package:mismetas/features/timer/presentation/focus_sound_cubit.dart';
@@ -54,6 +57,7 @@ abstract final class Routes {
   static const celebration = '/celebracion';
   static const settings = '/ajustes';
   static const reminders = '/ajustes/avisos';
+  static const areas = '/ajustes/areas';
   static const trash = '/ajustes/borradas';
   static const focus = '/enfoque';
   static const goalList = '/metas';
@@ -145,7 +149,7 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
       pageBuilder: (context, state) => NoTransitionPage(
         key: state.pageKey,
         child: BlocProvider(
-          create: (_) => MonthCubit(getIt()),
+          create: (_) => MonthCubit(getIt(), getIt()),
           child: const MonthPage(),
         ),
       ),
@@ -215,14 +219,27 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
     ),
     GoRoute(
       path: Routes.goal(':id'),
-      builder: (context, state) => BlocProvider(
-        create: (_) => GoalDetailCubit(getIt(), state.pathParameters['id']!),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                GoalDetailCubit(getIt(), state.pathParameters['id']!),
+          ),
+          BlocProvider(create: (_) => AreasCubit(getIt(), getIt())),
+        ],
         child: const GoalDetailPage(),
       ),
     ),
     GoRoute(
       path: Routes.editGoal(':id'),
       builder: (context, state) => _goalForm(state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: Routes.areas,
+      builder: (context, state) => BlocProvider(
+        create: (_) => AreasCubit(getIt(), getIt()),
+        child: const AreasPage(),
+      ),
     ),
     GoRoute(
       path: Routes.trash,
@@ -237,7 +254,13 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
     ),
     GoRoute(
       path: Routes.settings,
-      builder: (context, state) => const SettingsPage(),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => AreasCubit(getIt(), getIt())),
+          BlocProvider(create: (_) => PauseAllCubit(getIt())),
+        ],
+        child: const SettingsPage(),
+      ),
     ),
   ],
 );
@@ -245,9 +268,14 @@ GoRouter buildRouter(AuthRouting routing) => GoRouter(
 Widget _goalForm(
   String? id, {
   GoalDraft proposal = const GoalDraft(text: ''),
-}) => BlocProvider(
-  create: (_) =>
-      GoalFormBloc(getIt(), getIt(), id, proposal: proposal)
-        ..add(const GoalFormStarted()),
+}) => MultiBlocProvider(
+  providers: [
+    BlocProvider(
+      create: (_) =>
+          GoalFormBloc(getIt(), getIt(), id, proposal: proposal)
+            ..add(const GoalFormStarted()),
+    ),
+    BlocProvider(create: (_) => AreasCubit(getIt(), getIt())),
+  ],
   child: GoalFormPage(isNew: id == null),
 );

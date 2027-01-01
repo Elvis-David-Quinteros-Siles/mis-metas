@@ -114,6 +114,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Cerrar sesión'));
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     sincronizacion.connection.add(null);

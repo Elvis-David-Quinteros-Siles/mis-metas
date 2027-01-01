@@ -9,8 +9,12 @@ import 'package:mismetas/app/router.dart';
 import 'package:mismetas/app/sol/sol_scene.dart';
 import 'package:mismetas/features/auth/presentation/auth_bloc.dart';
 import 'package:mismetas/features/auth/presentation/auth_texts.dart';
+import 'package:mismetas/features/goals/presentation/area_look.dart';
+import 'package:mismetas/features/goals/presentation/areas_cubit.dart';
+import 'package:mismetas/features/goals/presentation/pause_widgets.dart';
 import 'package:mismetas/features/reminders/presentation/reminders_cubit.dart';
 import 'package:mismetas/features/settings/domain/theme_choice.dart';
+import 'package:mismetas/features/settings/presentation/pause_all_cubit.dart';
 import 'package:mismetas/features/settings/presentation/phrase_cubit.dart';
 import 'package:mismetas/features/settings/presentation/theme_cubit.dart';
 
@@ -80,6 +84,8 @@ class SettingsPage extends StatelessWidget {
             children: [
               const _ThemeSelector(),
               const SizedBox(height: 16),
+              const _GoalSettings(),
+              const SizedBox(height: 14),
               _Group([
                 const _PhraseSwitch(),
                 _Row(
@@ -137,6 +143,70 @@ class SettingsPage extends StatelessWidget {
       [final only] => only,
       _ => texts.remindersOff,
     };
+  }
+}
+
+/// Áreas y «Pausar todas» (RF-25.2, RF-26.2).
+class _GoalSettings extends StatelessWidget {
+  const _GoalSettings();
+
+  Future<void> _pauseAll(BuildContext context, PauseAllState state) async {
+    final texts = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final cubit = context.read<PauseAllCubit>();
+    final bool isDone;
+    if (state.canPause) {
+      final pause = await showPauseSheet(
+        context,
+        title: texts.pauseAllTitle,
+        open: texts.pauseAllOpen,
+        today: cubit.today,
+      );
+      if (pause == null) return;
+      isDone = await cubit.pauseAll(pause.until);
+    } else {
+      isDone = await cubit.resumeAll();
+    }
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            !isDone
+                ? texts.notSaved
+                : state.canPause
+                ? texts.pauseAllDone
+                : texts.resumeAllDone,
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final pauses = context.watch<PauseAllCubit>().state;
+    final names = [
+      for (final area in context.watch<AreasCubit>().state.areas)
+        texts.areaName(area),
+    ];
+    return _Group([
+      _Row(
+        icon: Icons.label_outline,
+        title: texts.areas,
+        subtitle: names.length > 3
+            ? texts.areasAndMore(names.take(3).join(', '), names.length - 3)
+            : names.join(', '),
+        onTap: () => context.push(Routes.areas),
+      ),
+      if (pauses.canPause || pauses.canResume)
+        _Row(
+          icon: pauses.canPause ? Icons.pause : Icons.play_arrow_outlined,
+          title: pauses.canPause ? texts.pauseAll : texts.resumeAll,
+          subtitle: pauses.canPause ? texts.pauseAllHelp : texts.resumeAllHelp,
+          onTap: () => unawaited(_pauseAll(context, pauses)),
+        ),
+    ]);
   }
 }
 
