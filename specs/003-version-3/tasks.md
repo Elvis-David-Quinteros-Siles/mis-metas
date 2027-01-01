@@ -95,7 +95,11 @@
   - 🧪 Cerrar sin elegir, nunca se pide por un día sin cumplir (RF-32.5), solo lectura después de 6 días
 - [x] **T204** Crear mejor hora, comparación y revisión en el detalle y «Tu mes»
   - 🧪 Menos que el mes anterior: sin rojo, flechas ni comentarios; una sola oferta en Hoy
-- [ ] **T205** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+- [x] **T205** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
+  - Hecho el 2027-01-01: la política de privacidad menciona notas, ánimos, motivos, la hora y las revisiones, y se publicó antes que la app
+  - Dos teléfonos contra la imagen del servidor, con cortes de conexión. Pasan las 14 pruebas con tres semillas
+  - Medido el 2027-01-01 en GitHub, tres veces cada una: la parte 3.3 cumple RNF-02 en dos y `main` en tres. La que no, 315 ms, tocó la máquina más lenta; las otras dos dan cifras como las de `main` (P-31)
+  - Publicada el 2027-01-01: servidor con la migración V16 y app 0.3.3 (17), por enlace directo. La ficha del portafolio sigue en la 13
 
 **Revisión:** la persona anota su día en menos de 10 segundos y nada le recuerda lo que no hizo.
 
