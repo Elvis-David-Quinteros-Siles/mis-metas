@@ -224,7 +224,7 @@ La persona aprobó P-32 a P-38 el 2026-12-31.
 | P-35 | Tareas y pasos | No suman para la planta, la racha ni el «día de sol»: la planta sigue contando hábitos |
 | P-36 | Dónde se guardan notas, ánimos, motivos y cartas | En la cuenta, para no perderlos al cambiar de teléfono. Viajan cifrados, pero quien administra el servidor puede leerlos en la base; la política de privacidad lo dirá |
 | P-37 | IA | No recibe nada de lo nuevo. Sol sigue viendo solo lo de P-25, P-29 y S-102 |
-| P-38 | Lo que falta de la versión 2 | La lista del teléfono (T138 y T161) se completa antes de publicar la parte 3.0 |
+| P-38 | Lo que falta de la versión 2 | La lista del teléfono (T138 y T161) se iba a completar antes de publicar la parte 3.0. El 2026-12-31 la persona pidió publicarla sin esperar: la lista sigue pendiente y se prueba con la 3.0 |
 
 ### Supuestos
 
