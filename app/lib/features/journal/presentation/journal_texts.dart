@@ -31,6 +31,8 @@ extension JournalTexts on AppLocalizations {
 
   String journalFailure(JournalFailure failure) => switch (failure) {
     JournalFailure.textTooLong => noteTooLong,
-    JournalFailure.dateNotAllowed || JournalFailure.storage => notSaved,
+    JournalFailure.textMissing ||
+    JournalFailure.dateNotAllowed ||
+    JournalFailure.storage => notSaved,
   };
 }

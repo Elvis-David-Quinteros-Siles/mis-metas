@@ -643,6 +643,58 @@ void main() {
     await sincronizar([uno, dos]);
   });
 
+  test('rf34 las cartas y «Lo logré» llegan al otro teléfono, también con '
+      'cortes', () async {
+    Future<Journal> diario(Phone t) => t.journal.watch().first;
+    Future<void> bien(Future<Result<void, Object>> r) async =>
+        expect(await r, isA<Ok<void, Object>>());
+    final hoy = uno.goals.today;
+    for (final red in redes) {
+      red.cuts = true;
+    }
+    // Escrita hace diez días para abrirse hace tres.
+    desfase = const Duration(days: 10);
+    await bien(
+      uno.journal.writeLetter('Querido yo 💌\nSigue.', hoy.addDays(-3)),
+    );
+    desfase = Duration.zero;
+    await bien(uno.journal.writeLetter('Cerrada', hoy.addDays(7)));
+    await bien(
+      uno.journal.saveWin(text: 'Aprobé', date: LocalDate(1995, 6, 1)),
+    );
+    // Cada intento puede perder la petición o su respuesta.
+    for (var i = 0; i < 12; i++) {
+      await uno.sync.run();
+      await dos.sync.run();
+    }
+    for (final red in redes) {
+      red.cuts = false;
+    }
+    await sincronizar([uno, dos]);
+    final [lista, cerrada] = (await diario(dos)).letters;
+    expect(lista.text, 'Querido yo 💌\nSigue.');
+    expect(cerrada.openOn, hoy.addDays(7));
+    expect([lista.isOpened, cerrada.isOpened], [false, false]);
+
+    // Los dos la abren sin internet, y uno quita la otra.
+    await bien(uno.journal.openLetter(lista));
+    await bien(dos.journal.openLetter(lista));
+    await bien(dos.journal.removeLetter(cerrada));
+    final logro = (await diario(dos)).wins.single;
+    await bien(dos.journal.saveWin(id: logro.id, text: 'Todo', date: hoy));
+    await sincronizar([uno, dos, uno]);
+    expect(await diario(uno), await diario(dos));
+    expect((await diario(uno)).letters.single.openedOn, hoy);
+    expect((await diario(uno)).wins.single.text, 'Todo');
+
+    await bien(uno.journal.removeLetter(lista));
+    await bien(uno.journal.removeWin(logro));
+    await sincronizar([uno, dos]);
+    expect((await diario(dos)).letters, isEmpty);
+    expect((await diario(dos)).wins, isEmpty);
+    await esperarIguales();
+  });
+
   test('rf12.1 un cambio rechazado se aparta y se puede descartar', () async {
     desfase = const Duration(days: -5); // El teléfono tiene mal la fecha.
     await uno.create(const GoalDraft(text: 'Del futuro'));

@@ -42,6 +42,14 @@ final class Letter extends Equatable {
   /// (RF-34.2).
   String? get readableText => isOpened ? text : null;
 
+  Letter opened(LocalDate on) => Letter(
+    id: id,
+    text: text,
+    writtenOn: writtenOn,
+    openOn: openOn,
+    openedOn: on,
+  );
+
   bool canBeOpened(LocalDate today) => !isOpened && openOn <= today;
 
   @override

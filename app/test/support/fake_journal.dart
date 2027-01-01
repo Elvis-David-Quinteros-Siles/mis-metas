@@ -5,17 +5,25 @@ import 'package:mismetas/features/goals/domain/local_date.dart';
 import 'package:mismetas/features/journal/domain/day_note.dart';
 import 'package:mismetas/features/journal/domain/journal.dart';
 import 'package:mismetas/features/journal/domain/journal_repository.dart';
+import 'package:mismetas/features/journal/domain/letter.dart';
+import 'package:mismetas/features/journal/domain/win.dart';
 
-/// Notas y revisiones en memoria.
+/// Notas, revisiones, cartas y logros en memoria.
 class FakeJournal implements JournalRepository {
   FakeJournal({
     Iterable<DayNote> notes = const [],
     Iterable<DayNote> conflicts = const [],
+    List<Letter> letters = const [],
+    List<Win> wins = const [],
     LocalDate? offeredMonth,
+    int? offeredYear,
   }) : journal = Journal(
          notes: {for (final note in notes) note.date: note},
          conflicts: {for (final note in conflicts) note.date: note},
+         letters: letters,
+         wins: wins,
          offeredMonth: offeredMonth,
+         offeredYear: offeredYear,
        );
 
   Journal journal;
@@ -31,13 +39,19 @@ class FakeJournal implements JournalRepository {
     Map<LocalDate, DayNote>? notes,
     Map<LocalDate, DayNote>? conflicts,
     Map<LocalDate, MonthReview>? reviews,
+    List<Letter>? letters,
+    List<Win>? wins,
     LocalDate? offeredMonth,
+    int? offeredYear,
   }) {
     journal = Journal(
       notes: notes ?? journal.notes,
       conflicts: conflicts ?? journal.conflicts,
       reviews: reviews ?? journal.reviews,
+      letters: letters ?? journal.letters,
+      wins: wins ?? journal.wins,
       offeredMonth: offeredMonth ?? journal.offeredMonth,
+      offeredYear: offeredYear ?? journal.offeredYear,
     );
     _changes.add(null);
   }
@@ -75,4 +89,46 @@ class FakeJournal implements JournalRepository {
   @override
   Future<Result<void, JournalFailure>> saveOffered(LocalDate month) =>
       _save(() => _set(offeredMonth: month));
+
+  @override
+  Future<Result<void, JournalFailure>> writeLetter(Letter letter) =>
+      _save(() => _set(letters: [...journal.letters, letter]));
+
+  @override
+  Future<Result<void, JournalFailure>> openLetter(String id, LocalDate on) =>
+      _save(
+        () => _set(
+          letters: [
+            for (final letter in journal.letters)
+              letter.id == id ? letter.opened(on) : letter,
+          ],
+        ),
+      );
+
+  @override
+  Future<Result<void, JournalFailure>> removeLetter(Letter letter) => _save(
+    () => _set(
+      letters: [
+        for (final other in journal.letters)
+          if (other.id != letter.id) other,
+      ],
+    ),
+  );
+
+  @override
+  Future<Result<void, JournalFailure>> saveWin(Win win) =>
+      _save(() => _set(wins: [..._without(win), win]));
+
+  @override
+  Future<Result<void, JournalFailure>> removeWin(Win win) =>
+      _save(() => _set(wins: _without(win)));
+
+  List<Win> _without(Win win) => [
+    for (final other in journal.wins)
+      if (other.id != win.id) other,
+  ];
+
+  @override
+  Future<Result<void, JournalFailure>> saveOfferedYear(int year) =>
+      _save(() => _set(offeredYear: year));
 }

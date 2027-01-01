@@ -85,6 +85,38 @@ void main() {
     expect(await base.readState(StateKey.owner), 'ana');
   });
 
+  test('rnf13 actualizar desde la app 17 conserva las notas y agrega las '
+      'tablas de la parte 3.4', () async {
+    final base = AppDatabase(
+      NativeDatabase.memory(
+        setup: (sqlite) => sqlite.execute('''
+          create table day_notes (local_date text not null primary key,
+            "text" text not null, mood text,
+            revision integer not null default 0);
+          create table note_conflicts (local_date text not null primary key,
+            "text" text not null, mood text);
+          create table month_reviews (month text not null primary key,
+            helped text not null, change text not null,
+            revision integer not null default 0);
+          create table app_state (key text not null primary key,
+            value text not null);
+          insert into day_notes values ('2026-12-31', 'Un buen día', 'HAPPY', 7);
+          insert into app_state values ('revision', '7'),
+            ('reviewOffered', '2026-12-01');
+          pragma user_version = 12;
+        '''),
+      ),
+    );
+    addTearDown(base.close);
+    final diario = await JournalRepositoryImpl(base, newUuidV7).watch().first;
+    expect(diario.noteOn(d('2026-12-31')).text, 'Un buen día');
+    expect(diario.offeredMonth, d('2026-12-01'));
+    expect(diario.offeredYear, isNull);
+    expect(diario.letters, isEmpty);
+    expect(diario.wins, isEmpty);
+    expect(await base.readState(StateKey.revision), isNull);
+  });
+
   test(
     'rnf13 actualizar desde la app 13 conserva lo que falta enviar',
     () async {

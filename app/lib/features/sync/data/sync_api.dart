@@ -18,6 +18,8 @@ typedef OperationAnswer = ({
   Json? planned,
   Json? note,
   Json? review,
+  Json? letter,
+  Json? win,
 });
 
 class SyncApi {
@@ -42,6 +44,8 @@ class SyncApi {
   static const _dayFocus = 'localDate itemIds revision';
   static const _dayNote = 'localDate text mood revision';
   static const _monthReview = 'month helped change revision';
+  static const _letter = 'id text writtenOn openOn openedOn removed revision';
+  static const _win = 'id text date removed revision';
   static const _restDay = 'localDate resting revision';
 
   static const _reward =
@@ -55,7 +59,7 @@ class SyncApi {
   static const _operations = {
     'createGoal': ('CreateGoalInput', 'goal { $_goal }'),
     'updateGoal': ('UpdateGoalInput', 'goal { $_goal }'),
-    // Borrar y recuperar solo llevan el id.
+    // Sin datos agrupados: cada campo va suelto.
     'deleteGoal': (null, 'goal { $_goal }'),
     'restoreGoal': (null, 'goal { $_goal }'),
     'recordCheckIn': ('CheckInInput', 'checkIn { $_checkIn }'),
@@ -69,6 +73,10 @@ class SyncApi {
     'setDayFocus': ('DayFocusInput', 'dayFocus { $_dayFocus }'),
     'saveDayNote': ('DayNoteInput', 'note { $_dayNote }'),
     'saveMonthReview': ('MonthReviewInput', 'review { $_monthReview }'),
+    'writeLetter': ('WriteLetterInput', 'letter { $_letter }'),
+    'openLetter': (null, 'letter { $_letter }'),
+    'removeLetter': (null, 'letter { $_letter }'),
+    'saveWin': ('WinInput', 'win { $_win }'),
     'updateReminders': ('ReminderInput', 'reminders { $_reminders }'),
     'saveReward': ('RewardInput', 'reward { $_reward }'),
     'startChallenge': ('StartChallengeInput', 'challenge { $_challenge }'),
@@ -80,14 +88,27 @@ class SyncApi {
   Future<OperationAnswer> send(PendingOperation operation) async {
     final type = operation.row.type;
     final (input, entity) = _operations[type]!;
-    final (name, kind, value) = input == null
-        ? ('id', 'ID', operation.goalId)
-        : ('input', input, operation.payload);
+    final kinds = input == null
+        ? {
+            'id': 'ID',
+            if (operation.payload.containsKey('openedOn')) 'openedOn': 'Date',
+          }
+        : {'input': input};
+    final declared = [
+      for (final MapEntry(:key, :value) in kinds.entries) '\$$key: $value!',
+    ].join(', ');
+    final passed = [for (final name in kinds.keys) '$name: \$$name'].join(', ');
     final data = await _dio.graphQl(
-      'mutation(\$operationId: ID!, \$$name: $kind!) { '
-      '$type(operationId: \$operationId, $name: \$$name) '
+      'mutation(\$operationId: ID!, $declared) { '
+      '$type(operationId: \$operationId, $passed) '
       '{ $entity errors { code } } }',
-      {'operationId': operation.row.operationId, name: value},
+      {
+        'operationId': operation.row.operationId,
+        if (input != null)
+          'input': operation.payload
+        else
+          for (final name in kinds.keys) name: operation.payload[name],
+      },
     );
     final payload = data[type] as Json;
     final errors = (payload['errors'] as List).cast<Json>();
@@ -102,6 +123,8 @@ class SyncApi {
       area: payload['area'] as Json?,
       note: payload['note'] as Json?,
       review: payload['review'] as Json?,
+      letter: payload['letter'] as Json?,
+      win: payload['win'] as Json?,
       planned: payload[operation.planned?.answer] as Json?,
     );
   }
@@ -132,6 +155,7 @@ class SyncApi {
       'tasks { $_task } specialDates { $_specialDate } '
       'dayFocus { $_dayFocus } '
       'dayNotes { $_dayNote } monthReviews { $_monthReview } '
+      'letters { $_letter } wins { $_win } '
       'challenges { $_challenge } rewards { $_reward } '
       'garden { purgedDays } '
       'reminders { $_reminders } '

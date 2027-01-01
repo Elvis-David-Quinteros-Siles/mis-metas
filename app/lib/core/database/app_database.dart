@@ -278,6 +278,36 @@ class MonthReviews extends Table {
   Set<Column<Object>> get primaryKey => {month};
 }
 
+/// Las cartas al yo del futuro. Quitada, queda con el texto vacío.
+@DataClassName('LetterRow')
+class Letters extends Table {
+  TextColumn get id => text()();
+  TextColumn get content => text().named('text')();
+  TextColumn get writtenOn => text()();
+  TextColumn get openOn => text()();
+
+  /// Nulo mientras sigue cerrada.
+  TextColumn get openedOn => text().nullable()();
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Lo agregado a mano a «Lo logré».
+@DataClassName('WinRow')
+class Wins extends Table {
+  TextColumn get id => text()();
+  TextColumn get content => text().named('text')();
+  TextColumn get onDate => text()();
+  BoolColumn get removed => boolean().withDefault(const Constant(false))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Cambios que todavía no recibió el servidor, en orden.
 @DataClassName('PendingOperationRow')
 class PendingOperations extends Table {
@@ -398,6 +428,9 @@ enum StateKey {
 
   /// El último mes cuya revisión se ofreció en Hoy (RF-33.6).
   reviewOffered,
+
+  /// El último año cuyo resumen se ofreció en Hoy (RF-34.6).
+  yearOffered,
 }
 
 /// Fuente de verdad de la interfaz. Aquí no se guardan tokens.
@@ -416,6 +449,8 @@ enum StateKey {
     DayNotes,
     NoteConflicts,
     MonthReviews,
+    Letters,
+    Wins,
     Challenges,
     Rewards,
     Celebrations,
@@ -430,7 +465,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -507,6 +542,10 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(dayNotes);
         await migrator.createTable(noteConflicts);
         await migrator.createTable(monthReviews);
+      }
+      if (from < 13) {
+        await migrator.createTable(letters);
+        await migrator.createTable(wins);
       }
       // La versión anterior descartó lo que no conocía: se recibe de nuevo.
       await forgetRevision();
