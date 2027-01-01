@@ -105,21 +105,37 @@ final class YearSummary extends Equatable {
   bool get stringify => false;
 }
 
-/// El año cuyo resumen se ofrece en Hoy, una sola vez: del 26 de diciembre al
-/// 15 de enero (RF-34.6). Un año vacío no se ofrece.
-int? yearToOffer(
+/// Desde el 26 de diciembre se cuenta cómo fue; antes, cómo va (S-156).
+bool isYearOver(int year, LocalDate today) => LocalDate(year, 12, 26) <= today;
+
+/// El año cuyo resumen abre [month] en «Tu mes». En enero todavía interesa el
+/// que acaba de terminar, si entonces había metas (S-156).
+int yearOfMonth(
+  Month month, {
+  required Month first,
+  required LocalDate today,
+}) => month.number == 1 && month == Month.of(today) && first < month
+    ? month.year - 1
+    : month.year;
+
+/// El año que se puede ofrecer [today]: del 26 de diciembre al 15 de enero
+/// (RF-34.6).
+int? yearInSeason(LocalDate today) => switch ((today.month, today.day)) {
+  (12, >= 26) => today.year,
+  (1, <= 15) => today.year - 1,
+  _ => null,
+};
+
+/// El resumen que se ofrece en Hoy, una sola vez. Un año vacío no se ofrece.
+YearSummary? yearToOffer(
   List<TrackedGoal> goals,
   Iterable<Win> wins,
   Iterable<Project> projects, {
   required LocalDate today,
   required int? offered,
 }) {
-  final year = switch ((today.month, today.day)) {
-    (12, >= 26) => today.year,
-    (1, <= 15) => today.year - 1,
-    _ => null,
-  };
+  final year = yearInSeason(today);
   if (year == null || offered == year) return null;
   final summary = YearSummary.of(goals, wins, projects, year, today: today);
-  return summary.isEmpty ? null : year;
+  return summary.isEmpty ? null : summary;
 }

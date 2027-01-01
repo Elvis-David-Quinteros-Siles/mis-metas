@@ -1987,5 +1987,160 @@
   "inMorning": "de la mañana",
   "atNoon": "del mediodía",
   "inAfternoon": "de la tarde",
-  "atNight": "de la noche"
+  "atNight": "de la noche",
+  "memories": "Recuerdos",
+  "memoriesHelp": "Cartas, lo logré y notas",
+  "lettersTab": "Cartas",
+  "winsTab": "Lo logré",
+  "notesTab": "Notas",
+  "writeLetter": "Escribir una carta",
+  "lettersEmpty": "Escríbete algo y elige cuándo leerlo. Hasta ese día queda cerrado.",
+  "lettersClosed": "Cerradas",
+  "lettersOpened": "Abiertas",
+  "letterWaits": "Te espera el {date}",
+  "@letterWaits": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "letterWrittenOn": "Escrita el {date}",
+  "@letterWrittenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "letterReady": "Ya puedes abrirla",
+  "deleteLetter": "Borrar la carta",
+  "deleteLetterQuestion": "¿Borrar esta carta?",
+  "deleteClosedLetterHelp": "Todavía no la has abierto. Después no podrás leerla.",
+  "deleteLetterHelp": "Después no podrás leerla otra vez.",
+  "letterTitle": "Carta para más adelante",
+  "dearMe": "Querido yo:",
+  "letterHint": "¿Cómo estás hoy? ¿Qué quieres recordar?",
+  "letterEmpty": "Escribe algo para tu carta.",
+  "whenToOpen": "¿Cuándo la abrimos?",
+  "inMonths": "{months, plural, =1{En 1 mes} other{En {months} meses}}",
+  "@inMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "otherDate": "Otra fecha",
+  "letterOpensOn": "La abrirás el {date}.",
+  "@letterOpensOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "letterLocked": "Hasta ese día no podrás leerla ni cambiarla.",
+  "closeLetter": "Cerrar la carta",
+  "leaveLetterQuestion": "¿Salir sin guardarla?",
+  "leaveLetterHelp": "Se perderá lo que escribiste.",
+  "leaveLetter": "Salir sin guardarla",
+  "keepWriting": "Seguir escribiendo",
+  "letterArrived": "Tienes una carta",
+  "letterArrivedHelp": "La escribiste el {date}. Ya puedes abrirla.",
+  "@letterArrivedHelp": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fromYouToYou": "De ti, para ti",
+  "writeAnother": "Escribir otra",
+  "letterKept": "Queda guardada en Recuerdos.",
+  "winsCount": "{count, plural, =1{1 cosa que lograste} other{{count} cosas que lograste}}",
+  "@winsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "winsHelp": "Grandes o pequeñas, todas cuentan.",
+  "winsEmpty": "Aquí se juntan tus logros",
+  "addWin": "Agregar algo",
+  "bigGoalOn": "{date} · Meta grande",
+  "@bigGoalOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "whatDidYouAchieve": "¿Qué lograste?",
+  "tellItShort": "Cuéntalo en pocas palabras",
+  "winMissing": "Escribe qué lograste.",
+  "whenWasIt": "¿Cuándo fue?",
+  "todayDate": "Hoy, {date}",
+  "@todayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "change": "Cambiar",
+  "deleteWinQuestion": "¿Borrarlo de «Lo logré»?",
+  "deleteWinHelp": "Puedes agregarlo otra vez cuando quieras.",
+  "notesEmpty": "Aquí verás lo que escribas al cerrar el día.",
+  "yearWas": "Así fue tu {year}",
+  "@yearWas": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearGoes": "Así va tu {year}",
+  "@yearGoes": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearWasYour": "Así fue tu",
+  "yearGoesYour": "Así va tu",
+  "yearHelp": "Días de sol, logros y rachas",
+  "yearOffer": "¿Lo recorremos?",
+  "yearOfferSunny": "{count, plural, =1{1 día de sol} other{{count} días de sol}}. ¿Lo recorremos?",
+  "@yearOfferSunny": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearAchievements": "{count, plural, =1{logro en tus metas} other{logros en tus metas}}",
+  "@yearAchievements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearProjects": "{count, plural, =1{meta grande terminada} other{metas grandes terminadas}}",
+  "@yearProjects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourBestStreak": "Tu mejor racha",
+  "yearEmpty": "Aquí verás lo que vayas logrando este año.",
+  "yearWasEmpty": "De este año no hay nada anotado.",
+  "writeToFuture": "Escríbele a tu yo del futuro",
+  "writeToFutureHelp": "Para abrirla más adelante",
+  "inOneYear": "En 1 año"
 }

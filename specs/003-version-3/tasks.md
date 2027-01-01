@@ -110,7 +110,7 @@
 - [x] **T211** Agregar cartas y «Lo logré» a `journal` · V17
   - 🧪 Abrir antes de tiempo, abrir en dos teléfonos, texto vacío al quitar, registros limpios
 - [x] **T212** Crear el esquema 13 de Drift y la sincronización
-- [ ] **T213** 👤 Mostrar el diseño; después crear «Recuerdos» y el resumen del año
+- [x] **T213** 👤 Mostrar el diseño; después crear «Recuerdos» y el resumen del año
   - 🧪 El lector de pantalla tampoco lee una carta cerrada; orden de las ofertas en Hoy
 - [ ] **T214** Actualizar la política de privacidad, probar dos teléfonos, medir y publicar · 👤 autorizar
 

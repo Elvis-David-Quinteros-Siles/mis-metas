@@ -33,6 +33,21 @@ void main() {
       expect(Letter.lastOpening(d('2028-02-29')), d('2033-02-28'));
     });
 
+    test('s155 a los meses, el mismo día o el último del mes', () {
+      expect(Letter.monthsAfter(d('2027-01-08'), 6), d('2027-07-08'));
+      expect(Letter.monthsAfter(d('2026-08-31'), 6), d('2027-02-28'));
+      expect(Letter.monthsAfter(d('2026-12-25'), 1), d('2027-01-25'));
+      expect(Letter.monthsAfter(d('2028-02-29'), 12), d('2029-02-28'));
+      // Un mes siempre alcanza los 7 días.
+      expect(
+        Letter.canOpenOn(
+          Letter.monthsAfter(d('2027-01-31'), 1),
+          today: d('2027-01-31'),
+        ),
+        isTrue,
+      );
+    });
+
     test('rf34.2 cerrada no da su texto, ni siquiera el día en que toca', () {
       final cerrada = carta();
       expect(cerrada.readableText, isNull);

@@ -109,6 +109,32 @@ void main() {
     });
   });
 
+  group('el año que se abre desde «Tu mes»', () {
+    int anual(String mes, {String hoy = '2027-01-20', String de = '2026-12'}) =>
+        yearOfMonth(
+          Month.of(d('$mes-01')),
+          first: Month.of(d('$de-01')),
+          today: d(hoy),
+        );
+
+    test('s156 el del mes que se mira', () {
+      expect(anual('2026-12'), 2026);
+      expect(anual('2027-03', hoy: '2027-03-05'), 2027);
+      expect(anual('2027-01', hoy: '2027-03-05'), 2027);
+    });
+
+    test('s156 en enero, el que acaba de terminar, si había metas', () {
+      expect(anual('2027-01'), 2026);
+      expect(anual('2027-01', de: '2027-01'), 2027);
+    });
+
+    test('s156 desde el 26 de diciembre ya se dice cómo fue', () {
+      expect(isYearOver(2027, d('2027-12-25')), isFalse);
+      expect(isYearOver(2027, d('2027-12-26')), isTrue);
+      expect(isYearOver(2026, d('2027-01-01')), isTrue);
+    });
+  });
+
   group('cuándo se ofrece', () {
     final metas = [meta('a', '2026-12-01', 40)];
     int? oferta(String hoy, {int? ofrecido, List<TrackedGoal>? de}) =>
@@ -118,7 +144,7 @@ void main() {
           const [],
           today: d(hoy),
           offered: ofrecido,
-        );
+        )?.year;
 
     test('rf34.6 del 26 de diciembre al 15 de enero', () {
       expect(oferta('2026-12-25'), isNull);

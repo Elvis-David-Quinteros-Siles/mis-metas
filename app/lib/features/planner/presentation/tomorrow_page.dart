@@ -43,12 +43,16 @@ class NightCard extends StatelessWidget {
     required this.title,
     required this.help,
     required this.onTap,
+    this.leading,
     super.key,
   });
 
   final String title;
   final String help;
   final VoidCallback onTap;
+
+  /// Si no, Sol dormido.
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -67,12 +71,13 @@ class NightCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
               child: Row(
                 children: [
-                  const SolScene(
-                    stage: 0,
-                    mood: SolMood.asleep,
-                    place: SolPlace.alone,
-                    child: SizedBox.square(dimension: 64),
-                  ),
+                  leading ??
+                      const SolScene(
+                        stage: 0,
+                        mood: SolMood.asleep,
+                        place: SolPlace.alone,
+                        child: SizedBox.square(dimension: 64),
+                      ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

@@ -23,6 +23,12 @@ final class Letter extends Equatable {
     return date.month == today.month ? date : date.addDays(-1);
   }
 
+  /// El mismo día, [months] meses después, o el último de ese mes (S-155).
+  static LocalDate monthsAfter(LocalDate today, int months) {
+    final date = LocalDate(today.year, today.month + months, today.day);
+    return date.day == today.day ? date : date.addDays(-date.day);
+  }
+
   static bool canOpenOn(LocalDate date, {required LocalDate today}) =>
       date >= firstOpening(today) && date <= lastOpening(today);
 
