@@ -107,7 +107,7 @@
 
 - [x] **T210** Probar y crear cartas, «Lo logré» y resumen del año en el dominio de la app
   - 🧪 Límites de 7 días y 5 años, año con pocos datos, cambio de año
-- [ ] **T211** Agregar cartas y «Lo logré» a `journal` · V17
+- [x] **T211** Agregar cartas y «Lo logré» a `journal` · V17
   - 🧪 Abrir antes de tiempo, abrir en dos teléfonos, texto vacío al quitar, registros limpios
 - [ ] **T212** Crear el esquema 13 de Drift y la sincronización
 - [ ] **T213** 👤 Mostrar el diseño; después crear «Recuerdos» y el resumen del año

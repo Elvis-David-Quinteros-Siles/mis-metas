@@ -3,7 +3,9 @@ package com.mismetas.journal.adapter.out.persistence;
 import com.mismetas.journal.application.port.out.JournalRepositoryPort;
 import com.mismetas.journal.domain.DayNote;
 import com.mismetas.journal.domain.Entry;
+import com.mismetas.journal.domain.Letter;
 import com.mismetas.journal.domain.MonthReview;
+import com.mismetas.journal.domain.Win;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.List;
@@ -35,6 +37,18 @@ class JpaJournalRepository implements JournalRepositoryPort {
   }
 
   @Override
+  public Optional<Letter> findLetter(UUID userId, UUID id) {
+    return Optional.ofNullable(entities.find(LetterEntity.class, new LetterEntity.Key(userId, id)))
+        .map(LetterEntity::toDomain);
+  }
+
+  @Override
+  public Optional<Win> findWin(UUID userId, UUID id) {
+    return Optional.ofNullable(entities.find(WinEntity.class, new WinEntity.Key(userId, id)))
+        .map(WinEntity::toDomain);
+  }
+
+  @Override
   public List<DayNote> notesSince(UUID userId, int revision, int limit) {
     return since(DayNoteEntity.class, userId, revision, limit).stream()
         .map(DayNoteEntity::toDomain)
@@ -49,11 +63,27 @@ class JpaJournalRepository implements JournalRepositoryPort {
   }
 
   @Override
+  public List<Letter> lettersSince(UUID userId, int revision, int limit) {
+    return since(LetterEntity.class, userId, revision, limit).stream()
+        .map(LetterEntity::toDomain)
+        .toList();
+  }
+
+  @Override
+  public List<Win> winsSince(UUID userId, int revision, int limit) {
+    return since(WinEntity.class, userId, revision, limit).stream()
+        .map(WinEntity::toDomain)
+        .toList();
+  }
+
+  @Override
   public void save(Entry entry) {
     entities.merge(
         switch (entry) {
           case DayNote note -> new DayNoteEntity(note);
           case MonthReview review -> new MonthReviewEntity(review);
+          case Letter letter -> new LetterEntity(letter);
+          case Win win -> new WinEntity(win);
         });
   }
 
