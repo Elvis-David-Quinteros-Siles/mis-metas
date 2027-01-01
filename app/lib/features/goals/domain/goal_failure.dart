@@ -2,6 +2,7 @@ enum GoalFailure {
   textRequired,
   textTooLong,
   noDays,
+  weeklyTimesNotAllowed,
   cueTooLong,
   whyTooLong,
   minimalVersionTooLong,

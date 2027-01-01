@@ -8,6 +8,7 @@ Goal goalOf({
   String text = 'Leer',
   DayPart dayPart = DayPart.anytime,
   Set<int> days = const {1, 2, 3, 4, 5, 6, 7},
+  int? weeklyTimes,
   String createdOn = '2026-12-01',
   String? minimalVersion,
   String? cue,
@@ -28,7 +29,7 @@ Goal goalOf({
     important: important,
     areaId: areaId,
   ),
-  schedules: [Schedule(d(createdOn), days)],
+  schedules: [Schedule(d(createdOn), days, weeklyTimes)],
   createdOn: d(createdOn),
   restartedOn: restartedOn,
 );

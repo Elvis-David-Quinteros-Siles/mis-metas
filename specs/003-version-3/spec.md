@@ -251,6 +251,8 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-123** Si la meta ya se cumplió hoy, la pausa empieza mañana, para que el día de hoy cuente. Lo mismo que S-26 hace al borrar.
 - **S-124** Diseño de la parte 3.0, aprobado por la persona. «Mis metas» se abre desde Hoy, con un ícono junto al de Ajustes. Al crear una meta, el área está a la vista, antes de los días. Áreas, «Pausar todas» y el límite de metas están en Ajustes.
 - **S-125** El límite de metas al día vive en el teléfono, como la frase del día, y empieza en 6. Las plantillas de un área que se quitó siguen disponibles, sin área.
+- **S-126** El cambio de ritmo de RF-27.7 también espera al lunes si solo cambia el número de veces, para no partir la semana. Se aplica el mismo día si la meta se creó hoy o está en pausa. Pausar conserva el ritmo elegido, aunque aún no haya empezado.
+- **S-127** Al cambiar entre días fijos y veces por semana, la racha vuelve a empezar en la otra unidad. La mejor racha mira solo los tramos con el ritmo actual. El total de días cumplidos no cambia.
 
 ## Siguiente paso
 

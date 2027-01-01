@@ -95,7 +95,7 @@ class Phone {
   /// Cambia solo lo indicado, como hace el formulario.
   Future<void> edit(String id, GoalDraft Function(GoalDraft) change) async {
     final goal = (await active).firstWhere((g) => g.goal.id == id).goal;
-    await goals.edit(id, change(GoalDraft.of(goal, goals.today)));
+    await goals.edit(id, change(GoalDraft.of(goal)));
   }
 
   Future<List<PendingOperationRow>> get queue => (db.select(

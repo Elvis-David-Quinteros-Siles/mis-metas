@@ -12,6 +12,7 @@ final class GoalDraft extends Equatable {
   const GoalDraft({
     required this.text,
     this.days = everyDay,
+    this.weeklyTimes,
     this.dayPart = DayPart.anytime,
     this.cue = '',
     this.why = '',
@@ -22,11 +23,12 @@ final class GoalDraft extends Equatable {
     this.areaId,
   });
 
-  factory GoalDraft.of(Goal goal, LocalDate today) {
+  factory GoalDraft.of(Goal goal) {
     final details = goal.details;
     return GoalDraft(
       text: details.text,
-      days: goal.plannedDays(today),
+      days: goal.plannedRhythm.days,
+      weeklyTimes: goal.plannedRhythm.weeklyTimes,
       dayPart: details.dayPart,
       cue: details.cue ?? '',
       why: details.why ?? '',
@@ -40,6 +42,9 @@ final class GoalDraft extends Equatable {
 
   final String text;
   final Set<int> days;
+
+  /// Si no es nulo, [days] no cuenta (RF-27.1).
+  final int? weeklyTimes;
   final DayPart dayPart;
   final String cue;
   final String why;
@@ -52,7 +57,10 @@ final class GoalDraft extends Equatable {
   GoalFailure? get failure {
     if (text.trim().isEmpty) return GoalFailure.textRequired;
     if (_length(text) > shortText) return GoalFailure.textTooLong;
-    if (days.isEmpty) return GoalFailure.noDays;
+    if (weeklyTimes case final times? when times < 1 || times > maxWeekly) {
+      return GoalFailure.weeklyTimesNotAllowed;
+    }
+    if (rhythm.days.isEmpty) return GoalFailure.noDays;
     if (_length(cue) > shortText) return GoalFailure.cueTooLong;
     if (_length(why) > longText) return GoalFailure.whyTooLong;
     if (_length(minimalVersion) > shortText) {
@@ -68,6 +76,11 @@ final class GoalDraft extends Equatable {
       _ => null,
     };
   }
+
+  Rhythm get rhythm => switch (weeklyTimes) {
+    null => Rhythm(days),
+    final times => Rhythm.weekly(times),
+  };
 
   GoalDetails get details => GoalDetails(
     text: text.trim(),
@@ -100,6 +113,7 @@ final class GoalDraft extends Equatable {
   GoalDraft copyWith({
     String? text,
     Set<int>? days,
+    int? Function()? weeklyTimes,
     DayPart? dayPart,
     String? cue,
     String? why,
@@ -111,6 +125,7 @@ final class GoalDraft extends Equatable {
   }) => GoalDraft(
     text: text ?? this.text,
     days: days ?? this.days,
+    weeklyTimes: weeklyTimes == null ? this.weeklyTimes : weeklyTimes(),
     dayPart: dayPart ?? this.dayPart,
     cue: cue ?? this.cue,
     why: why ?? this.why,
@@ -125,6 +140,7 @@ final class GoalDraft extends Equatable {
   List<Object?> get props => [
     text,
     days,
+    weeklyTimes,
     dayPart,
     cue,
     why,
@@ -142,6 +158,7 @@ final class GoalDraft extends Equatable {
   static const longText = 300;
   static const unitText = 20;
   static const maxMinutes = 180;
+  static const maxWeekly = 6;
 
   // El servidor cuenta igual: un emoji simple es un carácter.
   static int _length(String value) => value.trim().runes.length;
@@ -203,7 +220,7 @@ class GoalUseCases {
     final goal = Goal(
       id: _newId(),
       details: draft.details,
-      schedules: [Schedule(today, draft.days)],
+      schedules: [Schedule.of(today, draft.rhythm)],
       createdOn: today,
     );
     return switch (await _repository.create(goal)) {
@@ -216,10 +233,9 @@ class GoalUseCases {
     if (draft.failure case final failure?) return Err(failure);
     return _repository.update(id, GoalOperation.update, (current) {
       final goal = current.goal.withDetails(draft.details);
-      final days = goal.plannedDays(today);
-      final sameDays =
-          days.length == draft.days.length && days.containsAll(draft.days);
-      return sameDays ? goal : goal.reschedule(draft.days, today, today: today);
+      final rhythm = draft.rhythm;
+      if (rhythm == goal.plannedRhythm) return goal;
+      return goal.reschedule(rhythm, goal.startOf(rhythm, today), today: today);
     });
   }
 

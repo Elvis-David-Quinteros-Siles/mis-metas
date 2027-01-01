@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
 import 'package:mismetas/features/goals/domain/goal.dart';
@@ -5,6 +7,22 @@ import 'package:mismetas/features/goals/domain/local_date.dart';
 
 /// Lo sumado en un día, y la cantidad que tenía la meta ese día.
 typedef DayAmount = ({int amount, int? target});
+
+/// Una semana de una meta de veces por semana: «1 de 3» (RF-27.2).
+final class WeekProgress extends Equatable {
+  const WeekProgress({required this.done, required this.asked});
+
+  final int done;
+
+  /// Nunca más que los días disponibles. Con cero, la semana no cuenta
+  /// (RF-27.4).
+  final int asked;
+
+  bool get isComplete => asked > 0 && done >= asked;
+
+  @override
+  List<Object?> get props => [done, asked];
+}
 
 /// Una meta con sus registros. Aquí viven la racha y el rescate (P-06), y la
 /// única regla de si a la meta le toca un día.
@@ -56,8 +74,49 @@ final class TrackedGoal extends Equatable {
 
   /// Un día programado, salvo que sea descanso o «Hoy no puedo». Lo cumplido
   /// cuenta siempre (RF-16.3, RF-16.7).
-  bool isDueOn(LocalDate date) =>
+  bool isAvailableOn(LocalDate date) =>
       goal.isScheduledOn(date) && (isFulfilledOn(date) || !_isExcused(date));
+
+  /// Un día en que se esperaba la meta. Una de veces por semana no se espera
+  /// ningún día concreto: solo cuentan los cumplidos (RF-27.5).
+  bool isDueOn(LocalDate date) =>
+      isAvailableOn(date) &&
+      (isFulfilledOn(date) || goal.weeklyTimesOn(date) == null);
+
+  /// La semana de [date], o nulo si ninguno de sus días es de una meta de veces
+  /// por semana.
+  WeekProgress? weekOn(LocalDate date) =>
+      _week(date.monday, goal.createdOn).progress;
+
+  /// Solo cuentan los días desde [first].
+  ({WeekProgress? progress, bool hasFixedDays}) _week(
+    LocalDate monday,
+    LocalDate first,
+  ) {
+    int? times;
+    var available = 0;
+    var done = 0;
+    var hasFixedDays = false;
+    for (var i = 0; i < 7; i++) {
+      final date = monday.addDays(i);
+      if (date < first) continue;
+      final schedule = goal.scheduleOn(date);
+      if (schedule == null || schedule.days.isEmpty) continue;
+      if (schedule.weeklyTimes == null) {
+        hasFixedDays = true;
+        continue;
+      }
+      times = schedule.weeklyTimes;
+      if (isAvailableOn(date)) available++;
+      if (isFulfilledOn(date)) done++;
+    }
+    return (
+      progress: times == null
+          ? null
+          : WeekProgress(done: done, asked: min(times, available)),
+      hasFixedDays: hasFixedDays,
+    );
+  }
 
   /// Estaba programada, pero ese día no toca.
   bool isOffOn(LocalDate date) =>
@@ -70,8 +129,10 @@ final class TrackedGoal extends Equatable {
   int get fulfilledDays => statuses.values.where((s) => s.isFulfilled).length;
 
   /// Días que tocaban cumplidos seguidos, desde el último «Empezar de nuevo».
-  /// Hoy sin marcar no la rompe.
+  /// Hoy sin marcar no la rompe. Una meta de veces por semana cuenta semanas
+  /// completas (RF-27.3).
   int streak(LocalDate today) {
+    if (goal.rhythmOn(today).isWeekly) return _weeklyStreak(today);
     var count = isDueOn(today) && isFulfilledOn(today) ? 1 : 0;
     for (final date in _dueBefore(today)) {
       if (!isFulfilledOn(date)) break;
@@ -80,12 +141,37 @@ final class TrackedGoal extends Equatable {
     return count;
   }
 
+  /// Se detiene donde cambió el ritmo: no mezcla semanas con días.
+  int _weeklyStreak(LocalDate today) {
+    final first = goal.restartedOn ?? goal.createdOn;
+    var count = 0;
+    for (
+      var monday = today.monday;
+      monday >= first.monday;
+      monday = monday.addDays(-7)
+    ) {
+      final (:progress, :hasFixedDays) = _week(monday, first);
+      if (progress != null && progress.asked > 0) {
+        if (progress.isComplete) {
+          count++;
+        } else if (monday != today.monday) {
+          break;
+        }
+      }
+      if (hasFixedDays) break;
+    }
+    return count;
+  }
+
   /// La serie más larga de todo el historial, sin mirar los reinicios (S-74).
+  /// Solo de los tramos con el ritmo actual.
   int bestStreak(LocalDate today) {
+    if (goal.rhythmOn(today).isWeekly) return _bestWeeklyStreak(today);
     var best = 0;
     var count = 0;
     for (var date = goal.createdOn; date <= today; date = date.addDays(1)) {
-      if (!isDueOn(date)) continue;
+      if (goal.weeklyTimesOn(date) != null) count = 0;
+      if (!_isFixedDueOn(date)) continue;
       if (isFulfilledOn(date)) {
         count++;
         if (count > best) best = count;
@@ -96,18 +182,47 @@ final class TrackedGoal extends Equatable {
     return best;
   }
 
+  int _bestWeeklyStreak(LocalDate today) {
+    var best = 0;
+    var count = 0;
+    for (
+      var monday = goal.createdOn.monday;
+      monday <= today;
+      monday = monday.addDays(7)
+    ) {
+      final (:progress, :hasFixedDays) = _week(monday, goal.createdOn);
+      if (hasFixedDays) count = 0;
+      if (progress == null || progress.asked == 0) continue;
+      if (progress.isComplete) {
+        count++;
+        best = max(best, count);
+      } else if (monday != today.monday) {
+        count = 0;
+      }
+    }
+    return best;
+  }
+
+  bool _isFixedDueOn(LocalDate date) =>
+      isDueOn(date) && goal.weeklyTimesOn(date) == null;
+
   /// Los dos últimos días que tocaban pasaron sin cumplir, y hoy tampoco está
   /// marcada (S-01). Lo anterior a «Empezar de nuevo» no cuenta (S-85).
   bool needsRescue(LocalDate today) {
-    if (isFulfilledOn(today) || isOffOn(today)) return false;
+    if (isFulfilledOn(today) ||
+        isOffOn(today) ||
+        goal.rhythmOn(today).isWeekly) {
+      return false;
+    }
     final last = _dueBefore(today).take(2).toList();
     return last.length == 2 && !last.any(isFulfilledOn);
   }
 
-  /// Del más reciente al más antiguo.
+  /// Del más reciente al más antiguo, hasta donde cambió el ritmo.
   Iterable<LocalDate> _dueBefore(LocalDate today) sync* {
     final first = goal.restartedOn ?? goal.createdOn;
     for (var date = today.addDays(-1); date >= first; date = date.addDays(-1)) {
+      if (goal.weeklyTimesOn(date) != null) return;
       if (isDueOn(date)) yield date;
     }
   }

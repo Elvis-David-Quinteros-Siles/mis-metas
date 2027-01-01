@@ -88,7 +88,11 @@ void main() {
         '2026-12-24': hecho,
       });
       final m = TrackedGoal(
-        antes.goal.reschedule({4, 5}, d('2026-12-24'), today: d('2026-12-24')),
+        antes.goal.reschedule(
+          const Rhythm({4, 5}),
+          d('2026-12-24'),
+          today: d('2026-12-24'),
+        ),
         antes.statuses,
       );
       expect(m.streak(hoy), 3);
@@ -194,10 +198,9 @@ void main() {
   });
 
   test('rf05.5 dos cambios el mismo día dejan el último', () {
-    final g = goalOf(
-      days: lmv,
-      createdOn: '2026-12-07',
-    ).reschedule({2}, hoy, today: hoy).reschedule({5}, hoy, today: hoy);
+    final g = goalOf(days: lmv, createdOn: '2026-12-07')
+        .reschedule(const Rhythm({2}), hoy, today: hoy)
+        .reschedule(const Rhythm({5}), hoy, today: hoy);
     expect(g.schedules, [
       Schedule(d('2026-12-07'), lmv),
       Schedule(hoy, const {5}),

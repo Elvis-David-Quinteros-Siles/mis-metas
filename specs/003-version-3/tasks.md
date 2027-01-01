@@ -40,7 +40,7 @@
 
 ## Parte 3.1: otros ritmos (RF-27 a RF-29)
 
-- [ ] **T180** Probar y crear en la app la semana y la racha semanal
+- [x] **T180** Probar y crear en la app la semana y la racha semanal
   - 🧪 Ejemplo de RF-27; semanas con descansos, pausa y creación a mitad; cambio de ritmo; historiales al azar contra una regla simple
   - 🧪 Las metas de días fijos dan lo mismo que antes
 - [ ] **T181** Crear veces por semana, «para dejar» y subida en el servidor · V14

@@ -23,6 +23,7 @@ extension GoalTexts on AppLocalizations {
     GoalFailure.minutesNotAllowed => minutesNotAllowed,
     GoalFailure.photoUnusable => photoUnusable,
     GoalFailure.noDays => goalNoDays,
+    GoalFailure.weeklyTimesNotAllowed ||
     GoalFailure.dateNotAllowed ||
     GoalFailure.notFound ||
     GoalFailure.storage => notSaved,

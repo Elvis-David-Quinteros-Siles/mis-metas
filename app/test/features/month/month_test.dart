@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mismetas/features/goals/domain/check_in.dart';
+import 'package:mismetas/features/goals/domain/goal.dart';
 import 'package:mismetas/features/goals/domain/tracked_goal.dart';
 import 'package:mismetas/features/month/domain/month.dart';
 
@@ -54,8 +55,9 @@ void main() {
 
   test('rf14.1 si cambian los días, cada fecha usa los que tenía', () {
     final meta = TrackedGoal(
-      goalOf(days: {1})
-          .reschedule({2}, d('2026-12-10'), today: d('2026-12-10')),
+      goalOf(
+        days: {1},
+      ).reschedule(const Rhythm({2}), d('2026-12-10'), today: d('2026-12-10')),
       const {},
     );
     final marcas = resumen([meta]).goals.single.marks;

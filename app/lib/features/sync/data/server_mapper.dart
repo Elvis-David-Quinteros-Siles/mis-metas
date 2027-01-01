@@ -111,7 +111,11 @@ extension Reapply on PendingOperation {
     }
     if (!payload.containsKey('days')) return goal;
     final schedule = _schedule(payload);
-    return goal.reschedule(schedule.days, schedule.effectiveFrom, today: today);
+    return goal.reschedule(
+      schedule.rhythm,
+      schedule.effectiveFrom,
+      today: today,
+    );
   }
 
   static Goal _restore(Goal server, TrackedGoal? local, DateTime now) {

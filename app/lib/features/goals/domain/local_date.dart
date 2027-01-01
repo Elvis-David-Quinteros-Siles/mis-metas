@@ -27,6 +27,9 @@ final class LocalDate extends Equatable implements Comparable<LocalDate> {
   /// De 1 (lunes) a 7 (domingo).
   int get weekday => _utc.weekday;
 
+  /// El lunes de su semana, que va de lunes a domingo (RF-27.1).
+  LocalDate get monday => addDays(1 - weekday);
+
   /// El instante en que empieza el día en este teléfono.
   DateTime get midnight => DateTime(_utc.year, _utc.month, _utc.day);
 

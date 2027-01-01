@@ -111,7 +111,7 @@ class CompanionUseCases {
     final goals = await _goals.watchGoals().first;
     final current = goals.where((g) => g.goal.id == goalId).firstOrNull;
     if (current == null) return const Err(GoalFailure.notFound);
-    final own = GoalDraft.of(current.goal, _goals.today);
+    final own = GoalDraft.of(current.goal);
     return _goals.edit(goalId, proposal.appliedTo(own));
   }
 

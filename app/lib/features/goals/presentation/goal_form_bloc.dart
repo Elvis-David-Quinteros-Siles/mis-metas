@@ -90,11 +90,7 @@ class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {
         emit(const GoalFormGone());
         return;
       }
-      emit(
-        _editing(
-          current == null ? proposal : GoalDraft.of(current.goal, _goals.today),
-        ),
-      );
+      emit(_editing(current == null ? proposal : GoalDraft.of(current.goal)));
     });
     on<GoalDraftChanged>((event, emit) {
       if (state case GoalFormEditing(:final draft, saving: false)) {
