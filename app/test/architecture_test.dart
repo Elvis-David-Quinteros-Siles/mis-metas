@@ -31,7 +31,7 @@ void main() {
     }
   });
 
-  test('rf17.5 el progreso y el mes se calculan sin usar la red', () {
+  test('rf17.5 rf33.7 el progreso y el mes se calculan sin usar la red', () {
     final red = RegExp('package:(dio|graphql)/|core/network|features/sync/');
     final archivos = [
       for (final carpeta in ['progress', 'month', 'goals/domain'])
@@ -47,6 +47,49 @@ void main() {
       );
       expect(importa, isEmpty, reason: archivo.path);
     }
+  });
+
+  /// Archivos de [carpeta] que importan algo de [funcion].
+  List<String> conectados(String carpeta, String funcion) => [
+    for (final archivo
+        in Directory('lib/features/$carpeta')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart')))
+      if (archivo.readAsLinesSync().any(
+        (l) => l.startsWith('import') && l.contains('/$funcion/'),
+      ))
+        archivo.path,
+  ];
+
+  test('rf30.6 la planta y los logros no conocen los pasos ni las tareas', () {
+    expect(conectados('progress', 'planner'), isEmpty);
+  });
+
+  test('rf32.6 los avisos no conocen las notas, los ánimos ni los motivos', () {
+    expect(conectados('reminders', 'journal'), isEmpty);
+    final motivo = RegExp('reason|motivo', caseSensitive: false);
+    for (final archivo in Directory(
+      'lib/features/reminders',
+    ).listSync(recursive: true).whereType<File>()) {
+      expect(
+        motivo.hasMatch(archivo.readAsStringSync()),
+        isFalse,
+        reason: archivo.path,
+      );
+    }
+  });
+
+  test('p37 la app no lleva a la IA lo planeado ni lo anotado', () {
+    for (final ia in ['coach', 'companion']) {
+      for (final privado in ['planner', 'journal']) {
+        expect(conectados(ia, privado), isEmpty);
+      }
+    }
+  });
+
+  test('las reglas de conexión detectan una que sí existe', () {
+    expect(conectados('reminders', 'planner'), isNotEmpty);
   });
 
   test('t004 la regla detecta importaciones incorrectas', () {
