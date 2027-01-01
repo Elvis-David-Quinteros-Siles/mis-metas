@@ -8,7 +8,7 @@
 
 ## Parte 3.0: ordenar lo que ya existe (RF-25, RF-26)
 
-- [ ] **T170** Guardar las consultas y operaciones de la app 13, y probarlas en CI contra el servidor · RNF-14
+- [x] **T170** Guardar las consultas y operaciones de la app 13, y probarlas en CI contra el servidor · RNF-14
   - 🧪 Falla si crece un tipo enumerado que esa app conoce. La prueba de la app 8 se conserva
 - [ ] **T171** Leer en `changes` solo las tablas con cambios
   - 🧪 Misma respuesta que antes en cuentas al azar; páginas cortadas a la mitad
