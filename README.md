@@ -6,6 +6,8 @@ App Android para recordar y cumplir metas diarias en unos 10 segundos: abrir, ma
 
 Funciona sin internet, sincroniza varios teléfonos con un servidor propio y nunca regaña por un día sin cumplir.
 
+**[Descargar la app y ver más capturas](https://edqs.online/projects/mis-metas)** · Android 8 o superior
+
 <p>
   <img src="app/test/goldens/hoy_claro.png" width="190" alt="Hoy, con Sol y las metas del día">
   <img src="app/test/goldens/mes_claro.png" width="190" alt="Tu mes, con un anillo por meta">
@@ -90,3 +92,7 @@ La IA usa respuestas fijas en desarrollo, así que no hace falta ninguna clave.
 ## Estado
 
 Las tres versiones están publicadas. Falta completar algunas comprobaciones en un teléfono real, anotadas en la verificación de las versiones 2 y 3. No hay versión para iOS ni para la web.
+
+## Licencia
+
+[MIT](LICENSE): puedes usar, cambiar y compartir el código si conservas el aviso de autoría. Las tipografías Baloo 2 y Nunito tienen su propia licencia, [OFL](app/assets/fonts/), y el logotipo de Google pertenece a Google.
