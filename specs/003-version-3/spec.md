@@ -282,6 +282,7 @@ Se aplicarán si la persona no dice lo contrario.
 - **S-154** Hoy muestra una sola oferta, en este orden: carta, revisión del mes, resumen del año y subir poco a poco. La carta se queda hasta abrirla; las demás se ofrecen una vez.
 - **S-155** Una carta se ofrece para dentro de 1 mes, 6 meses, 1 año u otra fecha, con 6 meses ya elegido. Si ese mes no tiene el mismo día, vale su último día. Borrarla pide confirmar, y salir con una carta a medio escribir también.
 - **S-156** «Tu mes» abre el resumen del año que se mira. En el mes de enero en curso abre el del año anterior, si entonces había metas. Hasta el 25 de diciembre dice «Así va tu 2027»; después, «Así fue tu 2027».
+- **S-157** Excepción a S-35, pedida por la persona el 2027-01-01: el `README.md` enlaza su portafolio, que ya es público, para descargar la app. La dirección del servidor de la app y los accesos siguen sin escribirse aquí. El código se publica con licencia MIT.
 
 ## Siguiente paso
 
